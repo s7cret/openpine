@@ -567,6 +567,8 @@ class Catalog:
         install_dynamic_signals(self)
         from .requests import install
         install(self)
+        from .scalar_casts import install as install_scalar_casts
+        install_scalar_casts(self)
         from .strategies import install as install_strategies
         install_strategies(self)
         self.display_calls={}
@@ -1142,6 +1144,8 @@ class Binder:
             implemented = select_valuewhen_color(expression, arguments, implemented)
         if DISPLAY_FIELD in visual_args:
             check_display_arguments(self,expression,arguments)
+        from .scalar_casts import select as select_scalar_cast
+        implemented = select_scalar_cast(self, expression, arguments, implemented)
         matches, errors = [], []
         for signature, contract in implemented:
             try:
@@ -1330,6 +1334,15 @@ class Binder:
                                     and contract.operation in (*TABLE_CELL_LAYOUT.values(), 'table.cell_set_tooltip'))
                 nullable_exit_message = ((contract.operation in EXIT_OPERATIONS and parameter['name'] in OPTIONAL_MESSAGES)
                                          or ('+trade-comments' in contract.overload_id and parameter['name'] in COMMENTS))
+                scalar_cast = contract.operation in ('cast.bool','cast.string')
+                if scalar_cast:
+                    previous = bound[position]
+                    typed = (BoundNA(ValueType('string'), previous.expression.span) if contract.operation == 'cast.string' else
+                        BoundLiteral(False, ValueType('bool'), previous.expression.span) if self.catalog.language_version >= 6 else
+                        BoundNA(ValueType('bool'), previous.expression.span))
+                    bound[position] = BoundArgument(previous.parameter_id, typed, previous.origin, previous.source_index)
+                    value_type = typed.value_type
+                    numeric = []
                 if nullable_exit_message or nullable_tooltip or contract.parameter_types[position] in (
                         ('color',), (POINT,), *((base,) for base in DRAWING_BASES)):
                     previous = bound[position]

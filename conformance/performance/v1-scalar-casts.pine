@@ -1,0 +1,4 @@
+//@version=1
+study("Scalar casts")
+x=bar_index==1 ? 7 : na
+plot(fixnan(x),title="Carry")

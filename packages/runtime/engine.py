@@ -69,6 +69,7 @@ from packages.contracts.visual_display import (DESTINATION_TOKENS, DESTINATION_T
                                               VALUES as DISPLAY_VALUES, base_overload_id, combine, valid_destinations)
 from packages.runtime.visual_display import resolve_program as resolve_displays
 from packages.contracts.number_format import core_arguments as format_core_arguments, core_id as format_core_id
+from packages.contracts.strategy_queries import OPERATIONS as STRATEGY_QUERIES
 from packages.contracts.fill_alerts import DISABLE, fields as fill_alert_fields
 from packages.runtime.number_format import formatting as resolve_number_format
 from packages.contracts import chart_scale
@@ -212,6 +213,8 @@ class Evaluation:
         self.request_values = {}
         self.strategy_values = {}
         self.trade_reader = None
+        self.strategy_query = None
+        self.strategy_fx = None
         self.order_intents = []
         self.order_comments = {}
         self.persistent = {}
@@ -423,6 +426,11 @@ class Evaluation:
             from .alerts import evaluate
             evaluate(self, node)
             return None
+        if isinstance(node,CallIR) and node.operation in STRATEGY_QUERIES:
+            if self.strategy_query is None:fail('BROKER_REQUIRED','Strategy query requires the primary strategy.',node,'INPUT_UNAVAILABLE')
+            value=self.evaluate(node.arguments[0].expression)
+            try:return self.strategy_query(node.operation,value,self.frame.time)
+            except ValueError as error:fail('STRATEGY_QUERY',str(error),node,'RUNTIME_ERROR')
         if isinstance(node,CallIR) and node.operation=='trade.read':
             if self.trade_reader is None:fail('BROKER_REQUIRED','Trade reader requires the primary historical strategy.',node,'INPUT_UNAVAILABLE')
             try:

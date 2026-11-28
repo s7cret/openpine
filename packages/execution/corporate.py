@@ -5,26 +5,38 @@ from dataclasses import replace
 from packages.contracts.model import OpenPineError
 from packages.contracts.calendar import next_open
 from packages.contracts.contexts import MarketContext
+from packages.contracts.strategy_queries import account_currency
 
 
 def attach(evaluation, value, symbol, timeframe, chart_currency=None, fx_rates=None, *, replay=False):
     nodes = requests(evaluation.program)
     fx = rate_requirements(evaluation.program)
     try:
+        from packages.contracts.fx import Rates, code
+        rates = None
+        account = account_currency(evaluation.program)
+        if account:
+            if not code(chart_currency):
+                fail('STRATEGY_CURRENCY', 'Select a snapshot with pinned instrument currency.')
+            if account != chart_currency:
+                if fx_rates is None:
+                    fail('FX_SNAPSHOT', 'Select a pinned FX snapshot for the strategy account.')
+                rates = Rates(fx_rates)
+                evaluation.strategy_fx = (rates.bind(chart_currency, account, True), rates.bind(account, chart_currency, True))
         if not nodes and not fx:
             if value is not None:fail('ACTION_UNUSED','The program has no corporate-action requests.')
             if fx_rates is None:
                 return
             from packages.contracts.context_ir import request_nodes
             from packages.contracts.security_currency import target_currency
-            if not any(target_currency(node) for node in request_nodes(evaluation.program)):
+            if not account and not any(target_currency(node) for node in request_nodes(evaluation.program)):
                 fail('FX_UNUSED','The program has no currency requests.')
         if nodes and value is None:
             fail('ACTION_SNAPSHOT', 'Select a pinned corporate-action snapshot.')
         if value is not None and not nodes:fail('ACTION_UNUSED','The program has no corporate-action requests.')
-        from packages.contracts.fx import Rates
         if fx and fx_rates is None:fail('FX_SNAPSHOT','Select a pinned FX snapshot.')
-        rates = Rates(fx_rates) if fx_rates is not None else None
+        if rates is None and fx_rates is not None:
+            rates = Rates(fx_rates)
         index = ActionIndex(value) if value is not None and not isinstance(value, ActionIndex) else value
         primary = MarketContext('primary',symbol,timeframe,'corporate-plan')
         evaluation.corporate = BoundActions(index,timeframe,requirements(evaluation.program,evaluation.input_settings,primary),chart_currency,rates,fx,replay=replay)
@@ -43,6 +55,12 @@ def admit_snapshot(program, request, manifest, objects):
     fx = rate_requirements(program)
     if fx and not fx_ref:fail('FX_SNAPSHOT','Select a pinned FX snapshot.')
     rates = Rates(objects.get(fx_ref)) if fx_ref else None
+    account = account_currency(program)
+    if account:
+        from packages.contracts.security_currency import instrument_currency
+        chart = instrument_currency(manifest)
+        if chart is None:fail('STRATEGY_CURRENCY', 'Select a snapshot with pinned instrument currency.')
+        if account != chart and rates is None:fail('FX_SNAPSHOT', 'Select a pinned FX snapshot for the strategy account.')
     for row in fx:
         rates.bind(row['base'],row['quote'],row['ignore_invalid_currency'],
                    (identity['first_ms'],next_open(identity['last_ms'],identity['timeframe'])))

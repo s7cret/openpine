@@ -27,6 +27,9 @@ LIMITS = {
     **{f'strategy.{group}.{field}':'исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md)'
        for group in ('opentrades','closedtrades')
        for field in ('profit_percent','max_runup','max_drawdown','max_runup_percent','max_drawdown_percent')},
+    **{name:'[Версии, типы и пропуски](SCALAR_CASTS.md)' for name in ('bool','string','fixnan','nz')},
+    **{f'strategy.{name}':'[Количество и валютные курсы](PERFORMANCE.md)' for name in
+       ('default_entry_qty','convert_to_account','convert_to_symbol')},
     'alert': 'локальные события replay, три режима частоты и ограниченное сообщение · [Профиль](ALERTS.md)',
     'str.match':'ограниченный синтаксис regex и бюджет поиска · [Профиль](STRING_MATCH.md)',
     **{name:'исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md)'
@@ -241,6 +244,13 @@ def candidate_limits(reference, signature, contract, version, allow_widening):
         return aggregate_limits(reference, names, contract, version)
     if version < 3 and reference['name'] in OHLC_KINDS and not parameters:
         return ['базовая сигнатура реконструирована по историческим источникам']
+    if version == 5 and reference['name'] == 'nz' and len(parameters) == 1 and len(admitted) == 2 and admitted[1]['requiredness']['state'] == 'optional':
+        names, types, qualifiers = names[:1], types[:1], qualifiers[:1]
+    if version == 2 and reference['name'] == 'strategy' and contract.operation == 'simulation.strategy':
+        return ['архивная декларация с title, overlay, комиссиями и проскальзыванием']
+    if version == 3 and reference['name'].startswith('strategy.risk.') and contract.operation.startswith('simulation.risk_'):
+        if names[-1:] == ['alert_message'] and 'alert_message' not in by_name and admitted[-1]['requiredness']['state'] == 'optional':
+            names, types, qualifiers = names[:-1], types[:-1], qualifiers[:-1]
     if version < 4 and reference['basis'] in ('unverified', 'version_example') and set(by_name) <= set(names):
         return ['параметры исторического источника восстановлены частично']
     if not set(names) <= by_name.keys() or not names and parameters:
@@ -289,6 +299,9 @@ def candidate_limits(reference, signature, contract, version, allow_widening):
             surfaces = ('панель, статус и окно данных' if reference['name'] in MARKER_KINDS
                         else 'четыре места вывода')
             gaps.append(surfaces + ', константы и выбор через булев input')
+        if version in (3,4) and reference['name'].startswith('strategy.risk.') and name == 'count' and 'int' in accepted:
+            accepted.add('float')
+            gaps.append('исторический порог принимает только целые значения')
         if allow_widening and 'float' in accepted:
             accepted.add('int')
         overlap = [base in accepted for base, _ in known]

@@ -38,6 +38,8 @@ def strategy_nodes(program):
     orders=[]
     messages=fill_alerts.MessageBindings(program)
     from .performance import OPERATION as TRADE_READ
+    from .strategy_queries import OPERATIONS as TRADE_QUERIES, account_currency
+    account_currency(program)
 
     def walk(node,statement=False,*,direct=False):
         if isinstance(node,CallIR) and node.operation.startswith('simulation.'):
@@ -83,7 +85,7 @@ def strategy_nodes(program):
                 if type(name) is not str or len(name)>128 or kind not in ('none','cancel','reduce') or kind!='none' and not name:
                     invalid('OCA requires a bounded literal name and none/cancel/reduce type.',node,'OCA_BINDING')
             orders.append(node)
-        if isinstance(node,CallIR) and node.operation==TRADE_READ and not strategy:invalid('Trade readers require a strategy declaration.',node,'TRADE_STRATEGY')
+        if isinstance(node,CallIR) and node.operation in (TRADE_READ,*TRADE_QUERIES) and not strategy:invalid('Trade readers require a strategy declaration.',node,'TRADE_STRATEGY')
         if isinstance(node,ReferenceIR) and node.contract.slot.startswith('strategy.') and not strategy:
             invalid('Position/equity references require a strategy declaration.',node)
         if isinstance(node,IfIR):

@@ -1,0 +1,6 @@
+//@version=4
+study("Scalar casts")
+x=bar_index==1 ? 7 : na
+plot(fixnan(x),title="Carry")
+plot(bool(bar_index) ? 1 : 0,title="Condition")
+plot(na(string(na)) ? 1 : 0,title="String NA")

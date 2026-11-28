@@ -20,7 +20,7 @@ from packages.runtime.series.correlation import kernel as correlation_kernel
 from packages.contracts.weighted_indicators import EFFECTS as WEIGHTED_EFFECTS, FIRST_VERSION as WEIGHTED_FIRST, parameters as weighted_parameters
 from packages.runtime.series.weighted_indicators import kernel as weighted_kernel
 from packages.contracts.extrema import CUMULATIVE as CUMULATIVE_EXTREMA, EFFECTS as EXTREMA_EFFECTS, SPREAD
-from packages.runtime.series.extrema import kernel as extrema_kernel
+from packages.runtime.series.extrema import fixnan, kernel as extrema_kernel
 from packages.contracts.window_statistics import FIRST_VERSION as STATISTICS_FIRST, EFFECTS as STATISTICS_EFFECTS, parameters as statistics_parameters
 from packages.contracts.pivots import EFFECTS as PIVOT_EFFECTS, OPERATIONS as PIVOTS, parameters as pivot_parameters
 from packages.runtime.series.pivots import kernel as pivot_kernel
@@ -350,6 +350,9 @@ KERNELS = MappingProxyType({
     "series.ema": Kernel(("source", "length"), ("reads_history", "updates_state"), ema),
     "series.ema.sma_seed": Kernel(("source", "length"), ("reads_history", "updates_state"), legacy_ema, (("x", "y"),)),
     "numeric.na": Kernel(("x",), (), missing),
+    'series.fixnan': Kernel(('source',), ('reads_history','updates_state'), fixnan, (('x',),)),
+    'cast.bool': Kernel(('x',), (), lambda values, ctx: None if values[0] is None and ctx.language_version < 6 else bool(values[0])),
+    'cast.string': Kernel(('x',), (), lambda values, ctx: values[0]),
     "numeric.nz": Kernel(("source", "replacement"), (), replace_missing, (("x", "y"),)),
     "numeric.int": Kernel(("x",), (), cast_int),
     "numeric.float": Kernel(("x",), (), cast_float),

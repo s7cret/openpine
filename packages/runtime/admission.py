@@ -657,7 +657,8 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             request=node.operation in ("context.request","context.lower_tf") and node.effects==("requests_context","reads_history")
             from packages.contracts.risk import OPERATIONS as RISK_OPERATIONS
             trading=node.operation in RISK_OPERATIONS or node.operation in ('simulation.strategy','simulation.strategy_lots','simulation.strategy_economics','simulation.strategy_intrabar','simulation.strategy_cycle','simulation.strategy_magnifier','simulation.entry','simulation.entry_pending','simulation.close','simulation.exit','simulation.cancel','simulation.cancel_all','simulation.exit_partial','simulation.close_partial','simulation.order','simulation.entry_group','simulation.exit_group','simulation.close_all','simulation.exit_extended')
-            trade_read=node.operation=='trade.read' and node.effects==('reads_trading',)
+            from packages.contracts.strategy_queries import OPERATIONS as TRADE_QUERIES
+            trade_read=node.operation in ('trade.read',*TRADE_QUERIES) and node.effects==('reads_trading',)
             if (not request and not trading and not trade_read and node.operation not in (*POINT_OPERATIONS, *ALERT_OPERATIONS)
                     and node.operation not in POLYLINE_OPERATIONS
                     and node.operation not in (*STYLED_POINT_LINES, STYLED_POINT_BOX, TEXT_POINT_BOX, STYLED_POINT_LABEL,
@@ -845,7 +846,7 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
                     except ValueError as error:
                         fail('IR_VISUAL_DISPLAY', str(error), node)
                 visit(arg.expression, scopes, depth + 1, scale_allowed=scaled and position == chart_scale_position(node),
-                      fill_message_na=position in nullable_fields)
+                      fill_message_na=position in nullable_fields or node.operation=='cast.string')
                 display_nodes.clear()
                 value_type = arg.expression.value_type
                 if value_type.base not in contract.parameter_types[position] or QUALIFIERS.index(value_type.qualifier) > QUALIFIERS.index(contract.qualifier_limits[position]):

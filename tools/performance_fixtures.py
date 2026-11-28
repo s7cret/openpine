@@ -66,6 +66,42 @@ if bar_index==2
    'expected':{'status':'executed','title':'Trade excursions','shorttitle':'','overlay':False,'observation_count':4,
                'qualifiers':['series']*10,'outputs':outputs,'simulation_statistics':stats,'pending_entries':[]}}
 
+def cast_case(version):
+ name=f'v{version}-scalar-casts'
+ script=f'//@version={version}\n'+('study' if version<5 else 'indicator')+'("Scalar casts")\n'
+ script+='x=bar_index==1 ? 7 : na\nplot(fixnan(x),title="Carry")\n'
+ outputs=[{'title':'Carry','type':'int','values':[None,7,7,7]}]
+ if version>=4:
+  script+='plot(bool(bar_index) ? 1 : 0,title="Condition")\nplot(na(string(na)) ? 1 : 0,title="String NA")\n'
+  outputs.extend([{'title':'Condition','type':'int','values':[0,1,1,1]},
+                  {'title':'String NA','type':'int','values':[1,1,1,1]}])
+ if version==5:
+  script+='plot(nz(x),title="Typed zero")\nplot(nz(bar_index==1 ? true : bool(na)) ? 1 : 0,title="Boolean zero")\n'
+  outputs.extend([{'title':'Typed zero','type':'int','values':[0,7,0,0]},
+                  {'title':'Boolean zero','type':'int','values':[0,1,0,0]}])
+ return script,{'case_id':name,'language_version':version,'source':name+'.pine','bars':'excursions.json',
+                 'expected':{'status':'executed','title':'Scalar casts','shorttitle':'','overlay':False,'observation_count':4,
+                    'qualifiers':['series']*len(outputs),'outputs':outputs}}
+
+
+def strategy_query_case(version):
+ name=f'v{version}-strategy-queries'
+ script=f'''//@version={version}
+strategy("Strategy queries",default_qty_type=strategy.fixed,default_qty_value=3,initial_capital=1000)
+plot(strategy.default_entry_qty(close),title="Units")
+plot(strategy.convert_to_account(close),title="Account")
+plot(strategy.convert_to_symbol(close),title="Symbol")
+'''
+ stats={'cash':'1000','equity':'1000','position_size':'0','position_avg_price':None,'gross_realized':'0',
+        'unrealized':'0','commission':'0','orders':0,'fills':0,'trades':0}
+ prices=[200.,204.,210.,200.]
+ return script,{'case_id':name,'language_version':version,'source':name+'.pine','bars':'excursions.json',
+                 'expected':{'status':'executed','title':'Strategy queries','shorttitle':'','overlay':False,'observation_count':4,
+                  'qualifiers':['series']*3,'pending_entries':[],'simulation_statistics':stats,
+                  'outputs':[{'title':title,'type':'float','values':values}
+                             for title,values in (('Units',[3.]*4),('Account',prices),('Symbol',prices))]}}
+
+
 def prepare():
  files={};cases=[]
  def put(n,v):files[n]=v.encode() if isinstance(v,str) else encode(v)
@@ -77,12 +113,18 @@ def prepare():
   put(f'conformance/performance/{f}.json',bars(f,3));data=bars(f,20);put(f'examples/performance/{f}-bars.json',data)
   put(f'examples/performance/{f}-input.json',{'schema_version':'openpine.market-input.2','data':data,'environment':{'schema_version':'openpine.instrument-environment.1','instrument':INSTRUMENT},'trading_rules':RULES})
  for v in range(1,7):
+  script,case=cast_case(v)
+  put('conformance/performance/'+case['source'],script)
+  cases.append(case)
   for f in FAMILIES:
    put(f'examples/performance/{f}-v{v}.pine',source(v,f,inputs=True))
    for units in (1,2):
     name=f'v{v}-{f}-{units}';put(f'conformance/performance/{name}.pine',source(v,f,units));values,stats=expected(f,units,3,v)
     cases.append({'case_id':name,'language_version':v,'source':name+'.pine','bars':f+'.json','broker_settings':SETTINGS,'numeric_tolerance':{'absolute':1e-12,'relative':1e-12},'expected':{'status':'executed','title':'Trade observations','shorttitle':'','overlay':False,'observation_count':24,'qualifiers':['series']*len(values),'outputs':[{'title':n,'type':'int' if n in ('Closed','Active','Win count','Loss count','Last exit') else 'float','values':z} for n,z in values.items()],'simulation_statistics':stats,'pending_entries':[]}})
   if v>=5:
+   script,case=strategy_query_case(v)
+   put('conformance/performance/'+case['source'],script)
+   cases.append(case)
    for short in (False,True):
     script,case=excursion_case(v,short)
     put('conformance/performance/'+case['source'],script)

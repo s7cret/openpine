@@ -65,10 +65,20 @@ def install(catalog):
     install_magnifier(catalog)
     from .fill_alerts import install as install_fill_alerts
     install_fill_alerts(catalog)
+    from .strategy_queries import install as install_queries
+    install_queries(catalog)
 
 
 def bind(binder,call,signature,contract,top_level):
     if call.name.startswith("strategy.risk."):
+        if binder.catalog.language_version in (3,4) and call.name in ('strategy.risk.max_cons_loss_days','strategy.risk.max_intraday_filled_orders'):
+            arguments=list(call.arguments)
+            for i,a in enumerate(arguments):
+                if a.name == 'count' or i==0 and a.name is None:
+                    value=a.expression
+                    if isinstance(value,parser.Literal) and type(value.value) is float and value.value.is_integer():
+                        arguments[i]=replace(a,expression=replace(value,value=int(value.value)))
+            call=replace(call,arguments=tuple(arguments))
         if not top_level:binder.fail('PROFILE_UNCOVERED','RISK_POSITION','Risk rules require global statements.',call.span)
         return binder.call(call,tuple(binder.expression(a.expression) for a in call.arguments),signature,contract,top_level)
     version=binder.catalog.language_version
@@ -99,6 +109,8 @@ def bind(binder,call,signature,contract,top_level):
         signature,contract=binder.catalog.order_groups[call.name]
     if call.name in binder.catalog.trailing and any(a.name in ('profit','loss','trail_price','trail_points','trail_offset') for a in call.arguments):
         signature,contract=binder.catalog.trailing[call.name]
+    from .strategy_queries import select as select_account_currency
+    call,signature,contract=select_account_currency(binder,call,signature,contract)
     from .fill_alerts import select as fill_alert_signature
     signature,contract=fill_alert_signature(binder,call,signature,contract)
     max_positional=3 if call.name in ('strategy.entry','strategy.order') else 2 if call.name=='strategy.exit' else 0 if call.name in ('strategy.cancel_all','strategy.close_all') else 1

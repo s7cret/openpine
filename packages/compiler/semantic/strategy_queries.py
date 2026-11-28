@@ -1,0 +1,59 @@
+"""Register Pine strategy queries and additive currency settings."""
+from dataclasses import replace
+from packages.contracts import CallContract, ValueType
+from packages.contracts.strategy_queries import CURRENCY_SUFFIX, OPERATIONS, QUANTITY
+from packages.contracts.trading import STRATEGY_DECLARATIONS
+from packages.contracts.wire import digest
+from packages.compiler.frontend import parser
+
+
+def install(catalog):
+    catalog.account_currency_calls = {}
+    if catalog.language_version < 5:
+        return
+    rows = catalog.snapshot.references[catalog.language_version]['entries']
+    for operation in OPERATIONS:
+        name = 'strategy.' + operation.split('.')[1]
+        evidence, = (r for r in rows if r['category'] == 'functions' and r['name'] == name)
+        parameter = 'fill_price' if operation == QUANTITY else 'value'
+        oid = f"overload.openpine.strategy.v{catalog.language_version}.{name}"
+        pid = f'parameter.{oid}.{parameter}'
+        signature = {'parameters':[required(parameter,pid)],'binding':{'named':True},'effects':['reads_trading']}
+        contract = CallContract('symbol.'+oid,oid,'assertion.'+oid,evidence['source_record_sha256'],operation,
+            (pid,), (('float',),), ('series',), None, ('reads_trading',), ValueType('float','series'), 'fixed')
+        catalog.contracts[oid] = contract
+        catalog.signatures[name] = [(signature,contract)]
+    for contract in tuple(catalog.contracts.values()):
+        if contract.operation not in STRATEGY_DECLARATIONS:
+            continue
+        oid = contract.overload_id + CURRENCY_SUFFIX
+        variant = replace(contract, overload_id=oid, assertion_id=contract.assertion_id+CURRENCY_SUFFIX,
+            signature_sha256=digest({'base':contract.signature_sha256,'profile':'strategy-account-currency.1'}),
+            parameter_ids=(*contract.parameter_ids,f'parameter.{oid}.currency'),
+            parameter_types=(*contract.parameter_types,('string',)),qualifier_limits=(*contract.qualifier_limits,'const'))
+        catalog.contracts[oid] = variant
+        catalog.account_currency_calls[contract.overload_id] = variant
+
+
+def required(name, identity):
+    return {'name':name,'parameter_id':identity,'requiredness':{'state':'required'},'default':{'kind':'none'}}
+
+
+def select(binder, call, signature, contract):
+    if call.name != 'strategy' or not binder.catalog.account_currency_calls:
+        return call, signature, contract
+    args = list(call.arguments)
+    for i, argument in enumerate(args):
+        if argument.name != 'currency':
+            continue
+        expr = argument.expression
+        if isinstance(expr,parser.Reference):
+            if expr.name in ('currency.NONE','syminfo.currency'):
+                del args[i]
+                return replace(call,arguments=tuple(args)),signature,contract
+            if expr.name.startswith('currency.'):
+                args[i] = replace(argument,expression=parser.Literal(expr.name.split('.')[1], expr.span))
+        variant = binder.catalog.account_currency_calls[contract.overload_id]
+        return replace(call,arguments=tuple(args)),{**signature,'parameters':[
+            *signature['parameters'],required('currency',variant.parameter_ids[-1])]},variant
+    return call, signature, contract

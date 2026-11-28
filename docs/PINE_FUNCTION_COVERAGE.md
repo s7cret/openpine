@@ -10,12 +10,12 @@
 
 | Pine | FULL | PARTIAL | MISSING |
 | --- | ---: | ---: | ---: |
-| v1 | 0 | 81 | 29 |
-| v2 | 0 | 85 | 31 |
-| v3 | 0 | 99 | 14 |
-| v4 | 0 | 248 | 21 |
-| v5 | 2 | 667 | 50 |
-| v6 | 3 | 645 | 71 |
+| v1 | 0 | 82 | 28 |
+| v2 | 0 | 87 | 29 |
+| v3 | 0 | 104 | 9 |
+| v4 | 0 | 253 | 16 |
+| v5 | 2 | 690 | 27 |
+| v6 | 3 | 659 | 57 |
 
 ## Pine v1
 
@@ -48,7 +48,7 @@
 | `exp` | — | PARTIAL | `numeric.exp` · тип x в источнике описан неполно |
 | `falling` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `fill` | — | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · параметры вне профиля editable · тип title в источнике описан неполно · часть типов transp вне профиля · однотипные ссылки, первые три аргумента позиционные |
-| `fixnan` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `fixnan` | — | PARTIAL | `series.fixnan` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `floor` | — | PARTIAL | `numeric.floor` · тип x в источнике описан неполно |
 | `heikenashi` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `highest` | — | PARTIAL | `series.highest` · архивные позиционные формы с явным и неявным источником · [Профиль](EXTREMA.md) |
@@ -71,7 +71,7 @@
 | `mom` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `month` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `na` | — | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
-| `nz` | — | PARTIAL | `numeric.nz` · тип x в источнике описан неполно · тип y в источнике описан неполно |
+| `nz` | — | PARTIAL | `numeric.nz` · тип x в источнике описан неполно · тип y в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `offset` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `percentile_linear_interpolation` | — | PARTIAL | `statistics.percentile_linear_interpolation` · тип x в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `percentile_nearest_rank` | — | PARTIAL | `statistics.percentile_nearest_rank` · тип x в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
@@ -165,7 +165,7 @@
 | `exp` | — | PARTIAL | `numeric.exp` · тип x в источнике описан неполно |
 | `falling` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `fill` | — | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · тип title в источнике описан неполно · часть типов transp вне профиля · однотипные ссылки, первые три аргумента позиционные |
-| `fixnan` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `fixnan` | — | PARTIAL | `series.fixnan` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `floor` | — | PARTIAL | `numeric.floor` · тип x в источнике описан неполно |
 | `heikenashi` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `heikinashi` | — | PARTIAL | архивная позиционная форма, исторический security · [Профиль](HEIKIN_ASHI.md) |
@@ -190,7 +190,7 @@
 | `mom` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `month` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `na` | — | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
-| `nz` | — | PARTIAL | `numeric.nz` · тип x в источнике описан неполно · тип y в источнике описан неполно |
+| `nz` | — | PARTIAL | `numeric.nz` · тип x в источнике описан неполно · тип y в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `offset` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `percentile_linear_interpolation` | — | PARTIAL | `statistics.percentile_linear_interpolation` · тип x в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `percentile_nearest_rank` | — | PARTIAL | `statistics.percentile_nearest_rank` · тип x в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
@@ -220,7 +220,7 @@
 | `sqrt` | — | PARTIAL | `numeric.sqrt` · тип x в источнике описан неполно |
 | `stdev` | — | PARTIAL | `series.stdev.population` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `stoch` | — | PARTIAL | `indicator_window.stoch` · тип x в источнике описан неполно · тип y в источнике описан неполно · тип z в источнике описан неполно · постоянная длина 1–100 000, [границы модели](WINDOW_INDICATORS.md) |
-| `strategy` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `strategy` | — | PARTIAL | `simulation.strategy` · архивная декларация с title, overlay, комиссиями и проскальзыванием |
 | `strategy.cancel` | — | PARTIAL | `simulation.cancel` · параметры исторического источника восстановлены частично |
 | `strategy.cancel_all` | — | PARTIAL | `simulation.cancel_all` · параметры исторического источника восстановлены частично |
 | `strategy.close` | — | PARTIAL | `simulation.close_partial` · параметры исторического источника восстановлены частично |
@@ -286,7 +286,7 @@
 | `exp` | 0 | PARTIAL | `numeric.exp` · тип x в источнике описан неполно |
 | `falling` | 0 | PARTIAL | `signals.falling` · тип source в источнике описан неполно |
 | `fill` | 0 | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · параметры вне профиля editable · однотипные ссылки, первые три аргумента позиционные |
-| `fixnan` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `fixnan` | 0 | PARTIAL | `series.fixnan` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `floor` | 0 | PARTIAL | `numeric.floor` · тип x в источнике описан неполно |
 | `heikinashi` | 0 | PARTIAL | фиксированный тикер, исторический security · [Профиль](HEIKIN_ASHI.md) |
 | `highest` | 0 | PARTIAL | `series.highest` · тип source в источнике описан неполно |
@@ -309,7 +309,7 @@
 | `mom` | 0 | PARTIAL | `signals.mom` · тип source в источнике описан неполно |
 | `month` | 0 | PARTIAL | `environment.month` · тип time в источнике описан неполно |
 | `na` | 0 | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
-| `nz` | 0 | PARTIAL | `numeric.nz` · тип x в источнике описан неполно |
+| `nz` | 0 | PARTIAL | `numeric.nz` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `offset` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `percentile_linear_interpolation` | 0 | PARTIAL | `statistics.percentile_linear_interpolation` · тип source в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `percentile_nearest_rank` | 0 | PARTIAL | `statistics.percentile_nearest_rank` · тип source в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
@@ -348,10 +348,10 @@
 | `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · параметры вне профиля comment |
 | `strategy.order` | 0 | PARTIAL | `simulation.order` · параметры вне профиля comment |
 | `strategy.risk.allow_entry_in` | 0 | PARTIAL | `simulation.risk_allow_entry_in` · полный контракт не подтверждён |
-| `strategy.risk.max_cons_loss_days` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `strategy.risk.max_drawdown` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `strategy.risk.max_intraday_filled_orders` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `strategy.risk.max_intraday_loss` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `strategy.risk.max_cons_loss_days` | 0 | PARTIAL | `simulation.risk_max_cons_loss_days` · исторический порог принимает только целые значения |
+| `strategy.risk.max_drawdown` | 0 | PARTIAL | `simulation.risk_max_drawdown` · полный контракт не подтверждён |
+| `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · исторический порог принимает только целые значения |
+| `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · полный контракт не подтверждён |
 | `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · полный контракт не подтверждён |
 | `study` | 0 | PARTIAL | `harness.indicator` · параметры вне профиля max_bars_back, linktoseries · scale.left/right/none, scale.none только с overlay |
 | `sum` | 0 | PARTIAL | `signals.sum` · тип source в источнике описан неполно |
@@ -430,7 +430,7 @@
 | `bb` | 0 | PARTIAL | `channel.bb` · длина series int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `bbw` | 0 | PARTIAL | `channel.bbw` · длина series int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · параметры вне профиля editable |
-| `bool` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `bool` | 0 | PARTIAL | `cast.bool` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `box` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `box.delete` | 0 | PARTIAL | `box.delete` · полный контракт не подтверждён |
 | `box.get_bottom` | 0 | PARTIAL | `box.get_bottom` · полный контракт не подтверждён |
@@ -479,7 +479,7 @@
 | `falling` | 0 | PARTIAL | `swindow.falling` · полный контракт не подтверждён |
 | `fill` | 0 | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · параметры вне профиля editable · однотипные ссылки, первые три аргумента позиционные |
 | `financial` | 0 | PARTIAL | четыре показателя отчётности · [периоды и публикации](FINANCIAL.md) |
-| `fixnan` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `fixnan` | 0 | PARTIAL | `series.fixnan` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `float` | 0 | PARTIAL | `numeric.float` · тип x в источнике описан неполно |
 | `floor` | 0 | PARTIAL | `numeric.floor` · тип x в источнике описан неполно |
 | `heikinashi` | 0 | PARTIAL | фиксированный тикер, исторический security · [Профиль](HEIKIN_ASHI.md) |
@@ -548,7 +548,7 @@
 | `mom` | 0 | PARTIAL | `swindow.mom` · полный контракт не подтверждён |
 | `month` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `na` | 0 | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
-| `nz` | 0 | PARTIAL | `numeric.nz` · тип x в источнике описан неполно |
+| `nz` | 0 | PARTIAL | `numeric.nz` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `offset` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `percentile_linear_interpolation` | 0 | PARTIAL | `statistics.percentile_linear_interpolation` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `percentile_nearest_rank` | 0 | PARTIAL | `statistics.percentile_nearest_rank` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
@@ -596,12 +596,12 @@
 | `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · параметры вне профиля comment · id ограничен const · from_entry ограничен const |
 | `strategy.order` | 0 | PARTIAL | `simulation.order` · параметры вне профиля comment · id ограничен const |
 | `strategy.risk.allow_entry_in` | 0 | PARTIAL | `simulation.risk_allow_entry_in` · полный контракт не подтверждён |
-| `strategy.risk.max_cons_loss_days` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `strategy.risk.max_cons_loss_days` | 0 | PARTIAL | `simulation.risk_max_cons_loss_days` · исторический порог принимает только целые значения |
 | `strategy.risk.max_drawdown` | 0 | PARTIAL | `simulation.risk_max_drawdown` · полный контракт не подтверждён |
-| `strategy.risk.max_intraday_filled_orders` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · исторический порог принимает только целые значения |
 | `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · полный контракт не подтверждён |
 | `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · полный контракт не подтверждён |
-| `string` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `string` | 0 | PARTIAL | `cast.string` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `study` | 0 | PARTIAL | `harness.indicator` · параметры вне профиля max_bars_back, resolution, resolution_gaps, linktoseries · scale.left/right/none, scale.none только с overlay |
 | `sum` | 0 | PARTIAL | `window.sum` · полный контракт не подтверждён |
 | `supertrend` | 0 | PARTIAL | `trend.supertrend` · тип factor в источнике описан неполно · [прогрев, развороты и допуски](TREND_INDICATORS.md) |
@@ -737,10 +737,10 @@
 | `array.variance` | 1 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
 | `barcolor` | 0 | PARTIAL | `markers.barcolor` · параметры вне профиля editable · offset ограничен input · display ограничен display.all и display.none |
 | `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · параметры вне профиля editable · offset ограничен input · тип transp в источнике описан неполно · display ограничен display.all и display.none |
-| `bool` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `bool` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `bool` | 2 | MISSING | нет совпадающего допуска для перегрузки |
-| `bool` | 3 | MISSING | нет совпадающего допуска для перегрузки |
+| `bool` | 0 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `bool` | 1 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `bool` | 2 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `bool` | 3 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `box` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `box.copy` | 0 | PARTIAL | `box.copy` · полный контракт не подтверждён · вызов через объект |
 | `box.delete` | 0 | PARTIAL | `box.delete` · полный контракт не подтверждён · вызов через объект |
@@ -811,10 +811,10 @@
 | `fill` | 0 | PARTIAL | `bands.gradient_plot` · параметры вне профиля editable, transp · display ограничен display.all и display.none · маска из двух plot, первые шесть аргументов позиционные |
 | `fill` | 1 | PARTIAL | `bands.fill_hline` · параметры вне профиля editable · тип transp в источнике описан неполно · display ограничен display.all и display.none · однотипные ссылки, первые три аргумента позиционные |
 | `fill` | 2 | PARTIAL | `bands.fill_plot` · параметры вне профиля editable · тип transp в источнике описан неполно · display ограничен display.all и display.none · однотипные ссылки, первые три аргумента позиционные |
-| `fixnan` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `fixnan` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `fixnan` | 2 | MISSING | нет совпадающего допуска для перегрузки |
-| `fixnan` | 3 | MISSING | нет совпадающего допуска для перегрузки |
+| `fixnan` | 0 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `fixnan` | 1 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `fixnan` | 2 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `fixnan` | 3 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `float` | 0 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
 | `float` | 1 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
 | `float` | 2 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
@@ -1089,22 +1089,22 @@
 | `month` | 1 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `na` | 0 | PARTIAL | `numeric.na` · полный контракт не подтверждён |
 | `na` | 1 | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
-| `nz` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `nz` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `nz` | 10 | PARTIAL | `bands.nz` · полный контракт не подтверждён |
-| `nz` | 11 | PARTIAL | `numeric.nz` · полный контракт не подтверждён |
-| `nz` | 12 | PARTIAL | `numeric.nz` · полный контракт не подтверждён |
-| `nz` | 13 | PARTIAL | `numeric.nz` · полный контракт не подтверждён |
-| `nz` | 14 | PARTIAL | `bands.nz` · полный контракт не подтверждён |
-| `nz` | 15 | PARTIAL | `numeric.nz` · полный контракт не подтверждён |
-| `nz` | 2 | MISSING | нет совпадающего допуска для перегрузки |
-| `nz` | 3 | MISSING | нет совпадающего допуска для перегрузки |
-| `nz` | 4 | MISSING | нет совпадающего допуска для перегрузки |
-| `nz` | 5 | MISSING | нет совпадающего допуска для перегрузки |
-| `nz` | 6 | MISSING | нет совпадающего допуска для перегрузки |
-| `nz` | 7 | MISSING | нет совпадающего допуска для перегрузки |
-| `nz` | 8 | PARTIAL | `numeric.nz` · полный контракт не подтверждён |
-| `nz` | 9 | PARTIAL | `numeric.nz` · полный контракт не подтверждён |
+| `nz` | 0 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 1 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 10 | PARTIAL | `bands.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 11 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 12 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 13 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 14 | PARTIAL | `bands.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 15 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 2 | PARTIAL | `bands.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 3 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 4 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 5 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 6 | PARTIAL | `bands.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 7 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 8 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 9 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `plot` | 0 | PARTIAL | `colors.plot` · параметры вне профиля editable · тип transp в источнике описан неполно · offset ограничен input · четыре места вывода, константы и выбор через булев input · статические параметры оформления · статический offset в пределах ±10 000 |
 | `plotarrow` | 0 | PARTIAL | `markers.plotarrow` · параметры вне профиля editable, transp · offset ограничен input · панель, статус и окно данных, константы и выбор через булев input · статический offset и высота 1–1000 пикселей |
 | `plotbar` | 0 | PARTIAL | `ohlc.plotbar` · параметры вне профиля editable · четыре места вывода, константы и выбор через булев input · первые шесть аргументов позиционные |
@@ -1204,9 +1204,9 @@
 | `strategy.closedtrades.profit` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
 | `strategy.closedtrades.profit_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
 | `strategy.closedtrades.size` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.convert_to_account` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `strategy.convert_to_symbol` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `strategy.default_entry_qty` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `strategy.convert_to_account` | 0 | PARTIAL | `trade.convert_to_account` · [Количество и валютные курсы](PERFORMANCE.md) |
+| `strategy.convert_to_symbol` | 0 | PARTIAL | `trade.convert_to_symbol` · [Количество и валютные курсы](PERFORMANCE.md) |
+| `strategy.default_entry_qty` | 0 | PARTIAL | `trade.default_entry_qty` · [Количество и валютные курсы](PERFORMANCE.md) |
 | `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · параметры вне профиля comment · id ограничен const · direction ограничен const · oca_name ограничен const · oca_type ограничен const |
 | `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · параметры вне профиля comment, comment_profit, comment_loss, comment_trailing · id ограничен const · from_entry ограничен const · oca_name ограничен const |
 | `strategy.opentrades.commission` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
@@ -1229,10 +1229,10 @@
 | `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · count ограничен const · alert_message ограничен const |
 | `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · value ограничен const · type ограничен const · alert_message ограничен const |
 | `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · contracts ограничен const |
-| `string` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `string` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `string` | 2 | MISSING | нет совпадающего допуска для перегрузки |
-| `string` | 3 | MISSING | нет совпадающего допуска для перегрузки |
+| `string` | 0 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `string` | 1 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `string` | 2 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `string` | 3 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `syminfo.prefix` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `syminfo.prefix` | 1 | MISSING | нет совпадающего допуска для перегрузки |
 | `syminfo.ticker` | 0 | MISSING | нет совпадающего допуска для перегрузки |
@@ -1462,10 +1462,10 @@
 | `array.variance` | 1 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
 | `barcolor` | 0 | PARTIAL | `markers.barcolor` · параметры вне профиля editable · offset ограничен input · display ограничен display.all и display.none |
 | `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · параметры вне профиля editable · offset ограничен input · display ограничен display.all и display.none |
-| `bool` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `bool` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `bool` | 2 | MISSING | нет совпадающего допуска для перегрузки |
-| `bool` | 3 | MISSING | нет совпадающего допуска для перегрузки |
+| `bool` | 0 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `bool` | 1 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `bool` | 2 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `bool` | 3 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `box` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `box.copy` | 0 | PARTIAL | `box.copy` · полный контракт не подтверждён · вызов через объект |
 | `box.delete` | 0 | PARTIAL | `box.delete` · полный контракт не подтверждён · вызов через объект |
@@ -1536,9 +1536,9 @@
 | `fill` | 0 | PARTIAL | `bands.gradient_plot` · параметры вне профиля editable · display ограничен display.all и display.none · маска из двух plot, первые шесть аргументов позиционные |
 | `fill` | 1 | PARTIAL | `bands.fill_hline` · параметры вне профиля editable · display ограничен display.all и display.none · однотипные ссылки, первые три аргумента позиционные |
 | `fill` | 2 | PARTIAL | `bands.fill_plot` · параметры вне профиля editable · display ограничен display.all и display.none · однотипные ссылки, первые три аргумента позиционные |
-| `fixnan` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `fixnan` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `fixnan` | 2 | MISSING | нет совпадающего допуска для перегрузки |
+| `fixnan` | 0 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `fixnan` | 1 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `fixnan` | 2 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `float` | 0 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
 | `float` | 1 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
 | `float` | 2 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
@@ -1819,12 +1819,12 @@
 | `month` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `na` | 0 | PARTIAL | `numeric.na` · полный контракт не подтверждён |
 | `na` | 1 | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
-| `nz` | 0 | PARTIAL | `numeric.nz` · полный контракт не подтверждён |
-| `nz` | 1 | PARTIAL | `numeric.nz` · полный контракт не подтверждён |
-| `nz` | 2 | PARTIAL | `bands.nz` · полный контракт не подтверждён |
-| `nz` | 3 | PARTIAL | `numeric.nz` · полный контракт не подтверждён |
-| `nz` | 4 | PARTIAL | `numeric.nz` · полный контракт не подтверждён |
-| `nz` | 5 | PARTIAL | `bands.nz` · полный контракт не подтверждён |
+| `nz` | 0 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 1 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 2 | PARTIAL | `bands.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 3 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 4 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `nz` | 5 | PARTIAL | `bands.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `plot` | 0 | PARTIAL | `colors.plot` · параметры вне профиля editable · offset ограничен input · четыре места вывода, константы и выбор через булев input · статические параметры оформления · статический offset в пределах ±10 000 |
 | `plotarrow` | 0 | PARTIAL | `markers.plotarrow` · параметры вне профиля editable · offset ограничен input · панель, статус и окно данных, константы и выбор через булев input · статический offset и высота 1–1000 пикселей |
 | `plotbar` | 0 | PARTIAL | `ohlc.plotbar` · параметры вне профиля editable · четыре места вывода, константы и выбор через булев input · первые шесть аргументов позиционные |
@@ -1921,9 +1921,9 @@
 | `strategy.closedtrades.profit` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
 | `strategy.closedtrades.profit_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
 | `strategy.closedtrades.size` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.convert_to_account` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `strategy.convert_to_symbol` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `strategy.default_entry_qty` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `strategy.convert_to_account` | 0 | PARTIAL | `trade.convert_to_account` · [Количество и валютные курсы](PERFORMANCE.md) |
+| `strategy.convert_to_symbol` | 0 | PARTIAL | `trade.convert_to_symbol` · [Количество и валютные курсы](PERFORMANCE.md) |
+| `strategy.default_entry_qty` | 0 | PARTIAL | `trade.default_entry_qty` · [Количество и валютные курсы](PERFORMANCE.md) |
 | `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · параметры вне профиля comment · id ограничен const · direction ограничен const · oca_name ограничен const · oca_type ограничен const |
 | `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · параметры вне профиля comment, comment_profit, comment_loss, comment_trailing · id ограничен const · from_entry ограничен const · oca_name ограничен const |
 | `strategy.opentrades.commission` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
@@ -1946,10 +1946,10 @@
 | `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · count ограничен const · alert_message ограничен const |
 | `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · value ограничен const · type ограничен const · alert_message ограничен const |
 | `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · contracts ограничен const |
-| `string` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `string` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `string` | 2 | MISSING | нет совпадающего допуска для перегрузки |
-| `string` | 3 | MISSING | нет совпадающего допуска для перегрузки |
+| `string` | 0 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `string` | 1 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `string` | 2 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `string` | 3 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `syminfo.prefix` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `syminfo.prefix` | 1 | MISSING | нет совпадающего допуска для перегрузки |
 | `syminfo.ticker` | 0 | MISSING | нет совпадающего допуска для перегрузки |
@@ -2795,7 +2795,7 @@
 | [order-groups](../conformance/order-groups/cases.json) | 132 | 54 |
 | [partial-exits](../conformance/partial-exits/cases.json) | 60 | 24 |
 | [pending-entries](../conformance/pending-entries/cases.json) | 92 | 28 |
-| [performance](../conformance/performance/cases.json) | 42 | 14 |
+| [performance](../conformance/performance/cases.json) | 50 | 14 |
 | [pivot-levels](../conformance/pivot-levels/cases.json) | 6 | 14 |
 | [pivots](../conformance/pivots/cases.json) | 12 | 10 |
 | [polylines](../conformance/polylines/cases.json) | 14 | 41 |

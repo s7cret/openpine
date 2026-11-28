@@ -6,7 +6,7 @@ from packages.contracts.trading import decimal_text
 
 class QuantityResolver:
     def __init__(self,policy):self.policy=policy
-    def resolve(self,requested,price,equity):
+    def resolve(self,requested,price,equity,*,cash_rate=1.0):
         with localcontext() as c:
             c.prec=80;p=self.policy;price=Decimal(decimal_text(str(price),positive=True));equity=Decimal(equity);step=Decimal(p.settings.quantity_step)
             mode='explicit' if requested is not None else p.quantity_mode;amount=Decimal(requested if requested is not None else p.default_quantity)
@@ -15,7 +15,7 @@ class QuantityResolver:
                 if amount%step:raise ValueError('Explicit/fixed quantity must align with the pinned step.')
                 raw=quantity=amount;budget=None
             else:
-                budget=amount if mode=='cash' else max(Decimal(0),equity)*amount/100
+                budget=amount*Decimal(str(cash_rate)) if mode=='cash' else max(Decimal(0),equity)*amount/100
                 raw=budget/price;quantity=(raw/step).to_integral_value(rounding=ROUND_FLOOR)*step
             reason=self.minimum(quantity,price)
             from packages.simulation.ledger.lots import LotLedger
@@ -56,11 +56,17 @@ class CommissionCalculator:
         return count,retired,set(paid)
 
 class Economics:
-    def __init__(self,broker):self.broker=broker;self.quantities=QuantityResolver(broker.policy);self.commissions=CommissionCalculator(broker)
+    def __init__(self,broker):
+        self.broker=broker
+        self.quantities=QuantityResolver(broker.policy)
+        self.commissions=CommissionCalculator(broker)
+        self.cash_rate=None
     def prepare(self,intent,index,time):
         if intent.kind not in ('entry','order'):return intent
         b=self.broker;q=Decimal(b.position['quantity'])*b.position['direction'] if b.position else Decimal(0)
-        value=self.quantities.resolve(intent.quantity,b.mark,b.cash+q*b.mark)
+        rate = self.cash_rate(time) if self.cash_rate and intent.quantity is None and b.policy.quantity_mode=='cash' else 1.0
+        if rate is None:raise ValueError('Cash sizing requires an available completed daily rate.')
+        value=self.quantities.resolve(intent.quantity,b.mark,b.cash+q*b.mark,cash_rate=rate)
         b.event('quantity_resolved',{'entry_id':intent.entry_id,'command':intent.kind,'call_site_id':intent.call_site_id,**value},index,time)
         return None if value['status']=='skipped' else replace(intent,quantity=value['quantity'])
     def before_entry(self,order,index,time,price,limit):

@@ -1,0 +1,5 @@
+//@version=5
+strategy("Strategy queries",default_qty_type=strategy.fixed,default_qty_value=3,initial_capital=1000)
+plot(strategy.default_entry_qty(close),title="Units")
+plot(strategy.convert_to_account(close),title="Account")
+plot(strategy.convert_to_symbol(close),title="Symbol")

@@ -43,6 +43,16 @@ class RiskTests(unittest.TestCase):
       got=copy.deepcopy(r.simulation['statistics'])
       if got['risk']['halt']:got['risk']['halt'].pop('call_site_id')
       self.assertEqual(got,stats)
+ def test_legacy_count_signatures_accept_whole_float_literals(self):
+  for version in (3,4):
+   for kind in ('max_cons_loss_days','max_intraday_filled_orders'):
+    for threshold in ('0.0','1.0'):
+     code=source(version,rules=f'strategy.risk.{kind}({threshold})\n',body='if bar_index==0\n    strategy.entry("L",strategy.long,qty=1)\n')
+     result=self.run_code(code,data((FLAT,FLAT,FLAT)))
+     risk=result.simulation['statistics']['risk']
+     self.assertEqual(risk['halt'] is not None,threshold=='0.0' or kind=='max_intraday_filled_orders')
+     if risk['halt']:
+      self.assertEqual(risk['halt']['rule'],kind)
  def test_close_observation_defers_to_next_open_and_keeps_last_bar_exposure(self):
   code=source(rules='strategy.risk.max_drawdown(5,strategy.cash)\n',body='if bar_index==0\n    strategy.entry("L",strategy.long,qty=1)\n')
   market=data((FLAT,(100,101,89,90),(80,200,79,200)))

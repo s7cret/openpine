@@ -205,11 +205,13 @@ class Preparation:
         if request.get('corporate_snapshot_id') and not action_requests(program):
             invalid('The program has no corporate-action requests.','ACTION_UNUSED')
         from packages.contracts.security_currency import target_currency, instrument_currency, pin_currency
+        from packages.contracts.strategy_queries import account_currency
+        strategy_fx=account_currency(program)
         security_fx=any(target_currency(n) for n in request_nodes(program))
-        if request.get('fx_snapshot_id') and not (security_fx or action_requests(program) or action_requests(program,rates=True)):
+        if request.get('fx_snapshot_id') and not (strategy_fx or security_fx or action_requests(program) or action_requests(program,rates=True)):
             invalid('The program has no currency requests.','FX_UNUSED')
         rates=None
-        if security_fx or action_requests(program) or action_requests(program,rates=True):
+        if strategy_fx or security_fx or action_requests(program) or action_requests(program,rates=True):
             rates=admit_snapshot(program,request,self.market.manifest(request['snapshot_id']),self.objects)
         simulation=source_policy(program,self.market.source(request['snapshot_id']),settings)
         if simulation is None and 'broker_settings' in request:invalid('Broker settings require a strategy declaration.')

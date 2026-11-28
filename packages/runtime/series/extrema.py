@@ -43,6 +43,20 @@ class CumulativeExtremum:
         return None if self.value is None else float(self.value)
 
 
+class LastDefined:
+    def __init__(self):
+        self.value = None
+
+    def update(self, source):
+        if source is not None:
+            self.value = source
+        return self.value
+
+
+def fixnan(arguments, context):
+    return context.state('series.fixnan', LastDefined).update(arguments[0])
+
+
 def kernel(operation):
     if operation == SPREAD:
         def spread(arguments, context):

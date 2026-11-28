@@ -101,6 +101,52 @@ plot(strategy.netprofit,title="Net")
  def test_history_and_udf_observations_are_stable(self):
   result=self.run_code(source(extra='last() => strategy.closedtrades.profit(strategy.closedtrades-1)\nplot(last(),title="Last")\nplot(strategy.netprofit[1],title="Prior")\n'))
   values={o.title:o.values for o in result.outputs};self.assertEqual(values['Prior'],(None,0.,0.,7.9,15.8,15.8,15.8,15.8));self.assertEqual(values['Last'][2],7.9)
+ def test_cast_history_restores_before_and_after_first_defined_value(self):
+  root=Path(__file__).resolve().parents[1]/'conformance/performance'
+  data=from_payload(loads((root/'excursions.json').read_bytes()))
+  for v in range(1,7):
+   code=(root/f'v{v}-scalar-casts.pine').read_text()
+   baseline=self.run_code(code,data)
+   for cut in (1,2):
+    first=self.driver(code,data);second=self.driver(code,data);saved=[]
+    first.run(pause_after=cut,checkpoint=lambda d:saved.append(loads(canonical(d.checkpoint()))))
+    second.restore(saved[0]);second.run()
+    self.assertEqual(second.finish(data_identity(data)),baseline,(v,cut))
+ def test_strategy_queries_reuse_fx_and_sizing_without_looking_ahead(self):
+  from tools.performance_fixtures import INSTRUMENT
+  from packages.contracts.fx import DAY
+  bars=market((100,100,100,100))
+  from dataclasses import replace
+  bars=replace(bars,bars=tuple(replace(bar,time=DAY+i*60000) for i,bar in enumerate(bars.bars)))
+  rates={'schema_version':'openpine.fx.1','source':'unit test',
+         'pairs':[{'base':'USD','quote':'EUR','start_ms':0,'end_ms':2*DAY,
+                   'rates':[{'day_ms':0,'available_ms':DAY+60000,'rate':0.5}]}]}
+  for v in (5,6):
+   code=f'''//@version={v}
+strategy("Queries",currency=currency.EUR,precision=2,default_qty_type=strategy.cash,default_qty_value=250,initial_capital=1000)
+if bar_index==1
+    strategy.entry("L",strategy.long)
+plot(strategy.default_entry_qty(100),title="Qty")
+plot(strategy.convert_to_account(100),title="Account")
+plot(strategy.convert_to_symbol(100),title="Symbol")
+'''
+   def driver(source_code,fx=rates):
+    p=self.session.compile(source_code);runtime=self.session.validate_program(p);src=MemorySource(bars)
+    src.manifest={'provenance':{'environment':{'schema_version':'openpine.instrument-environment.1','instrument':INSTRUMENT}}}
+    return HistoricalDriver(runtime.prepare(p),src,simulation_policy=source_policy(p,src),fx_rates=fx)
+   d=driver(code);saved=[];d.run(pause_after=2,checkpoint=lambda x:saved.append(loads(canonical(x.checkpoint()))))
+   resumed=driver(code);resumed.restore(saved[0]);resumed.run()
+   result=resumed.finish(data_identity(bars))
+   self.assertEqual([o.values for o in result.outputs],[(None,5.,5.,5.),(None,50.,50.,50.),(None,200.,200.,200.)])
+   self.assertEqual(result.simulation['position']['quantity'],'5')
+   changed=copy.deepcopy(rates);changed['pairs'][0]['rates'][0]['rate']=0.25
+   with self.assertRaisesRegex(ValueError,'FX'):
+    driver(code,changed).restore(saved[0])
+   with self.assertRaises(OpenPineError) as failure:driver(code,None)
+   self.assertEqual(failure.exception.diagnostic.code,'FX_SNAPSHOT')
+   pct=driver(code.replace('strategy.cash','strategy.percent_of_equity').replace('default_qty_value=250','default_qty_value=10'))
+   pct.run()
+   self.assertEqual(pct.finish(data_identity(bars)).outputs[0].values,(1.,1.,1.,1.))
  def test_excursion_checkpoint_keeps_open_range_and_sealed_slice(self):
   root=Path(__file__).resolve().parents[1]/'conformance/performance'
   data=from_payload(loads((root/'excursions.json').read_bytes()))

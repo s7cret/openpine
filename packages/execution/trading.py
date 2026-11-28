@@ -30,6 +30,11 @@ class TradingExecution:
         if policy.profile_id in ('openpine.order-group-broker.1','openpine.trailing-broker.1','openpine.economics-broker.1','openpine.risk-broker.1','openpine.performance-broker.1'):
             from packages.contracts.strategy_ir import group_site_rules
             self.sites=group_site_rules(evaluation.program)
+        from packages.contracts.strategy_queries import uses_queries, account_currency
+        if uses_queries(evaluation.program):
+            evaluation.strategy_query = self.strategy_query
+        if account_currency(evaluation.program) and getattr(self.broker,'economics',None):
+            self.broker.economics.cash_rate = self.cash_rate
         self.events=[];self.sink=evaluation.output_sink
         if self.sink is not None:
             if observed:self.sink.enable_simulation(indexed=bool(getattr(self.broker,'performance',None)),observed=True)
@@ -48,6 +53,38 @@ class TradingExecution:
             self.broker.performance.history=factory()
             self.evaluation.trade_reader=self.broker.performance.read
             if self.sink is not None:self.sink.cleanups.append(self.broker.performance.history.close)
+
+    def cash_rate(self, time):
+        rates = self.evaluation.strategy_fx
+        return rates[1](time) if rates else 1.0
+
+    def strategy_query(self, operation, value, time):
+        from decimal import Decimal
+        from math import isfinite
+        from packages.contracts.strategy_queries import QUANTITY, TO_ACCOUNT
+        if value is None:
+            return None
+        broker = self.broker
+        if operation != QUANTITY:
+            rates = self.evaluation.strategy_fx
+            rate = rates[0 if operation == TO_ACCOUNT else 1](time) if rates else 1.0
+            result = value*rate if rate is not None else None
+            if result is not None and not isfinite(result):
+                raise ValueError('Converted value exceeds the numeric profile.')
+            return result
+        if value <= 0:
+            return None
+        economics = getattr(broker,'economics',None)
+        if economics is None:
+            return float(broker.policy.default_quantity)
+        mark = broker.mark
+        position = broker.position
+        held = Decimal(position['quantity'])*position['direction'] if position else Decimal(0)
+        equity = broker.cash + held*mark if mark is not None else broker.cash
+        cash_rate = self.cash_rate(time) if broker.policy.quantity_mode == 'cash' else 1.0
+        if cash_rate is None:
+            return None
+        return float(economics.quantities.resolve(None,value,equity,cash_rate=cash_rate)['quantity'])
 
     def close(self):
         if getattr(self.broker,'performance',None):self.broker.performance.history.close()
