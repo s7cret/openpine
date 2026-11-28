@@ -124,12 +124,18 @@ plot(smooth(close * 2))'''
     def test_series_length_rejected_and_compiled_budget_enforced(self):
         for version in range(1, 7):
             p = '' if version < 5 else 'ta.'
-            for expression in (f'{p}rma(close,bar_index+1)', f'{p}rsi(close,bar_index+1)',
-                               f'{p}atr(bar_index+1)'):
+            for expression in (f'{p}rma(close,bar_index+1)', f'{p}atr(bar_index+1)'):
                 with self.assertRaises(OpenPineError):
                     self.session.compile(source(version, f'plot({expression})'))
-            # This profile now admits series-length extrema. RMA/RSI/ATR
-            # retain their existing rejection checks above.
+            ratio_source = source(version, f'plot({p}rsi(close,bar_index+1))')
+            if version <= 4:
+                _,ratio = self.session.run(ratio_source,data=DATA)
+                for i,(value,bar) in enumerate(zip(ratio.outputs[0].values,DATA.bars,strict=True)):
+                    self.assertAlmostEqual(value,100*bar.close/(bar.close+i+1))
+            else:
+                with self.assertRaises(OpenPineError):
+                    self.session.compile(ratio_source)
+            # Extrema use a variable lookback, including in early Pine.
             for name,fn in (('highest',max),('lowest',min)):
                 _,result=self.session.run(source(version,f'plot({p}{name}(close,bar_index+1))'),data=DATA)
                 wanted=tuple(fn(b.close for b in DATA.bars[:i+1]) for i in range(len(DATA.bars)))
