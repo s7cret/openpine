@@ -569,6 +569,8 @@ class Catalog:
         install(self)
         from .scalar_casts import install as install_scalar_casts
         install_scalar_casts(self)
+        from .legacy_calls import install as install_legacy_calls
+        install_legacy_calls(self)
         from .strategies import install as install_strategies
         install_strategies(self)
         self.display_calls={}
@@ -891,6 +893,10 @@ class Binder:
         return self.builtin_call(expression, top_level)
 
     def builtin_call(self, expression: parser.Call, top_level=False, *, receiver=None):
+        from .legacy_calls import bind_iff, normalize as normalize_legacy
+        expression = normalize_legacy(self, expression)
+        if expression.name == 'iff' and self.catalog.legacy_calls:
+            return bind_iff(self,expression)
         if expression.name in ('time', 'time_close'):
             from .trading_sessions import check_version
             check_version(self, expression)
@@ -1132,6 +1138,9 @@ class Binder:
             prepared_arguments = (*prefix, *(self.expression(argument.expression)
                                             for argument in expression.arguments[len(prefix):]))
         arguments = prepared_arguments
+        if expression.name == 'rsi':
+            from .legacy_calls import select_rsi
+            expression,implemented=select_rsi(expression,arguments,implemented)
         from packages.contracts.calendar_zones import PARTS as CALENDAR_PARTS
         if expression.name in (*CALENDAR_PARTS, 'timestamp'):
             from .calendar_zones import select as select_calendar_zone

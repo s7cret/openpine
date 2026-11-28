@@ -71,9 +71,11 @@ def fixtures():
         if version >= 4:
             add(version, 'flows', 'n=bar_index%3+1\n' + plots(
                 prefix + 'obv', prefix + 'pvt', prefix + 'mfi(length=n,series=close)'), executed(OBV, PVT, MFI))
+        elif version == 2:
+            add(version, 'version-mfi', plots('mfi(close,2)'),
+                executed((None,None,100.,100.,100.,100.,100.,81.6327)))
         else:
-            add(version, 'version-mfi', 'mfi(close,2)',
-                rejected('SIGNATURE_UNAVAILABLE', 'SPEC_UNRESOLVED' if version == 2 else 'LANGUAGE_INVALID'))
+            add(version, 'version-mfi', 'mfi(close,2)', rejected('SIGNATURE_UNAVAILABLE'))
         if version >= 5:
             add(version, 'anchored-bands',
                 'reset=bar_index==1 or bar_index==4 or bar_index==6\n'

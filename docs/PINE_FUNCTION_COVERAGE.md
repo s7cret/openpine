@@ -10,10 +10,10 @@
 
 | Pine | FULL | PARTIAL | MISSING |
 | --- | ---: | ---: | ---: |
-| v1 | 0 | 82 | 28 |
-| v2 | 0 | 87 | 29 |
-| v3 | 0 | 104 | 9 |
-| v4 | 0 | 253 | 16 |
+| v1 | 0 | 103 | 7 |
+| v2 | 0 | 110 | 6 |
+| v3 | 0 | 108 | 5 |
+| v4 | 0 | 257 | 12 |
 | v5 | 2 | 690 | 27 |
 | v6 | 3 | 659 | 57 |
 
@@ -26,7 +26,7 @@
 | `alma` | — | PARTIAL | `weighted.alma` · тип series в источнике описан неполно · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
 | `asin` | — | PARTIAL | `numeric.asin` · тип x в источнике описан неполно · [числовой профиль углов](TRIGONOMETRY.md) |
 | `atan` | — | PARTIAL | `numeric.atan` · тип x в источнике описан неполно · [числовой профиль углов](TRIGONOMETRY.md) |
-| `atr` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `atr` | — | PARTIAL | `series.atr` · полный контракт не подтверждён |
 | `avg` | — | PARTIAL | `numeric.avg` · 2–6 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
 | `barcolor` | — | PARTIAL | `markers.barcolor` · параметры вне профиля editable |
 | `barssince` | — | PARTIAL | `signals.barssince` · тип condition в источнике описан неполно |
@@ -40,22 +40,22 @@
 | `cross` | — | PARTIAL | `series.cross` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `crossover` | — | PARTIAL | `series.crossover` · параметры исторического источника восстановлены частично |
 | `crossunder` | — | PARTIAL | `series.crossunder` · параметры исторического источника восстановлены частично |
-| `cum` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `dayofmonth` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `dayofweek` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `cum` | — | PARTIAL | `signals.cum` · тип x в источнике описан неполно |
+| `dayofmonth` | — | PARTIAL | `environment.dayofmonth` · тип x в источнике описан неполно |
+| `dayofweek` | — | PARTIAL | `environment.dayofweek` · тип x в источнике описан неполно |
 | `dev` | — | PARTIAL | `momentum.dev` · тип x в источнике описан неполно · тип y в источнике описан неполно · [версии, длины и правила прогрева](MOMENTUM.md) |
 | `ema` | — | PARTIAL | `series.ema.sma_seed` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `exp` | — | PARTIAL | `numeric.exp` · тип x в источнике описан неполно |
-| `falling` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `falling` | — | PARTIAL | `signals.falling` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `fill` | — | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · параметры вне профиля editable · тип title в источнике описан неполно · часть типов transp вне профиля · однотипные ссылки, первые три аргумента позиционные |
 | `fixnan` | — | PARTIAL | `series.fixnan` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `floor` | — | PARTIAL | `numeric.floor` · тип x в источнике описан неполно |
 | `heikenashi` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `highest` | — | PARTIAL | `series.highest` · архивные позиционные формы с явным и неявным источником · [Профиль](EXTREMA.md) |
-| `highestbars` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `hline` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `hour` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `iff` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `highestbars` | — | PARTIAL | `signals.highestbars` · тип x в источнике описан неполно |
+| `hline` | — | PARTIAL | `bands.hline` · параметры вне профиля editable · тип title в источнике описан неполно · именованные стили горизонтальной линии · [Профиль](LEGACY_CORE.md) |
+| `hour` | — | PARTIAL | `environment.hour` · тип x в источнике описан неполно |
+| `iff` | — | PARTIAL | `legacy.iff` · тип x в источнике описан неполно · тип y в источнике описан неполно · тип z в источнике описан неполно |
 | `input` | — | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `kagi` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `linebreak` | — | MISSING | нет совпадающего допуска для перегрузки |
@@ -63,13 +63,13 @@
 | `log` | — | PARTIAL | `numeric.log` · тип x в источнике описан неполно |
 | `log10` | — | PARTIAL | `numeric.log10` · тип x в источнике описан неполно |
 | `lowest` | — | PARTIAL | `series.lowest` · архивные позиционные формы с явным и неявным источником · [Профиль](EXTREMA.md) |
-| `lowestbars` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `lowestbars` | — | PARTIAL | `signals.lowestbars` · тип x в источнике описан неполно |
 | `macd` | — | PARTIAL | `series.macd` · тип source в источнике описан неполно · тип fastlen в источнике описан неполно · тип slowlen в источнике описан неполно · тип siglen в источнике описан неполно |
 | `max` | — | PARTIAL | `numeric.max` · источник описывает 2 аргумента, 3–32 доступны для совместимости OpenPine · [Профиль](NUMERIC_AGGREGATES.md) |
 | `min` | — | PARTIAL | `numeric.min` · источник описывает 2 аргумента, 3–32 доступны для совместимости OpenPine · [Профиль](NUMERIC_AGGREGATES.md) |
-| `minute` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `mom` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `month` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `minute` | — | PARTIAL | `environment.minute` · тип x в источнике описан неполно |
+| `mom` | — | PARTIAL | `signals.mom` · тип x в источнике описан неполно · тип y в источнике описан неполно |
+| `month` | — | PARTIAL | `environment.month` · тип x в источнике описан неполно |
 | `na` | — | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
 | `nz` | — | PARTIAL | `numeric.nz` · тип x в источнике описан неполно · тип y в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `offset` | — | MISSING | нет совпадающего допуска для перегрузки |
@@ -87,13 +87,13 @@
 | `pointfigure` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `pow` | — | PARTIAL | `numeric.pow` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `renko` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `rising` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `rising` | — | PARTIAL | `signals.rising` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `rma` | — | PARTIAL | `series.rma` · тип x в источнике описан неполно · тип y в источнике описан неполно |
-| `roc` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `roc` | — | PARTIAL | `signals.roc` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `round` | — | PARTIAL | `numeric.round` · тип x в источнике описан неполно |
 | `rsi` | — | PARTIAL | `series.rsi` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `sar` | — | PARTIAL | `trend.sar` · [прогрев, развороты и допуски](TREND_INDICATORS.md) |
-| `second` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `second` | — | PARTIAL | `environment.second` · тип x в источнике описан неполно |
 | `security` | — | PARTIAL | `context.request` · тип z в источнике описан неполно · тип a в источнике описан неполно |
 | `sign` | — | PARTIAL | `numeric.sign` · тип x в источнике описан неполно |
 | `sin` | — | PARTIAL | `numeric.sin` · тип x в источнике описан неполно · [числовой профиль углов](TRIGONOMETRY.md) |
@@ -116,21 +116,21 @@
 | `strategy.risk.max_intraday_loss` | — | PARTIAL | `simulation.risk_max_intraday_loss` · параметры исторического источника восстановлены частично |
 | `strategy.risk.max_position_size` | — | PARTIAL | `simulation.risk_max_position_size` · параметры исторического источника восстановлены частично |
 | `study` | — | PARTIAL | `harness.indicator` · параметры вне профиля max_bars_back · тип title в источнике описан неполно · тип shorttitle в источнике описан неполно · тип overlay в источнике описан неполно · тип precision в источнике описан неполно · scale.left/right/none, scale.none только с overlay |
-| `sum` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `sum` | — | PARTIAL | `signals.sum` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `swma` | — | PARTIAL | `indicator_window.swma` · тип x в источнике описан неполно · четыре отсчёта, [границы модели](WINDOW_INDICATORS.md) |
 | `tan` | — | PARTIAL | `numeric.tan` · тип x в источнике описан неполно · [числовой профиль углов](TRIGONOMETRY.md) |
 | `tickerid` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `time` | — | PARTIAL | текущий бар и [старшие периоды UTC](HIGHER_TIMEFRAMES.md) · [Торговые сессии](TRADING_SESSIONS.md) |
 | `tostring` | — | PARTIAL | `scalar.tostring.format` · полный контракт не подтверждён |
-| `tr` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `tr` | — | PARTIAL | `series.tr` · полный контракт не подтверждён |
 | `tsi` | — | PARTIAL | `momentum.tsi` · тип x в источнике описан неполно · [версии, длины и правила прогрева](MOMENTUM.md) |
 | `valuewhen` | — | PARTIAL | `signals.valuewhen` · тип condition в источнике описан неполно · тип source в источнике описан неполно |
 | `variance` | — | PARTIAL | `series.variance.population` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `vwap` | — | PARTIAL | `volume.vwap_daily` · тип x в источнике описан неполно · [правила объёма и якоря](VOLUME_INDICATORS.md) |
-| `vwma` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `vwma` | — | PARTIAL | `signals.vwma` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `weekofyear` | — | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
-| `wma` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `year` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `wma` | — | PARTIAL | `signals.wma` · тип x в источнике описан неполно · тип y в источнике описан неполно |
+| `year` | — | PARTIAL | `environment.year` · тип x в источнике описан неполно |
 
 ## Pine v2
 
@@ -142,7 +142,7 @@
 | `alma` | — | PARTIAL | `weighted.alma` · тип series в источнике описан неполно · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
 | `asin` | — | PARTIAL | `numeric.asin` · тип x в источнике описан неполно · [числовой профиль углов](TRIGONOMETRY.md) |
 | `atan` | — | PARTIAL | `numeric.atan` · тип x в источнике описан неполно · [числовой профиль углов](TRIGONOMETRY.md) |
-| `atr` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `atr` | — | PARTIAL | `series.atr` · полный контракт не подтверждён |
 | `avg` | — | PARTIAL | `numeric.avg` · 2–6 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
 | `barcolor` | — | PARTIAL | `markers.barcolor` · полный контракт не подтверждён |
 | `barssince` | — | PARTIAL | `signals.barssince` · тип condition в источнике описан неполно |
@@ -157,23 +157,23 @@
 | `cross` | — | PARTIAL | `series.cross` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `crossover` | — | PARTIAL | `series.crossover` · параметры исторического источника восстановлены частично |
 | `crossunder` | — | PARTIAL | `series.crossunder` · параметры исторического источника восстановлены частично |
-| `cum` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `dayofmonth` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `dayofweek` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `cum` | — | PARTIAL | `signals.cum` · тип x в источнике описан неполно |
+| `dayofmonth` | — | PARTIAL | `environment.dayofmonth` · тип x в источнике описан неполно |
+| `dayofweek` | — | PARTIAL | `environment.dayofweek` · тип x в источнике описан неполно |
 | `dev` | — | PARTIAL | `momentum.dev` · тип x в источнике описан неполно · тип y в источнике описан неполно · [версии, длины и правила прогрева](MOMENTUM.md) |
 | `ema` | — | PARTIAL | `series.ema.sma_seed` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `exp` | — | PARTIAL | `numeric.exp` · тип x в источнике описан неполно |
-| `falling` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `falling` | — | PARTIAL | `signals.falling` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `fill` | — | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · тип title в источнике описан неполно · часть типов transp вне профиля · однотипные ссылки, первые три аргумента позиционные |
 | `fixnan` | — | PARTIAL | `series.fixnan` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `floor` | — | PARTIAL | `numeric.floor` · тип x в источнике описан неполно |
 | `heikenashi` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `heikinashi` | — | PARTIAL | архивная позиционная форма, исторический security · [Профиль](HEIKIN_ASHI.md) |
 | `highest` | — | PARTIAL | `series.highest` · архивные позиционные формы с явным и неявным источником · [Профиль](EXTREMA.md) |
-| `highestbars` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `hline` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `hour` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `iff` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `highestbars` | — | PARTIAL | `signals.highestbars` · тип x в источнике описан неполно |
+| `hline` | — | PARTIAL | `bands.hline` · тип title в источнике описан неполно · именованные стили горизонтальной линии · [Профиль](LEGACY_CORE.md) |
+| `hour` | — | PARTIAL | `environment.hour` · тип x в источнике описан неполно |
+| `iff` | — | PARTIAL | `legacy.iff` · тип x в источнике описан неполно · тип y в источнике описан неполно · тип z в источнике описан неполно |
 | `input` | — | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `kagi` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `linebreak` | — | MISSING | нет совпадающего допуска для перегрузки |
@@ -181,14 +181,14 @@
 | `log` | — | PARTIAL | `numeric.log` · тип x в источнике описан неполно |
 | `log10` | — | PARTIAL | `numeric.log10` · тип x в источнике описан неполно |
 | `lowest` | — | PARTIAL | `series.lowest` · архивные позиционные формы с явным и неявным источником · [Профиль](EXTREMA.md) |
-| `lowestbars` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `lowestbars` | — | PARTIAL | `signals.lowestbars` · тип x в источнике описан неполно |
 | `macd` | — | PARTIAL | `series.macd` · тип source в источнике описан неполно · тип fastlen в источнике описан неполно · тип slowlen в источнике описан неполно · тип siglen в источнике описан неполно |
 | `max` | — | PARTIAL | `numeric.max` · источник описывает 2 аргумента, 3–32 доступны для совместимости OpenPine · [Профиль](NUMERIC_AGGREGATES.md) |
-| `mfi` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `mfi` | — | PARTIAL | `volume.mfi` · позиционная сигнатура восстановлена по поздней версии · [Профиль](LEGACY_CORE.md) · [правила объёма и якоря](VOLUME_INDICATORS.md) |
 | `min` | — | PARTIAL | `numeric.min` · источник описывает 2 аргумента, 3–32 доступны для совместимости OpenPine · [Профиль](NUMERIC_AGGREGATES.md) |
-| `minute` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `mom` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `month` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `minute` | — | PARTIAL | `environment.minute` · тип x в источнике описан неполно |
+| `mom` | — | PARTIAL | `signals.mom` · тип x в источнике описан неполно · тип y в источнике описан неполно |
+| `month` | — | PARTIAL | `environment.month` · тип x в источнике описан неполно |
 | `na` | — | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
 | `nz` | — | PARTIAL | `numeric.nz` · тип x в источнике описан неполно · тип y в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `offset` | — | MISSING | нет совпадающего допуска для перегрузки |
@@ -206,13 +206,13 @@
 | `pointfigure` | — | MISSING | нет совпадающего допуска для перегрузки |
 | `pow` | — | PARTIAL | `numeric.pow` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `renko` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `rising` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `rising` | — | PARTIAL | `signals.rising` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `rma` | — | PARTIAL | `series.rma` · тип x в источнике описан неполно · тип y в источнике описан неполно |
-| `roc` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `roc` | — | PARTIAL | `signals.roc` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `round` | — | PARTIAL | `numeric.round` · тип x в источнике описан неполно |
 | `rsi` | — | PARTIAL | `series.rsi` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `sar` | — | PARTIAL | `trend.sar` · [прогрев, развороты и допуски](TREND_INDICATORS.md) |
-| `second` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `second` | — | PARTIAL | `environment.second` · тип x в источнике описан неполно |
 | `security` | — | PARTIAL | `context.request` · параметры исторического источника восстановлены частично |
 | `sign` | — | PARTIAL | `numeric.sign` · тип x в источнике описан неполно |
 | `sin` | — | PARTIAL | `numeric.sin` · тип x в источнике описан неполно · [числовой профиль углов](TRIGONOMETRY.md) |
@@ -235,23 +235,23 @@
 | `strategy.risk.max_intraday_loss` | — | PARTIAL | `simulation.risk_max_intraday_loss` · параметры исторического источника восстановлены частично |
 | `strategy.risk.max_position_size` | — | PARTIAL | `simulation.risk_max_position_size` · параметры исторического источника восстановлены частично |
 | `study` | — | PARTIAL | `harness.indicator` · параметры вне профиля max_bars_back · тип title в источнике описан неполно · тип shorttitle в источнике описан неполно · тип overlay в источнике описан неполно · тип precision в источнике описан неполно · scale.left/right/none, scale.none только с overlay |
-| `sum` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `sum` | — | PARTIAL | `signals.sum` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `swma` | — | PARTIAL | `indicator_window.swma` · тип x в источнике описан неполно · четыре отсчёта, [границы модели](WINDOW_INDICATORS.md) |
 | `tan` | — | PARTIAL | `numeric.tan` · тип x в источнике описан неполно · [числовой профиль углов](TRIGONOMETRY.md) |
 | `tickerid` | — | PARTIAL | фиксированный идентификатор рынка · [профиль](MARKET_TICKERS.md) |
 | `time` | — | PARTIAL | текущий бар и [старшие периоды UTC](HIGHER_TIMEFRAMES.md) · [Торговые сессии](TRADING_SESSIONS.md) |
 | `timestamp` | — | PARTIAL | `environment.timestamp6` · параметры исторического источника восстановлены частично |
 | `tostring` | — | PARTIAL | `scalar.tostring.format` · полный контракт не подтверждён |
-| `tr` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `tr` | — | PARTIAL | `series.tr` · полный контракт не подтверждён |
 | `tsi` | — | PARTIAL | `momentum.tsi` · тип x в источнике описан неполно · [версии, длины и правила прогрева](MOMENTUM.md) |
 | `valuewhen` | — | PARTIAL | `signals.valuewhen` · тип condition в источнике описан неполно · тип source в источнике описан неполно |
 | `variance` | — | PARTIAL | `series.variance.population` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `vwap` | — | PARTIAL | `volume.vwap_daily` · тип x в источнике описан неполно · [правила объёма и якоря](VOLUME_INDICATORS.md) |
-| `vwma` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `vwma` | — | PARTIAL | `signals.vwma` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `weekofyear` | — | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
-| `wma` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `wpr` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `year` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `wma` | — | PARTIAL | `signals.wma` · тип x в источнике описан неполно · тип y в источнике описан неполно |
+| `wpr` | — | PARTIAL | `momentum.wpr` · позиционная сигнатура восстановлена по поздней версии · [Профиль](LEGACY_CORE.md) · [версии, длины и правила прогрева](MOMENTUM.md) |
+| `year` | — | PARTIAL | `environment.year` · тип x в источнике описан неполно |
 
 ## Pine v3
 
@@ -278,7 +278,7 @@
 | `cross` | 0 | PARTIAL | `series.cross` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `crossover` | 0 | PARTIAL | `series.crossover` · полный контракт не подтверждён |
 | `crossunder` | 0 | PARTIAL | `series.crossunder` · полный контракт не подтверждён |
-| `cum` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `cum` | 0 | PARTIAL | `signals.cum` · тип x в источнике описан неполно |
 | `dayofmonth` | 0 | PARTIAL | `environment.dayofmonth` · тип time в источнике описан неполно |
 | `dayofweek` | 0 | PARTIAL | `environment.dayofweek` · тип time в источнике описан неполно |
 | `dev` | 0 | PARTIAL | `momentum.dev` · тип source в источнике описан неполно · [версии, длины и правила прогрева](MOMENTUM.md) |
@@ -291,9 +291,9 @@
 | `heikinashi` | 0 | PARTIAL | фиксированный тикер, исторический security · [Профиль](HEIKIN_ASHI.md) |
 | `highest` | 0 | PARTIAL | `series.highest` · тип source в источнике описан неполно |
 | `highestbars` | 0 | PARTIAL | `signals.highestbars` · тип source в источнике описан неполно |
-| `hline` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `hline` | 0 | PARTIAL | `bands.hline` · параметры вне профиля editable · именованные стили горизонтальной линии · [Профиль](LEGACY_CORE.md) |
 | `hour` | 0 | PARTIAL | `environment.hour` · тип time в источнике описан неполно |
-| `iff` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `iff` | 0 | PARTIAL | `legacy.iff` · тип condition в источнике описан неполно · тип then в источнике описан неполно · тип _else в источнике описан неполно |
 | `input` | 0 | PARTIAL | [глобальное объявление, в том числе type=session](TRADING_SESSIONS.md) |
 | `kagi` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `linebreak` | 0 | MISSING | нет совпадающего допуска для перегрузки |
@@ -329,7 +329,7 @@
 | `rma` | 0 | PARTIAL | `series.rma` · тип source в источнике описан неполно |
 | `roc` | 0 | PARTIAL | `signals.roc` · тип source в источнике описан неполно |
 | `round` | 0 | PARTIAL | `numeric.round` · тип x в источнике описан неполно |
-| `rsi` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `rsi` | 0 | PARTIAL | `series.rsi` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `sar` | 0 | PARTIAL | `trend.sar` · [прогрев, развороты и допуски](TREND_INDICATORS.md) |
 | `second` | 0 | PARTIAL | `environment.second` · тип time в источнике описан неполно |
 | `security` | 0 | PARTIAL | `context.request` · тип expression в источнике описан неполно |
@@ -467,7 +467,7 @@
 | `cross` | 0 | PARTIAL | `series.cross` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `crossover` | 0 | PARTIAL | `series.crossover` · полный контракт не подтверждён |
 | `crossunder` | 0 | PARTIAL | `series.crossunder` · полный контракт не подтверждён |
-| `cum` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `cum` | 0 | PARTIAL | `signals.cum` · тип x в источнике описан неполно |
 | `dayofmonth` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `dayofweek` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `dev` | 0 | PARTIAL | `momentum.dev` · [версии, длины и правила прогрева](MOMENTUM.md) |
@@ -485,10 +485,10 @@
 | `heikinashi` | 0 | PARTIAL | фиксированный тикер, исторический security · [Профиль](HEIKIN_ASHI.md) |
 | `highest` | 0 | PARTIAL | `window.highest` · полный контракт не подтверждён |
 | `highestbars` | 0 | PARTIAL | `swindow.highestbars` · полный контракт не подтверждён |
-| `hline` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `hline` | 0 | PARTIAL | `bands.hline` · параметры вне профиля editable · именованные стили горизонтальной линии · [Профиль](LEGACY_CORE.md) |
 | `hma` | 0 | PARTIAL | `weighted.hma` · тип source в источнике описан неполно · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
 | `hour` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
-| `iff` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `iff` | 0 | PARTIAL | `legacy.iff` · тип condition в источнике описан неполно · тип then в источнике описан неполно · тип _else в источнике описан неполно |
 | `input` | 0 | PARTIAL | [глобальное объявление · [type=input.session](TRADING_SESSIONS.md) · type=input.time](DATE_INPUTS.md) |
 | `int` | 0 | PARTIAL | `numeric.int` · тип x в источнике описан неполно |
 | `kagi` | 0 | MISSING | нет совпадающего допуска для перегрузки |
@@ -572,7 +572,7 @@
 | `roc` | 0 | PARTIAL | `swindow.roc` · полный контракт не подтверждён |
 | `round` | 0 | PARTIAL | `numeric.round` · параметры вне профиля x · тип number в источнике описан неполно |
 | `round_to_mintick` | 0 | PARTIAL | `environment.round_to_mintick` · [шаг из снимка инструмента](TICK_PRICE.md) |
-| `rsi` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `rsi` | 0 | PARTIAL | `series.rsi` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `sar` | 0 | PARTIAL | `trend.sar` · [прогрев, развороты и допуски](TREND_INDICATORS.md) |
 | `second` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `security` | 0 | PARTIAL | `context.request` · тип expression в источнике описан неполно |
@@ -2772,6 +2772,7 @@
 | [label-yloc](../conformance/label-yloc/cases.json) | 6 | 19 |
 | [labels](../conformance/labels/cases.json) | 9 | 17 |
 | [language](../conformance/language/cases.json) | 50 | 34 |
+| [legacy-core](../conformance/legacy-core/cases.json) | 4 | 0 |
 | [line-extensions](../conformance/line-extensions/cases.json) | 6 | 9 |
 | [line-styles](../conformance/line-styles/cases.json) | 13 | 29 |
 | [linefills](../conformance/linefills/cases.json) | 20 | 37 |
@@ -2784,7 +2785,7 @@
 | [market-tickers](../conformance/market-tickers/cases.json) | 7 | 5 |
 | [matrices](../conformance/matrices/cases.json) | 80 | 40 |
 | [methods](../conformance/methods/cases.json) | 20 | 24 |
-| [momentum](../conformance/momentum/cases.json) | 15 | 15 |
+| [momentum](../conformance/momentum/cases.json) | 16 | 14 |
 | [numeric-aggregates](../conformance/numeric-aggregates/cases.json) | 15 | 6 |
 | [numeric-targets](../conformance/numeric-targets/cases.json) | 36 | 22 |
 | [object-arrays](../conformance/object-arrays/cases.json) | 42 | 26 |
@@ -2827,7 +2828,7 @@
 | [visual-bands](../conformance/visual-bands/cases.json) | 64 | 90 |
 | [visual-ohlc](../conformance/visual-ohlc/cases.json) | 23 | 28 |
 | [visual-signals](../conformance/visual-signals/cases.json) | 44 | 73 |
-| [volume-indicators](../conformance/volume-indicators/cases.json) | 16 | 8 |
+| [volume-indicators](../conformance/volume-indicators/cases.json) | 17 | 7 |
 | [weighted-indicators](../conformance/weighted-indicators/cases.json) | 19 | 17 |
 | [window-indicators](../conformance/window-indicators/cases.json) | 9 | 9 |
 | [window-statistics](../conformance/window-statistics/cases.json) | 9 | 15 |

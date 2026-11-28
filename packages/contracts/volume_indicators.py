@@ -46,6 +46,7 @@ def apis(version):
     if version >= 4:
         yield 'obv', OBV, True
         yield 'pvt', PVT, True
+    if version == 2 or version >= 4:
         yield 'mfi', MFI, False
     if version <= 5:
         yield 'vwap', DAILY, False

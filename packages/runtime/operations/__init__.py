@@ -20,6 +20,7 @@ from packages.runtime.series.correlation import kernel as correlation_kernel
 from packages.contracts.weighted_indicators import EFFECTS as WEIGHTED_EFFECTS, FIRST_VERSION as WEIGHTED_FIRST, parameters as weighted_parameters
 from packages.runtime.series.weighted_indicators import kernel as weighted_kernel
 from packages.contracts.extrema import CUMULATIVE as CUMULATIVE_EXTREMA, EFFECTS as EXTREMA_EFFECTS, SPREAD
+from packages.runtime.series.technical import rsi_ratio
 from packages.runtime.series.extrema import fixnan, kernel as extrema_kernel
 from packages.contracts.window_statistics import FIRST_VERSION as STATISTICS_FIRST, EFFECTS as STATISTICS_EFFECTS, parameters as statistics_parameters
 from packages.contracts.pivots import EFFECTS as PIVOT_EFFECTS, OPERATIONS as PIVOTS, parameters as pivot_parameters
@@ -344,6 +345,8 @@ KERNELS = MappingProxyType({
     'series.stdev.population':Kernel(('source','length'),('reads_history','updates_state'),moments(root=True,population=True),(('x','y'),)),
     'series.macd':Kernel(('source','fastlen','slowlen','siglen'),('reads_history','updates_state'),macd),
     'series.bb':Kernel(('series','length','mult'),('reads_history','updates_state'),bb),
+    'legacy.iff': Kernel(('condition','then','_else'), (), lambda values, context: values[1] if values[0] else values[2], (('x','y','z'),)),
+    'legacy.rsi_ratio': Kernel(('x','y'), (), lambda values, context: rsi_ratio(*values)),
     "numeric.abs": Kernel(("number",), (), absolute, (("x",),)),
     "harness.indicator": Kernel(("title", "shorttitle", "overlay"), ("declaration",), indicator),
     "visual.plot": Kernel(("series", "title"), ("emits_plot",), plot),

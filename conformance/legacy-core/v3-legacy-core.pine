@@ -1,0 +1,9 @@
+//@version=3
+study("Legacy core")
+plot(cum(x=close), "Running total")
+plot(iff(_else=cum(-close), condition=bar_index % 2 == 0, then=cum(close)), "Eager branches")
+plot(rsi(x=close, y=2), "RSI window")
+plot(rsi(x=high-low, y=close), "RSI ratio")
+anchor=hline(10, "Anchor", #123456, dotted, 2)
+ceiling=hline(15)
+fill(anchor, ceiling, #123456)

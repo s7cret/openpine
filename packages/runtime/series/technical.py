@@ -62,6 +62,28 @@ class ATRState(RMAState):
         return super().update(true_range(high, low, previous_close, True), length)
 
 
+def rsi_ratio(gain, loss):
+    if gain is None or loss is None or gain == loss == 0:
+        return None
+    if loss == 0:
+        return 100.0
+    if gain == 0:
+        return 0.0
+    if gain >= 0 and loss >= 0:
+        if gain >= loss:
+            return 100.0 / (1.0 + loss / gain)
+        ratio = gain / loss
+        return 100.0 * ratio / (1.0 + ratio)
+    # The historical two-series overload also admits arbitrary numeric series.
+    # Scaling avoids overflow in the sum of two large finite observations.
+    scale = max(abs(gain), abs(loss))
+    gain, loss = gain / scale, loss / scale
+    if gain + loss == 0:
+        return None
+    value = 100.0 * (gain / (gain + loss))
+    return value if math.isfinite(value) else None
+
+
 class RSIState:
     def __init__(self):
         self.length, self.previous_source = None, None
@@ -69,17 +91,7 @@ class RSIState:
 
     def value(self):
         gain, loss = self.gains.previous, self.losses.previous
-        if gain is None or loss is None or gain == loss == 0:
-            return None
-        if loss == 0:
-            return 100.0
-        if gain == 0:
-            return 0.0
-        # Avoid overflow from gain/loss for finite, very different magnitudes.
-        if gain >= loss:
-            return 100.0 / (1.0 + loss / gain)
-        ratio = gain / loss
-        return 100.0 * ratio / (1.0 + ratio)
+        return rsi_ratio(gain, loss)
 
     def update(self, source, length):
         fixed_length(self, length)

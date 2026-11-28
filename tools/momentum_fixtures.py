@@ -65,8 +65,11 @@ def fixtures():
         add(version, 'tsi-series-period', f'{prefix}tsi(close,bar_index+1,3)', rejected('ARGUMENT_QUALIFIER'))
         if version < 4:
             add(version, 'version-cmo', 'cmo(close,3)', rejected('SIGNATURE_UNAVAILABLE'))
-            category = 'SPEC_UNRESOLVED' if version == 2 else 'LANGUAGE_INVALID'
-            add(version, 'version-wpr', 'wpr(3)', rejected('SIGNATURE_UNAVAILABLE', category))
+            if version == 2:
+                add(version, 'version-wpr', plots('wpr(3)'),
+                    executed((-50.,-25.,-25.,-80.,-83.3333,-12.5,-50.,-80.,-16.6667)))
+            else:
+                add(version, 'version-wpr', 'wpr(3)', rejected('SIGNATURE_UNAVAILABLE'))
             add(version, 'series-length', 'dev(close,bar_index+1)', rejected('ARGUMENT_QUALIFIER'))
         else:
             add(version, 'changing-length', 'n=bar_index%3+2\n' + plots(

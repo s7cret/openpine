@@ -232,6 +232,20 @@ def candidate_limits(reference, signature, contract, version, allow_widening):
     admitted = signature['parameters']
     names = [p['name'] for p in admitted]
     types, qualifiers = contract.parameter_types, contract.qualifier_limits
+    name = reference['name']
+    if version <= 2 and name in ('atr','tr','dayofmonth','dayofweek','hour','minute','month','second','year'):
+        if len(names)==1 and tuple(by_name)==('x',) and contract.operation.startswith(('series.','environment.')):
+            names = ['x']
+    if version <= 2 and name in ('cum','sum','wma','vwma','rising','falling','highestbars','lowestbars','mom','roc'):
+        if contract.operation in ('signals.'+name,'swindow.'+name,'window.'+name) and names:
+            if len(names)==1 and name in ('highestbars','lowestbars'):
+                return ['архивный позиционный вызов с неявным high/low · [Профиль](LEGACY_CORE.md)']
+            names = ['x','y'][:len(names)]
+    if version in (3,4) and name in ('cum','rsi') and contract.operation in ('signals.cum','series.rsi'):
+        names = ['x','y'][:len(names)]
+    if version == 2 and name in ('mfi','wpr') and not by_name and reference['basis']=='unverified':
+        if contract.operation in ('volume.mfi','momentum.wpr'):
+            return ['позиционная сигнатура восстановлена по поздней версии · [Профиль](LEGACY_CORE.md)']
     if (version == 5 and reference['name'] == 'ta.change' and contract.operation == 'series.change'
             and tuple(by_name) == ('source',) and names == ['source', 'length']
             and admitted[1]['default'] == {'kind': 'literal', 'value': 1}):
@@ -286,6 +300,11 @@ def candidate_limits(reference, signature, contract, version, allow_widening):
             accepted.add('barmerge_' + name)
         if version <= 4 and name == 'style' and 'plot_style' in accepted:
             accepted.add('int')  # Legacy reference spells the named styles as integers.
+        if version <= 4 and contract.operation == 'bands.hline' and name == 'linestyle' and 'hline_style' in accepted:
+            accepted.add('int')
+            gaps.append('именованные стили горизонтальной линии · [Профиль](LEGACY_CORE.md)')
+        if version <= 4 and contract.operation == 'legacy.iff' and name in ('x','condition'):
+            accepted.update(('int','float'))
         if name == 'scale' and CHART_SCALE_TYPE in accepted:
             if version <= 4:
                 accepted.add('int')

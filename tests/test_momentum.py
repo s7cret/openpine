@@ -34,7 +34,7 @@ class MomentumTests(unittest.TestCase):
 
     def test_supported_versions_and_expected_rejections(self):
         report = run_cases(self.session, cases_path=CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (15, 15))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (16, 14))
 
     def test_deviation_changing_length_missing_and_exact_mean(self):
         dev, cci = (PrefixWindow(StorageBudget(), SUM, 4) for _ in range(2))

@@ -1,7 +1,7 @@
 """Admit pinned volume signatures and lower implicit OHLCV and UTC inputs."""
 
 from packages.contracts import CallContract, TupleType, ValueType
-from packages.contracts.volume_indicators import BANDS, EFFECTS, MARKET, apis, parameters
+from packages.contracts.volume_indicators import BANDS, EFFECTS, MARKET, MFI, apis, parameters
 from packages.contracts.wire import digest
 from .colors import signature
 from .specification import SpecError
@@ -15,11 +15,12 @@ def install(catalog):
     for name, operation, reference in apis(version):
         spelling = ('ta.' if version >= 5 else '') + name
         slots = MARKET[operation]
-        fields = [dict(name=n, types=t, qualifier='series') for n, t in parameters(operation, version)]
+        fields = [dict(name=n, types=t, qualifier='simple' if version == 2 and n == 'length' else 'series') for n, t in parameters(operation, version)]
         names = [p['name'] for p in fields]
         category = 'variables' if reference else 'functions'
         rows = [row for row in entries if row['name'] == spelling and row['category'] == category
-                and (reference or [p['name'] for p in row['parameters']] == names)]
+                and (reference or [p['name'] for p in row['parameters']] == names
+                     or (version == 2 and operation == MFI and row['basis'] == 'unverified' and not row['parameters']))]
         if len(rows) != 1:
             raise SpecError('SPEC_EVIDENCE', f'Unexpected signature for {spelling} in Pine v{version}.')
         identifier = f'openpine.volume.v{version}.{operation.split(".")[1]}'

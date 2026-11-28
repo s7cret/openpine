@@ -31,7 +31,7 @@ class VolumeIndicatorTests(unittest.TestCase):
 
     def test_pinned_availability_and_calculation(self):
         report = run_cases(self.session, cases_path=CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (16, 8))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (17, 7))
 
     def test_cumulative_inputs_and_zero_bases(self):
         self.assertIsNone(contribution(AD, (12., 9., 10., None)))

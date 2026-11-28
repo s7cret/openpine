@@ -13,13 +13,14 @@ def install(catalog):
     version = catalog.language_version
     entries = catalog.snapshot.references[version]['entries']
     for operation, first in FIRST_VERSION.items():
-        if version < first:
+        if version < first or (operation == WPR and version == 3):
             continue
         name = operation.split('.')[1]
         spelling = ('ta.' if version >= 5 else '') + name
         fields = [dict(name=n, types=list(t), qualifier=q) for n, t, q in parameters(operation, version)]
         rows = [row for row in entries if row['name'] == spelling and row['category'] == 'functions']
-        if len(rows) != 1 or [p['name'] for p in rows[0]['parameters']] != [p['name'] for p in fields]:
+        reconstructed = version == 2 and operation == WPR and len(rows) == 1 and rows[0]['basis'] == 'unverified' and not rows[0]['parameters']
+        if not reconstructed and (len(rows) != 1 or [p['name'] for p in rows[0]['parameters']] != [p['name'] for p in fields]):
             raise SpecError('SPEC_EVIDENCE', f'Unexpected signature for {spelling} in Pine v{version}.')
         identifier = f'openpine.momentum.v{version}.{name}'
         slots = WPR_MARKET if operation == WPR else ()
