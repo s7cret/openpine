@@ -1,3 +1,5 @@
+[Приёмка базовых функций Pine v1–v4](../qualification/LEGACY_CORE_ACCEPTANCE.md). SHA d2cce6ef, CI 57/57. На каждой ОС прошли 5603 сценариев conformance.
+
 [Приёмка функций strategy и скалярных приведений](../qualification/CASTS_STRATEGY_ACCEPTANCE.md). SHA ad322584, CI 57/57. На каждой ОС прошли 5599 сценариев conformance.
 
 [Приёмка доходности и экстремумов сделок](../qualification/TRADE_EXCURSIONS_ACCEPTANCE.md). SHA 507e45b2, CI 57/57. На каждой ОС прошли 5591 сценариев conformance.
