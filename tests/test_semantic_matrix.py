@@ -37,6 +37,9 @@ class SemanticMatrixTests(unittest.TestCase):
 
     def test_full_partial_missing_and_absence_are_distinct(self):
         self.assertEqual(self.availability['polyline.new'], {5, 6})
+        self.assertEqual(self.availability['library'], {5, 6})
+        missing = [(name, overload) for name, overload, status, _ in self.rows[1] if status == 'MISSING']
+        self.assertIn(('tickerid', '—'), missing)
         for version in (5, 6):
             rows = {(name, overload): (status, detail) for name, overload, status, detail in self.rows[version]}
             self.assertEqual(rows['chart.point.from_index', '0'][0], 'FULL')
@@ -54,7 +57,8 @@ class SemanticMatrixTests(unittest.TestCase):
             self.assertEqual(rows['timestamp', '0'][0], 'PARTIAL')  # Constant string overload.
             for name in ('input.price','input.text_area'):
                 self.assertEqual(rows[name, '0'][0], 'PARTIAL')
-            self.assertEqual(rows['library', '0'][0], 'MISSING')
+            self.assertEqual(rows['library', '0'][0], 'PARTIAL')
+            self.assertIn('локальный импорт', rows['library', '0'][1])
 
     def test_arrows_are_admitted_across_versions_and_window_is_in_covered_slice(self):
         for version, rows in self.rows.items():
