@@ -568,6 +568,8 @@ class Catalog:
         install_dynamic_signals(self)
         from .requests import install
         install(self)
+        from .footprint import install as install_footprint
+        install_footprint(self)
         from .scalar_casts import install as install_scalar_casts
         install_scalar_casts(self)
         from .legacy_calls import install as install_legacy_calls

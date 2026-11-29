@@ -15,7 +15,7 @@
 | v3 | 0 | 113 | 0 |
 | v4 | 0 | 268 | 1 |
 | v5 | 2 | 714 | 3 |
-| v6 | 3 | 695 | 21 |
+| v6 | 3 | 713 | 3 |
 
 ## Pine v1
 
@@ -1543,15 +1543,15 @@
 | `float` | 1 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
 | `float` | 2 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
 | `float` | 3 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
-| `footprint.buy_volume` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `footprint.delta` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `footprint.get_row_by_price` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `footprint.poc` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `footprint.rows` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `footprint.sell_volume` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `footprint.total_volume` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `footprint.vah` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `footprint.val` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `footprint.buy_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `footprint.delta` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `footprint.get_row_by_price` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `footprint.poc` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `footprint.rows` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `footprint.sell_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `footprint.total_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `footprint.vah` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `footprint.val` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
 | `hline` | 0 | PARTIAL | `bands.hline` · параметры вне профиля editable · display ограничен display.all и display.none |
 | `hour` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `indicator` | 0 | PARTIAL | `harness.indicator` · dynamic_requests по имени и позиции, const bool · [Профиль](DYNAMIC_REQUESTS.md) · параметры вне профиля max_bars_back, timeframe, timeframe_gaps, calc_bars_count · scale.left/right/none, scale.none только с overlay |
@@ -1838,7 +1838,7 @@
 | `request.earnings` | 0 | PARTIAL | фиксированный рынок, пересчёт по закреплённой паре · [дневные курсы](CURRENCY_RATES.md) |
 | `request.economic` | 0 | PARTIAL | US/GDP и US/GDPQQ по публикациям · [макроданные](ECONOMIC_DATA.md) |
 | `request.financial` | 0 | PARTIAL | четыре показателя отчётности · [периоды и публикации](FINANCIAL.md) |
-| `request.footprint` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `request.footprint` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
 | `request.quandl` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `request.security` | 0 | PARTIAL | `context.request` · часть типов expression вне профиля · gaps ограничен const · lookahead ограничен const · ignore_invalid_symbol ограничен const · currency ограничен const · calc_bars_count ограничен const · calc_bars_count по фактическим свечам, пересчёт цен по закреплённой валютной паре · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · локальные массивы и плоский UDT внутри скалярной функции · [Примеры](CONTEXT_GRAPH.md) |
 | `request.security_lower_tf` | 0 | PARTIAL | `context.lower_tf` · часть типов expression вне профиля · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · calc_bars_count ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) |
@@ -2082,14 +2082,14 @@
 | `timestamp` | 3 | PARTIAL | `environment.timestamp6` · полный контракт не подтверждён |
 | `timestamp` | 4 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `timestamp` | 5 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
-| `volume_row.buy_volume` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `volume_row.delta` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `volume_row.down_price` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `volume_row.has_buy_imbalance` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `volume_row.has_sell_imbalance` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `volume_row.sell_volume` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `volume_row.total_volume` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `volume_row.up_price` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `volume_row.buy_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `volume_row.delta` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `volume_row.down_price` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `volume_row.has_buy_imbalance` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `volume_row.has_sell_imbalance` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `volume_row.sell_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `volume_row.total_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `volume_row.up_price` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
 | `weekofyear` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `year` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 
@@ -2760,6 +2760,7 @@
 | [exits](../conformance/exits/cases.json) | 18 | 6 |
 | [extrema](../conformance/extrema/cases.json) | 20 | 10 |
 | [financial](../conformance/financial/cases.json) | 49 | 33 |
+| [footprint](../conformance/footprint/cases.json) | 1 | 2 |
 | [function-overloads](../conformance/function-overloads/cases.json) | 20 | 20 |
 | [function-targets](../conformance/function-targets/cases.json) | 32 | 6 |
 | [functions](../conformance/functions/cases.json) | 60 | 48 |

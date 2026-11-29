@@ -101,6 +101,9 @@ def fork(evaluation):
 
 class ReplayEngine:
     def __init__(self, session, program, contexts, primary_id, sink, *, broker_settings=None, profile=PROFILE,settings=None,environments=None,broker_profile=None,calculation_profile=None,cycle_settings=None,lower_tf=None,alert_sink=None,order_fill_alerts=False,alert_condition_profile=None,corporate_actions=None,fx_rates=None,symbol_catalog=None,security_warmup=None):
+        from packages.contracts.footprint import requests as footprint_requests
+        if footprint_requests(program):
+            raise ValueError('Footprint requires a historical run on pinned one-minute candles.')
         if session.profile_id != HISTORICAL_PROFILE_ID: raise ValueError('Replay requires the historical typed IR profile.')
         from packages.contracts.visible_range import uses_visible_range
         if uses_visible_range(program):

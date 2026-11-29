@@ -97,3 +97,4 @@
 
 [0086. Исходные и скорректированные исторические цены](0086-candle-price-profiles.md)
 [0087. Публикация подтверждённых синтетических наблюдений](0087-confirmed-synthetic-candles.md)
+[0088. Volume Footprint по закреплённым младшим свечам](0088-confirmed-volume-footprint.md)

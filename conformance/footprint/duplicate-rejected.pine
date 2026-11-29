@@ -1,0 +1,5 @@
+//@version=6
+indicator("Two footprints")
+a = request.footprint(2)
+b = request.footprint(3)
+plot(close)

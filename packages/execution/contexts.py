@@ -438,6 +438,23 @@ class ContextScheduler:
                              execution_time_ms=execution_time_ms,heikin_ashi=heikin_ashi)
             group.nesting_depth = depth
             self.groups[group.key]=group
+        from packages.contracts.footprint import requests as footprint_requests, requirement
+        if footprint := footprint_requests(program):
+            from packages.contracts.environment import source_environment
+            from .footprint_feed import FootprintGroup, invalid as invalid_footprint
+            try:
+                pair = requirement(primary)
+                environment = source_environment(source)
+            except ValueError as error:
+                invalid_footprint(str(error))
+            if pair not in available:
+                invalid_footprint('Footprint requires a pinned one-minute snapshot for the primary market.')
+            if environment.instrument is None:
+                invalid_footprint('Footprint requires mintick in the primary snapshot metadata.')
+            binding,selected = available[pair]
+            group = FootprintGroup(binding,selected,runtime,program,settings,environment.instrument.mintick,primary.timeframe)
+            self.groups[group.key] = group
+            self.requests = (*self.requests,RequestIdentity(footprint[0].call_site_id,binding.context.context_id,'on','off',False))
         records = {site:record for group in self.groups.values() for site,record in group.records.items()}
         from packages.contracts.nested_requests import child_routes,private_route
         children = child_routes(self.resolved_nodes)
@@ -477,9 +494,10 @@ class ContextScheduler:
 
     def advance_available(self,primary_time,available_at,cancelled=None,*,before=None):
         from .lower_contexts import LowerGroup
+        from .footprint_feed import FootprintGroup
         if any(isinstance(g,LowerGroup) for g in self.groups.values()) and not primary_time<=available_at<=next_open(primary_time,self.primary.timeframe):invalid('Invalid primary availability boundary.')
         for group in self.groups.values():
-            if isinstance(group,LowerGroup):group.begin(primary_time)
+            if isinstance(group,(LowerGroup,FootprintGroup)):group.begin(primary_time)
         before={key:g.observation_count for key,g in self.groups.items()} if before is None else before
         queue=[]
         def enqueue(group):

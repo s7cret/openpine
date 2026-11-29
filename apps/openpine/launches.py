@@ -171,7 +171,7 @@ class Launches:
                 if request.get('kind')=='lower_tf':
                     if not lower_requestable(primary[1],row['timeframe']) and not request['ignore_invalid_timeframe']:
                         raise ValueError('Lower requests require a smaller divisible UTC minute interval.')
-                elif not all((synthetic_requestable if 'synthetic_settings' in request else requestable)(t,row['timeframe'])
+                elif request.get('kind')!='footprint' and not all((synthetic_requestable if 'synthetic_settings' in request else requestable)(t,row['timeframe'])
                              for t in request.get('enclosing_intervals',(primary[1],))):
                     raise ValueError('security requires a supported same/higher context interval.')
         settings_for(self.program(config['input_ref']),config['inputs'])
@@ -392,9 +392,13 @@ def requirements_for(program,input_ref,inputs=None,*,settings=None,primary_conte
     from packages.contracts.history_storage import report
     history_resources=report(program,selected)
     from packages.contracts.primary_targets import uses_primary,PrimaryRequired,metadata
-    relative=uses_primary(program)
+    from packages.contracts.footprint import requests as footprint_requests, requirement, PROFILE as FOOTPRINT_PROFILE
+    footprint = footprint_requests(program)
+    relative=bool(footprint) or uses_primary(program)
     if primary_context is not None:metadata(primary_context)
     try:
+        if footprint and primary_context is None:
+            raise PrimaryRequired(('symbol','timeframe'))
         from packages.contracts.corporate import requirements as action_requirements
         from packages.contracts.corporate import rate_requirements
         fx = rate_requirements(program)
@@ -432,6 +436,11 @@ def requirements_for(program,input_ref,inputs=None,*,settings=None,primary_conte
             from packages.contracts.lower_tf import options
             ignore,count=options(node)
             row['requests'][-1].update(kind='lower_tf',ignore_invalid_timeframe=ignore,calc_bars_count=count)
+    if footprint:
+        symbol,tf = requirement(MarketContext.from_payload(primary_context) if isinstance(primary_context,dict) else primary_context)
+        row = rows.setdefault((symbol,tf),{'symbol':symbol,'timeframe':tf,'requests':[]})
+        row['requests'].append({'call_site_id':footprint[0].call_site_id,'kind':'footprint',
+                                'profile':FOOTPRINT_PROFILE,'gaps':'on','lookahead':'off','historical_future':False})
     return {'schema_version':'openpine.launch-requirements.3' if relative else 'openpine.launch-requirements.2' if uses_prepared(program) else 'openpine.launch-requirements.1','input_ref':input_ref,
         'history_resources':history_resources, **({'fx_rates':fx} if fx else {}), **({'corporate_actions':actions} if actions else {}),
         'language_version':program.identity.language_version,'contexts':list(rows.values()),

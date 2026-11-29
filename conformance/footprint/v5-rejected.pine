@@ -1,0 +1,4 @@
+//@version=5
+indicator("Footprint version")
+f = request.footprint(2)
+plot(close)

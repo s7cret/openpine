@@ -217,6 +217,7 @@ class Preparation:
         if simulation is None and 'broker_settings' in request:invalid('Broker settings require a strategy declaration.')
         plan = self._make_plan(request,policy,simulation)
         from packages.contracts.synthetic_tickers import requires_pinned_routes
+        from packages.contracts.footprint import requests as footprint_requests
         requests = request_nodes(program)
         ticker_routes = bool(requests) and requires_pinned_routes(program)
         if ticker_routes or any(has_symbol_option(n) for n in requests):
@@ -241,7 +242,7 @@ class Preparation:
                 sites=tuple(pin_currency(site,node,*inputs[site.call_site_id],rates)
                             for site,node in zip(sites,nodes,strict=True))
             plan = replace(plan,symbol_resolutions=sites)
-        if (ticker_routes or len(plan.contexts)>7 or any(n.operation=='context.lower_tf' for n in requests)) and io_budget(
+        if (footprint_requests(program) or ticker_routes or len(plan.contexts)>7 or any(n.operation=='context.lower_tf' for n in requests)) and io_budget(
                 program,plan.memory_mb,len(plan.contexts),bool(plan.magnifier),plan.settings,
                 primary=plan.primary_context,resolutions=plan.symbol_resolutions)<8:
             invalid('Context readers require a larger worker memory budget.',
@@ -276,8 +277,9 @@ class Preparation:
                 from packages.contracts.inputs import definitions
                 from packages.contracts.context_ir import request_nodes
                 from packages.contracts.prepared_requests import uses_prepared
+                from packages.contracts.footprint import requests as footprint_requests
                 from packages.contracts.corporate import requests as action_requests
-                if action_requests(program) or action_requests(program,rates=True) or program.statements[0].operation in STRATEGY_DECLARATIONS or definitions(program) or uses_prepared(program) or any(n.operation=='context.lower_tf' or has_symbol_option(n) for n in request_nodes(program)):
+                if action_requests(program) or action_requests(program,rates=True) or program.statements[0].operation in STRATEGY_DECLARATIONS or definitions(program) or uses_prepared(program) or footprint_requests(program) or any(n.operation=='context.lower_tf' or has_symbol_option(n) for n in request_nodes(program)):
                     content={'artifact_ref':self.objects.put(export_program(program)),'source_ref':self.objects.put(content)}
         if "artifact" in content:
             content = {"artifact_ref": self.objects.put(content["artifact"])}
@@ -391,7 +393,8 @@ class Preparation:
             from packages.contracts.prepared_requests import uses_prepared
             from packages.contracts.visible_range import uses_visible_range
             from packages.contracts.context_ir import request_nodes
-            if uses_prepared(program) or any(has_symbol_option(n) for n in request_nodes(program)):normalized=self.prepared_contexts(program,normalized)
+            from packages.contracts.footprint import requests as footprint_requests
+            if uses_prepared(program) or footprint_requests(program) or any(has_symbol_option(n) for n in request_nodes(program)):normalized=self.prepared_contexts(program,normalized)
             if uses_visible_range(program):
                 from packages.execution.driver import pin_visible_range
                 source = self.market.source(normalized['snapshot_id'], memory_mb=32, threads=1)
@@ -425,6 +428,17 @@ class Preparation:
         if catalog_evidence is not None or any(n.overload_id.endswith('.dynamic') for n in nodes):
             receipts = resolve_nodes(nodes,pairs,catalog_evidence,language_version=program.identity.language_version)
             required = {(r['symbol'],r['timeframe']) for r in receipts if r['resolution'] == 'bound'}
+        from packages.contracts.footprint import requests as footprint_requests, requirement
+        if footprint_requests(program):
+            from packages.contracts.environment import validate_instrument_envelope
+            if request.get('magnifier'):
+                invalid('Footprint requires a complete chart bar without Bar Magnifier.','FOOTPRINT_DATA')
+            try:
+                required.add(requirement(MarketContext.from_payload(primary)))
+                envelope=self.market.manifest(request['snapshot_id'])['provenance'].get('environment')
+                validate_instrument_envelope(envelope)
+            except ValueError as error:
+                invalid(f'Footprint requires valid primary timeframe and pinned mintick. {error}','FOOTPRINT_DATA')
         missing=required-set(pairs)
         if missing:invalid('Missing prepared contexts: '+', '.join(f'{s} / {tf}' for s,tf in sorted(missing)),'CONTEXT_INPUT')
         from packages.contracts.nested_requests import enclosing_intervals

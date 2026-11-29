@@ -11,6 +11,9 @@ FIELDS=(*FIELDS,'color')
 def admit_types(runtime,program,fail):
     builtins = {POINT: POINT_LAYOUT} if program.schema_version == POINT_IR or (
         program.schema_version == POLYLINE_IR and uses_points(program)) else {}
+    from packages.contracts.footprint import layouts, uses_footprint
+    if uses_footprint(program):
+        builtins.update((layout.type_id,layout) for layout in layouts())
     if not isinstance(program,ObjectProgramIR):
         if not builtins and uses_objects(program):fail('IR_OBJECT_SCHEMA','Objects require the closed object program record and typed IR .14.')
         return builtins
@@ -48,7 +51,7 @@ def admit_types(runtime,program,fail):
     if uses_linefills(program):expected=LINEFILL_IR
     from packages.contracts.drawing_xloc import IR_SCHEMA as XLOC_IR, uses_xloc
     if uses_xloc(program):expected=XLOC_IR
-    if builtins:expected=POINT_IR
+    if POINT in builtins:expected=POINT_IR
     if program.schema_version == POLYLINE_IR:expected=POLYLINE_IR
     if program.schema_version!=expected:fail('IR_OBJECT_SCHEMA','Object program record requires typed IR .14.')
     if runtime.identity.language_version<5 or runtime.identity.implementation_profile_id!=HISTORICAL_PROFILE_ID:
@@ -85,6 +88,9 @@ def admit_operation(node,types,visit,scopes,depth,namespace,fail):
     if node.call_site_id!=site_id('object',node.span,namespace):fail('IR_OBJECT_SITE','Object operation identity differs.',node)
     op=node.operation
     if op not in ('new','copy','get','set','is_na'):fail('IR_OBJECT_OPERATION','Unknown object operation.',node)
+    from packages.contracts.footprint import TYPES as FOOTPRINT_TYPES
+    if node.type_id in FOOTPRINT_TYPES and op != 'is_na':
+        fail('IR_FOOTPRINT_OBJECT', 'Footprint objects expose only admitted footprint methods.', node)
     if node.type_id == POINT and (op == 'new' or op == 'set' and node.field_index != PRICE):
         fail('IR_POINT_FIELD', 'chart.point construction and field writes require the closed point operations.', node)
     if op in ('get','set'):

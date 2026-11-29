@@ -140,11 +140,13 @@ class Session:
 
     def context_scheduler(self,program,runtime,source,primary,context_sources,*,settings=None,execution_time_ms=None):
         from packages.contracts.context_ir import request_nodes
-        if primary is None and not context_sources and not request_nodes(program):return None
+        from packages.contracts.footprint import requests as footprint_requests
+        footprint = footprint_requests(program)
+        if primary is None and not context_sources and not request_nodes(program) and not footprint:return None
         if hasattr(source,"bind_identity"):source.bind_identity()
         if primary is None:
             from packages.contracts.primary_targets import uses_primary
-            if uses_primary(program) or any(has_symbol_option(n) for n in request_nodes(program)):
+            if footprint or uses_primary(program) or any(has_symbol_option(n) for n in request_nodes(program)):
                 from packages.contracts.contexts import MarketContext
                 primary=MarketContext(source.identity.context_id,source.identity.symbol,source.identity.timeframe,
                     getattr(source,'manifest',{}).get('provenance',{}).get('provider','in-memory.1'))

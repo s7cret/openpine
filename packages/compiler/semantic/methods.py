@@ -6,6 +6,7 @@ from packages.contracts.methods import key,builtin,resolve,admit,RECEIVERS,INSTA
 from packages.contracts.overloads import bind_positions,base
 from packages.contracts.scopes import site_id
 from packages.contracts.objects import is_object
+from packages.contracts.footprint import SIGNATURES as FOOTPRINT_CALLS, TYPES as FOOTPRINT_TYPES
 from packages.contracts.arrays import is_array
 from packages.contracts.maps import is_map,OPERATIONS as MAP_OPERATIONS
 from packages.contracts.matrices import is_matrix,OPERATIONS as MATRIX_OPERATIONS
@@ -29,6 +30,11 @@ def bind(binder,node):
     try:admit(ROOT,binder.catalog.snapshot,v)
     except ValueError as e:binder.fail('SPEC_UNRESOLVED','METHOD_PROFILE',str(e),node.span)
     receiver=binder.expression(node.receiver)
+    if receiver.value_type.base in FOOTPRINT_TYPES:
+        name = f'{receiver.value_type.base}.{node.member}'
+        if name in FOOTPRINT_CALLS and v == 6:
+            arguments = (parser.Argument(None, node.receiver, node.receiver.span), *node.arguments)
+            return binder.builtin_call(parser.Call(name, arguments, node.span), receiver=receiver)
     if receiver.value_type.base in DRAWING_BASES:
         name = drawing_method(binder.catalog, receiver.value_type.base, node.member)
         if name is None:
@@ -83,7 +89,8 @@ def bind(binder,node):
 
 def static_edges(binder,node,definition,function_id,resolver,local):
     group=binder.visible_functions(key(node.member),function_id) if key(node.member) in binder.shared['groups'] else []
-    collection_member = node.member in (*INSTANCE_OPERATIONS, *MAP_OPERATIONS, *MATRIX_OPERATIONS)
+    footprint_member = any(f'{base}.{node.member}' in FOOTPRINT_CALLS for base in FOOTPRINT_TYPES)
+    collection_member = node.member in (*INSTANCE_OPERATIONS, *MAP_OPERATIONS, *MATRIX_OPERATIONS) or footprint_member
     drawing_member = any(drawing_method(binder.catalog, kind, node.member) for kind in DRAWING_BASES)
     if not group and not (collection_member or drawing_member):
         binder.fail('LANGUAGE_INVALID','METHOD_UNAVAILABLE','Unknown method in a function body.',node.span)

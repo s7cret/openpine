@@ -139,6 +139,8 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
     enum_types=admit_enums(runtime,program,fail);enums=bool(enum_types)
     from .objects import admit_types,admit_operation
     object_types=admit_types(runtime,program,fail);objects=bool(object_types)
+    from packages.contracts.footprint import SIGNATURES as FOOTPRINT_CALLS, validate as validate_footprint
+    validate_footprint(program)
     admitted_bases=(*SCALARS,'plot_style',*(('label',) if labels else ()),*(('line',) if lines else ()),*(('box',) if boxes else ()),*(('table',) if tables else ()),*(('linefill',) if linefills else ()),*(('polyline',) if polylines else ()),*(((*HANDLES,STYLE)) if bands else ()),*ARRAY_BASES,*object_types,*enum_types,*("array."+t for t in (*object_types,*enum_types)),*(('sort_order',) if runtime.identity.language_version>=5 else ()))
     if runtime.identity.language_version == 6:
         admitted_bases += (TEXT_FORMAT,)
@@ -671,7 +673,7 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             trading=node.operation in RISK_OPERATIONS or node.operation in ('simulation.strategy','simulation.strategy_lots','simulation.strategy_economics','simulation.strategy_intrabar','simulation.strategy_cycle','simulation.strategy_magnifier','simulation.entry','simulation.entry_pending','simulation.close','simulation.exit','simulation.cancel','simulation.cancel_all','simulation.exit_partial','simulation.close_partial','simulation.order','simulation.entry_group','simulation.exit_group','simulation.close_all','simulation.exit_extended')
             from packages.contracts.strategy_queries import OPERATIONS as TRADE_QUERIES
             trade_read=node.operation in ('trade.read',*TRADE_QUERIES) and node.effects==('reads_trading',)
-            if (not request and not trading and not trade_read and node.operation not in (*POINT_OPERATIONS, *ALERT_OPERATIONS)
+            if (not request and not trading and not trade_read and node.operation not in (*POINT_OPERATIONS, *ALERT_OPERATIONS, *FOOTPRINT_CALLS)
                     and node.operation not in POLYLINE_OPERATIONS
                     and node.operation not in (*STYLED_POINT_LINES, STYLED_POINT_BOX, TEXT_POINT_BOX, STYLED_POINT_LABEL,
                                                VERTICAL_POINT_LABEL, TEXT_POINT_LABEL)
@@ -839,6 +841,14 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             for arg in node.arguments:
                 if arg.origin not in ("source", "default") or (arg.origin == "default" and arg.source_index is not None):
                     fail("IR_ARGUMENT_ORIGIN", "Invalid argument origin.", node)
+            if node.operation in FOOTPRINT_CALLS:
+                from packages.contracts.footprint import DEFAULTS, REQUEST
+                for (name,_), argument in zip(FOOTPRINT_CALLS[node.operation][0],node.arguments,strict=True):
+                    if argument.origin == 'default' and (
+                        node.operation != REQUEST or name not in DEFAULTS
+                        or not isinstance(argument.expression,LiteralIR)
+                        or type(argument.expression.value) is not float or argument.expression.value != DEFAULTS[name]):
+                        fail('IR_FOOTPRINT_DEFAULT','Footprint argument default differs from its admitted contract.',node)
             indices = [arg.source_index for arg in node.arguments if arg.origin == "source"]
             if any(type(item) is not int for item in indices) or sorted(indices) != list(range(len(indices))):
                 fail("IR_EVALUATION_ORDER", "Invalid source argument positions.", node)

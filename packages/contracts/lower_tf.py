@@ -67,6 +67,7 @@ def io_policy(program,memory_mb,context_count,magnifier=False,settings=None,*,pr
         from .prepared_requests import resolved_requests
         from .heikin_ashi import CANDLE_TYPE, transforms
         from .synthetic_tickers import resolved_view
+        from .footprint import requests as footprint_requests, requirement
         skipped={r.call_site_id for r in resolutions if r.resolution=="unknown_symbol"}
         groups=set()
         for node in resolved_requests(program,settings,primary=primary):
@@ -75,6 +76,10 @@ def io_policy(program,memory_mb,context_count,magnifier=False,settings=None,*,pr
             mode=('lower',options(node)[1]) if node.operation==OPERATION else ('security',request_flags(node,program.identity.language_version)[1])
             view = CANDLE_TYPE if transforms(node) else resolved_view(node)
             groups.add((*pair,*mode,view))
+        if footprint_requests(program):
+            from .contexts import MarketContext
+            market = MarketContext.from_payload(primary) if isinstance(primary,dict) else primary
+            groups.add((*requirement(market),'footprint'))
         slots=max(slots,3+len(groups))
     from .memory import job_memory
     return job_memory(memory_mb,slots+bool(magnifier))

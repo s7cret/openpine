@@ -1,0 +1,7 @@
+//@version=6
+strategy("Confirmed volume footprint", default_qty_type=strategy.fixed, initial_capital=1000)
+footprint fp = request.footprint(2)
+if not na(fp)
+    if fp.delta() > 0
+        strategy.entry("Long",strategy.long,qty=1)
+plot(na(fp) ? na : fp.delta(),"Delta")

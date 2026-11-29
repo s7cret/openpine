@@ -26,6 +26,7 @@ from packages.contracts.weighted_indicators import ALMA
 from packages.contracts.pivot_levels import LEVELS as PIVOT_LEVELS
 from packages.runtime.arrays import ArrayHeap, ArrayRef, DrawingSnapshot, ObjectRef, RecordObject
 from packages.contracts.objects import is_object,uses_objects,is_reference
+from packages.contracts.footprint import SIGNATURES as FOOTPRINT_CALLS
 from packages.contracts.boxes import IR_SCHEMA as BOX_IR, uses_boxes
 from packages.contracts.tables import IR_SCHEMA as TABLE_IR, uses_tables
 from packages.contracts.linefills import IR_SCHEMA as LINEFILL_IR, uses_linefills
@@ -224,9 +225,13 @@ class Evaluation:
         self.values = {}
         from packages.contracts.array_slice import uses_slice
         object_types = getattr(program, 'object_types', ())
+        from packages.contracts.footprint import layouts as footprint_layouts, uses_footprint
+        footprint = uses_footprint(program)
+        if footprint:
+            object_types = (*object_types,*footprint_layouts())
         if schema == POINT_IR or schema == POLYLINE_IR and uses_points(program):
             object_types = (*object_types, POINT_LAYOUT)
-        self.heap = ArrayHeap(program.identity.language_version,history_account,object_types,allow_views=uses_slice(program),allow_maps=uses_maps(program),allow_matrices=uses_matrices(program),allow_graphs=uses_object_graphs(program)) if uses_arrays(program) or uses_objects(program) else None
+        self.heap = ArrayHeap(program.identity.language_version,history_account,object_types,allow_views=uses_slice(program),allow_maps=uses_maps(program),allow_matrices=uses_matrices(program),allow_graphs=footprint or uses_object_graphs(program)) if uses_arrays(program) or uses_objects(program) else None
         self.cancelled = None
         self.first_only_loop = None
         self.budget = StorageBudget(account=history_account)
@@ -618,6 +623,9 @@ class Evaluation:
             return getattr(self.frame, node.contract.slot)
         if isinstance(node,CallIR) and node.operation==HISTORY_RESERVE:
             return None
+        if isinstance(node,CallIR) and node.operation in FOOTPRINT_CALLS:
+            from .footprint import evaluate
+            return evaluate(self,node)
         if isinstance(node,CallIR) and node.operation in (*LOG_OPERATIONS,RUNTIME_ERROR):
             from .script_operations import diagnostic
             arguments = [None]*len(node.arguments)

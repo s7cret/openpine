@@ -56,6 +56,10 @@ def pin_visible_range(source, value=None, *, language_version=None):
 class HistoricalDriver:
     def __init__(self,evaluation,source,contexts=None,simulation_policy=None,evaluation_window=None,*,trade_history_factory=None,magnifier=None,lower_source=None,execution_time_ms=None,visible_range=None,corporate_actions=None,fx_rates=None):
         self.evaluation,self.source=evaluation,source
+        if magnifier:
+            from packages.contracts.footprint import requests as footprint_requests
+            if footprint_requests(evaluation.program):
+                raise ValueError('Footprint requires a complete chart bar without Bar Magnifier.')
         from .corporate import attach, requests as action_requests
         from packages.contracts.strategy_queries import account_currency
         rates = None

@@ -118,7 +118,8 @@ def bind(binder, call, *, prepared=None):
         from .specification import ROOT
         from packages.contracts.object_arrays import admit
         if version<5:fail('UDT_ARRAY_VERSION','Object arrays require Pine v5/v6.')
-        if element != POINT and element not in {binder.type_base(n) for n in binder.shared.get('object_definitions',{})}:fail('UDT_ARRAY_TYPE','Unknown array element type.')
+        from packages.contracts.footprint import ROW
+        if element not in (POINT,ROW) and element not in {binder.type_base(n) for n in binder.shared.get('object_definitions',{})}:fail('UDT_ARRAY_TYPE','Unknown array element type.')
         try:admit(ROOT,binder.catalog.snapshot,version)
         except ValueError as e:binder.fail('SPEC_UNRESOLVED','UDT_ARRAY_PROFILE',str(e),call.span)
     if op in ('sum', 'avg', 'min', 'max', 'abs', 'covariance',*DISPERSION,*RANKED_STATISTICS) and element not in ('int', 'float'):

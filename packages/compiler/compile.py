@@ -35,6 +35,8 @@ def compile_source(text: str, name: str, catalog: Catalog, implementation_sha256
         program = lower_program(bound, identity, binder.bindings, catalog.policy, binder.functions,binder.object_types,binder.enum_types)
         from packages.contracts.context_ir import request_nodes
         request_nodes(program)
+        from packages.contracts.footprint import validate as validate_footprint
+        validate_footprint(program)
         from packages.contracts.strategy_ir import strategy_nodes
         strategy_nodes(program)
         pending, count = [(program, 0)], 0

@@ -358,6 +358,10 @@ def candidate_limits(reference, signature, contract, version, allow_widening):
 
 def classify(reference, calls, version, allow_widening):
     name = reference['name']
+    from packages.contracts.footprint import SIGNATURES as FOOTPRINT_SIGNATURES
+    if version == 6 and name in FOOTPRINT_SIGNATURES and any(
+            contract and contract.operation == name for _, contract in calls.get(name,())):
+        return 'PARTIAL', 'подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md)'
     if (version==6 and name=='str.tostring' and reference['result_type_spellings']==['const string']
             and [(p['name'],p['type_spellings']) for p in reference['parameters']]==[('value',['const enum'])]):
         from packages.contracts.enums import operation_type

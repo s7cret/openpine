@@ -2,6 +2,7 @@
 import re
 from dataclasses import fields,is_dataclass
 from .chart_points import BASE as POINT
+from .footprint import TYPES as FOOTPRINT_TYPES
 from .wire import read_json,digest
 
 FIELDS=('int','float','bool','string')
@@ -9,10 +10,10 @@ PROFILE='openpine.flat-objects.1'
 MAX_TYPES=32
 MAX_FIELDS=32
 
-def is_object(base):return type(base) is str and (base == POINT or re.fullmatch(r'udt:[0-9]{1,6}:[0-9]{1,6}',base) is not None)
+def is_object(base):return type(base) is str and (base in (POINT,*FOOTPRINT_TYPES) or re.fullmatch(r'udt:[0-9]{1,6}:[0-9]{1,6}',base) is not None)
 
 def is_reference(base):
-    if base == POINT:return True
+    if base in (POINT,*FOOTPRINT_TYPES):return True
     if not isinstance(base,str) or not base.startswith(("array.","udt:","map<","matrix.")):return False
     from .arrays import is_array
     from .drawing_objects import is_drawing_array
