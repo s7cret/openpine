@@ -80,6 +80,14 @@ def plan(program,settings=None):
             local=dict(env);statements(node.statements,local,False);return bounds(node.result,local,depth+1)
         else:return INT
         return v if INT[0]<=v[0]<=v[1]<=INT[1] else INT
+    from .script_operations import HISTORY_RESERVE, RANDOM, reservation
+    explicit = {}
+    for node in program.statements:
+        if isinstance(node,CallIR) and node.operation==HISTORY_RESERVE:
+            key,source,count=reservation(node)
+            if key in explicit:
+                raise ValueError('Repeated max_bars_back declaration for one series.')
+            explicit[key]=(source,count)
     rows={};histories={}
     def walk(node,env,collect=True):
         if isinstance(node,CallIR) and node.operation in ('context.request','context.lower_tf'):
@@ -216,7 +224,7 @@ def plan(program,settings=None):
                 legal_max=HORIZON, retention=cap, proof='integer_interval' if 1 <= hi < HORIZON else 'full_horizon',
                 length_interval=[lo, hi], max_cells=cells, cell_kind=SPREAD_CELL, alignment='defined_samples',
                 charged_bytes=charge(SPREAD_CELL, cells) + charge('state'))
-        if isinstance(node, CallIR) and collect and node.operation in CUMULATIVE_EXTREMA:
+        if isinstance(node, CallIR) and collect and node.operation in (*CUMULATIVE_EXTREMA,RANDOM):
             rows[node.call_site_id] = dict(call_site_id=node.call_site_id, operation=node.operation,
                 retention=0, proof='scalar_state', max_cells=0, cell_kind='value', charged_bytes=charge('state'))
         if isinstance(node,CallIR) and collect and node.call_site_id not in rows and node.operation.startswith(('series.','signals.','trend.','volume.')):
@@ -260,6 +268,12 @@ def plan(program,settings=None):
             if isinstance(n,StoreIR) and n.declaration and n.binding.binding_id not in mutated:
                 env[n.binding.binding_id]=bounds(n.expression,env)
     statements(program.statements,{},True)
+    for key,(source,cap) in explicit.items():
+        kind=value_kind(source.value_type.base)
+        inferred=histories.get(key)
+        interval=inferred['offset_interval'] if inferred else [0,0]
+        histories[key]=dict(series_id=key,operation='history',retention=cap,proof='explicit_max_bars_back',
+            offset_interval=interval,alignment='bars',max_cells=cap,cell_kind=kind,charged_bytes=charge(kind,cap))
     payload=dict(profile_id=PROFILE,settings_sha256=settings['sha256'] if settings else None,
         calls=sorted(rows.values(),key=lambda r:r['call_site_id']),histories=sorted(histories.values(),key=lambda r:r['series_id']))
     return {**payload,'sha256':digest(payload)}

@@ -3,20 +3,21 @@ let inputSchema=null,inputControls=new Map(),inputPresets=[];
 const inputPanel=document.createElement('section');inputPanel.id='input-panel';inputPanel.className='parameter-panel';inputPanel.hidden=true;
 inputPanel.innerHTML='<h2>Параметры скрипта</h2><p class="muted">Настройки закрепляются при запуске. Изменение не затронет сохранённые результаты.</p><div id="input-fields"></div><label for="preset-select">Сохранённый набор</label><select id="preset-select"><option value="">По умолчанию</option></select><div class="live-actions"><input id="preset-name" placeholder="Название набора" aria-label="Название набора"><button id="preset-save" class="secondary">Сохранить</button><button id="input-reset" class="text-button">По умолчанию</button></div><p id="preset-status" role="status"></p>';
 document.querySelector('.source-card').append(inputPanel);
-function setInputLock(on){for(const control of inputPanel.querySelectorAll('input,select,button'))control.disabled=on||control.dataset.inactive==='true';}
+function setInputLock(on){for(const control of inputPanel.querySelectorAll('input,textarea,select,button'))control.disabled=on||control.dataset.inactive==='true';}
 function clearInputSchema(){inputSchema=null;inputControls.clear();inputPanel.hidden=true;}
 async function setInputSchema(schema){
   clearInputSchema();if(!schema?.definitions?.length)return;inputSchema=schema;inputPanel.hidden=false;$('input-fields').replaceChildren();inputControls.clear();
   for(const definition of schema.definitions){
     const label=document.createElement('label'),caption=document.createElement('span');caption.textContent=(definition.group?definition.group+' · ':'')+(definition.title||definition.name);label.append(caption);
-    const kind=definition.input_type,options=kind==='source'?['open','high','low','close','volume']:definition.options_text||[],control=document.createElement(options.length?'select':'input');
+    const kind=definition.input_type,options=kind==='source'?['open','high','low','close','volume']:definition.options_text||[],control=document.createElement(options.length?'select':kind==='text_area'?'textarea':'input');
     control.id='parameter-'+definition.name;control.dataset.kind=kind;control.dataset.inactive=String(!definition.active);control.title=definition.tooltip;control.disabled=busy||!definition.active;
     if(options.length)for(const [index,value] of options.entries()){const option=document.createElement('option');option.value=kind.startsWith('enum:')?definition.options[index]:value;option.textContent=value===''&&definition.inherits_primary?(kind==='symbol'?'Основной инструмент':'Основной интервал'):value;control.append(option);}
     else if(kind==='bool')control.type='checkbox';
     else if(kind==='time'){
       caption.textContent+=' · UTC';control.type='datetime-local';control.step='0.001';
       control.min='0001-01-01T00:00';control.max='9999-12-31T23:59:59.999';
-    }else{control.type='text';if(kind==='int'||kind==='float')control.inputMode=kind==='int'?'numeric':'decimal';}
+    }else if(kind==='text_area'){control.rows=4;control.maxLength=4096;}
+    else{control.type='text';if(['int','float','price'].includes(kind))control.inputMode=kind==='int'?'numeric':'decimal';}
     if(kind==='bool')control.checked=definition.default;
     else if(kind==='time')control.valueAsNumber=definition.default;
     else control.value=kind.startsWith('enum:')?definition.default:definition.default_text;
@@ -37,7 +38,7 @@ function getInputOverrides(){
       if(!Number.isSafeInteger(value)||!control.validity.valid)throw new Error('Введите корректные дату и время UTC для '+(definition.title||definition.name));
     }
     else if(definition.input_type==='int'){if(!/^(0|-?[1-9][0-9]*)$/.test(value))throw new Error(`Введите целое число: ${definition.title||definition.name}`);value={$int:value};}
-    else if(definition.input_type==='float'){if(!value.trim()||!Number.isFinite(Number(value)))throw new Error(`Введите конечное число: ${definition.title||definition.name}`);value=Number(value);}
+    else if(['float','price'].includes(definition.input_type)){if(!value.trim()||!Number.isFinite(Number(value)))throw new Error(`Введите конечное число: ${definition.title||definition.name}`);value=Number(value);}
     else if(definition.input_type==='color'){if(!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value))throw new Error(`Введите HEX-цвет: ${definition.title||definition.name}`);value=value.toUpperCase()+(value.length===7?'FF':'');}
     values[id]=value;
   }return values;

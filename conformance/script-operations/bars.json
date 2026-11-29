@@ -1,0 +1,1 @@
+{"bars":[{"close":10,"high":11,"low":9,"open":10,"time":0,"volume":2},{"close":20,"high":21,"low":19,"open":20,"time":60000,"volume":2},{"close":30,"high":31,"low":29,"open":30,"time":120000,"volume":2},{"close":40,"high":41,"low":39,"open":40,"time":180000,"volume":2}],"context_id":"script","schema_version":"openpine.historical-bars.2","symbol":"TEST:SCRIPT","timeframe":"1"}

@@ -30,6 +30,8 @@ LIMITS = {
     **{name:'[Версии, типы и пропуски](SCALAR_CASTS.md)' for name in ('bool','string','fixnan','nz')},
     **{f'strategy.{name}':'[Количество и валютные курсы](PERFORMANCE.md)' for name in
        ('default_entry_qty','convert_to_account','convert_to_symbol')},
+    **{name:'[Границы исторического профиля](SCRIPT_OPERATIONS.md)' for name in
+       ('max_bars_back','runtime.error','random','math.random','syminfo.prefix','syminfo.ticker')},
     'alert': 'локальные события replay, три режима частоты и ограниченное сообщение · [Профиль](ALERTS.md)',
     'str.match':'ограниченный синтаксис regex и бюджет поиска · [Профиль](STRING_MATCH.md)',
     **{name:'исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md)'
@@ -151,6 +153,11 @@ def catalog_calls(catalog):
 
 
 def direct_form(name, version):
+    from packages.contracts.script_operations import DRAWING_CASTS
+    if name in DRAWING_CASTS and version >= DRAWING_CASTS[name]:
+        return 'приведение na или ссылки того же вида', 'SCRIPT_OPERATIONS.md'
+    if name=='offset' and version<=4:
+        return 'индекс прошлого бара через буфер истории', 'SCRIPT_OPERATIONS.md'
     if (name == 'array.covariance' and version >= 4 or
             name in ('array.abs','array.some','array.every') and version >= 5):
         return 'парные наблюдения, абсолютные значения и условия в массивах','ARRAY_STATISTICS.md'
@@ -169,7 +176,7 @@ def direct_form(name, version):
     if name == 'input' and version == 4:
         return 'глобальное объявление · [type=input.session](TRADING_SESSIONS.md) · type=input.time', 'DATE_INPUTS.md'
     if name == 'input' or version >= 5 and name in {
-            'input.' + kind for kind in (*input_policy(version)['types'], 'symbol', 'timeframe', 'color', 'enum')}:
+            'input.' + kind for kind in (*input_policy(version)['types'], 'symbol', 'timeframe', 'color', 'enum', 'price', 'text_area')}:
         return 'прямое глобальное объявление, ограниченные defaults и метаданные', 'INPUTS.md'
     family, _, member = name.partition('.')
     if family == 'array' and version >= 4:
@@ -233,6 +240,12 @@ def candidate_limits(reference, signature, contract, version, allow_widening):
     names = [p['name'] for p in admitted]
     types, qualifiers = contract.parameter_types, contract.qualifier_limits
     name = reference['name']
+    if name.startswith('log.') and contract.operation.startswith('diagnostic.log_') and tuple(by_name)==('formatString','arg0, arg1, ...'):
+        if len(names)>1 and names[0]=='formatString':
+            return ['позиционные скаляры и ограничение длины сообщения · [Профиль](SCRIPT_OPERATIONS.md)']
+    if name in ('syminfo.prefix','syminfo.ticker') and contract.operation.startswith('ticker.'):
+        if ('series string' in reference['result_type_spellings']) != (contract.result_type.qualifier=='series'):
+            return None
     if version <= 2 and name in ('atr','tr','dayofmonth','dayofweek','hour','minute','month','second','year'):
         if len(names)==1 and tuple(by_name)==('x',) and contract.operation.startswith(('series.','environment.')):
             names = ['x']

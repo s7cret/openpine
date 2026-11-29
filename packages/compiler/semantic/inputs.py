@@ -21,7 +21,11 @@ def bind(binder,node):
     def fail(message):binder.fail('PROFILE_UNCOVERED','INPUT_DECLARATION',message,call.span,'rule.inputs')
     if node.mode!='bar':fail('Inputs require an ordinary direct global declaration.')
     typed=call.name.removeprefix('input.') if call.name!='input' else None
-    if typed is not None and (version<5 or typed not in ('int','float','bool','string','source','symbol','timeframe','color','time','session')):fail('This input function is unavailable in the selected version/profile.')
+    if typed is not None and (version<5 or typed not in ('int','float','bool','string','source','symbol','timeframe','color','time','session','price','text_area')):fail('This input function is unavailable in the selected version/profile.')
+    if typed in ('price','text_area'):
+        rows = binder.catalog.snapshot.references[version]['entries']
+        if not any(r['name']==call.name and r['category']=='functions' for r in rows):
+            fail('Missing version evidence for the input form.')
     if typed in ('symbol','timeframe'):
         from packages.contracts.primary_targets import admit_profile
         from .specification import ROOT
@@ -30,9 +34,10 @@ def bind(binder,node):
     args={};positional=0;named=False;positions=['defval','title']+(['type'] if version<5 else [])
     allowed={'defval','title','confirm'}
     if version<5:allowed|={'type','minval','maxval','step'}
-    if version>=3:allowed.add('options')
+    if version>=3 and typed not in ('price','text_area'):allowed.add('options')
     if typed in ('int','float'):allowed|={'minval','maxval','step'}
     if version>=4:allowed|={'tooltip','inline','group'}
+    if typed=='text_area':allowed.discard('inline')
     if version==6:allowed.add('active')
     for argument in call.arguments:
         if argument.name is None:
@@ -79,7 +84,7 @@ def bind(binder,node):
         fail('Trading session inputs require the versioned Pine v3–v6 profile.')
     if kind=='source' and not source or source and kind!='source':fail('Source inputs require a supported OHLCV default.')
     if source and default not in binder.catalog.references:fail('Source inputs require the historical profile.')
-    if kind=='float' and type(default) is int:default=float(default)
+    if kind in ('float','price') and type(default) is int:default=float(default)
     if 'confirm' in args and literal(args['confirm']) is not False:fail('Interactive confirm is outside this input profile; use false.')
     options=()
     if 'options' in args:

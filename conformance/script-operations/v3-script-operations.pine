@@ -1,0 +1,3 @@
+//@version=3
+study("Script operations")
+plot(offset(close,2),"History")

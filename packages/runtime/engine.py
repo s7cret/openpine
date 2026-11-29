@@ -70,6 +70,7 @@ from packages.contracts.visual_display import (DESTINATION_TOKENS, DESTINATION_T
 from packages.runtime.visual_display import resolve_program as resolve_displays
 from packages.contracts.number_format import core_arguments as format_core_arguments, core_id as format_core_id
 from packages.contracts.strategy_queries import OPERATIONS as STRATEGY_QUERIES
+from packages.contracts.script_operations import HISTORY_RESERVE,LOG_OPERATIONS,RUNTIME_ERROR
 from packages.contracts.fill_alerts import DISABLE, fields as fill_alert_fields
 from packages.runtime.number_format import formatting as resolve_number_format
 from packages.contracts import chart_scale
@@ -195,6 +196,7 @@ class Evaluation:
         self.environment = None
         self.environment_phase = "historical"
         self.alert_intents = []
+        self.pine_log_count = 0
         self.disabled_fill_alert_sites = set()
         self.times = []
         self.output_sink = output_sink
@@ -613,6 +615,15 @@ class Evaluation:
                 self.heap.charge(len(live), self, node)
                 return DrawingSnapshot(kind, tuple(live))
             return getattr(self.frame, node.contract.slot)
+        if isinstance(node,CallIR) and node.operation==HISTORY_RESERVE:
+            return None
+        if isinstance(node,CallIR) and node.operation in (*LOG_OPERATIONS,RUNTIME_ERROR):
+            from .script_operations import diagnostic
+            arguments = [None]*len(node.arguments)
+            for i in node.evaluation_order:
+                arguments[i]=self.evaluate(node.arguments[i].expression)
+            diagnostic(self,node,arguments)
+            return None
         if isinstance(node, HistoryIR):
             current, offset = self.evaluate(node.operand), self.evaluate(node.offset)
             try:
@@ -732,6 +743,7 @@ class Evaluation:
 
     def _step(self, frame, render_alerts):
         self.alert_intents = []
+        self.pine_log_count = 0
         self.disabled_fill_alert_sites = set()
         self.lower_arrays={}
         if self.work:self.work.reset()

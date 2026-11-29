@@ -16,6 +16,8 @@ from packages.marketdata import read_bars
 
 
 def main(argv=None) -> int:
+    from packages.runtime.script_operations import enable_logging
+    enable_logging()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     argv = list(sys.argv[1:] if argv is None else argv)

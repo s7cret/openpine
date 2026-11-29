@@ -84,7 +84,9 @@ def fixtures():
         add(version, 'bad-date', 'plot(timestamp("2025-02-29"))', rejected('TIMESTAMP_DATE'))
         add(version, 'bad-offset', 'plot(timestamp("2025-11-02T00:00+05:60"))', rejected('TIMESTAMP_DATE'))
         add(version, 'dynamic-date', 'day=time > 0 ? "2025-11-02" : "2025-11-03"\nplot(timestamp(day))',
-            rejected('TIMESTAMP_CONST_DATE', 'PROFILE_UNCOVERED'))
+            dict(executed('series'),qualifiers=['series'],
+                 outputs=[{'title':'','type':'int','values':[MIDNIGHT]*6}]) if version==6
+            else rejected('TIMESTAMP_CONST_DATE', 'PROFILE_UNCOVERED'))
         add(version, 'nonconstant-default', 'start=' + time_input(version, 'time') + '\nplot(start)',
             rejected('INPUT_DECLARATION', 'PROFILE_UNCOVERED'))
     files['bars.json'] = canonical(bars()) + b'\n'

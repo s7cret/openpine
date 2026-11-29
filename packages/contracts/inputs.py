@@ -28,7 +28,7 @@ def invalid(message):raise OpenPineError(Diagnostic('INPUT_INVALID','INPUT_SETTI
 
 
 def input_value_type(kind):
-    return ValueType({'source':'float','symbol':'string','timeframe':'string','time':'int','session':'string'}.get(kind,kind),
+    return ValueType({'source':'float','symbol':'string','timeframe':'string','time':'int','session':'string','price':'float','text_area':'string'}.get(kind,kind),
                      'series' if kind=='source' else 'input')
 
 
@@ -44,6 +44,8 @@ def scalar(kind,value,*,relative=False):
     if kind=='time':
         if not valid_timestamp(value):invalid('Date input requires integer UTC milliseconds within years 0001 through 9999.')
         return value
+    if kind=='price':kind='float'
+    if kind=='text_area':kind='string'
     if kind=='float' and type(value) is int:
         try:value=float(value)
         except OverflowError:invalid('Input float exceeds its finite range.')
@@ -100,6 +102,8 @@ def validate_definition(definition,version):
             or type(d.active) is not bool or not d.active and version!=6 or type(d.options) is not tuple or len(d.options)>64):
         invalid('Invalid input definition identity, presentation or limits.')
     if version<4 and any(getattr(d,k) for k in ('tooltip','group','inline')):invalid('Presentation metadata is unavailable in this version.')
+    if d.input_type in ('price','text_area') and (version<5 or d.options or d.input_type=='text_area' and d.inline):
+        invalid('Invalid price or multi-line input definition.')
     default=scalar(d.input_type,d.default,relative=relative_input(d))
     if d.input_type=='color' and default!=d.default:invalid('Color input default must be canonical RGBA.')
     if type(default) is not type(d.default):invalid('Input default must have its normalized type.')

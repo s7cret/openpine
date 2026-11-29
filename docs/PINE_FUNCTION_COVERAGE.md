@@ -10,12 +10,12 @@
 
 | Pine | FULL | PARTIAL | MISSING |
 | --- | ---: | ---: | ---: |
-| v1 | 0 | 103 | 7 |
-| v2 | 0 | 110 | 6 |
-| v3 | 0 | 108 | 5 |
-| v4 | 0 | 257 | 12 |
-| v5 | 2 | 690 | 27 |
-| v6 | 3 | 659 | 57 |
+| v1 | 0 | 104 | 6 |
+| v2 | 0 | 111 | 5 |
+| v3 | 0 | 109 | 4 |
+| v4 | 0 | 264 | 5 |
+| v5 | 2 | 710 | 7 |
+| v6 | 3 | 680 | 36 |
 
 ## Pine v1
 
@@ -72,7 +72,7 @@
 | `month` | — | PARTIAL | `environment.month` · тип x в источнике описан неполно |
 | `na` | — | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
 | `nz` | — | PARTIAL | `numeric.nz` · тип x в источнике описан неполно · тип y в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `offset` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `offset` | — | PARTIAL | [индекс прошлого бара через буфер истории](SCRIPT_OPERATIONS.md) |
 | `percentile_linear_interpolation` | — | PARTIAL | `statistics.percentile_linear_interpolation` · тип x в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `percentile_nearest_rank` | — | PARTIAL | `statistics.percentile_nearest_rank` · тип x в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `percentrank` | — | PARTIAL | `statistics.percentrank` · тип x в источнике описан неполно · тип y в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
@@ -191,7 +191,7 @@
 | `month` | — | PARTIAL | `environment.month` · тип x в источнике описан неполно |
 | `na` | — | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
 | `nz` | — | PARTIAL | `numeric.nz` · тип x в источнике описан неполно · тип y в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `offset` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `offset` | — | PARTIAL | [индекс прошлого бара через буфер истории](SCRIPT_OPERATIONS.md) |
 | `percentile_linear_interpolation` | — | PARTIAL | `statistics.percentile_linear_interpolation` · тип x в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `percentile_nearest_rank` | — | PARTIAL | `statistics.percentile_nearest_rank` · тип x в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `percentrank` | — | PARTIAL | `statistics.percentrank` · тип x в источнике описан неполно · тип y в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
@@ -310,7 +310,7 @@
 | `month` | 0 | PARTIAL | `environment.month` · тип time в источнике описан неполно |
 | `na` | 0 | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
 | `nz` | 0 | PARTIAL | `numeric.nz` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `offset` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `offset` | 0 | PARTIAL | [индекс прошлого бара через буфер истории](SCRIPT_OPERATIONS.md) |
 | `percentile_linear_interpolation` | 0 | PARTIAL | `statistics.percentile_linear_interpolation` · тип source в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `percentile_nearest_rank` | 0 | PARTIAL | `statistics.percentile_nearest_rank` · тип source в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `percentrank` | 0 | PARTIAL | `statistics.percentrank` · тип source в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
@@ -431,7 +431,7 @@
 | `bbw` | 0 | PARTIAL | `channel.bbw` · длина series int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · параметры вне профиля editable |
 | `bool` | 0 | PARTIAL | `cast.bool` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `box` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `box` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `box.delete` | 0 | PARTIAL | `box.delete` · полный контракт не подтверждён |
 | `box.get_bottom` | 0 | PARTIAL | `box.get_bottom` · полный контракт не подтверждён |
 | `box.get_left` | 0 | PARTIAL | `box.get_left` · полный контракт не подтверждён |
@@ -494,7 +494,7 @@
 | `kagi` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `kc` | 0 | PARTIAL | `channel.kc` · тип series в источнике описан неполно · длина simple int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `kcw` | 0 | PARTIAL | `channel.kcw` · тип series в источнике описан неполно · длина simple int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
-| `label` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `label` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `label.delete` | 0 | PARTIAL | `label.delete` · полный контракт не подтверждён |
 | `label.get_text` | 0 | PARTIAL | `label.get_text` · полный контракт не подтверждён |
 | `label.get_x` | 0 | PARTIAL | `label.get_x` · полный контракт не подтверждён |
@@ -512,7 +512,7 @@
 | `label.set_xy` | 0 | PARTIAL | `label.set_xy` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `label.set_y` | 0 | PARTIAL | `label.set_y` · тип y в источнике описан неполно |
 | `label.set_yloc` | 0 | PARTIAL | `label.set_yloc` · полный контракт не подтверждён |
-| `line` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `line` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `line.delete` | 0 | PARTIAL | `line.delete` · полный контракт не подтверждён |
 | `line.get_price` | 0 | PARTIAL | `line.get_price` · тип x в источнике описан неполно |
 | `line.get_x1` | 0 | PARTIAL | `line.get_x1` · полный контракт не подтверждён |
@@ -539,7 +539,7 @@
 | `lowestbars` | 0 | PARTIAL | `swindow.lowestbars` · полный контракт не подтверждён |
 | `macd` | 0 | PARTIAL | `series.macd` · тип source в источнике описан неполно |
 | `max` | 0 | PARTIAL | `numeric.max` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
-| `max_bars_back` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `max_bars_back` | 0 | PARTIAL | `history.reserve` · тип var в источнике описан неполно · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `median` | 0 | PARTIAL | `statistics.median` · тип source в источнике описан неполно · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `mfi` | 0 | PARTIAL | `volume.mfi` · [правила объёма и якоря](VOLUME_INDICATORS.md) |
 | `min` | 0 | PARTIAL | `numeric.min` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
@@ -549,7 +549,7 @@
 | `month` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `na` | 0 | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
 | `nz` | 0 | PARTIAL | `numeric.nz` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `offset` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `offset` | 0 | PARTIAL | [индекс прошлого бара через буфер истории](SCRIPT_OPERATIONS.md) |
 | `percentile_linear_interpolation` | 0 | PARTIAL | `statistics.percentile_linear_interpolation` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `percentile_nearest_rank` | 0 | PARTIAL | `statistics.percentile_nearest_rank` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
 | `percentrank` | 0 | PARTIAL | `statistics.percentrank` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
@@ -564,7 +564,7 @@
 | `pointfigure` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `pow` | 0 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
 | `quandl` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `random` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `random` | 0 | PARTIAL | `script.random` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `range` | 0 | PARTIAL | `extrema.range` · тип source в источнике описан неполно · [окна и накопительные экстремумы](EXTREMA.md) |
 | `renko` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `rising` | 0 | PARTIAL | `swindow.rising` · полный контракт не подтверждён |
@@ -606,7 +606,7 @@
 | `sum` | 0 | PARTIAL | `window.sum` · полный контракт не подтверждён |
 | `supertrend` | 0 | PARTIAL | `trend.supertrend` · тип factor в источнике описан неполно · [прогрев, развороты и допуски](TREND_INDICATORS.md) |
 | `swma` | 0 | PARTIAL | `indicator_window.swma` · тип x в источнике описан неполно · четыре отсчёта, [границы модели](WINDOW_INDICATORS.md) |
-| `table` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `table` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `table.cell` | 0 | PARTIAL | `table.cell_layout` · размеры 0–100% и типографика с границами по версии |
 | `table.cell_set_bgcolor` | 0 | PARTIAL | `table.cell_set_bgcolor` · полный контракт не подтверждён |
 | `table.cell_set_height` | 0 | PARTIAL | `table.cell_set_height` · полный контракт не подтверждён |
@@ -741,7 +741,7 @@
 | `bool` | 1 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `bool` | 2 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `bool` | 3 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `box` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `box` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `box.copy` | 0 | PARTIAL | `box.copy` · полный контракт не подтверждён · вызов через объект |
 | `box.delete` | 0 | PARTIAL | `box.delete` · полный контракт не подтверждён · вызов через объект |
 | `box.get_bottom` | 0 | PARTIAL | `box.get_bottom` · полный контракт не подтверждён · вызов через объект |
@@ -836,19 +836,19 @@
 | `input.float` | 1 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.int` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.int` | 1 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
-| `input.price` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `input.price` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.session` | 0 | PARTIAL | [глобальный параметр расписания](TRADING_SESSIONS.md) |
 | `input.source` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.string` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.symbol` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
-| `input.text_area` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `input.text_area` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.time` | 0 | PARTIAL | [константная дата, параметры запуска и поле UTC](DATE_INPUTS.md) |
 | `input.timeframe` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `int` | 0 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
 | `int` | 1 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
 | `int` | 2 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
 | `int` | 3 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
-| `label` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `label` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `label.copy` | 0 | PARTIAL | `label.copy` · полный контракт не подтверждён · вызов через объект |
 | `label.delete` | 0 | PARTIAL | `label.delete` · полный контракт не подтверждён · вызов через объект |
 | `label.get_text` | 0 | PARTIAL | `label.get_text` · полный контракт не подтверждён · вызов через объект |
@@ -871,7 +871,7 @@
 | `label.set_y` | 0 | PARTIAL | `label.set_y` · полный контракт не подтверждён · вызов через объект |
 | `label.set_yloc` | 0 | PARTIAL | `label.set_yloc` · полный контракт не подтверждён · вызов через объект |
 | `library` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `line` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `line` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `line.copy` | 0 | PARTIAL | `line.copy` · полный контракт не подтверждён · вызов через объект |
 | `line.delete` | 0 | PARTIAL | `line.delete` · полный контракт не подтверждён · вызов через объект |
 | `line.get_price` | 0 | PARTIAL | `line.get_price` · полный контракт не подтверждён · вызов через объект |
@@ -894,18 +894,18 @@
 | `line.set_xy2` | 0 | PARTIAL | `line.set_xy2` · полный контракт не подтверждён · вызов через объект |
 | `line.set_y1` | 0 | PARTIAL | `line.set_y1` · полный контракт не подтверждён · вызов через объект |
 | `line.set_y2` | 0 | PARTIAL | `line.set_y2` · полный контракт не подтверждён · вызов через объект |
-| `linefill` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `linefill` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `linefill.delete` | 0 | PARTIAL | `linefill.delete` · полный контракт не подтверждён · вызов через объект |
 | `linefill.get_line1` | 0 | PARTIAL | `linefill.get_line1` · полный контракт не подтверждён · вызов через объект |
 | `linefill.get_line2` | 0 | PARTIAL | `linefill.get_line2` · полный контракт не подтверждён · вызов через объект |
 | `linefill.new` | 0 | PARTIAL | `linefill.new` · индикаторы и стратегии, заливка видна только в общей панели обеих линий |
 | `linefill.set_color` | 0 | PARTIAL | `linefill.set_color` · полный контракт не подтверждён · вызов через объект |
-| `log.error` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `log.error` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `log.info` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `log.info` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `log.warning` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `log.warning` | 1 | MISSING | нет совпадающего допуска для перегрузки |
+| `log.error` | 0 | PARTIAL | `diagnostic.log_error` · полный контракт не подтверждён |
+| `log.error` | 1 | PARTIAL | `diagnostic.log_error` · позиционные скаляры и ограничение длины сообщения · [Профиль](SCRIPT_OPERATIONS.md) |
+| `log.info` | 0 | PARTIAL | `diagnostic.log_info` · полный контракт не подтверждён |
+| `log.info` | 1 | PARTIAL | `diagnostic.log_info` · позиционные скаляры и ограничение длины сообщения · [Профиль](SCRIPT_OPERATIONS.md) |
+| `log.warning` | 0 | PARTIAL | `diagnostic.log_warning` · полный контракт не подтверждён |
+| `log.warning` | 1 | PARTIAL | `diagnostic.log_warning` · позиционные скаляры и ограничение длины сообщения · [Профиль](SCRIPT_OPERATIONS.md) |
 | `map.clear` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
 | `map.contains` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
 | `map.copy` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
@@ -983,7 +983,7 @@
 | `math.pow` | 1 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
 | `math.pow` | 2 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
 | `math.pow` | 3 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
-| `math.random` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `math.random` | 0 | PARTIAL | `script.random` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `math.round` | 0 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
 | `math.round` | 1 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
 | `math.round` | 2 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
@@ -1082,7 +1082,7 @@
 | `matrix.trace` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.trace` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.transpose` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `max_bars_back` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `max_bars_back` | 0 | PARTIAL | `history.reserve` · часть типов var вне профиля · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `minute` | 0 | PARTIAL | `environment.minute` · полный контракт не подтверждён |
 | `minute` | 1 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `month` | 0 | PARTIAL | `environment.month` · полный контракт не подтверждён |
@@ -1123,7 +1123,7 @@
 | `request.security_lower_tf` | 0 | PARTIAL | `context.lower_tf` · часть типов expression вне профиля · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · calc_bars_count ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) |
 | `request.seed` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `request.splits` | 0 | PARTIAL | фиксированный рынок · [корпоративные события](CORPORATE_ACTIONS.md) |
-| `runtime.error` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `runtime.error` | 0 | PARTIAL | `diagnostic.error` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `second` | 0 | PARTIAL | `environment.second` · полный контракт не подтверждён |
 | `second` | 1 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `str.contains` | 0 | PARTIAL | `scalar.contains` · полный контракт не подтверждён |
@@ -1233,10 +1233,10 @@
 | `string` | 1 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `string` | 2 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `string` | 3 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `syminfo.prefix` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `syminfo.prefix` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `syminfo.ticker` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `syminfo.ticker` | 1 | MISSING | нет совпадающего допуска для перегрузки |
+| `syminfo.prefix` | 0 | PARTIAL | `ticker.prefix` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
+| `syminfo.prefix` | 1 | PARTIAL | `ticker.prefix` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
+| `syminfo.ticker` | 0 | PARTIAL | `ticker.ticker` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
+| `syminfo.ticker` | 1 | PARTIAL | `ticker.ticker` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `ta.alma` | 0 | PARTIAL | `weighted.alma` · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
 | `ta.alma` | 1 | PARTIAL | `weighted.alma` · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
 | `ta.atr` | 0 | PARTIAL | `series.atr` · полный контракт не подтверждён |
@@ -1317,7 +1317,7 @@
 | `ta.vwma` | 0 | PARTIAL | `swindow.vwma` · полный контракт не подтверждён |
 | `ta.wma` | 0 | PARTIAL | `window.wma` · полный контракт не подтверждён |
 | `ta.wpr` | 0 | PARTIAL | `momentum.wpr` · [версии, длины и правила прогрева](MOMENTUM.md) |
-| `table` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `table` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `table.cell` | 0 | PARTIAL | `table.cell_layout_font` · размеры 0–100% и типографика с границами по версии · вызов через объект |
 | `table.cell_set_bgcolor` | 0 | PARTIAL | `table.cell_set_bgcolor` · полный контракт не подтверждён · вызов через объект |
 | `table.cell_set_height` | 0 | PARTIAL | `table.cell_set_height` · полный контракт не подтверждён · вызов через объект |
@@ -1466,7 +1466,7 @@
 | `bool` | 1 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `bool` | 2 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `bool` | 3 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `box` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `box` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `box.copy` | 0 | PARTIAL | `box.copy` · полный контракт не подтверждён · вызов через объект |
 | `box.delete` | 0 | PARTIAL | `box.delete` · полный контракт не подтверждён · вызов через объект |
 | `box.get_bottom` | 0 | PARTIAL | `box.get_bottom` · полный контракт не подтверждён · вызов через объект |
@@ -1568,19 +1568,19 @@
 | `input.float` | 1 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.int` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.int` | 1 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
-| `input.price` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `input.price` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.session` | 0 | PARTIAL | [глобальный параметр расписания](TRADING_SESSIONS.md) |
 | `input.source` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.string` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.symbol` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
-| `input.text_area` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `input.text_area` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.time` | 0 | PARTIAL | [константная дата, параметры запуска и поле UTC](DATE_INPUTS.md) |
 | `input.timeframe` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `int` | 0 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
 | `int` | 1 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
 | `int` | 2 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
 | `int` | 3 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
-| `label` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `label` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `label.copy` | 0 | PARTIAL | `label.copy` · полный контракт не подтверждён · вызов через объект |
 | `label.delete` | 0 | PARTIAL | `label.delete` · полный контракт не подтверждён · вызов через объект |
 | `label.get_text` | 0 | PARTIAL | `label.get_text` · полный контракт не подтверждён · вызов через объект |
@@ -1604,7 +1604,7 @@
 | `label.set_y` | 0 | PARTIAL | `label.set_y` · полный контракт не подтверждён · вызов через объект |
 | `label.set_yloc` | 0 | PARTIAL | `label.set_yloc` · полный контракт не подтверждён · вызов через объект |
 | `library` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `line` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `line` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `line.copy` | 0 | PARTIAL | `line.copy` · полный контракт не подтверждён · вызов через объект |
 | `line.delete` | 0 | PARTIAL | `line.delete` · полный контракт не подтверждён · вызов через объект |
 | `line.get_price` | 0 | PARTIAL | `line.get_price` · полный контракт не подтверждён · вызов через объект |
@@ -1627,18 +1627,18 @@
 | `line.set_xy2` | 0 | PARTIAL | `line.set_xy2` · полный контракт не подтверждён · вызов через объект |
 | `line.set_y1` | 0 | PARTIAL | `line.set_y1` · полный контракт не подтверждён · вызов через объект |
 | `line.set_y2` | 0 | PARTIAL | `line.set_y2` · полный контракт не подтверждён · вызов через объект |
-| `linefill` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `linefill` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `linefill.delete` | 0 | PARTIAL | `linefill.delete` · полный контракт не подтверждён · вызов через объект |
 | `linefill.get_line1` | 0 | PARTIAL | `linefill.get_line1` · полный контракт не подтверждён · вызов через объект |
 | `linefill.get_line2` | 0 | PARTIAL | `linefill.get_line2` · полный контракт не подтверждён · вызов через объект |
 | `linefill.new` | 0 | PARTIAL | `linefill.new` · индикаторы и стратегии, заливка видна только в общей панели обеих линий |
 | `linefill.set_color` | 0 | PARTIAL | `linefill.set_color` · полный контракт не подтверждён · вызов через объект |
-| `log.error` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `log.error` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `log.info` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `log.info` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `log.warning` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `log.warning` | 1 | MISSING | нет совпадающего допуска для перегрузки |
+| `log.error` | 0 | PARTIAL | `diagnostic.log_error` · полный контракт не подтверждён |
+| `log.error` | 1 | PARTIAL | `diagnostic.log_error` · позиционные скаляры и ограничение длины сообщения · [Профиль](SCRIPT_OPERATIONS.md) |
+| `log.info` | 0 | PARTIAL | `diagnostic.log_info` · полный контракт не подтверждён |
+| `log.info` | 1 | PARTIAL | `diagnostic.log_info` · позиционные скаляры и ограничение длины сообщения · [Профиль](SCRIPT_OPERATIONS.md) |
+| `log.warning` | 0 | PARTIAL | `diagnostic.log_warning` · полный контракт не подтверждён |
+| `log.warning` | 1 | PARTIAL | `diagnostic.log_warning` · позиционные скаляры и ограничение длины сообщения · [Профиль](SCRIPT_OPERATIONS.md) |
 | `map.clear` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
 | `map.contains` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
 | `map.copy` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
@@ -1716,7 +1716,7 @@
 | `math.pow` | 1 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
 | `math.pow` | 2 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
 | `math.pow` | 3 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
-| `math.random` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `math.random` | 0 | PARTIAL | `script.random` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `math.round` | 0 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
 | `math.round` | 1 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
 | `math.round` | 2 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
@@ -1814,7 +1814,7 @@
 | `matrix.trace` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.trace` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.transpose` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `max_bars_back` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `max_bars_back` | 0 | PARTIAL | `history.reserve` · тип var в источнике описан неполно · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `minute` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `month` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `na` | 0 | PARTIAL | `numeric.na` · полный контракт не подтверждён |
@@ -1844,7 +1844,7 @@
 | `request.security_lower_tf` | 0 | PARTIAL | `context.lower_tf` · часть типов expression вне профиля · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · calc_bars_count ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) |
 | `request.seed` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `request.splits` | 0 | PARTIAL | фиксированный рынок · [корпоративные события](CORPORATE_ACTIONS.md) |
-| `runtime.error` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `runtime.error` | 0 | PARTIAL | `diagnostic.error` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `second` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `str.contains` | 0 | PARTIAL | `scalar.contains` · полный контракт не подтверждён |
 | `str.contains` | 1 | PARTIAL | `scalar.contains` · полный контракт не подтверждён |
@@ -1950,10 +1950,10 @@
 | `string` | 1 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `string` | 2 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `string` | 3 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `syminfo.prefix` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `syminfo.prefix` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `syminfo.ticker` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `syminfo.ticker` | 1 | MISSING | нет совпадающего допуска для перегрузки |
+| `syminfo.prefix` | 0 | PARTIAL | `ticker.prefix` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
+| `syminfo.prefix` | 1 | PARTIAL | `ticker.prefix` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
+| `syminfo.ticker` | 0 | PARTIAL | `ticker.ticker` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
+| `syminfo.ticker` | 1 | PARTIAL | `ticker.ticker` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `ta.alma` | 0 | PARTIAL | `weighted.alma` · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
 | `ta.atr` | 0 | PARTIAL | `series.atr` · полный контракт не подтверждён |
 | `ta.barssince` | 0 | PARTIAL | `signals.barssince` · полный контракт не подтверждён |
@@ -2024,7 +2024,7 @@
 | `ta.vwma` | 0 | PARTIAL | `swindow.vwma` · полный контракт не подтверждён |
 | `ta.wma` | 0 | PARTIAL | `window.wma` · полный контракт не подтверждён |
 | `ta.wpr` | 0 | PARTIAL | `momentum.wpr` · [версии, длины и правила прогрева](MOMENTUM.md) |
-| `table` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `table` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `table.cell` | 0 | PARTIAL | `table.cell_layout_format` · размеры 0–100% и типографика с границами по версии · вызов через объект |
 | `table.cell_set_bgcolor` | 0 | PARTIAL | `table.cell_set_bgcolor` · полный контракт не подтверждён · вызов через объект |
 | `table.cell_set_height` | 0 | PARTIAL | `table.cell_set_height` · полный контракт не подтверждён · вызов через объект |
@@ -2077,7 +2077,7 @@
 | `timeframe.in_seconds` | 0 | PARTIAL | `scalar.in_seconds` · полный контракт не подтверждён |
 | `timeframe.in_seconds` | 1 | PARTIAL | `scalar.in_seconds` · полный контракт не подтверждён |
 | `timestamp` | 0 | PARTIAL | константная дата и фиксированные смещения · [Профиль](DATE_INPUTS.md) |
-| `timestamp` | 1 | MISSING | нет совпадающего допуска для перегрузки |
+| `timestamp` | 1 | PARTIAL | `environment.date_string` · полный контракт не подтверждён |
 | `timestamp` | 2 | PARTIAL | `environment.timestamp6` · полный контракт не подтверждён |
 | `timestamp` | 3 | PARTIAL | `environment.timestamp6` · полный контракт не подтверждён |
 | `timestamp` | 4 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
@@ -2746,7 +2746,7 @@
 | [corporate-actions](../conformance/corporate-actions/cases.json) | 7 | 6 |
 | [correlation](../conformance/correlation/cases.json) | 10 | 15 |
 | [currency-rates](../conformance/currency-rates/cases.json) | 9 | 8 |
-| [date-inputs](../conformance/date-inputs/cases.json) | 6 | 18 |
+| [date-inputs](../conformance/date-inputs/cases.json) | 7 | 17 |
 | [drawing-xloc](../conformance/drawing-xloc/cases.json) | 8 | 15 |
 | [drawing-xloc-mutations](../conformance/drawing-xloc-mutations/cases.json) | 9 | 26 |
 | [dynamic-signals](../conformance/dynamic-signals/cases.json) | 18 | 30 |
@@ -2806,6 +2806,7 @@
 | [request-environment](../conformance/request-environment/cases.json) | 27 | 15 |
 | [risk](../conformance/risk/cases.json) | 36 | 60 |
 | [scalar-targets](../conformance/scalar-targets/cases.json) | 35 | 12 |
+| [script-operations](../conformance/script-operations/cases.json) | 6 | 2 |
 | [security-count](../conformance/security-count/cases.json) | 8 | 12 |
 | [security-currency](../conformance/security-currency/cases.json) | 8 | 6 |
 | [semantic-core](../conformance/semantic-core/cases.json) | 12 | 10 |

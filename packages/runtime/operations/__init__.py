@@ -21,6 +21,8 @@ from packages.contracts.weighted_indicators import EFFECTS as WEIGHTED_EFFECTS, 
 from packages.runtime.series.weighted_indicators import kernel as weighted_kernel
 from packages.contracts.extrema import CUMULATIVE as CUMULATIVE_EXTREMA, EFFECTS as EXTREMA_EFFECTS, SPREAD
 from packages.runtime.series.technical import rsi_ratio
+from packages.contracts.script_operations import DATE_STRING,HISTORY_RESERVE,LOG_ARITY,LOG_OPERATIONS,RANDOM,RUNTIME_ERROR,SYMBOL_PARTS
+from packages.runtime.script_operations import date_value,random_value,symbol_part
 from packages.runtime.series.extrema import fixnan, kernel as extrema_kernel
 from packages.contracts.window_statistics import FIRST_VERSION as STATISTICS_FIRST, EFFECTS as STATISTICS_EFFECTS, parameters as statistics_parameters
 from packages.contracts.pivots import EFFECTS as PIVOT_EFFECTS, OPERATIONS as PIVOTS, parameters as pivot_parameters
@@ -347,6 +349,12 @@ KERNELS = MappingProxyType({
     'series.bb':Kernel(('series','length','mult'),('reads_history','updates_state'),bb),
     'legacy.iff': Kernel(('condition','then','_else'), (), lambda values, context: values[1] if values[0] else values[2], (('x','y','z'),)),
     'legacy.rsi_ratio': Kernel(('x','y'), (), lambda values, context: rsi_ratio(*values)),
+    **{op:Kernel(('symbol',),(),symbol_part(op)) for op in SYMBOL_PARTS},
+    **{op:Kernel(('message',),(),None,tuple(format_parameters(n) for n in range(1,LOG_ARITY+1))) for op in LOG_OPERATIONS},
+    RUNTIME_ERROR:Kernel(('message',),(),None),
+    HISTORY_RESERVE:Kernel(('var','num'),(),None),
+    RANDOM:Kernel(('min','max','seed'),('updates_state',),random_value),
+    DATE_STRING:Kernel(('dateString',),(),date_value),
     "numeric.abs": Kernel(("number",), (), absolute, (("x",),)),
     "harness.indicator": Kernel(("title", "shorttitle", "overlay"), ("declaration",), indicator),
     "visual.plot": Kernel(("series", "title"), ("emits_plot",), plot),

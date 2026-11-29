@@ -571,6 +571,8 @@ class Catalog:
         install_scalar_casts(self)
         from .legacy_calls import install as install_legacy_calls
         install_legacy_calls(self)
+        from .script_operations import install as install_script_operations
+        install_script_operations(self)
         from .strategies import install as install_strategies
         install_strategies(self)
         self.display_calls={}
@@ -893,6 +895,12 @@ class Binder:
         return self.builtin_call(expression, top_level)
 
     def builtin_call(self, expression: parser.Call, top_level=False, *, receiver=None):
+        from packages.contracts.script_operations import DRAWING_CASTS
+        from .script_operations import bind_cast, bind_offset
+        if expression.name in DRAWING_CASTS and (cast := bind_cast(self,expression)) is not None:
+            return cast
+        if expression.name=='offset' and self.catalog.language_version<=4 and 'close' in self.catalog.references:
+            return bind_offset(self,expression)
         from .legacy_calls import bind_iff, normalize as normalize_legacy
         expression = normalize_legacy(self, expression)
         if expression.name == 'iff' and self.catalog.legacy_calls:
@@ -1138,6 +1146,8 @@ class Binder:
             prepared_arguments = (*prefix, *(self.expression(argument.expression)
                                             for argument in expression.arguments[len(prefix):]))
         arguments = prepared_arguments
+        from .script_operations import select as select_script_operation
+        implemented = select_script_operation(expression,arguments,implemented)
         if expression.name == 'rsi':
             from .legacy_calls import select_rsi
             expression,implemented=select_rsi(expression,arguments,implemented)
@@ -1151,6 +1161,10 @@ class Binder:
         if expression.name == 'ta.valuewhen':
             from .signals import select_valuewhen_color
             implemented = select_valuewhen_color(expression, arguments, implemented)
+        from packages.contracts.script_operations import HISTORY_RESERVE
+        if implemented and implemented[0][1].operation==HISTORY_RESERVE:
+            from .script_operations import bind_history
+            return bind_history(self,expression,arguments,*implemented[0],top_level)
         if DISPLAY_FIELD in visual_args:
             check_display_arguments(self,expression,arguments)
         from .scalar_casts import select as select_scalar_cast

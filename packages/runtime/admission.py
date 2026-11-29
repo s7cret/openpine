@@ -253,6 +253,7 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
     format_defaults = None
     display_nodes = set()
 
+    reserved_histories = set()
     def visit(node, scopes, depth=0, top_level=False, *, scale_allowed=False, fill_message_na=False):
         nonlocal format_defaults
         nonlocal namespace, function_stack, instances, loop_stack, array_element_na
@@ -654,6 +655,17 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
                 except (ValueError, IndexError) as error:
                     fail('IR_SESSION_INPUT', str(error), node)
                 validate_period_target(program, node)
+            from packages.contracts.script_operations import HISTORY_RESERVE, reservation
+            if node.operation==HISTORY_RESERVE:
+                try:
+                    if not top_level or not any(node is item for item in program.statements):
+                        raise ValueError('max_bars_back requires a global statement.')
+                    key,_,_=reservation(node)
+                    if key in reserved_histories:
+                        raise ValueError('Repeated max_bars_back declaration for one series.')
+                    reserved_histories.add(key)
+                except (ValueError,AttributeError) as error:
+                    fail('IR_HISTORY_RESERVE',str(error),node)
             request=node.operation in ("context.request","context.lower_tf") and node.effects==("requests_context","reads_history")
             from packages.contracts.risk import OPERATIONS as RISK_OPERATIONS
             trading=node.operation in RISK_OPERATIONS or node.operation in ('simulation.strategy','simulation.strategy_lots','simulation.strategy_economics','simulation.strategy_intrabar','simulation.strategy_cycle','simulation.strategy_magnifier','simulation.entry','simulation.entry_pending','simulation.close','simulation.exit','simulation.cancel','simulation.cancel_all','simulation.exit_partial','simulation.close_partial','simulation.order','simulation.entry_group','simulation.exit_group','simulation.close_all','simulation.exit_extended')

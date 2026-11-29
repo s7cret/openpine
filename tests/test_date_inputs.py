@@ -25,14 +25,14 @@ class DateInputsTests(unittest.TestCase):
 
     def test_versioned_corpus_and_matrix(self):
         report = run_cases(self.session, cases_path=fixtures.CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (6, 18))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (7, 17))
         rows, _ = matrix()
         for version, entries in rows.items():
             selected = {name: status for name, _, status, detail in entries if 'DATE_INPUTS.md' in detail}
             expected = {} if version < 4 else {'timestamp': 'PARTIAL', 'input' if version == 4 else 'input.time': 'PARTIAL'}
             self.assertEqual(selected, expected)
         series = next(status for name, overload, status, _ in rows[6] if name == 'timestamp' and overload == '1')
-        self.assertEqual(series, 'MISSING')
+        self.assertEqual(series, 'PARTIAL')
 
     def test_date_range_and_fixed_offset(self):
         self.assertEqual(parse_date('0001-01-01'), MIN_TIMESTAMP)

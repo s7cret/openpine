@@ -71,7 +71,13 @@ def bind_timestamp(binder, call):
     def fail(message, span):
         binder.fail('PROFILE_UNCOVERED', 'TIMESTAMP_CONST_DATE', message, span)
 
-    text = constant(binder, binder.expression(argument.expression), 'string', fail)
+    expression = binder.expression(argument.expression)
+    if binder.catalog.language_version == 6 and expression.value_type.base=='string' and expression.value_type.qualifier!='const':
+        from packages.contracts.script_operations import DATE_STRING
+        pair = next((p for p in binder.catalog.signatures['timestamp'] if p[1].operation==DATE_STRING),None)
+        if pair is not None:
+            return binder.call(call,(expression,),*pair,False)
+    text = constant(binder, expression, 'string', fail)
     try:
         value = parse_date(text)
     except ValueError as error:

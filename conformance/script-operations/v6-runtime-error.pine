@@ -1,0 +1,5 @@
+//@version=6
+indicator("Script operations")
+plot(close)
+if bar_index==1
+    runtime.error("Stop this run")

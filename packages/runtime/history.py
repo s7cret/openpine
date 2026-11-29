@@ -140,7 +140,15 @@ class HistoryStore:
         self.sources, self.buffers = {}, {}
         self.capacities = {r['series_id']:r['retention'] for r in (storage_plan or {}).get('histories',[])}
 
+        from packages.contracts.script_operations import HISTORY_RESERVE,reservation
+        self.explicit={r['series_id'] for r in (storage_plan or {}).get('histories',[]) if r['proof']=='explicit_max_bars_back'}
+
         def collect(value):
+            if getattr(value,'operation',None)==HISTORY_RESERVE:
+                key,src,count=reservation(value)
+                self.sources[key]=src
+                self.capacities.setdefault(key,count)
+                return
             if getattr(value,'operation',None) in ('context.request','context.lower_tf'):
                 from packages.contracts.dynamic_requests import caller_arguments
                 collect(caller_arguments(value))
@@ -167,6 +175,8 @@ class HistoryStore:
     def read(self, node, offset, current, version):
         if type(offset) is not int or not 0 <= offset <= LIMIT:
             raise KernelError("HISTORY_OFFSET", "History offset must be a defined int in 0..100000.", "rule.history")
+        if node.series_id in self.explicit and offset>self.capacities[node.series_id]:
+            raise KernelError('HISTORY_RESERVE_SIZE','Offset exceeds max_bars_back for the source.','rule.history')
         self.current[node.series_id] = current
         value = current if offset == 0 else self.buffers[node.series_id].ago(offset - 1)
         return False if value is None and node.value_type.base == "bool" and version == 6 else value

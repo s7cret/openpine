@@ -32,6 +32,8 @@ from packages.contracts.correlation import OPERATIONS as CORRELATION_OPERATIONS,
 from packages.contracts.weighted_indicators import ALMA, COG, HMA, OPERATIONS as WEIGHTED_OPERATIONS
 from packages.runtime.series.weighted_indicators import WMA, export_hull, restore_hull
 from packages.contracts.extrema import CUMULATIVE as CUMULATIVE_EXTREMA, OPERATIONS as EXTREMA_OPERATIONS, SPREAD
+from packages.contracts.script_operations import RANDOM
+from packages.runtime.script_operations import RandomState
 from packages.runtime.series.extrema import CumulativeExtremum, LastDefined, export_spread, restore_spread
 from packages.runtime.series.correlation import RankWindow, export_pearson, restore_pearson
 from packages.contracts.pivots import OPERATIONS as PIVOT_OPERATIONS
@@ -170,6 +172,8 @@ def export_state(evaluation,*,streaming=False):
             kind, value = HMA, export_hull(state)
         elif len(key) == 3 and key[2] == SPREAD:
             kind, value = SPREAD, export_spread(state)
+        elif len(key) == 3 and key[2] == RANDOM:
+            kind, value = RANDOM,state.count
         elif len(key) == 3 and key[2] in (*CUMULATIVE_EXTREMA,'series.fixnan'):
             kind, value = key[2], state.value
         elif len(key) == 3 and key[2] in STATISTICS_OPERATIONS:
@@ -380,7 +384,7 @@ def _restore_state(evaluation,state,budget,heap=None):
         require(key not in kernels and key[0] in calls and key[1]==state["context_id"])
         op=calls[key[0]].operation
         updates = count * (ITERATIONS_PER_BAR + 1) if key[0] in repeated else count
-        if kind in (*VERSIONED_INDICATORS,'series.fixnan'):
+        if kind in (*VERSIONED_INDICATORS,'series.fixnan',RANDOM):
             require(op == kind)
         else:
             require(kind in (*operations,"cross",*COMPOSITE_KINDS,*WINDOW_KINDS,*SW_KINDS,*INDICATOR_KINDS))
@@ -404,6 +408,10 @@ def _restore_state(evaluation,state,budget,heap=None):
         elif kind == SPREAD:
             result = restore_spread(value, budget, updates, evaluation.history_capacities[key[0]],
                                     calls[key[0]].arguments[0].expression.value_type.base)
+        elif kind == RANDOM:
+            require(type(value) is int and 0<=value<=updates)
+            result = RandomState()
+            result.count = value
         elif kind == 'series.fixnan':
             result = LastDefined()
             result.value = scalar(value, calls[key[0]].arguments[0].expression.value_type.base)
