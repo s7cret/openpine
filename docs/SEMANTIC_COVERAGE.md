@@ -1,3 +1,5 @@
+[Приёмка локальных библиотек и архивных рядов](../qualification/LIBRARY_ARCHIVES_ACCEPTANCE.md). SHA e761a3a2, CI 57/57. На каждой ОС прошли 5631 сценариев conformance.
+
 [Приёмка Volume Footprint](../qualification/FOOTPRINT_ACCEPTANCE.md). SHA c172d4e5, CI 57/57. На каждой ОС прошли 5625 сценариев conformance.
 
 [Приёмка синтетических тикеров](../qualification/SYNTHETIC_TICKERS_ACCEPTANCE.md). SHA 42679009, CI 57/57. На каждой ОС прошли 5622 сценариев conformance.
