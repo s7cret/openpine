@@ -65,13 +65,16 @@ def io_policy(program,memory_mb,context_count,magnifier=False,settings=None,*,pr
     if program is not None:
         from .context_ir import request_flags
         from .prepared_requests import resolved_requests
+        from .heikin_ashi import CANDLE_TYPE, transforms
+        from .synthetic_tickers import resolved_view
         skipped={r.call_site_id for r in resolutions if r.resolution=="unknown_symbol"}
         groups=set()
         for node in resolved_requests(program,settings,primary=primary):
             if node.call_site_id in skipped:continue
             pair=tuple(a.expression.value for a in node.arguments[:2])
             mode=('lower',options(node)[1]) if node.operation==OPERATION else ('security',request_flags(node,program.identity.language_version)[1])
-            groups.add((*pair,*mode))
+            view = CANDLE_TYPE if transforms(node) else resolved_view(node)
+            groups.add((*pair,*mode,view))
         slots=max(slots,3+len(groups))
     from .memory import job_memory
     return job_memory(memory_mb,slots+bool(magnifier))

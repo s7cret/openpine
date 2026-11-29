@@ -241,7 +241,7 @@ class Preparation:
                 sites=tuple(pin_currency(site,node,*inputs[site.call_site_id],rates)
                             for site,node in zip(sites,nodes,strict=True))
             plan = replace(plan,symbol_resolutions=sites)
-        if (len(plan.contexts)>7 or any(n.operation=='context.lower_tf' for n in request_nodes(program))) and io_budget(
+        if (ticker_routes or len(plan.contexts)>7 or any(n.operation=='context.lower_tf' for n in requests)) and io_budget(
                 program,plan.memory_mb,len(plan.contexts),bool(plan.magnifier),plan.settings,
                 primary=plan.primary_context,resolutions=plan.symbol_resolutions)<8:
             invalid('Context readers require a larger worker memory budget.',

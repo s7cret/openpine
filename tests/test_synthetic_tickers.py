@@ -68,6 +68,20 @@ class SyntheticTickerTests(unittest.TestCase):
         fills = [row['value'] for row in result.simulation['events'] if row['kind'] == 'fill']
         self.assertEqual([(fill['bar_index'], fill['price']) for fill in fills], [(2, '15')])
 
+    def test_worker_budget_counts_independent_readers_on_one_snapshot(self):
+        from packages.contracts.lower_tf import io_policy
+
+        plots = '\n'.join(
+            f'plot(request.security(ticker.renko("TEST:A","Traditional",{size}),"1",close))'
+            for size in (1,2,2,3,4,5,6,7)
+        )
+        program = self.session.compile('//@version=6\nindicator("Reader budget")\n' + plots)
+        budget = io_policy(program,128,0,primary=self.primary)
+        # Seven independent transforms, one primary reader, the result writer
+        # and one temporary reader for cursor validation.
+        self.assertEqual(budget['io_slots'], 10)
+        self.assertLess(budget['per_io_mb'], 8)
+
     def test_renko_atr_warmup_and_wick_sources(self):
         def candles(view, rows):
             transform = SyntheticCandles(view)
