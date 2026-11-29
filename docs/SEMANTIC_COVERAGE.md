@@ -1,3 +1,5 @@
+[Приёмка синтетических тикеров](../qualification/SYNTHETIC_TICKERS_ACCEPTANCE.md). SHA 42679009, CI 57/57. На каждой ОС прошли 5622 сценариев conformance.
+
 [Приёмка диагностики и операций скрипта](../qualification/SCRIPT_OPERATIONS_ACCEPTANCE.md). SHA 5cf7b939, CI 57/57. На каждой ОС прошли 5611 сценариев conformance.
 
 [Приёмка базовых функций Pine v1–v4](../qualification/LEGACY_CORE_ACCEPTANCE.md). SHA d2cce6ef, CI 57/57. На каждой ОС прошли 5603 сценариев conformance.
