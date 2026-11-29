@@ -1,0 +1,4 @@
+//@version=4
+study("Frozen dependency and archive")
+plot(quandl("ARCHIVE/TEST",index=1),"Quandl carry")
+plot(quandl("ARCHIVE/TEST",gaps=true,index=1),"Quandl events")

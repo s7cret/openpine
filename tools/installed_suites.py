@@ -25,7 +25,7 @@ GROUPS={
     'performance':('performance',),
     'risk':('risk',),
     'numeric':('technical','launch','loop','array','colors','bands','corpus_numeric'),
-    'contexts':('context_graph','lower_tf','lower_events','prepared_requests','passport','corpus_contexts','footprint'),
+    'contexts':('context_graph','lower_tf','lower_events','prepared_requests','passport','corpus_contexts','footprint','library_archives'),
     'observed':('observed','environment','corpus_observed'),
     'cycle':('cycle','signal','corpus_cycle'),
     'intrabar':('intrabar','corpus_intrabar','alerts'),

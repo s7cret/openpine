@@ -35,6 +35,11 @@ def data_payload(data):
 def make_snapshot(data, provenance):
     if type(provenance) is not dict or not provenance.get("provider"):
         invalid("Snapshot provenance requires a provider.")
+    from packages.contracts.legacy_data import validate_binding
+    try:
+        validate_binding(data.symbol,data.timeframe,provenance)
+    except ValueError as error:
+        invalid(str(error))
     if 'market_schedule' in provenance:
         from packages.contracts.market_schedule import MarketSchedule
         schedule=MarketSchedule.from_payload(provenance['market_schedule'],data.timeframe)
@@ -78,6 +83,13 @@ def snapshot_from_payload(payload):
 
 
 def input_snapshot(payload):
+    from packages.contracts.legacy_data import QUANDL_SCHEMA, SEED_SCHEMA
+    if type(payload) is dict and payload.get('schema_version') in (QUANDL_SCHEMA,SEED_SCHEMA):
+        from .legacy_data import decode
+        try:
+            return make_snapshot(*decode(payload))
+        except ValueError as error:
+            invalid(str(error))
     if type(payload) is dict and payload.get('schema_version') == 'openpine.market-input.4':
         metadata=('market_schedule','symbol_catalog','environment','trading_rules')
         if not {'schema_version','data','market_schedule'} <= payload.keys() <= {'schema_version','data',*metadata}:

@@ -1,0 +1,1 @@
+{"revision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","rows":[{"close":10,"high":10,"low":0,"open":1,"time":0,"volume":20},{"close":30,"high":30,"low":2,"open":3,"time":172800000,"volume":60},{"close":50,"high":50,"low":4,"open":5,"time":345600000,"volume":100}],"schema_version":"openpine.pine-seeds-input.1","source":"seed_demo","symbol":"FEED"}

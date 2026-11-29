@@ -195,6 +195,19 @@ class Method(Function):
 
 
 @dataclass(frozen=True)
+class LibraryImport:
+    path: str
+    alias: str
+    span: SourceSpan
+
+
+@dataclass(frozen=True)
+class LibraryExport:
+    definition: Function
+    span: SourceSpan
+
+
+@dataclass(frozen=True)
 class ObjectField:
     name: str
     annotation: str
@@ -262,7 +275,7 @@ class LoopControl:
 
 
 type Expression = Literal | Reference | Unary | Call | Binary | Conditional | History | ValueIf | TupleExpression | ValueLoop | ValueSwitch | FieldAccess
-type Statement = Call | Declaration | Reassignment | If | ExpressionStatement | Function | TupleDeclaration | For | While | LoopControl | ForIn | Switch | ObjectType | EnumType | FieldReassignment
+type Statement = Call | Declaration | Reassignment | If | ExpressionStatement | Function | TupleDeclaration | For | While | LoopControl | ForIn | Switch | ObjectType | EnumType | FieldReassignment | LibraryImport | LibraryExport
 
 
 class Source:
@@ -876,6 +889,35 @@ class Parser:
 
     def statement(self) -> Statement:
         token = self.current
+        if token.text == 'import' and self.version >= 5 and not self.block_depth:
+            from packages.contracts.libraries import PATH
+            self.take()
+            owner = self.take()
+            self.expect('/')
+            name = self.take()
+            self.expect('/')
+            version = self.take()
+            path = f'{owner.text}/{name.text}/{version.text}'
+            if not PATH.fullmatch(path):
+                self.source.fail('LANGUAGE_INVALID','LIBRARY_IMPORT','Expected owner/name/positive version.',token.start,version.end)
+            alias = name
+            if self.current.text == 'as':
+                self.take()
+                alias=self.take()
+            if not re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]{0,63}',alias.text) or self.current.kind not in ('EOF','NEWLINE'):
+                self.source.fail('LANGUAGE_INVALID','LIBRARY_IMPORT','Expected an optional unqualified import alias.',token.start,alias.end)
+            self.newlines()
+            return LibraryImport(path,alias.text,self.source.span(token.start,max(version.end,alias.end)))
+        if token.text == 'export' and self.version >= 5 and not self.block_depth:
+            self.take()
+            if not self.function_ahead():
+                self.source.fail('PROFILE_UNCOVERED','LIBRARY_EXPORT','This profile exports typed functions.',token.start,token.end)
+            definition = self.function()
+            return LibraryExport(definition,self.source.span(token.start,definition.span.end))
+        if token.text == 'library' and self.version >= 5 and not self.block_depth and self.peek().text == '(':
+            statement = self.expression()
+            self.newlines()
+            return statement
         if token.text=='enum':return self.enum_type()
         if token.text=='type':return self.object_type()
         if token.text=='method':

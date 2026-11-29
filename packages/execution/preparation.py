@@ -394,7 +394,10 @@ class Preparation:
             from packages.contracts.visible_range import uses_visible_range
             from packages.contracts.context_ir import request_nodes
             from packages.contracts.footprint import requests as footprint_requests
-            if uses_prepared(program) or footprint_requests(program) or any(has_symbol_option(n) for n in request_nodes(program)):normalized=self.prepared_contexts(program,normalized)
+            from packages.contracts.legacy_data import literal_service
+            if uses_prepared(program) or footprint_requests(program) or any(
+                    has_symbol_option(node) or literal_service(node) for node in request_nodes(program)):
+                normalized=self.prepared_contexts(program,normalized)
             if uses_visible_range(program):
                 from packages.execution.driver import pin_visible_range
                 source = self.market.source(normalized['snapshot_id'], memory_mb=32, threads=1)

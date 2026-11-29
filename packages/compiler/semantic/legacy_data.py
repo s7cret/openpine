@@ -1,0 +1,73 @@
+"""Bind archive requests to the existing confirmed daily snapshot evaluator."""
+
+from packages.compiler.frontend import parser
+from packages.contracts import HISTORICAL_PROFILE_ID
+from packages.contracts.contexts import request_policy
+from packages.contracts.legacy_data import PARAMETERS, quandl_symbol, seed_symbol, supported
+
+from . import requests
+
+
+def bind(binder, call, top_level):
+    version = binder.catalog.language_version
+    if not supported(call.name, version):
+        binder.fail('LANGUAGE_INVALID','LEGACY_DATA_VERSION','This request is unavailable in this Pine version.',call.span)
+    policy = request_policy(version)
+    if policy['name'] not in binder.catalog.signatures:
+        binder.fail('PROFILE_UNCOVERED','LEGACY_DATA_PROFILE',f'Select {HISTORICAL_PROFILE_ID} for local data requests.',call.span)
+    parameters = PARAMETERS[call.name]
+    values = {}
+    named = False
+    for position, argument in enumerate(call.arguments):
+        if argument.name is not None:
+            named = True
+            key = argument.name
+        elif not named and position < len(parameters):
+            key = parameters[position]
+        else:
+            key = None
+        if key not in parameters or key in values:
+            binder.fail('LANGUAGE_INVALID','LEGACY_DATA_ARGUMENT','Invalid, repeated or misplaced request argument.',argument.span)
+        values[key] = argument.expression
+
+    def literal(key, kind, default=None):
+        expression = values.get(key)
+        if expression is None and default is not None:
+            return default
+        if not isinstance(expression,parser.Literal) or type(expression.value) is not kind:
+            binder.fail('PROFILE_UNCOVERED','LEGACY_DATA_ARGUMENT',f'{key} requires a literal {kind.__name__}.',
+                        expression.span if expression is not None else call.span)
+        return expression.value
+
+    seed = call.name == 'request.seed'
+    try:
+        if seed:
+            symbol = seed_symbol(literal('source',str),literal('symbol',str))
+            expression = values.get('expression')
+            if expression is None:
+                binder.fail('LANGUAGE_INVALID','LEGACY_DATA_ARGUMENT','Missing Pine Seeds expression.',call.span)
+        else:
+            symbol = quandl_symbol(literal('ticker',str),literal('index',int,0))
+            expression = parser.Reference('close',call.span)
+    except ValueError as error:
+        binder.fail('PROFILE_UNCOVERED','LEGACY_DATA_ARGUMENT',str(error),call.span)
+    if seed:
+        gaps = parser.Reference('barmerge.gaps_on',call.span)
+    elif version == 4:
+        gaps = parser.Literal(literal('gaps',bool,False),call.span)
+    else:
+        gaps = values.get('gaps',parser.Reference('barmerge.gaps_off',call.span))
+    arguments = [
+        parser.Argument(None,parser.Literal(symbol,call.span),call.span),
+        parser.Argument(None,parser.Literal('D',call.span),call.span),
+        parser.Argument(None,expression,expression.span),
+        parser.Argument('gaps',gaps,gaps.span),
+    ]
+    if 'ignore_invalid_symbol' in values or 'calc_bars_count' in values:
+        ignore = parser.Literal(literal('ignore_invalid_symbol',bool,False),call.span)
+        arguments.append(parser.Argument('ignore_invalid_symbol',ignore,ignore.span))
+    if 'calc_bars_count' in values:
+        count = parser.Literal(literal('calc_bars_count',int),call.span)
+        arguments.append(parser.Argument('calc_bars_count',count,count.span))
+    signature, contract = binder.catalog.signatures[policy['name']][0]
+    return requests.bind(binder,parser.Call(policy['name'],tuple(arguments),call.span),signature,contract,top_level)

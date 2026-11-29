@@ -16,7 +16,7 @@ class InstalledSuiteTests(unittest.TestCase):
         expected.add('upgrade')
         expected.add('corpus')
         expected.update(('passport', 'alerts'))
-        expected.add('footprint')
+        expected.update(('footprint','library_archives'))
         expected.update(('corpus_observed','corpus_cycle','corpus_intrabar','corpus_magnifier'))
         expected.update(('corpus_contexts','corpus_numeric','corpus_targets','corpus_graphs','corpus_dynamic_requests'))
         self.assertEqual(set(helpers),expected);self.assertEqual(len(helpers),len(expected))

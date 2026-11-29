@@ -4,15 +4,16 @@ import hashlib
 from dataclasses import asdict, fields, is_dataclass, replace
 
 from packages.compiler.frontend.parser import Parser, Source, language_version
+from packages.compiler.libraries import link
 from packages.compiler.lowering import lower_program
 from packages.compiler.semantic.binder import Binder, Catalog
 from packages.compiler.semantic.specification import value_sha
 from packages.contracts import Diagnostic, OpenPineError, ProgramIdentity, HISTORICAL_PROFILE_ID
-from packages.contracts.model import RequestModeIdentity
+from packages.contracts.model import LibraryIdentity, RequestModeIdentity, default_dynamic_requests
 
 
 def compile_source(text: str, name: str, catalog: Catalog, implementation_sha256: str,
-                   implementation_profile: str):
+                   implementation_profile: str, *, libraries=None):
     source = Source(text, name)
     if len(text.encode("utf-8")) > 65536:
         source.fail("PROFILE_UNCOVERED", "SOURCE_LIMIT", "Literal slice source limit is 64 KiB.", 0, 0)
@@ -28,9 +29,13 @@ def compile_source(text: str, name: str, catalog: Catalog, implementation_sha256
         implementation_profile, implementation_sha256, notes)
     try:
         statements = Parser(source, grammar,version=version,allow_strategy=bool(snapshot.strategies and implementation_profile==HISTORICAL_PROFILE_ID)).parse()
+        statements,pins = link(statements,source,catalog,libraries,implementation_profile)
         binder = Binder(catalog)
         bound = binder.program(statements, source.span(0, 0))
-        if 'dynamic_requests' in binder.shared:
+        if pins:
+            identity = LibraryIdentity(**asdict(identity), libraries=pins,
+                dynamic_requests=binder.shared.get('dynamic_requests',default_dynamic_requests(version)))
+        elif 'dynamic_requests' in binder.shared:
             identity = RequestModeIdentity(**asdict(identity), dynamic_requests=binder.shared['dynamic_requests'])
         program = lower_program(bound, identity, binder.bindings, catalog.policy, binder.functions,binder.object_types,binder.enum_types)
         from packages.contracts.context_ir import request_nodes

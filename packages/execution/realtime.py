@@ -174,6 +174,9 @@ class ReplayEngine:
         from packages.contracts.optional_symbols import resolve_nodes
         local_sites = set()
         nodes = resolved_requests(program,settings,primary=self.contexts[primary_id],local_sites=local_sites)
+        from packages.contracts.legacy_data import literal_service
+        if any(literal_service(node) for node in nodes):
+            raise ValueError('Pine Seeds and Quandl require pinned historical archive snapshots.')
         self.dynamic_sites = {n.call_site_id: n for n in nodes
                               if n.overload_id.endswith('.dynamic') or n.call_site_id in local_sites}
         self.visited_dynamic_sites = set()

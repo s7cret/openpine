@@ -28,8 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 STATIC = Path(__file__).resolve().parent / "static"
 
 
-def fields(payload, names):
-    if type(payload) is not dict or payload.keys() != set(names):
+def fields(payload, names, optional=()):
+    if type(payload) is not dict or not set(names) <= payload.keys() <= set(names).union(optional):
         raise OpenPineError(Diagnostic("INPUT_INVALID", "REQUEST_INVALID", "Missing or extra request fields."))
 
 
@@ -379,11 +379,12 @@ class Handler(BaseHTTPRequestHandler):
                 value=self.server.replays.advance(match[1],**payload)
             self.send(200,value)
         elif path == "/api/compile":
-            fields(payload, ("source", "source_name"))
+            fields(payload, ("source", "source_name"), ("libraries",))
             with self.server.compile_lock:
-                response = self.server.app.handle(CompileRequest(payload["source"], payload["source_name"]))
+                source_record = {key: payload[key] for key in ("source", "source_name")}
+                response = self.server.app.handle(CompileRequest(**source_record, libraries=payload.get("libraries")))
                 if response["status"] == "compiled":
-                    response["source_ref"] = self.server.jobs.objects.put(payload)
+                    response["source_ref"] = self.server.jobs.objects.put(source_record)
                     response["artifact_ref"] = self.server.jobs.objects.put(response["artifact"])
                     response["input_ref"] = self.server.jobs.freeze_input({"artifact_ref": response["artifact_ref"],
                         "source_ref": response["source_ref"]})

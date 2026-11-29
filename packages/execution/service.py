@@ -60,9 +60,9 @@ class Application:
             if isinstance(request, RunRequest):
                 program, result = session.run(compilation.source, compilation.source_name, data=request.data,
                                               inputs=request.inputs,execution_time_ms=request.execution_time_ms,
-                                              visible_range=request.visible_range)
+                                              visible_range=request.visible_range,libraries=compilation.libraries)
                 return response(program, result)
-            return response(session.compile(compilation.source, compilation.source_name))
+            return response(session.compile(compilation.source, compilation.source_name, libraries=compilation.libraries))
         except (OpenPineError, SpecError, ValidationError, OSError, UnicodeError) as error:
             return rejection(error)
 

@@ -1,0 +1,4 @@
+//@version=6
+indicator("Frozen dependency and archive")
+import demo/Counter/1 as ctr
+plot(ctr.private(close))

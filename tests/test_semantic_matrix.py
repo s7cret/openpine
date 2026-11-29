@@ -25,7 +25,8 @@ class SemanticMatrixTests(unittest.TestCase):
                 self.assertIn('до 32 рынков', description)
                 self.assertNotIn('symbol ограничен simple', description)
                 self.assertNotIn('timeframe ограничен simple', description)
-            self.assertEqual(rows['request.seed','0'][0],'MISSING')
+            self.assertEqual(rows['request.seed','0'][0],'PARTIAL')
+            self.assertIn('дневные закреплённые снимки',rows['request.seed','0'][1])
 
     def test_each_pinned_function_overload_has_a_row(self):
         snapshot = load_snapshot()

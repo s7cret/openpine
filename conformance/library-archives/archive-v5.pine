@@ -1,0 +1,10 @@
+//@version=5
+indicator("Frozen dependency and archive")
+import demo/Counter/1 as ctr
+plot(ctr.add(close),"Counter")
+plot(ctr.add(close*10),"Other counter")
+[c,v] = request.seed("seed_demo","FEED",[close,open+volume],calc_bars_count=2)
+plot(c,"Seed")
+plot(v,"Seed open and volume")
+plot(request.quandl("ARCHIVE/TEST",index=1),"Quandl carry")
+plot(request.quandl("ARCHIVE/TEST",gaps=barmerge.gaps_on,index=1),"Quandl events")

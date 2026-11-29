@@ -343,11 +343,25 @@ class ContextScheduler:
                 or any(type(b) is not ContextBinding for b,_ in self.inputs)):invalid("Invalid context input count/type.")
         if len({b.context.context_id for b,_ in self.inputs})!=len(self.inputs) or len({(b.context.symbol,b.context.timeframe) for b,_ in self.inputs})!=len(self.inputs):
             invalid("Ambiguous context bindings.")
+        from packages.contracts.legacy_data import kind as data_service, validate_binding
+        archives = {}
         for binding,selected in self.inputs:
             if hasattr(selected,"bind_identity"):selected.bind_identity()
             validate_source(binding.context,selected)
             if hasattr(selected,"manifest") and selected.manifest["snapshot_id"]!=binding.snapshot_id:invalid("Context snapshot reference differs from its source.")
             if hasattr(selected,"manifest") and selected.manifest["provenance"]["provider"]!=binding.context.source:invalid("Context source differs from snapshot provenance.")
+            symbol = binding.context.symbol
+            if family := data_service(symbol):
+                provenance = getattr(selected,'manifest',{}).get('provenance',{})
+                try:
+                    validate_binding(symbol,binding.context.timeframe,provenance)
+                except ValueError as error:
+                    invalid(str(error))
+                if binding is primary_binding:
+                    invalid('The historical archive profile requires a separate primary market.')
+                metadata = provenance['legacy_data']
+                if family == 'quandl_archive' and archives.setdefault(metadata['ticker'],metadata['source_sha256']) != metadata['source_sha256']:
+                    invalid('Quandl columns for a dataset must use the same pinned table.')
             if hasattr(selected,"verify_blocks"):selected.verify_blocks()
         self.identities=tuple(ContextIdentity(b.context,b.snapshot_id,s.identity) for b,s in context_sources)
         self.inputs_sha=digest([{"binding":asdict(b),"dataset":asdict(s.identity)} for b,s in self.inputs])

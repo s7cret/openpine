@@ -906,6 +906,10 @@ class Binder:
             return bind_offset(self,expression)
         from .legacy_calls import bind_iff, normalize as normalize_legacy
         expression = normalize_legacy(self, expression)
+        from packages.contracts.legacy_data import PARAMETERS as DATA_REQUESTS
+        if expression.name in DATA_REQUESTS:
+            from .legacy_data import bind
+            return bind(self,expression,top_level)
         if expression.name == 'iff' and self.catalog.legacy_calls:
             return bind_iff(self,expression)
         if expression.name in ('time', 'time_close'):

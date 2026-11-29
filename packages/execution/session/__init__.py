@@ -69,12 +69,13 @@ class Session:
         self.catalogs[version] = catalog
         return catalog
 
-    def compile(self, source: str, source_name: str = "<source>"):
+    def compile(self, source: str, source_name: str = "<source>", *, libraries=None):
         version = language_version(Source(source, source_name), self.snapshot.grammar["directive_pattern"])
-        return compile_source(source, source_name, self.catalog_for(version), self.implementation_sha256, self.profile_id)
+        return compile_source(source, source_name, self.catalog_for(version), self.implementation_sha256, self.profile_id,
+                              libraries=libraries)
 
-    def run(self, source: str, source_name: str = "<source>", *, data=None,primary_context=None,context_sources=(),broker_settings=None,inputs=None,magnifier=None,lower_data=None,execution_time_ms=None,visible_range=None,corporate_actions=None,fx_rates=None):
-        program = self.compile(source, source_name)
+    def run(self, source: str, source_name: str = "<source>", *, data=None,primary_context=None,context_sources=(),broker_settings=None,inputs=None,magnifier=None,lower_data=None,execution_time_ms=None,visible_range=None,corporate_actions=None,fx_rates=None,libraries=None):
+        program = self.compile(source, source_name, libraries=libraries)
         return program, self.execute(program, data=data,primary_context=primary_context,context_sources=context_sources,broker_settings=broker_settings,inputs=inputs,magnifier=magnifier,lower_data=lower_data,execution_time_ms=execution_time_ms,visible_range=visible_range,corporate_actions=corporate_actions,fx_rates=fx_rates)
 
     def validate_program(self, program):

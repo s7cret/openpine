@@ -141,7 +141,7 @@ def run_market_case(session, text, name, snapshot, inputs):
     from packages.marketdata import data_identity
 
     source = market_source(snapshot)
-    program = session.compile(text, name)
+    program = session.compile(text, name, libraries=inputs.pop('libraries', None))
     policy = source_policy(program, source, inputs.pop('broker_settings', None))
     settings = settings_for(program, inputs.pop('inputs', None))
     driver = session.stream_driver(program, source, None, settings=settings, simulation_policy=policy, **inputs)
@@ -190,6 +190,8 @@ def run_cases(session=None, *, cases_path=CASES, case_ids=None):
             inputs=context_inputs(safe_path(path.parent,case["context_inputs"]),market_inputs=case.get("context_market_inputs",False)) if "context_inputs" in case else {}
             if 'inputs' in case:inputs['inputs']=case['inputs']
             if 'execution_time_ms' in case:inputs['execution_time_ms']=case['execution_time_ms']
+            if 'libraries' in case:
+                inputs['libraries'] = read_json(safe_path(path.parent,case['libraries']))
             if 'fx_rates' in case:
                 inputs['fx_rates'] = read_json(safe_path(path.parent,case['fx_rates']))
             if 'corporate_actions' in case:
@@ -515,7 +517,7 @@ def main(argv=None):
         raise SystemExit('Visible range conformance is stale.')
     for suite in ('corporate-actions', 'earnings', 'currency-rates', 'financial', 'economic-data',
                   'optional-symbols', 'optional-lower-symbols', 'security-count', 'security-currency',
-                  'synthetic-tickers', 'footprint'):
+                  'synthetic-tickers', 'footprint', 'library-archives'):
         report = encode(run_cases(cases_path=f'conformance/{suite}/cases.json'))
         path = ROOT / f'conformance/results/{suite}.json'
         if args.write_report:

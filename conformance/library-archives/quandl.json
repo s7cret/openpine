@@ -1,0 +1,1 @@
+{"columns":["Unused","Value"],"index":1,"rows":[{"available_at_ms":86400000,"values":[999,100]},{"available_at_ms":259200000,"values":[999,null]},{"available_at_ms":432000000,"values":[999,-5]}],"schema_version":"openpine.quandl-input.1","ticker":"ARCHIVE/TEST"}

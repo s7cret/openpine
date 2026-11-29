@@ -13,9 +13,9 @@
 | v1 | 0 | 109 | 1 |
 | v2 | 0 | 116 | 0 |
 | v3 | 0 | 113 | 0 |
-| v4 | 0 | 268 | 1 |
-| v5 | 2 | 714 | 3 |
-| v6 | 3 | 713 | 3 |
+| v4 | 0 | 269 | 0 |
+| v5 | 2 | 717 | 0 |
+| v6 | 3 | 716 | 0 |
 
 ## Pine v1
 
@@ -119,7 +119,7 @@
 | `sum` | — | PARTIAL | `signals.sum` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `swma` | — | PARTIAL | `indicator_window.swma` · тип x в источнике описан неполно · четыре отсчёта, [границы модели](WINDOW_INDICATORS.md) |
 | `tan` | — | PARTIAL | `numeric.tan` · тип x в источнике описан неполно · [числовой профиль углов](TRIGONOMETRY.md) |
-| `tickerid` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `tickerid` | — | MISSING | вызов в первичном архиве v1 не подтверждён · [Источники](LIBRARY_ARCHIVES.md#tickerid-v1) |
 | `time` | — | PARTIAL | текущий бар и [старшие периоды UTC](HIGHER_TIMEFRAMES.md) · [Торговые сессии](TRADING_SESSIONS.md) |
 | `tostring` | — | PARTIAL | `scalar.tostring.format` · полный контракт не подтверждён |
 | `tr` | — | PARTIAL | `series.tr` · полный контракт не подтверждён |
@@ -563,7 +563,7 @@
 | `plotshape` | 0 | PARTIAL | `markers.plotshape` · параметры вне профиля editable · тип series в источнике описан неполно · display ограничен display.all и display.none |
 | `pointfigure` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `pow` | 0 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
-| `quandl` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `quandl` | 0 | PARTIAL | дневные закреплённые снимки · [Профиль](LIBRARY_ARCHIVES.md) |
 | `random` | 0 | PARTIAL | `script.random` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `range` | 0 | PARTIAL | `extrema.range` · тип source в источнике описан неполно · [окна и накопительные экстремумы](EXTREMA.md) |
 | `renko` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
@@ -870,7 +870,7 @@
 | `label.set_xy` | 0 | PARTIAL | `label.set_xy` · полный контракт не подтверждён · вызов через объект |
 | `label.set_y` | 0 | PARTIAL | `label.set_y` · полный контракт не подтверждён · вызов через объект |
 | `label.set_yloc` | 0 | PARTIAL | `label.set_yloc` · полный контракт не подтверждён · вызов через объект |
-| `library` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `library` | 0 | PARTIAL | локальный импорт типизированных функций · [Профиль](LIBRARY_ARCHIVES.md) |
 | `line` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `line.copy` | 0 | PARTIAL | `line.copy` · полный контракт не подтверждён · вызов через объект |
 | `line.delete` | 0 | PARTIAL | `line.delete` · полный контракт не подтверждён · вызов через объект |
@@ -1118,10 +1118,10 @@
 | `request.earnings` | 0 | PARTIAL | фиксированный рынок, пересчёт по закреплённой паре · [дневные курсы](CURRENCY_RATES.md) |
 | `request.economic` | 0 | PARTIAL | US/GDP и US/GDPQQ по публикациям · [макроданные](ECONOMIC_DATA.md) |
 | `request.financial` | 0 | PARTIAL | четыре показателя отчётности · [периоды и публикации](FINANCIAL.md) |
-| `request.quandl` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `request.quandl` | 0 | PARTIAL | дневные закреплённые снимки · [Профиль](LIBRARY_ARCHIVES.md) |
 | `request.security` | 0 | PARTIAL | `context.request` · часть типов expression вне профиля · gaps ограничен const · lookahead ограничен const · ignore_invalid_symbol ограничен const · currency ограничен const · calc_bars_count ограничен const · calc_bars_count по фактическим свечам, пересчёт цен по закреплённой валютной паре · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · локальные массивы и плоский UDT внутри скалярной функции · [Примеры](CONTEXT_GRAPH.md) |
 | `request.security_lower_tf` | 0 | PARTIAL | `context.lower_tf` · часть типов expression вне профиля · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · calc_bars_count ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) |
-| `request.seed` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `request.seed` | 0 | PARTIAL | дневные закреплённые снимки · [Профиль](LIBRARY_ARCHIVES.md) |
 | `request.splits` | 0 | PARTIAL | фиксированный рынок · [корпоративные события](CORPORATE_ACTIONS.md) |
 | `runtime.error` | 0 | PARTIAL | `diagnostic.error` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `second` | 0 | PARTIAL | `environment.second` · полный контракт не подтверждён |
@@ -1603,7 +1603,7 @@
 | `label.set_xy` | 0 | PARTIAL | `label.set_xy` · полный контракт не подтверждён · вызов через объект |
 | `label.set_y` | 0 | PARTIAL | `label.set_y` · полный контракт не подтверждён · вызов через объект |
 | `label.set_yloc` | 0 | PARTIAL | `label.set_yloc` · полный контракт не подтверждён · вызов через объект |
-| `library` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `library` | 0 | PARTIAL | локальный импорт типизированных функций · [Профиль](LIBRARY_ARCHIVES.md) |
 | `line` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `line.copy` | 0 | PARTIAL | `line.copy` · полный контракт не подтверждён · вызов через объект |
 | `line.delete` | 0 | PARTIAL | `line.delete` · полный контракт не подтверждён · вызов через объект |
@@ -1839,10 +1839,10 @@
 | `request.economic` | 0 | PARTIAL | US/GDP и US/GDPQQ по публикациям · [макроданные](ECONOMIC_DATA.md) |
 | `request.financial` | 0 | PARTIAL | четыре показателя отчётности · [периоды и публикации](FINANCIAL.md) |
 | `request.footprint` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `request.quandl` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `request.quandl` | 0 | PARTIAL | дневные закреплённые снимки · [Профиль](LIBRARY_ARCHIVES.md) |
 | `request.security` | 0 | PARTIAL | `context.request` · часть типов expression вне профиля · gaps ограничен const · lookahead ограничен const · ignore_invalid_symbol ограничен const · currency ограничен const · calc_bars_count ограничен const · calc_bars_count по фактическим свечам, пересчёт цен по закреплённой валютной паре · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · локальные массивы и плоский UDT внутри скалярной функции · [Примеры](CONTEXT_GRAPH.md) |
 | `request.security_lower_tf` | 0 | PARTIAL | `context.lower_tf` · часть типов expression вне профиля · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · calc_bars_count ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) |
-| `request.seed` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `request.seed` | 0 | PARTIAL | дневные закреплённые снимки · [Профиль](LIBRARY_ARCHIVES.md) |
 | `request.splits` | 0 | PARTIAL | фиксированный рынок · [корпоративные события](CORPORATE_ACTIONS.md) |
 | `runtime.error` | 0 | PARTIAL | `diagnostic.error` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `second` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
@@ -2774,6 +2774,7 @@
 | [labels](../conformance/labels/cases.json) | 9 | 17 |
 | [language](../conformance/language/cases.json) | 50 | 34 |
 | [legacy-core](../conformance/legacy-core/cases.json) | 4 | 0 |
+| [library-archives](../conformance/library-archives/cases.json) | 3 | 3 |
 | [line-extensions](../conformance/line-extensions/cases.json) | 6 | 9 |
 | [line-styles](../conformance/line-styles/cases.json) | 13 | 29 |
 | [linefills](../conformance/linefills/cases.json) | 20 | 37 |

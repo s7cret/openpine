@@ -83,6 +83,7 @@ def main(argv=None) -> int:
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--source", type=Path)
     inputs.add_argument("--artifact", type=Path, help="run a saved compilation without recompiling")
+    parser.add_argument("--libraries", type=Path, help="local library sources and SHA-256 pins for v5/v6 source")
     parser.add_argument("--profile", choices=("literal", "historical"), help="default: historical with --bars, otherwise literal")
     parser.add_argument("--bars", type=Path, help="confirmed historical close-only (.1) or OHLCV (.2) JSON input")
     parser.add_argument('--inputs',type=Path,help='JSON object of input overrides; run only')
@@ -98,13 +99,15 @@ def main(argv=None) -> int:
     if args.visible_range is not None and (args.command != 'run' or not args.bars):
         parser.error('--visible-range requires a historical run with --bars.')
     if args.primary_context and args.command!='requirements':parser.error('--primary-context requires requirements.')
-    if args.output and args.output.resolve() in {path.resolve() for path in (args.source, args.artifact, args.bars,args.inputs,args.primary_context) if path}:
+    if args.libraries and (not args.source or args.profile == "literal"):
+        parser.error("--libraries requires source under the historical profile")
+    if args.output and args.output.resolve() in {path.resolve() for path in (args.source, args.artifact, args.bars,args.inputs,args.primary_context,args.libraries) if path}:
         parser.error("--output must not overwrite an input file")
     if args.bars and (args.command != "run" or args.profile == "literal"):
         parser.error("--bars requires run with the historical profile")
     if args.artifact and (args.command not in ('run','requirements') or args.profile):
         parser.error("--artifact requires run or requirements and uses the artifact's profile")
-    historical = args.profile == "historical" or args.bars is not None or args.command=='requirements'
+    historical = args.profile == "historical" or args.bars is not None or args.command=='requirements' or args.libraries is not None
     visible_range = dict(zip(('left_ms', 'right_ms'), args.visible_range, strict=True)) if args.visible_range else None
     exit_code = 0
     try:
@@ -118,11 +121,12 @@ def main(argv=None) -> int:
             except ValueError as error:
                 parser.error(str(error))
         input_values=read_json(args.inputs) if args.inputs else None
+        libraries=read_json(args.libraries,max_bytes=512*1024) if args.libraries else None
         if args.command=='requirements':
             from apps.openpine.launches import requirements_for
             from packages.runtime.engine import program_hash
             session=app.session(HISTORICAL_PROFILE_ID)
-            program=read_program(args.artifact) if args.artifact else session.compile(args.source.read_text(encoding='utf-8'),args.source.as_posix())
+            program=read_program(args.artifact) if args.artifact else session.compile(args.source.read_text(encoding='utf-8'),args.source.as_posix(),libraries=libraries)
             session.validate_program(program)
             payload=requirements_for(program,program_hash(program),input_values,primary_context=read_json(args.primary_context) if args.primary_context else None)
             payload.setdefault('status','resolved')
@@ -132,7 +136,7 @@ def main(argv=None) -> int:
         else:
             with args.source.open("rb") as stream:
                 source = stream.read(65537).decode("utf-8")
-            compilation = CompileRequest(source, args.source.as_posix(), HISTORICAL_PROFILE_ID if historical else LITERAL_PROFILE_ID)
+            compilation = CompileRequest(source, args.source.as_posix(), HISTORICAL_PROFILE_ID if historical else LITERAL_PROFILE_ID, libraries)
             request = compilation if args.command == "compile" else RunRequest(compilation,
                 read_bars(args.bars) if args.bars else None,input_values,args.execution_time_ms,visible_range)
             payload = app.handle(request)

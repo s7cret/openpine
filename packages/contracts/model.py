@@ -9,6 +9,7 @@ from typing import Literal
 from .number_format import NumberFormatting
 from .chart_scale import ChartScale
 from .visual_order import VisualOrder
+from .libraries import LibraryPin, MAX_LIBRARIES
 
 LITERAL_PROFILE_ID = "openpine.literal-harness.1"
 HISTORICAL_PROFILE_ID = "openpine.historical-bars.1"
@@ -107,6 +108,18 @@ class RequestModeIdentity(ProgramIdentity):
     @property
     def dynamic_requests_enabled(self) -> bool:
         return self.dynamic_requests
+
+
+@dataclass(frozen=True)
+class LibraryIdentity(RequestModeIdentity):
+    libraries: tuple[LibraryPin, ...] = ()
+
+    def __post_init__(self):
+        super().__post_init__()
+        if (type(self.libraries) is not tuple or not 1 <= len(self.libraries) <= MAX_LIBRARIES
+                or any(type(pin) is not LibraryPin or pin.language_version != self.language_version for pin in self.libraries)
+                or tuple(pin.path for pin in self.libraries) != tuple(sorted({pin.path for pin in self.libraries}))):
+            raise ValueError('Invalid linked library inventory.')
 
 
 @dataclass(frozen=True)
@@ -460,7 +473,7 @@ type StatementIR = CallIR | StoreIR | IfIR | EvaluateIR | UnpackIR | LoopControl
 
 @dataclass(frozen=True)
 class ProgramIR:
-    identity: ProgramIdentity | RequestModeIdentity
+    identity: ProgramIdentity | RequestModeIdentity | LibraryIdentity
     statements: tuple[StatementIR, ...]
     bindings: tuple[VariableContract, ...] = ()
     language_policy: LanguagePolicy | None = None
@@ -875,7 +888,7 @@ ORDERED_INDICATORS = {
 
 @dataclass(frozen=True)
 class RunResult:
-    identity: ProgramIdentity | RequestModeIdentity
+    identity: ProgramIdentity | RequestModeIdentity | LibraryIdentity
     program_sha256: str
     declaration: IndicatorDeclaration
     outputs: tuple[PlotOutput, ...]

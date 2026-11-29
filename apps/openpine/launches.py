@@ -423,6 +423,9 @@ def requirements_for(program,input_ref,inputs=None,*,settings=None,primary_conte
         row['requests'].append({'call_site_id':node.call_site_id,'gaps':gaps,'lookahead':lookahead,'historical_future':lookahead=='on'})
         from packages.contracts.optional_symbols import site_options
         row['requests'][-1].update(site_options(node))
+        from packages.contracts.legacy_data import kind as archive_kind
+        if family := archive_kind(symbol):
+            row['requests'][-1]['kind'] = family
         if node.call_site_id in enclosing:
             row['requests'][-1]['enclosing_intervals'] = sorted(enclosing[node.call_site_id])
         if node.overload_id.endswith('.dynamic'):

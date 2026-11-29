@@ -358,6 +358,14 @@ def candidate_limits(reference, signature, contract, version, allow_widening):
 
 def classify(reference, calls, version, allow_widening):
     name = reference['name']
+    from packages.contracts.legacy_data import PARAMETERS as ARCHIVE_PARAMETERS, supported as archive_supported
+    arguments = tuple(parameter['name'] for parameter in reference['parameters'])
+    if name == 'library' and version in (5,6) and arguments == ('title','overlay','dynamic_requests'):
+        return 'PARTIAL', 'локальный импорт типизированных функций · [Профиль](LIBRARY_ARCHIVES.md)'
+    if archive_supported(name,version) and arguments == ARCHIVE_PARAMETERS[name]:
+        return 'PARTIAL', 'дневные закреплённые снимки · [Профиль](LIBRARY_ARCHIVES.md)'
+    if name == 'tickerid' and version == 1:
+        return 'MISSING', 'вызов в первичном архиве v1 не подтверждён · [Источники](LIBRARY_ARCHIVES.md#tickerid-v1)'
     from packages.contracts.footprint import SIGNATURES as FOOTPRINT_SIGNATURES
     if version == 6 and name in FOOTPRINT_SIGNATURES and any(
             contract and contract.operation == name for _, contract in calls.get(name,())):

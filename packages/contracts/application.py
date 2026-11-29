@@ -25,6 +25,7 @@ class CompileRequest:
     source: str
     source_name: str = "<source>"
     profile_id: str = HISTORICAL_PROFILE_ID
+    libraries: dict | None = None
 
 
 @dataclass(frozen=True)
