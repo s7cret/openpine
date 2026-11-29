@@ -1,0 +1,22 @@
+//@version=6
+indicator("Confirmed synthetic tickers")
+alternate = bar_index % 2 == 1
+name = alternate ? "B" : "A"
+market = ticker.new("TEST", name)
+ha = ticker.heikinashi(market)
+size = alternate ? 4 : 2
+r = ticker.renko(market, "Traditional", size)
+l = ticker.linebreak(market, alternate ? 3 : 2)
+k = ticker.kagi(market, alternate ? 4 : 3)
+styled = ticker.kagi(market, alternate ? 4 : 3, "Traditional")
+p = ticker.pointfigure(market, "close", "Traditional", size, 2)
+copied = ticker.inherit(r, "TEST:A")
+plot(request.security(market, "1", close), "New")
+plot(request.security(ha, "1", close), "HA")
+plot(request.security(ticker.standard(ha), "1", close), "Standard")
+plot(request.security(ticker.modify(r), "1", close), "Modify")
+plot(request.security(copied, "1", close), "Inherit")
+plot(request.security(l, "1", close), "Line Break")
+plot(request.security(k, "1", close), "Kagi")
+plot(request.security(styled, "1", close), "Kagi styled")
+plot(request.security(p, "1", close), "Point and Figure")

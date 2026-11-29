@@ -1147,6 +1147,10 @@ class Binder:
             prepared_arguments = (*prefix, *(self.expression(argument.expression)
                                             for argument in expression.arguments[len(prefix):]))
         arguments = prepared_arguments
+        from .synthetic_tickers import names as synthetic_ticker_names, select as select_ticker
+        if (expression.name in ticker_names(self.catalog.language_version)
+                or expression.name in (*synthetic_ticker_names(self.catalog.language_version), 'ticker.heikinashi')):
+            implemented = select_ticker(implemented, arguments)
         from .script_operations import select as select_script_operation
         implemented = select_script_operation(expression,arguments,implemented)
         if expression.name == 'rsi':

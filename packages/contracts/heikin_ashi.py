@@ -23,7 +23,8 @@ def request_contract(base, version, ticker):
 
 
 def transforms(node):
-    return node.overload_id.endswith(SUFFIX)
+    from .synthetic_tickers import MARKER, resolved_view
+    return node.overload_id.endswith(SUFFIX) or (MARKER in node.overload_id and resolved_view(node) == CANDLE_TYPE)
 
 
 def symbol_operand(program, expression):

@@ -215,6 +215,7 @@ def request_input_declarations(program):
 
 def request_nodes(program, *, local_sites=None, nested_sites=None):
     from .heikin_ashi import TICKER_PREFIX, transforms
+    from .synthetic_tickers import PREFIX as SYNTHETIC_PREFIX
     result=[];policy=request_policy(program.identity.language_version)
     def fail(message,node):
         raise OpenPineError(Diagnostic("PROFILE_UNCOVERED","REQUEST_SCOPE",message,node.span,
@@ -236,8 +237,6 @@ def request_nodes(program, *, local_sites=None, nested_sites=None):
             written += 1
             if written > policy['max_requests']:fail("At most 16 written requests are supported.",value)
             lower=value.operation=='context.lower_tf'
-            if transforms(value) and program.identity.language_version < 2:
-                fail('Heikin Ashi requests require a supported security() version.',value)
             if lower:
                 from .lower_tf import PARAMETERS,options,result_type
                 if program.identity.language_version<5:fail('Lower-timeframe requests require v5/v6.',value)
@@ -294,7 +293,7 @@ def request_nodes(program, *, local_sites=None, nested_sites=None):
                     fail("Request symbol/timeframe must be string literals.",value)
                 symbol,timeframe=(args[i].expression.value for i in (0,1))
             if not primary_target and not dynamic_target:
-                if not symbol or ":" not in symbol or len(symbol)>256 or symbol.startswith(TICKER_PREFIX):fail("Use an explicit qualified request symbol.",value)
+                if not symbol or ":" not in symbol or len(symbol)>256 or symbol.startswith((TICKER_PREFIX,SYNTHETIC_PREFIX)):fail("Use an explicit qualified request symbol.",value)
                 try:validate_timeframe(timeframe)
                 except ValueError as error:fail(str(error),value)
             expression=args[2].expression

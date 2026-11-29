@@ -1,5 +1,6 @@
 """Fixed market identifiers constructed by Pine programs."""
 from .heikin_ashi import OPERATION as HA, TICKER_PREFIX
+from .synthetic_tickers import OPERATIONS, PREFIX, invoke as invoke_synthetic, market_and_view
 
 NEW = 'ticker.new'
 STANDARD = 'ticker.standard'
@@ -17,6 +18,8 @@ def names(version):
 
 
 def invoke(operation, arguments):
+    if operation in OPERATIONS:
+        return invoke_synthetic(operation, arguments)
     if any(type(value) is not str for value in arguments):
         raise ValueError('Ticker components must be defined strings.')
     if operation == NEW:
@@ -27,13 +30,15 @@ def invoke(operation, arguments):
         return arguments[0]
     elif operation == INHERIT:
         template, target = arguments
-        if target.startswith(TICKER_PREFIX):
+        if target.startswith((TICKER_PREFIX, PREFIX)):
             raise ValueError('Inheritance requires an ordinary destination symbol.')
-        return invoke(HA, (target,)) if template.startswith(TICKER_PREFIX) else target
+        _, view = market_and_view(template)
+        return view.ticker(target) if view is not None and not isinstance(view, str) else (
+            invoke(HA, (target,)) if view else target)
     elif operation == STANDARD:
-        result = arguments[0].removeprefix(TICKER_PREFIX)
+        result, _ = market_and_view(arguments[0])
     elif operation == HA:
-        if arguments[0].startswith(TICKER_PREFIX) or len(arguments[0]) > 256:
+        if arguments[0].startswith((TICKER_PREFIX, PREFIX)) or len(arguments[0]) > 256:
             raise ValueError('Expected one underlying market symbol.')
         return TICKER_PREFIX + arguments[0]
     else:

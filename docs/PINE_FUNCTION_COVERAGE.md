@@ -10,12 +10,12 @@
 
 | Pine | FULL | PARTIAL | MISSING |
 | --- | ---: | ---: | ---: |
-| v1 | 0 | 104 | 6 |
-| v2 | 0 | 111 | 5 |
-| v3 | 0 | 109 | 4 |
-| v4 | 0 | 264 | 5 |
-| v5 | 2 | 710 | 7 |
-| v6 | 3 | 680 | 36 |
+| v1 | 0 | 109 | 1 |
+| v2 | 0 | 116 | 0 |
+| v3 | 0 | 113 | 0 |
+| v4 | 0 | 268 | 1 |
+| v5 | 2 | 714 | 3 |
+| v6 | 3 | 695 | 21 |
 
 ## Pine v1
 
@@ -50,15 +50,15 @@
 | `fill` | — | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · параметры вне профиля editable · тип title в источнике описан неполно · часть типов transp вне профиля · однотипные ссылки, первые три аргумента позиционные |
 | `fixnan` | — | PARTIAL | `series.fixnan` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `floor` | — | PARTIAL | `numeric.floor` · тип x в источнике описан неполно |
-| `heikenashi` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `heikenashi` | — | PARTIAL | архивная позиционная форма, исторический security · [Профиль](HEIKIN_ASHI.md) |
 | `highest` | — | PARTIAL | `series.highest` · архивные позиционные формы с явным и неявным источником · [Профиль](EXTREMA.md) |
 | `highestbars` | — | PARTIAL | `signals.highestbars` · тип x в источнике описан неполно |
 | `hline` | — | PARTIAL | `bands.hline` · параметры вне профиля editable · тип title в источнике описан неполно · именованные стили горизонтальной линии · [Профиль](LEGACY_CORE.md) |
 | `hour` | — | PARTIAL | `environment.hour` · тип x в источнике описан неполно |
 | `iff` | — | PARTIAL | `legacy.iff` · тип x в источнике описан неполно · тип y в источнике описан неполно · тип z в источнике описан неполно |
 | `input` | — | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
-| `kagi` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `linebreak` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `kagi` | — | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `linebreak` | — | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `linreg` | — | PARTIAL | `indicator_window.linreg` · тип x в источнике описан неполно · постоянная длина 1–100 000, [границы модели](WINDOW_INDICATORS.md) |
 | `log` | — | PARTIAL | `numeric.log` · тип x в источнике описан неполно |
 | `log10` | — | PARTIAL | `numeric.log10` · тип x в источнике описан неполно |
@@ -84,9 +84,9 @@
 | `plotcandle` | — | PARTIAL | `ohlc.plotcandle` · базовая сигнатура реконструирована по историческим источникам · граница позиционных аргументов зависит от версии |
 | `plotchar` | — | PARTIAL | `markers.plotchar` · тип series в источнике описан неполно |
 | `plotshape` | — | PARTIAL | `markers.plotshape` · тип series в источнике описан неполно |
-| `pointfigure` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `pointfigure` | — | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `pow` | — | PARTIAL | `numeric.pow` · тип x в источнике описан неполно · тип y в источнике описан неполно |
-| `renko` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `renko` | — | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `rising` | — | PARTIAL | `signals.rising` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `rma` | — | PARTIAL | `series.rma` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `roc` | — | PARTIAL | `signals.roc` · тип x в источнике описан неполно · тип y в источнике описан неполно |
@@ -167,7 +167,7 @@
 | `fill` | — | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · тип title в источнике описан неполно · часть типов transp вне профиля · однотипные ссылки, первые три аргумента позиционные |
 | `fixnan` | — | PARTIAL | `series.fixnan` · тип x в источнике описан неполно · [Версии, типы и пропуски](SCALAR_CASTS.md) |
 | `floor` | — | PARTIAL | `numeric.floor` · тип x в источнике описан неполно |
-| `heikenashi` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `heikenashi` | — | PARTIAL | архивная позиционная форма, исторический security · [Профиль](HEIKIN_ASHI.md) |
 | `heikinashi` | — | PARTIAL | архивная позиционная форма, исторический security · [Профиль](HEIKIN_ASHI.md) |
 | `highest` | — | PARTIAL | `series.highest` · архивные позиционные формы с явным и неявным источником · [Профиль](EXTREMA.md) |
 | `highestbars` | — | PARTIAL | `signals.highestbars` · тип x в источнике описан неполно |
@@ -175,8 +175,8 @@
 | `hour` | — | PARTIAL | `environment.hour` · тип x в источнике описан неполно |
 | `iff` | — | PARTIAL | `legacy.iff` · тип x в источнике описан неполно · тип y в источнике описан неполно · тип z в источнике описан неполно |
 | `input` | — | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
-| `kagi` | — | MISSING | нет совпадающего допуска для перегрузки |
-| `linebreak` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `kagi` | — | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `linebreak` | — | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `linreg` | — | PARTIAL | `indicator_window.linreg` · тип x в источнике описан неполно · постоянная длина 1–100 000, [границы модели](WINDOW_INDICATORS.md) |
 | `log` | — | PARTIAL | `numeric.log` · тип x в источнике описан неполно |
 | `log10` | — | PARTIAL | `numeric.log10` · тип x в источнике описан неполно |
@@ -203,9 +203,9 @@
 | `plotcandle` | — | PARTIAL | `ohlc.plotcandle` · базовая сигнатура реконструирована по историческим источникам · граница позиционных аргументов зависит от версии |
 | `plotchar` | — | PARTIAL | `markers.plotchar` · тип series в источнике описан неполно |
 | `plotshape` | — | PARTIAL | `markers.plotshape` · тип series в источнике описан неполно |
-| `pointfigure` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `pointfigure` | — | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `pow` | — | PARTIAL | `numeric.pow` · тип x в источнике описан неполно · тип y в источнике описан неполно |
-| `renko` | — | MISSING | нет совпадающего допуска для перегрузки |
+| `renko` | — | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `rising` | — | PARTIAL | `signals.rising` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `rma` | — | PARTIAL | `series.rma` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `roc` | — | PARTIAL | `signals.roc` · тип x в источнике описан неполно · тип y в источнике описан неполно |
@@ -295,8 +295,8 @@
 | `hour` | 0 | PARTIAL | `environment.hour` · тип time в источнике описан неполно |
 | `iff` | 0 | PARTIAL | `legacy.iff` · тип condition в источнике описан неполно · тип then в источнике описан неполно · тип _else в источнике описан неполно |
 | `input` | 0 | PARTIAL | [глобальное объявление, в том числе type=session](TRADING_SESSIONS.md) |
-| `kagi` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `linebreak` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `kagi` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `linebreak` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `linreg` | 0 | PARTIAL | `indicator_window.linreg` · тип source в источнике описан неполно · постоянная длина 1–100 000, [границы модели](WINDOW_INDICATORS.md) |
 | `log` | 0 | PARTIAL | `numeric.log` · тип x в источнике описан неполно |
 | `log10` | 0 | PARTIAL | `numeric.log10` · тип x в источнике описан неполно |
@@ -322,9 +322,9 @@
 | `plotcandle` | 0 | PARTIAL | `ohlc.plotcandle` · параметры вне профиля editable · тип open в источнике описан неполно · тип high в источнике описан неполно · тип low в источнике описан неполно · тип close в источнике описан неполно · граница позиционных аргументов зависит от версии |
 | `plotchar` | 0 | PARTIAL | `markers.plotchar` · параметры вне профиля editable · тип series в источнике описан неполно |
 | `plotshape` | 0 | PARTIAL | `markers.plotshape` · параметры вне профиля editable · тип series в источнике описан неполно |
-| `pointfigure` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `pointfigure` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `pow` | 0 | PARTIAL | `numeric.pow` · тип base в источнике описан неполно |
-| `renko` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `renko` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `rising` | 0 | PARTIAL | `signals.rising` · тип source в источнике описан неполно |
 | `rma` | 0 | PARTIAL | `series.rma` · тип source в источнике описан неполно |
 | `roc` | 0 | PARTIAL | `signals.roc` · тип source в источнике описан неполно |
@@ -491,7 +491,7 @@
 | `iff` | 0 | PARTIAL | `legacy.iff` · тип condition в источнике описан неполно · тип then в источнике описан неполно · тип _else в источнике описан неполно |
 | `input` | 0 | PARTIAL | [глобальное объявление · [type=input.session](TRADING_SESSIONS.md) · type=input.time](DATE_INPUTS.md) |
 | `int` | 0 | PARTIAL | `numeric.int` · тип x в источнике описан неполно |
-| `kagi` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `kagi` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `kc` | 0 | PARTIAL | `channel.kc` · тип series в источнике описан неполно · длина simple int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `kcw` | 0 | PARTIAL | `channel.kcw` · тип series в источнике описан неполно · длина simple int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `label` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
@@ -531,7 +531,7 @@
 | `line.set_xy2` | 0 | PARTIAL | `line.set_xy2` · тип x в источнике описан неполно · тип y в источнике описан неполно |
 | `line.set_y1` | 0 | PARTIAL | `line.set_y1` · тип y в источнике описан неполно |
 | `line.set_y2` | 0 | PARTIAL | `line.set_y2` · тип y в источнике описан неполно |
-| `linebreak` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `linebreak` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `linreg` | 0 | PARTIAL | `indicator_window.linreg` · длина series int 1–100 000, [границы модели](WINDOW_INDICATORS.md) |
 | `log` | 0 | PARTIAL | `numeric.log` · тип x в источнике описан неполно |
 | `log10` | 0 | PARTIAL | `numeric.log10` · тип x в источнике описан неполно |
@@ -561,12 +561,12 @@
 | `plotcandle` | 0 | PARTIAL | `ohlc.plotcandle` · параметры вне профиля editable · тип open в источнике описан неполно · тип high в источнике описан неполно · тип low в источнике описан неполно · тип close в источнике описан неполно · display ограничен display.all и display.none · граница позиционных аргументов зависит от версии |
 | `plotchar` | 0 | PARTIAL | `markers.plotchar` · параметры вне профиля editable · тип series в источнике описан неполно · display ограничен display.all и display.none |
 | `plotshape` | 0 | PARTIAL | `markers.plotshape` · параметры вне профиля editable · тип series в источнике описан неполно · display ограничен display.all и display.none |
-| `pointfigure` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `pointfigure` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `pow` | 0 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
 | `quandl` | 0 | MISSING | нет совпадающего допуска для перегрузки |
 | `random` | 0 | PARTIAL | `script.random` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `range` | 0 | PARTIAL | `extrema.range` · тип source в источнике описан неполно · [окна и накопительные экстремумы](EXTREMA.md) |
-| `renko` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `renko` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `rising` | 0 | PARTIAL | `swindow.rising` · полный контракт не подтверждён |
 | `rma` | 0 | PARTIAL | `series.rma` · тип source в источнике описан неполно |
 | `roc` | 0 | PARTIAL | `swindow.roc` · полный контракт не подтверждён |
@@ -1341,12 +1341,12 @@
 | `table.set_position` | 0 | PARTIAL | `table.set_position` · полный контракт не подтверждён · вызов через объект |
 | `ticker.heikinashi` | 0 | PARTIAL | фиксированный тикер, исторический security · [Профиль](HEIKIN_ASHI.md) |
 | `ticker.inherit` | 0 | PARTIAL | фиксированный идентификатор рынка · [профиль](MARKET_TICKERS.md) |
-| `ticker.kagi` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `ticker.linebreak` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `ticker.kagi` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `ticker.linebreak` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `ticker.modify` | 0 | PARTIAL | фиксированный идентификатор рынка · [профиль](MARKET_TICKERS.md) |
 | `ticker.new` | 0 | PARTIAL | фиксированный идентификатор рынка · [профиль](MARKET_TICKERS.md) |
-| `ticker.pointfigure` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `ticker.renko` | 0 | MISSING | нет совпадающего допуска для перегрузки |
+| `ticker.pointfigure` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `ticker.renko` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `ticker.standard` | 0 | PARTIAL | фиксированный идентификатор рынка · [профиль](MARKET_TICKERS.md) |
 | `time` | 0 | PARTIAL | текущий бар и [старшие периоды UTC](HIGHER_TIMEFRAMES.md) · [Торговые сессии](TRADING_SESSIONS.md) · [Смещения времени](TIME_OFFSETS.md) |
 | `time` | 1 | PARTIAL | текущий бар и [старшие периоды UTC](HIGHER_TIMEFRAMES.md) · [Торговые сессии](TRADING_SESSIONS.md) · [Смещения времени](TIME_OFFSETS.md) |
@@ -2048,25 +2048,25 @@
 | `table.set_frame_width` | 0 | PARTIAL | `table.set_frame_width` · полный контракт не подтверждён · вызов через объект |
 | `table.set_position` | 0 | PARTIAL | `table.set_position` · полный контракт не подтверждён · вызов через объект |
 | `ticker.heikinashi` | 0 | PARTIAL | фиксированный тикер, исторический security · [Профиль](HEIKIN_ASHI.md) |
-| `ticker.heikinashi` | 1 | MISSING | динамический тикер · [Профиль](HEIKIN_ASHI.md) |
+| `ticker.heikinashi` | 1 | PARTIAL | привязка Heikin Ashi к подготовленным рынкам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `ticker.inherit` | 0 | PARTIAL | фиксированный идентификатор рынка · [профиль](MARKET_TICKERS.md) |
-| `ticker.inherit` | 1 | MISSING | динамический тикер |
-| `ticker.kagi` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `ticker.kagi` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `ticker.kagi` | 2 | MISSING | нет совпадающего допуска для перегрузки |
-| `ticker.kagi` | 3 | MISSING | нет совпадающего допуска для перегрузки |
-| `ticker.linebreak` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `ticker.linebreak` | 1 | MISSING | нет совпадающего допуска для перегрузки |
+| `ticker.inherit` | 1 | PARTIAL | конечный выбор подготовленных рынков · [Профиль](SYNTHETIC_TICKERS.md) |
+| `ticker.kagi` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `ticker.kagi` | 1 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `ticker.kagi` | 2 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `ticker.kagi` | 3 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `ticker.linebreak` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `ticker.linebreak` | 1 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `ticker.modify` | 0 | PARTIAL | фиксированный идентификатор рынка · [профиль](MARKET_TICKERS.md) |
-| `ticker.modify` | 1 | MISSING | динамический тикер |
+| `ticker.modify` | 1 | PARTIAL | конечный выбор подготовленных рынков · [Профиль](SYNTHETIC_TICKERS.md) |
 | `ticker.new` | 0 | PARTIAL | фиксированный идентификатор рынка · [профиль](MARKET_TICKERS.md) |
-| `ticker.new` | 1 | MISSING | динамический тикер |
-| `ticker.pointfigure` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `ticker.pointfigure` | 1 | MISSING | нет совпадающего допуска для перегрузки |
-| `ticker.renko` | 0 | MISSING | нет совпадающего допуска для перегрузки |
-| `ticker.renko` | 1 | MISSING | нет совпадающего допуска для перегрузки |
+| `ticker.new` | 1 | PARTIAL | конечный выбор подготовленных рынков · [Профиль](SYNTHETIC_TICKERS.md) |
+| `ticker.pointfigure` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `ticker.pointfigure` | 1 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `ticker.renko` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
+| `ticker.renko` | 1 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `ticker.standard` | 0 | PARTIAL | фиксированный идентификатор рынка · [профиль](MARKET_TICKERS.md) |
-| `ticker.standard` | 1 | MISSING | динамический тикер |
+| `ticker.standard` | 1 | PARTIAL | конечный выбор подготовленных рынков · [Профиль](SYNTHETIC_TICKERS.md) |
 | `time` | 0 | PARTIAL | текущий бар и [старшие периоды UTC](HIGHER_TIMEFRAMES.md) · [Торговые сессии](TRADING_SESSIONS.md) · [Смещения времени](TIME_OFFSETS.md) |
 | `time` | 1 | PARTIAL | текущий бар и [старшие периоды UTC](HIGHER_TIMEFRAMES.md) · [Торговые сессии](TRADING_SESSIONS.md) · [Смещения времени](TIME_OFFSETS.md) |
 | `time_close` | 0 | PARTIAL | текущий бар и [старшие периоды UTC](HIGHER_TIMEFRAMES.md) · [Торговые сессии](TRADING_SESSIONS.md) · [Смещения времени](TIME_OFFSETS.md) |
@@ -2815,6 +2815,7 @@
 | [signals](../conformance/signals/cases.json) | 108 | 20 |
 | [strategies](../conformance/strategies/cases.json) | 24 | 0 |
 | [string-format](../conformance/string-format/cases.json) | 9 | 18 |
+| [synthetic-tickers](../conformance/synthetic-tickers/cases.json) | 11 | 0 |
 | [tables](../conformance/tables/cases.json) | 31 | 71 |
 | [technical](../conformance/technical/cases.json) | 54 | 18 |
 | [tick-price](../conformance/tick-price/cases.json) | 12 | 12 |

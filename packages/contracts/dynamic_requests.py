@@ -1,7 +1,9 @@
 """Finite market targets for a series-valued request in the saved IR."""
-from dataclasses import replace
+from dataclasses import astuple, is_dataclass, replace
+from itertools import product
 
-from .model import ConditionalIR, LiteralIR, LoadIR, StoreIR, UserCallIR, ValueType
+from .model import CallIR, ConditionalIR, ConvertIR, LiteralIR, LoadIR, StoreIR, UserCallIR, ValueType
+from .synthetic_tickers import market_and_view, resolved_view, with_view
 from .wire import digest
 
 
@@ -39,13 +41,24 @@ def variant(base):
                    qualifier_limits=('series', 'series', *base.qualifier_limits[2:]))
 
 
-def route_site(site, symbol, timeframe):
-    return f'{site}@{len(symbol)}:{symbol}:{timeframe}'
+def route_site(site, symbol, timeframe, view=None):
+    if view is None:
+        symbol, view = market_and_view(symbol)
+    base = f'{site}@{len(symbol)}:{symbol}:{timeframe}'
+    if view is None:
+        return base
+    return f'{base}:view-{digest(astuple(view) if is_dataclass(view) else view)}'
+
+
+def resolved_site(site, node):
+    return route_site(site, *(a.expression.value for a in node.arguments[:2]), resolved_view(node))
 
 
 def expand(program, call, settings=None, *, primary=None, shape_only=False):
     from .prepared_requests import validate_pair
-    from .primary_targets import resolve, shape
+    from .computed_targets import TICKER_OPERATIONS, evaluate, validate_text
+    from .primary_targets import metadata, resolve, shape
+    from .tickers import invoke
 
     if not program.identity.dynamic_requests_enabled:
         raise ValueError('Dynamic request targets require an enabled declaration.')
@@ -65,6 +78,11 @@ def expand(program, call, settings=None, *, primary=None, shape_only=False):
         bindings.pop(binding_id, None)
     resolved = {}
 
+    def merge_guards(left, right):
+        if all((key, not truth) not in left for key, truth in right):
+            return left | right
+        return None
+
     def values(node, seen, kind, local):
         if len(seen) > 64:
             raise ValueError('Dynamic target has too many dependent bindings.')
@@ -80,13 +98,30 @@ def expand(program, call, settings=None, *, primary=None, shape_only=False):
                     raise ValueError('Dynamic target helper requires immutable local declarations.')
                 frame[statement.binding.binding_id] = statement.expression
             return values(node.result, seen, kind, frame)
+        if isinstance(node, CallIR) and node.operation in TICKER_OPERATIONS:
+            options = [values(a.expression, seen, 'component', local) for a in node.arguments]
+            if shape_only:
+                return set()
+            choices = {((), frozenset())}
+            for axis in options:
+                choices = {(left + (value,), guards) for (left, prior), (value, next_guards) in product(choices, axis)
+                           if (guards := merge_guards(prior, next_guards)) is not None}
+                check_market_count(len(choices), program)
+            return {(invoke(node.operation, arguments), guards) for arguments, guards in choices}
+        if isinstance(node, ConvertIR) and node.value_type.qualifier == 'series' and kind == 'component':
+            return {(float(value), guards) for value, guards in values(node.operand, seen, kind, local)}
+        if kind == 'component' and node.value_type.qualifier != 'series':
+            value, _ = evaluate(program, node, settings, allow_primary=True, primary=metadata(primary),
+                                shape_only=shape_only, allow_functions=True, allow_scalars=True,
+                                allow_numeric=True, allow_value=True)
+            return set() if shape_only else {(value, frozenset())}
         if node.value_type.qualifier != 'series':
             if shape_only:
                 shape(program, node, allow_functions=True, allow_scalars=True, allow_numeric=True)
                 return set()
-            value, _, _ = resolve(program, node, kind, settings, primary=primary,
-                                  allow_functions=True, allow_scalars=True, allow_numeric=True)
-            return {(value, frozenset())}
+            value, _, raw = resolve(program, node, kind, settings, primary=primary, fixed_ticker=kind == 'symbol',
+                                    allow_functions=True, allow_scalars=True, allow_numeric=True)
+            return {(raw if kind == 'symbol' and market_and_view(raw)[1] is not None else value, frozenset())}
         if isinstance(node, ConditionalIR):
             choices = set()
             condition = node.condition
@@ -119,10 +154,14 @@ def expand(program, call, settings=None, *, primary=None, shape_only=False):
                 check_market_count(len(pairs), program)
     routes = []
     for symbol, timeframe in sorted(pairs):
+        market, view = market_and_view(symbol)
+        validate_text('symbol', market)
         args = tuple(replace(a, expression=LiteralIR(v, ValueType('string'), a.expression.span))
-                     for a, v in zip(call.arguments[:2], (symbol, timeframe), strict=True))
-        route = replace(call, call_site_id=route_site(call.call_site_id, symbol, timeframe),
+                     for a, v in zip(call.arguments[:2], (market, timeframe), strict=True))
+        route = replace(call, call_site_id=route_site(call.call_site_id, market, timeframe, view),
                         arguments=(*args, *call.arguments[2:]))
+        if view is not None:
+            route = with_view(route, view)
         validate_pair(route)
         routes.append(route)
     return routes

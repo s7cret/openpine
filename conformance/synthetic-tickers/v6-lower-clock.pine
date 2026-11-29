@@ -1,0 +1,5 @@
+//@version=6
+indicator("Confirmed synthetic tickers")
+r=ticker.renko("TEST:A","Traditional",2)
+plot(request.security(r,"1",close[1]),"Previous brick")
+plot(request.security(r,"1",bar_index),"Brick index")

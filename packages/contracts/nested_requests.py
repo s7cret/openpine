@@ -13,10 +13,10 @@ def private_site(node):
 
 
 def private_route(node):
-    from .dynamic_requests import route_site
+    from .dynamic_requests import resolved_site
     site = private_site(node)
     if node.overload_id.endswith('.dynamic'):
-        return route_site(site,*(a.expression.value for a in node.arguments[:2]))
+        return resolved_site(site,node)
     return site
 
 
@@ -79,12 +79,12 @@ def specialize_tree(node, result, origins, origin, program, settings):
 
 
 def child_routes(nodes):
-    from .dynamic_requests import route_site
+    from .dynamic_requests import resolved_site
     fixed = {node.call_site_id:node for node in nodes}
     variants = {}
     for node in nodes:
         if node.overload_id.endswith('.dynamic'):
-            suffix = route_site('',*(a.expression.value for a in node.arguments[:2]))
+            suffix = resolved_site('',node)
             variants.setdefault(node.call_site_id.removesuffix(suffix),[]).append(node)
     children = {}
     for parent in nodes:

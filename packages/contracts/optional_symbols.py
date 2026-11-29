@@ -114,9 +114,9 @@ def resolve_nodes(nodes, pairs, catalog, *, language_version=None):
         node.call_site_id for node in nodes if node.overload_id.endswith(SUFFIX)})
 
 
-def pinned_sites(rows, pairs, catalog):
+def pinned_sites(rows, pairs, catalog, *, required=False):
     from .wire import digest
-    if not any("ignore_invalid_symbol" in r for r in rows):
+    if not required and not any("ignore_invalid_symbol" in r for r in rows):
         return ()
     catalog_hash = digest(catalog) if catalog is not None else None
     return tuple(SiteResolution(r["call_site_id"],r["symbol"],r["timeframe"],r.get("ignore_invalid_symbol",False),

@@ -1,0 +1,4 @@
+//@version=2
+study("Confirmed synthetic tickers")
+a=heikenashi(tickerid)
+plot(security(a,"1",close),"HA")

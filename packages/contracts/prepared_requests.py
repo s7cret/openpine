@@ -2,6 +2,7 @@
 from dataclasses import dataclass,replace
 from .model import LiteralIR,LoadIR,InputIR,StoreIR,ValueType,Diagnostic,OpenPineError
 from .heikin_ashi import CANDLE_TYPE, TICKER_PREFIX, symbol_operand, transforms
+from .synthetic_tickers import PREFIX as SYNTHETIC_PREFIX, resolved_view, split_ticker, with_view
 from .wire import digest
 
 PROFILE='openpine.prepared-requests.1'
@@ -95,17 +96,22 @@ def resolve_prepared(program,node,settings,primary):
     from .tickers import SUFFIX as fixed_suffix
     from .heikin_ashi import SUFFIX as ha_suffix
     resolved_id=node.overload_id
+    view = None
     for i in (0,1):
         if node.overload_id.endswith('.primary.prepared'):
             try:
                 value, _, raw = primary_target(program,node,i,settings,primary=primary)
                 if i == 0 and node.overload_id.endswith(fixed_suffix) and raw.startswith(TICKER_PREFIX):
                     resolved_id = node.overload_id.removesuffix(fixed_suffix) + ha_suffix
+                if i == 0 and raw.startswith(SYNTHETIC_PREFIX):
+                    _, view = split_ticker(raw)
             except PrimaryRequired as error:missing.update(error.fields);continue
         else:value=target(program,args[i].expression,settings,resolve=True,computed=node.overload_id.endswith('.computed.prepared'))[0]
         args[i]=replace(args[i],expression=LiteralIR(value,ValueType('string'),args[i].expression.span))
     if missing:raise PrimaryRequired(missing)
     selected=replace(node,arguments=tuple(args),overload_id=resolved_id)
+    if view is not None:
+        selected = with_view(selected, view)
     if node.overload_id.endswith('.computed.prepared'):
         from .computed_targets import validate_text
         for kind,arg in zip(('symbol','timeframe'),args[:2],strict=True):
@@ -143,12 +149,22 @@ def resolved_requests(program,settings=None,*,primary=None,local_sites=None,orig
     from .dynamic_requests import check_market_count
     if any(n.overload_id.endswith('.dynamic') for n in result):
         check_market_count(len({tuple(a.expression.value for a in n.arguments[:2]) for n in result}), program)
+    from .synthetic_tickers import CandleView
+    if any(isinstance(resolved_view(node), CandleView) for node in result):
+        from .context_ir import security_count
+        from .nested_requests import child_routes
+        children = child_routes(result)
+        child_ids = {child.call_site_id for alternatives in children.values() for child in alternatives}
+        for node in result:
+            if isinstance(resolved_view(node), CandleView) and (node.operation != 'context.request'
+                    or security_count(node) is not None or node.call_site_id in children or node.call_site_id in child_ids):
+                raise ValueError('Synthetic tickers use uncounted, non-nested security requests on confirmed candles.')
     return tuple(result)
 
 def validate_pair(node):
     from .calendar import timeframe
     symbol,tf=(a.expression.value for a in node.arguments[:2])
-    if type(symbol) is not str or not symbol or ':' not in symbol or len(symbol)>256 or symbol.startswith(TICKER_PREFIX):raise ValueError('Use an explicit qualified request symbol.')
+    if type(symbol) is not str or not symbol or ':' not in symbol or len(symbol)>256 or symbol.startswith((TICKER_PREFIX,SYNTHETIC_PREFIX)):raise ValueError('Use an explicit qualified request symbol.')
     timeframe(tf)
 
 def graph(program,settings=None,*,primary=None):
@@ -158,6 +174,12 @@ def graph(program,settings=None,*,primary=None):
     raw = {}
     routes = resolved_requests(program,selected,primary=primary,origins=raw)
     rows=[{'call_site_id':n.call_site_id,'operation':n.operation,**({'candle_type':CANDLE_TYPE} if transforms(n) else {}),'symbol':n.arguments[0].expression.value,'timeframe':n.arguments[1].expression.value} for n in routes]
+    from dataclasses import asdict
+    for row, route in zip(rows, routes, strict=True):
+        view = resolved_view(route)
+        if view is not None and not isinstance(view, str):
+            row['candle_type'] = view.kind
+            row['synthetic_settings'] = asdict(view)
     nested_sites={}
     request_nodes(program,nested_sites=nested_sites)
     from .nested_requests import caller_market,child_routes
@@ -221,6 +243,7 @@ def graph(program,settings=None,*,primary=None):
         if main is not None:
             from .calendar import requestable
             from .lower_tf import requestable as lower_requestable,options
+            from .synthetic_tickers import CandleView, requestable as synthetic_requestable
             from .nested_requests import enclosing_intervals
             nodes=resolved_requests(program,selected,primary=primary)
             enclosing=enclosing_intervals(nodes)
@@ -228,7 +251,8 @@ def graph(program,settings=None,*,primary=None):
                 tf=node.arguments[1].expression.value
                 if node.operation=='context.lower_tf':
                     if not lower_requestable(main['timeframe'],tf) and not options(node)[0]:raise ValueError('Lower requests require a smaller divisible primary interval.')
-                elif not all(requestable(t,tf) for t in enclosing.get(node.call_site_id,(main['timeframe'],))):
+                elif not all((synthetic_requestable if isinstance(resolved_view(node), CandleView) else requestable)(t,tf)
+                             for t in enclosing.get(node.call_site_id,(main['timeframe'],))):
                     raise ValueError('security requires a same/higher enclosing interval.')
         body.update(schema_version=PRIMARY_PROFILE,primary=main)
     from .function_targets import SUFFIX,PROFILE as FUNCTION_PROFILE

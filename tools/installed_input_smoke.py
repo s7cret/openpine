@@ -56,6 +56,7 @@ def verify(http,cli,work):
     verify_visible_range(http, cli, work)
     verify_heikin_ashi(http, cli, work)
     verify_market_tickers(http, cli, work)
+    verify_synthetic_tickers(http, cli, work)
     from tools.installed_corporate_smoke import verify as verify_corporate
     verify_corporate(http,cli,work)
     verify_corporate(http,cli,work,'earnings')
@@ -80,7 +81,8 @@ def verify(http,cli,work):
             'calendar_zone_worker_checkpoint':True, 'chart_clock_worker_and_replay_checkpoint':True,
             'session_flags_worker_and_replay_checkpoint':True, 'execution_time_worker_and_replay_checkpoint':True,
             'visible_range_worker_checkpoint_and_recalculation':True,
-            'heikin_ashi_worker_checkpoint_and_market_fill':True, 'market_ticker_worker_checkpoint':True, 'corporate_action_worker_checkpoint':True,
+            'heikin_ashi_worker_checkpoint_and_market_fill':True, 'market_ticker_worker_checkpoint':True,
+            'synthetic_ticker_worker_checkpoint':True, 'corporate_action_worker_checkpoint':True,
             'earnings_worker_checkpoint':True,'fx_worker_checkpoint':True,'financial_worker_checkpoint':True,'financial_fiscal_currency_revision':True,'economic_publication_revision':True,'optional_symbol_worker_resume':True,'optional_lower_worker_resume':True,'prepared_optional_worker_resume':True,'security_count_worker_resume':True,'security_currency_cli_http':True}
 
 
@@ -154,6 +156,39 @@ def verify_market_tickers(http, cli, work):
             events = http(route + '/ledger?limit=100')['events']
             fills = [row['value'] for row in events if row['kind'] == 'fill']
             assert [(fill['bar_index'], fill['price']) for fill in fills] == [(1, '1')], fills
+
+
+def verify_synthetic_tickers(http, cli, work):
+    from tools import synthetic_tickers_fixtures as fixtures
+
+    root = ROOT / fixtures.DIRECTORY
+    case = next(row for row in json.loads((root / 'cases.json').read_bytes())['cases']
+                if row['case_id'] == 'v6-series-routes')
+    snapshots = {name: http('/api/snapshots', {'provider': 'upload', 'raw': (root / name).read_text()})['sha256']
+                 for name in (case['bars'],'alternate.json')}
+    compiled = http('/api/compile', {'source': (root / case['source']).read_text(),
+                                     'source_name': case['source']})
+    assert compiled['status'] == 'compiled', compiled
+    artifact = work / 'synthetic-tickers.ir.json'
+    artifact.write_bytes(canonical(http('/api/artifacts/' + compiled['artifact_ref'])))
+    launch = http('/api/launches', {
+        'schema_version': 'openpine.launch-request.1', 'request_id': uuid.uuid4().hex,
+        'input_ref': compiled['input_ref'], 'primary': {'kind':'snapshot','snapshot_id':snapshots[case['bars']]},
+        'contexts': [{'kind':'snapshot','snapshot_id':snapshots['alternate.json']}], 'inputs': {},
+        'timeout_seconds': 120, 'gap_policy': 'allow_with_metadata', 'checkpoint_interval_bars': 1, 'pause_after_bars': 3})
+    assert launch['status'] == 'ready', launch
+    route = '/api/jobs/' + http(f"/api/launches/{launch['launch_id']}/start",{})['job_id']
+    wait_job(http,route,'paused')
+    plan = launch['prepared']['plan']
+    assert plan == http(route + '/plan')
+    assert len(plan['symbol_resolutions']) == 18, plan['symbol_resolutions']
+    http(route + '/resume',{})
+    assert wait_job(http,route,'succeeded')['resumed_from_bar'] == 3
+    actual = http(route + '/result')['result']['outputs']
+    assert [output['values'] for output in actual] == [output['values'] for output in case['expected']['outputs']]
+    direct = cli('job','--artifact',artifact,'--bars',root / case['bars'],
+                 '--contexts',root / case['context_inputs'],'--state-dir',work / 'synthetic-ticker-cli')
+    assert direct['response']['result']['outputs'] == actual
 
 
 def verify_dates(http, cli, work):

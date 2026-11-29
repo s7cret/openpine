@@ -10,6 +10,7 @@ from packages.contracts.contexts import (ContextBinding,ContextBoxRunResult,Cont
 from packages.contracts.calendar import aligned,next_open,requestable
 from packages.contracts.context_ir import request_nodes,request_flags,request_expression,missing_request
 from packages.contracts.heikin_ashi import CANDLE_TYPE, transforms
+from packages.contracts.synthetic_tickers import CandleView, requires_pinned_routes, resolved_view
 from packages.contracts.wire import digest
 from .heikin_ashi import candle, restore_pair
 
@@ -135,6 +136,10 @@ class Group:
     def visibility_time(self, stamp):
         return stamp if self.mode == 'on' else next_open(stamp,self.binding.context.timeframe)
 
+    @property
+    def observation_count(self):
+        return self.cursor
+
     def available(self, stamp, primary_time, available_at):
         if self.inner_lookahead:
             # The open at exactly the enclosing close belongs to the next candle.
@@ -202,7 +207,7 @@ class Group:
                 before=self.cursor
         result={}
         for site,(node,evaluation,sink) in self.records.items():
-            value=sink.last if request_flags(node,evaluation.program.identity.language_version)[0]=='off' or self.cursor!=before else None
+            value=sink.last if request_flags(node,evaluation.program.identity.language_version)[0]=='off' or self.observation_count!=before else None
             if site in self.windows and request_flags(node,evaluation.program.identity.language_version)[0]=="on":
                 start,end=self.windows[site]
                 if min(self.cursor,end)<=max(before,start):value=None
@@ -215,6 +220,10 @@ class Group:
             site:{"runtime":evaluation.checkpoint(streaming=streaming) if evaluation.count else None,"last":sink.last}
             for site,(_,evaluation,sink) in self.records.items()},
             **({CANDLE_TYPE: self.ha_pair} if self.heikin_ashi else {})}
+
+    def expected_cursor(self, site, cursor, timestamp):
+        start, end = self.windows.get(site, (0, self.source.identity.count))
+        return max(0,min(cursor,end)-start), timestamp if cursor<=end else None, end
 
     def restore(self,state):
         fields = {'cursor', 'last_time', 'records'}
@@ -233,11 +242,10 @@ class Group:
         for site,(node,evaluation,sink) in self.records.items():
             row=state["records"][site]
             if type(row) is not dict or row.keys()!={"runtime","last"}:raise ValueError("Invalid requested expression state.")
-            start,end=self.windows.get(site,(0,self.source.identity.count))
-            expected_count=max(0,min(cursor,end)-start)
+            expected_count, expected_time, end = self.expected_cursor(site,cursor,state['last_time'])
             if expected_count:
                 evaluation.restore(row["runtime"])
-                if evaluation.count!=expected_count or evaluation.context_id!=self.source.identity.context_id or (cursor<=end and evaluation.last_time!=state["last_time"]):
+                if evaluation.count!=expected_count or evaluation.context_id!=self.source.identity.context_id or (expected_time is not None and evaluation.last_time!=expected_time):
                     raise ValueError("Requested expression cursor differs from its context.")
                 if cursor > end and hasattr(self.source, "verify_cursor"):
                     self.source.verify_cursor(end, evaluation.last_time)
@@ -251,6 +259,74 @@ class Group:
             elif row["runtime"] is not None or row["last"] is not None:raise ValueError("Empty context has runtime state.")
         self.cursor,self.last_time=cursor,state["last_time"]
         self.ha_pair = pair
+
+
+class SyntheticGroup(Group):
+    def __init__(self, binding, source, mode, requests, runtime, program, settings, *, view, execution_time_ms):
+        from .synthetic_candles import SyntheticCandles
+        super().__init__(binding, source, mode, requests, runtime, program, settings,
+                         execution_time_ms=execution_time_ms)
+        self.candles = SyntheticCandles(view)
+        for _, evaluation, _ in self.records.values():
+            evaluation.confirmed_synthetic_frames = True
+
+    @property
+    def key(self):
+        from dataclasses import astuple
+        return f'{super().key}:synthetic:{digest(astuple(self.candles.view))}'
+
+    @property
+    def observation_count(self):
+        return self.candles.count
+
+    def visibility_time(self, stamp):
+        return next_open(stamp,self.binding.context.timeframe)
+
+    def available(self, stamp, primary_time, available_at):
+        return self.visibility_time(stamp) <= available_at
+
+    def step(self, cancelled):
+        bar = self.peek()
+        tf = self.binding.context.timeframe
+        if not aligned(bar.time, tf) or self.last_time is not None and bar.time < next_open(self.last_time, tf):
+            invalid('Synthetic candle source violates its aligned UTC interval.')
+        if cancelled and cancelled():
+            raise OpenPineError(Diagnostic('EXECUTION_CANCELLED', 'CANCELLED', 'Execution cancelled.'))
+        frame = BarFrame(self.source.identity.context_id, self.cursor, bar.time, bar.close,
+                         bar.open, bar.high, bar.low, bar.volume)
+        for observation in self.candles.advance(frame, visible_at=self.visibility_time(bar.time)):
+            if cancelled and cancelled():
+                raise OpenPineError(Diagnostic('EXECUTION_CANCELLED', 'CANCELLED', 'Execution cancelled.'))
+            for site, (_, evaluation, sink) in self.records.items():
+                evaluation.step(observation)
+                if site in self.conversions:
+                    sink.last = self.conversions[site](sink.last, observation.observation_time_ms - 1)
+        self.cursor += 1
+        self.last_time = bar.time
+        self.next = None
+
+    def values(self, before, primary_time):
+        from packages.contracts.context_ir import request_flags, missing_request
+        visible = self.candles.last_time is not None and self.visibility_time(self.candles.last_time) > primary_time
+        return {site: sink.last if sink.last is not None and (
+                    request_flags(node,evaluation.program.identity.language_version)[0] == 'off'
+                    or visible and self.observation_count != before)
+                else missing_request(node.value_type,evaluation.program.identity.language_version)
+                for site,(node,evaluation,sink) in self.records.items()}
+
+    def checkpoint(self, *, streaming=False):
+        return {**super().checkpoint(streaming=streaming), 'synthetic': self.candles.state()}
+
+    def expected_cursor(self, site, cursor, timestamp):
+        return self.candles.count, self.candles.last_time, cursor
+
+    def restore(self, state):
+        if (not isinstance(state, dict) or 'synthetic' not in state
+                or type(state.get('cursor')) is not int or not 0 <= state['cursor'] <= self.read_end
+                or state['cursor'] and type(state.get('last_time')) is not int):
+            raise ValueError('Invalid synthetic request checkpoint cursor.')
+        self.candles.restore(state['synthetic'], state['cursor'], state['last_time'])
+        super().restore({key: value for key, value in state.items() if key != 'synthetic'})
 
 
 class ContextScheduler:
@@ -296,17 +372,23 @@ class ContextScheduler:
                 language_version=program.identity.language_version)) from error
         self.currency_nodes = {n.call_site_id:n for n in nodes if target_currency(n)}
         self.resolved_nodes = nodes
-        self.symbol_resolutions = pinned_sites(receipts,{key:b.snapshot_id for key,(b,_) in available.items()},catalog)
+        self.symbol_resolutions = pinned_sites(receipts,{key:b.snapshot_id for key,(b,_) in available.items()},
+                                              catalog,required=requires_pinned_routes(program))
         for node, receipt in zip(nodes,receipts,strict=True):
             symbol,timeframe=(node.arguments[i].expression.value for i in (0,1))
+            view = resolved_view(node)
+            synthetic = isinstance(view, CandleView)
+            from packages.contracts.synthetic_tickers import requestable as synthetic_requestable
+            compatible = all((synthetic_requestable if synthetic else requestable)(t,timeframe)
+                             for t in enclosing.get(node.call_site_id,(primary.timeframe,)))
             if receipt['resolution'] == 'unknown_symbol':
                 if node.operation == OPERATION:
                     from packages.contracts.lower_tf import validate_skipped_timeframe
                     validate_skipped_timeframe(node,primary.timeframe,timeframe)
-                elif not all(requestable(t,timeframe) for t in enclosing.get(node.call_site_id,(primary.timeframe,))):invalid("Invalid requested timeframe.")
+                elif not compatible:invalid("Invalid requested timeframe.")
                 gaps, mode = request_flags(node,program.identity.language_version)
                 self.skipped[node.call_site_id] = missing_request(node.value_type,program.identity.language_version)
-                descriptors.append(RequestIdentity(node.call_site_id,'unknown:'+symbol,gaps,mode,mode=='on'))
+                descriptors.append(RequestIdentity(node.call_site_id,'unknown:'+symbol,gaps,mode,mode=='on' and not synthetic))
                 continue
             binding,selected=available[symbol,timeframe]
             from packages.contracts.nested_requests import independent_depth
@@ -317,22 +399,29 @@ class ContextScheduler:
                 lower_grouped.setdefault((binding.context.context_id,count,not valid,transforms(node),depth),(binding,selected,[]))[2].append(node)
                 descriptors.append(RequestIdentity(node.call_site_id,binding.context.context_id,'off','off',False))
                 continue
-            if not all(requestable(t,timeframe) for t in enclosing.get(node.call_site_id,(primary.timeframe,))):
+            if not compatible:
                 if node.call_site_id not in enclosing:
                     invalid("Requested timeframe must be a supported same/higher multiple or calendar interval of the primary timeframe.")
                 invalid("Requested timeframe must be compatible with its enclosing market.")
             gaps,mode=request_flags(node,program.identity.language_version)
             inner_open = mode == 'on' and node.call_site_id in enclosing
-            grouped.setdefault((binding.context.context_id,mode,transforms(node),depth,inner_open),(binding,selected,[]))[2].append(node)
-            descriptors.append(RequestIdentity(node.call_site_id,binding.context.context_id,gaps,mode,mode=="on"))
+            from dataclasses import astuple
+            view_key = digest(astuple(view)) if synthetic else ''
+            grouped.setdefault((binding.context.context_id,mode,transforms(node),depth,inner_open,view_key),
+                               (binding,selected,[]))[2].append(node)
+            descriptors.append(RequestIdentity(node.call_site_id,binding.context.context_id,gaps,mode,mode=="on" and not synthetic))
         self.requests=tuple(descriptors);self.event_hook=None
         self.groups={}
         from packages.contracts.context_ir import security_count
         from .lower_contexts import closed_count
         ends={}
-        for (_,mode,heikin_ashi,depth,inner_open),(binding,selected,nodes) in sorted(grouped.items()):
-            group=Group(binding,selected,mode,nodes,runtime,program,settings,execution_time_ms=execution_time_ms,
-                        heikin_ashi=heikin_ashi)
+        for (_,mode,heikin_ashi,depth,inner_open,view_key),(binding,selected,nodes) in sorted(grouped.items()):
+            if view_key:
+                group=SyntheticGroup(binding,selected,mode,nodes,runtime,program,settings,
+                                     view=resolved_view(nodes[0]),execution_time_ms=execution_time_ms)
+            else:
+                group=Group(binding,selected,mode,nodes,runtime,program,settings,execution_time_ms=execution_time_ms,
+                            heikin_ashi=heikin_ashi)
             group.nesting_depth = depth
             group.inner_lookahead = inner_open
             limits={n.call_site_id:count for n in nodes if (count:=security_count(n)) is not None}
@@ -391,7 +480,7 @@ class ContextScheduler:
         if any(isinstance(g,LowerGroup) for g in self.groups.values()) and not primary_time<=available_at<=next_open(primary_time,self.primary.timeframe):invalid('Invalid primary availability boundary.')
         for group in self.groups.values():
             if isinstance(group,LowerGroup):group.begin(primary_time)
-        before={key:g.cursor for key,g in self.groups.items()} if before is None else before
+        before={key:g.observation_count for key,g in self.groups.items()} if before is None else before
         queue=[]
         def enqueue(group):
             candidate=group.peek()
@@ -415,7 +504,8 @@ class ContextScheduler:
             for site,(node,evaluation,_) in group.records.items():
                 if evaluation.observer:evaluation.observer.record(evaluation,'request_visibility',node,value=selected[site],
                     requested_context=group.binding.context.context_id,requested_cursor=group.cursor,requested_time=group.last_time,
-                    available_at=primary_time if group.mode=='on' and not group.inner_lookahead else available_at,
+                    available_at=primary_time if group.mode=='on' and not group.inner_lookahead
+                    and not isinstance(group,SyntheticGroup) else available_at,
                     lookahead=group.mode)
         return values
 

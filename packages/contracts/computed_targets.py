@@ -6,6 +6,9 @@ from .model import UserCallIR,BlockIR,EvaluateIR,IfIR,NAIR,CallIR
 from .wire import digest,read_json
 from .scalar_ops import binary
 from .tickers import PARAMETERS as TICKERS, HA, NEW, TICKER_PREFIX, invoke as invoke_ticker
+from .synthetic_tickers import OPERATIONS as SYNTHETIC_TICKERS, PREFIX as SYNTHETIC_PREFIX
+
+TICKER_OPERATIONS = {*TICKERS, HA, *SYNTHETIC_TICKERS}
 
 PROFILE='openpine.computed-targets.1'
 SUFFIX='.computed.prepared'
@@ -39,7 +42,7 @@ def validate_text(kind,value):
         from .calendar import timeframe
         timeframe(value)
 
-def evaluate(program,expression,settings=None,*,allow_primary=False,primary=None,shape_only=False,allow_functions=False,allow_scalars=False,allow_numeric=False,trace=None):
+def evaluate(program,expression,settings=None,*,allow_primary=False,primary=None,shape_only=False,allow_functions=False,allow_scalars=False,allow_numeric=False,trace=None,allow_value=False):
     from .context_ir import ir_nodes
     from .inputs import admitted_settings
     selected=admitted_settings(program,settings);dependencies=set();active=set();count=0
@@ -100,7 +103,7 @@ def evaluate(program,expression,settings=None,*,allow_primary=False,primary=None
             d=declaration(node)
             if node.binding_id in active:fail('Frozen target dependency cycle.',node)
             active.add(node.binding_id);validate(d.expression,depth+1);active.remove(node.binding_id);return
-        if isinstance(node,CallIR) and allow_primary and node.operation in (*TICKERS, HA):
+        if isinstance(node,CallIR) and allow_primary and node.operation in TICKER_OPERATIONS:
             in_constructor += int(node.operation == NEW)
             try:
                 for arg in node.arguments:
@@ -140,7 +143,7 @@ def evaluate(program,expression,settings=None,*,allow_primary=False,primary=None
         else:fail('Frozen targets exclude calls, history, loops, mutable state and nested requests.',node)
         for child in children:validate(child,depth+1,locals_,captures)
     validate(expression)
-    if expression.value_type.base!='string':fail('Request targets must resolve to strings.')
+    if not allow_value and expression.value_type.base!='string':fail('Request targets must resolve to strings.')
     if trace is not None:
         if allow_scalars:trace['kernels']=sorted(used_kernels)
         trace.update(nodes=count,functions=[{'function_id':key,'name':functions[key].name,'call_sites':sorted(sites)} for key,sites in sorted(used_functions.items())])
@@ -174,7 +177,7 @@ def evaluate(program,expression,settings=None,*,allow_primary=False,primary=None
             else:
                 if node.binding_id not in memo:memo[node.binding_id]=visit(declaration(node).expression)
                 value=memo[node.binding_id]
-        elif isinstance(node,CallIR) and allow_primary and node.operation in (*TICKERS, HA):
+        elif isinstance(node,CallIR) and allow_primary and node.operation in TICKER_OPERATIONS:
             arguments = tuple(visit(arg.expression,locals_) for arg in node.arguments)
             try:value=invoke_ticker(node.operation,arguments)
             except ValueError as error:fail(str(error),node)
@@ -202,7 +205,7 @@ def evaluate(program,expression,settings=None,*,allow_primary=False,primary=None
             operand=visit(node.operand,locals_)
             if isinstance(node,ConvertIR):value=(False if operand is None else bool(operand)) if node.value_type.base=='bool' else None if operand is None else float(operand)
             else:value=None if operand is None else not operand if node.operator=='not' else -operand if node.operator=='-' else operand
-        if (type(value) is str and value.startswith(TICKER_PREFIX)
+        if (type(value) is str and value.startswith((TICKER_PREFIX,SYNTHETIC_PREFIX))
                 and isinstance(node,(LiteralIR,InputIR,BinaryIR))):
             fail('Reserved ticker encoding must originate in a ticker constructor.',node)
         if (type(value) is str and len(value)>4096 or type(value) is int and not -(2**63)<=value<2**63

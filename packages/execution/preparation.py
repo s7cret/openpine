@@ -216,7 +216,10 @@ class Preparation:
         simulation=source_policy(program,self.market.source(request['snapshot_id']),settings)
         if simulation is None and 'broker_settings' in request:invalid('Broker settings require a strategy declaration.')
         plan = self._make_plan(request,policy,simulation)
-        if any(has_symbol_option(n) for n in request_nodes(program)):
+        from packages.contracts.synthetic_tickers import requires_pinned_routes
+        requests = request_nodes(program)
+        ticker_routes = bool(requests) and requires_pinned_routes(program)
+        if ticker_routes or any(has_symbol_option(n) for n in requests):
             from packages.contracts.optional_symbols import resolve_nodes, pinned_sites
             from packages.contracts.prepared_requests import resolved_requests
             from dataclasses import replace
@@ -226,7 +229,7 @@ class Preparation:
                 **{(b.context.symbol,b.context.timeframe):b.snapshot_id for b in plan.contexts}}
             nodes = resolved_requests(program,plan.settings,primary=plan.primary_context)
             rows = resolve_nodes(nodes,pairs,catalog,language_version=program.identity.language_version)
-            sites=pinned_sites(rows,pairs,catalog)
+            sites=pinned_sites(rows,pairs,catalog,required=ticker_routes)
             if security_fx:
                 chart=instrument_currency(manifest)
                 currencies={plan.snapshot_id:chart}

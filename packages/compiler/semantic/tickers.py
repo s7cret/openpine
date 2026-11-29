@@ -21,3 +21,20 @@ def install(catalog):
                                 ('simple',) * len(parameters), None, (), ValueType('string', 'simple'))
         catalog.contracts[oid] = contract
         catalog.signatures[name] = [(signature, contract)]
+        if version == 6:
+            series(catalog, name, signature, contract)
+
+
+def series(catalog, name, signature, simple):
+    from dataclasses import replace
+    rows = [row for row in catalog.snapshot.references[6]['entries'] if row['name'] == name
+            and row['result_type_spellings'] == ['series string']]
+    if len(rows) != 1 or [p['name'] for p in rows[0]['parameters']][:len(signature['parameters'])] != [
+            p['name'] for p in signature['parameters']]:
+        raise SpecError('SPEC_EVIDENCE', f'Missing series ticker signature for {name}.')
+    variant = replace(simple, overload_id=simple.overload_id + '.series',
+                      assertion_id=simple.assertion_id + '.series', signature_sha256=value_sha(rows[0]),
+                      qualifier_limits=('series',) * len(simple.parameter_ids),
+                      result_type=ValueType('string', 'series'))
+    catalog.contracts[variant.overload_id] = variant
+    catalog.signatures[name].append((signature, variant))

@@ -1,0 +1,4 @@
+//@version=1
+study("Confirmed synthetic tickers")
+a=heikenashi("TEST:A")
+plot(security(a,"1",close),"HA")

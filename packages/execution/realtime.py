@@ -284,6 +284,9 @@ class ReplayEngine:
             {r['call_site_id']:currencies.get(available.get((r['symbol'],r['timeframe']))) for r in receipts},
             currencies.get(primary_id))
         for node, receipt in zip(nodes,receipts,strict=True):
+            from packages.contracts.synthetic_tickers import CandleView, resolved_view
+            if isinstance(resolved_view(node), CandleView):
+                raise ValueError('Synthetic tickers require a historical run on pinned confirmed candles.')
             key = tuple(node.arguments[i].expression.value for i in (0, 1))
             callers = enclosing.get(node.call_site_id,(self.contexts[primary_id].timeframe,))
             if receipt['resolution'] == 'unknown_symbol':

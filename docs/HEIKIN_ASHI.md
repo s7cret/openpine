@@ -2,10 +2,10 @@
 
 | Pine | Вызов | Покрытие OpenPine |
 | --- | --- | --- |
-| v1 | — | Имя отсутствует в закреплённом справочнике. |
-| v2 | `heikinashi(symbol)` | PARTIAL. Позиционная историческая реконструкция. |
+| v1 | `heikenashi(x)` | PARTIAL. Архивный позиционный вызов с явным рынком. |
+| v2 | `heikenashi(x)`, `heikinashi(symbol)` | PARTIAL. Архивная форма и историческая реконструкция второго написания. |
 | v3–v4 | `heikinashi(symbol)` | PARTIAL. Фиксированный тикер для `security()`. |
-| v5–v6 | `ticker.heikinashi(symbol)` | PARTIAL. Фиксированный тикер для `request.security()`. |
+| v5–v6 | `ticker.heikinashi(symbol)` | PARTIAL. Фиксированный тикер для `request.security()` и [конечный series-выбор в v6](SYNTHETIC_TICKERS.md). |
 
 В v2 запись Wiki подтверждает имя, а архивный скрипт показывает один
 позиционный аргумент и передачу результата в `security()`.

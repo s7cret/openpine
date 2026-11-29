@@ -58,8 +58,8 @@ def resolve(program,expression,kind,settings=None,*,primary=None,fixed_ticker=Fa
     value,deps=evaluate(program,expression,settings,allow_primary=True,primary=metadata(primary),allow_functions=allow_functions,allow_scalars=allow_scalars,allow_numeric=allow_numeric)
     raw=value
     if fixed_ticker:
-        from .heikin_ashi import TICKER_PREFIX
-        value=value.removeprefix(TICKER_PREFIX)
+        from .synthetic_tickers import market_and_view
+        value,_=market_and_view(value)
     if value=='':
         if primary is None:raise PrimaryRequired(kind)
         value=metadata(primary)[kind];deps=tuple(sorted(set(deps)|{'primary:'+kind}))

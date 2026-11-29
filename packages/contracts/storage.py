@@ -78,7 +78,10 @@ class RunPlan:
             written = set()
             for row in self.symbol_resolutions:
                 base, separator, _ = row.call_site_id.partition('@')
-                if separator and route_site(base,row.symbol,row.timeframe) != row.call_site_id:
+                expected = route_site(base,row.symbol,row.timeframe)
+                if separator and row.call_site_id != expected and not (
+                        row.call_site_id.startswith(expected + ':view-')
+                        and re.fullmatch('[0-9a-f]{64}',row.call_site_id.removeprefix(expected + ':view-'))):
                     raise ValueError("Expanded request route differs from its pinned market.")
                 name, scoped, parent_hash = base.partition('#')
                 if scoped and (not separator or not re.fullmatch('[0-9a-f]{64}',parent_hash)):

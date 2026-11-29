@@ -1,0 +1,11 @@
+//@version=1
+study("Confirmed synthetic tickers")
+r = renko("TEST:A", "close", "Traditional", 2)
+l = linebreak("TEST:A", "close", 2)
+k = kagi("TEST:A", "close", 3)
+p = pointfigure("TEST:A", "close", "Traditional", 2, 2)
+plot(security(r, "1", close), "Renko")
+plot(security(l, "1", close), "Line Break")
+plot(security(k, "1", close), "Kagi")
+plot(security(p, "1", close), "Point and Figure")
+plot(security(r, "1", close, true), "Renko gaps")

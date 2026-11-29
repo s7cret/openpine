@@ -379,14 +379,23 @@ def classify(reference, calls, version, allow_widening):
     from packages.contracts.tickers import names as ticker_names
     if name in ticker_names(version) and any(c and c.operation == ticker_names(version)[name] for _, c in calls.get(name, ())):
         if 'series string' in reference['result_type_spellings']:
-            return 'MISSING', 'динамический тикер'
+            if not any(c and c.result_type.qualifier == 'series' for _, c in calls[name]):
+                return 'MISSING', 'динамический тикер'
+            return 'PARTIAL', 'конечный выбор подготовленных рынков · [Профиль](SYNTHETIC_TICKERS.md)'
         return 'PARTIAL', 'фиксированный идентификатор рынка · [профиль](MARKET_TICKERS.md)'
     from packages.contracts.heikin_ashi import OPERATION as HA_TICKER, public_name as ha_name
-    if name == ha_name(version) and any(c and c.operation == HA_TICKER for _, c in calls.get(name, ())):
+    if name in (ha_name(version), 'heikenashi') and any(c and c.operation == HA_TICKER for _, c in calls.get(name, ())):
         if 'series string' in reference['result_type_spellings']:
-            return 'MISSING', 'динамический тикер · [Профиль](HEIKIN_ASHI.md)'
-        scope = 'архивная позиционная форма, исторический security' if version == 2 else 'фиксированный тикер, исторический security'
+            if not any(c and c.result_type.qualifier == 'series' for _, c in calls[name]):
+                return 'MISSING', 'динамический тикер · [Профиль](HEIKIN_ASHI.md)'
+            return 'PARTIAL', 'привязка Heikin Ashi к подготовленным рынкам · [Профиль](SYNTHETIC_TICKERS.md)'
+        scope = 'архивная позиционная форма, исторический security' if version <= 2 else 'фиксированный тикер, исторический security'
         return 'PARTIAL', f'{scope} · [Профиль](HEIKIN_ASHI.md)'
+    if any(c and c.operation.startswith('synthetic.') and c.result_type.qualifier == (
+            'series' if 'series string' in reference['result_type_spellings'] else 'simple')
+            and set(p['name'] for p in s['parameters']) == set(p['name'] for p in reference['parameters'])
+            for s, c in calls.get(name, ())):
+        return 'PARTIAL', 'исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md)'
     from packages.contracts.calendar_zones import TIMESTAMP as ZONED_TIMESTAMP, WEEK, ZONED_PARTS
     parameters = {p['name'] for p in reference['parameters']}
     calendar_ops = {ZONED_PARTS.get(name)} if 'timezone' in parameters else set()

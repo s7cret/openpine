@@ -5,8 +5,9 @@ from types import MappingProxyType
 from typing import Callable
 
 from packages.contracts import IndicatorDeclaration
-from packages.contracts.heikin_ashi import OPERATION as HEIKIN_ASHI_TICKER, TICKER_PREFIX
+from packages.contracts.heikin_ashi import OPERATION as HEIKIN_ASHI_TICKER
 from packages.contracts.tickers import PARAMETERS as TICKERS, invoke as invoke_ticker
+from packages.contracts.synthetic_tickers import OPERATIONS as SYNTHETIC_TICKERS
 from packages.runtime.operations.numeric import cast_float, cast_int, maximum, minimum, missing, replace_missing, rounded, absolute, numeric_kernel
 from packages.runtime.series.basic import ChangeState, CrossState, SMAState
 from packages.runtime.series.technical import ATRState, ExtremumState, RMAState, RSIState, true_range
@@ -249,10 +250,10 @@ def weighted_kernels():
 
 
 def heikin_ashi_ticker(arguments, context):
-    symbol, = arguments
-    if len(symbol) > 256 or symbol.startswith(TICKER_PREFIX):
-        raise KernelError('HEIKIN_ASHI_TARGET', 'Expected one underlying market symbol.', 'rule.context.request')
-    return TICKER_PREFIX + symbol
+    try:
+        return invoke_ticker(HEIKIN_ASHI_TICKER, arguments)
+    except ValueError as error:
+        raise KernelError('HEIKIN_ASHI_TARGET', str(error), 'rule.context.request') from error
 
 
 def corporate_kernel(arguments, context):
@@ -277,6 +278,7 @@ def ticker_kernel(operation):
 
 KERNELS = MappingProxyType({
     **{op: Kernel(params, (), ticker_kernel(op)) for op, params in TICKERS.items()},
+    **{op: Kernel(params, (), ticker_kernel(op)) for op, params in SYNTHETIC_TICKERS.items()},
     **{op: Kernel(('ticker','field','gaps','lookahead','ignore_invalid_symbol','currency'), (), corporate_kernel,
                                  (('ticker','field','gaps','lookahead','ignore_invalid_symbol'),))
        for op in ('corporate.dividends', 'corporate.earnings')},

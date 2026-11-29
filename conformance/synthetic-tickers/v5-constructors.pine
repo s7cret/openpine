@@ -1,0 +1,11 @@
+//@version=5
+indicator("Confirmed synthetic tickers")
+r = ticker.renko("TEST:A", "Traditional", 2)
+l = ticker.linebreak("TEST:A", 2)
+k = ticker.kagi("TEST:A", 3)
+p = ticker.pointfigure("TEST:A", "close", "Traditional", 2, 2)
+plot(request.security(r, "1", close), "Renko")
+plot(request.security(l, "1", close), "Line Break")
+plot(request.security(k, "1", close), "Kagi")
+plot(request.security(p, "1", close), "Point and Figure")
+plot(request.security(r, "1", close, gaps=barmerge.gaps_on), "Renko gaps")

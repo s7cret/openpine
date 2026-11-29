@@ -1,0 +1,6 @@
+//@version=6
+strategy("Confirmed synthetic tickers", default_qty_type=strategy.fixed, initial_capital=1000)
+synthetic = request.security(ticker.renko("TEST:A", "Traditional", 2), "1", close)
+if bar_index == 1 and synthetic == 12
+    strategy.entry("Long", strategy.long, qty=1)
+plot(synthetic, "Renko")

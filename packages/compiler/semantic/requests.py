@@ -48,6 +48,8 @@ def install(catalog):
     register_prepared(catalog,contract)
     from .tickers import install as install_fixed_tickers
     install_fixed_tickers(catalog)
+    from .synthetic_tickers import install as install_synthetic_tickers
+    install_synthetic_tickers(catalog)
     from .corporate import install as install_actions
     install_actions(catalog)
     from .heikin_ashi import install as install_ticker
@@ -140,7 +142,7 @@ def register_prepared(catalog,contract):
     except ValueError as error:raise SpecError('SPEC_EVIDENCE',str(error)) from error
     primary=primary_contract(contract,catalog.language_version);catalog.contracts[primary.overload_id]=primary
     from packages.contracts.tickers import SUFFIX as fixed_suffix
-    if catalog.language_version >= 2:
+    if catalog.language_version >= 1:
         fixed = replace(primary, overload_id=contract.overload_id + fixed_suffix,
                         assertion_id=contract.assertion_id + fixed_suffix,
                         signature_sha256=value_sha({'primary':primary.signature_sha256, 'ticker_profile':1}))
@@ -275,11 +277,13 @@ def select_contract(call,expressions,contract,version,binder):
     for i, (argument, expression) in enumerate(zip(call.arguments, expressions, strict=True)):
         if argument.name == symbol_parameter or (i == 0 and argument.name is None):
             from packages.contracts.tickers import names, SUFFIX as fixed_suffix
+            from .synthetic_tickers import names as synthetic_names
             constructor = ticker_alias(argument.expression)
-            if constructor in names(version):
+            if constructor in names(version) or constructor in synthetic_names(version):
                 return binder.catalog.contracts[contract.overload_id + fixed_suffix]
             if (isinstance(expression, BoundCall) and expression.contract.operation == OPERATION
-                    or isinstance(argument.expression, parser.Reference) and constructor and constructor == public_name(version)):
+                    or isinstance(argument.expression, parser.Reference) and constructor
+                    and (constructor == public_name(version) or version <= 2 and constructor == 'heikenashi')):
                 return binder.catalog.contracts[contract.overload_id + SUFFIX]
     position=0;nonliteral=False;computed=False
     from dataclasses import fields,is_dataclass

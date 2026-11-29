@@ -1,0 +1,5 @@
+//@version=6
+indicator("Confirmed synthetic tickers")
+r=ticker.renko("TEST:A","Traditional",2)
+plot(request.security(r,"2",close,lookahead=barmerge.lookahead_on),"Confirmed")
+plot(request.security(r,"2",close,gaps=barmerge.gaps_on),"Gaps")

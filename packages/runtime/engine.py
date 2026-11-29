@@ -204,6 +204,7 @@ class Evaluation:
         self.first_time = None
         self.last_time = None
         self.previous_time = None
+        self.confirmed_synthetic_frames = False
         self.context_id = None
         self.count = 0
         self.closed = False
@@ -721,7 +722,9 @@ class Evaluation:
         if self.closed:
             fail("EXECUTION_CLOSED", "This evaluation has already finished.")
         if self.program.identity.implementation_profile_id == HISTORICAL_PROFILE_ID:
-            if type(frame) is not BarFrame or frame.bar_index != self.count or type(frame.bar_index) is not int or type(frame.time) is not int or not 0 <= frame.time < 2**63 or (self.last_time is not None and frame.time <= self.last_time):
+            if type(frame) is not BarFrame or frame.bar_index != self.count or type(frame.bar_index) is not int or type(frame.time) is not int or not 0 <= frame.time < 2**63 or (
+                    self.last_time is not None and (frame.time < self.last_time
+                    or frame.time == self.last_time and not self.confirmed_synthetic_frames)):
                 fail("BAR_ORDER", "Historical frames must be supplied once in chronological order.")
             if frame.observation_time_ms is not None and (type(frame.observation_time_ms) is not int
                     or not frame.time <= frame.observation_time_ms < 2**63):
@@ -729,7 +732,8 @@ class Evaluation:
             if self.environment is not None:
                 from packages.contracts.calendar import MAX_TIME,aligned
                 if (frame.context_id!=self.environment.context_id or frame.time>=MAX_TIME or not aligned(frame.time,self.environment.timeframe)
-                        or self.environment.mode=='historical' and frame.bar_index>=self.environment.count):
+                        or self.environment.mode=='historical' and frame.bar_index>=self.environment.count
+                        and not self.confirmed_synthetic_frames):
                     fail('ENVIRONMENT_FRAME','Frame differs from the pinned environment/calendar.',category='INPUT_INVALID')
             if not value_matches(frame.close, ValueType("float", "series")) or type(frame.context_id) is not str or not frame.context_id or (self.context_id is not None and frame.context_id != self.context_id):
                 fail("BAR_CONTEXT", "A run requires finite close values and one fixed context.")

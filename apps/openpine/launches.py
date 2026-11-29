@@ -165,12 +165,14 @@ class Launches:
         elif not required<=set(pairs):raise ValueError('Missing contexts: '+', '.join(f'{s} / {tf}' for s,tf in sorted(required-set(pairs))))
         if set(pairs[1:])-required:raise ValueError('Additional sources must belong to a written request.')
         from packages.contracts.lower_tf import requestable as lower_requestable
+        from packages.contracts.synthetic_tickers import requestable as synthetic_requestable
         for row in requirements['contexts']:
             for request in row['requests']:
                 if request.get('kind')=='lower_tf':
                     if not lower_requestable(primary[1],row['timeframe']) and not request['ignore_invalid_timeframe']:
                         raise ValueError('Lower requests require a smaller divisible UTC minute interval.')
-                elif not all(requestable(t,row['timeframe']) for t in request.get('enclosing_intervals',(primary[1],))):
+                elif not all((synthetic_requestable if 'synthetic_settings' in request else requestable)(t,row['timeframe'])
+                             for t in request.get('enclosing_intervals',(primary[1],))):
                     raise ValueError('security requires a supported same/higher context interval.')
         settings_for(self.program(config['input_ref']),config['inputs'])
         return requirements
@@ -408,6 +410,7 @@ def requirements_for(program,input_ref,inputs=None,*,settings=None,primary_conte
                                  **({'candle_type':CANDLE_TYPE} if transforms(n) else {})}
                 for n in request_nodes(program) if n.overload_id.endswith('.primary.prepared')]}
     from packages.contracts.nested_requests import enclosing_intervals
+    from packages.contracts.synthetic_tickers import CandleView, resolved_view
     enclosing = enclosing_intervals(requests)
     for node in requests:
         symbol,tf=(node.arguments[i].expression.value for i in (0,1))
@@ -420,7 +423,10 @@ def requirements_for(program,input_ref,inputs=None,*,settings=None,primary_conte
             row['requests'][-1]['enclosing_intervals'] = sorted(enclosing[node.call_site_id])
         if node.overload_id.endswith('.dynamic'):
             row['requests'][-1]['dynamic'] = True
-        if transforms(node):
+        view = resolved_view(node)
+        if isinstance(view, CandleView):
+            row['requests'][-1].update(candle_type=view.kind, synthetic_settings=asdict(view), historical_future=False)
+        elif transforms(node):
             row['requests'][-1]['candle_type'] = CANDLE_TYPE
         if node.operation=='context.lower_tf':
             from packages.contracts.lower_tf import options
