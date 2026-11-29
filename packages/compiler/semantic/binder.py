@@ -370,7 +370,8 @@ class Resolver:
         elif isinstance(node, parser.MemberCall):
             prefix=node.receiver.name if isinstance(node.receiver,parser.Reference) else None
             lexical=prefix is not None and any(prefix.split('.',1)[0] in s for s in scopes)
-            static=node.qualified and (node.name in self.qualified_names or prefix in self.namespace_prefixes or not lexical and prefix not in self.reference_names)
+            static = node.qualified and (node.name in self.qualified_names or not lexical
+                and (prefix in self.namespace_prefixes or prefix not in self.reference_names))
             if static:
                 self.namespace_references.add(id(node.receiver))
                 self.call_variables[id(node)]=any(node.name in s for s in scopes)
