@@ -14,8 +14,8 @@
 | v2 | 0 | 116 | 0 |
 | v3 | 0 | 113 | 0 |
 | v4 | 0 | 269 | 0 |
-| v5 | 2 | 717 | 0 |
-| v6 | 3 | 716 | 0 |
+| v5 | 76 | 643 | 0 |
+| v6 | 77 | 642 | 0 |
 
 ## Pine v1
 
@@ -917,52 +917,52 @@
 | `map.remove` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
 | `map.size` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
 | `map.values` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `math.abs` | 0 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 1 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 2 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 3 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 4 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 5 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 6 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 7 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.acos` | 0 | PARTIAL | `numeric.acos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.acos` | 1 | PARTIAL | `numeric.acos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.acos` | 2 | PARTIAL | `numeric.acos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.acos` | 3 | PARTIAL | `numeric.acos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.asin` | 0 | PARTIAL | `numeric.asin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.asin` | 1 | PARTIAL | `numeric.asin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.asin` | 2 | PARTIAL | `numeric.asin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.asin` | 3 | PARTIAL | `numeric.asin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.atan` | 0 | PARTIAL | `numeric.atan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.atan` | 1 | PARTIAL | `numeric.atan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.atan` | 2 | PARTIAL | `numeric.atan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.atan` | 3 | PARTIAL | `numeric.atan` · [числовой профиль углов](TRIGONOMETRY.md) |
+| `math.abs` | 0 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 1 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 2 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 3 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 4 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 5 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 6 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 7 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.acos` | 0 | FULL | [numeric.acos](MATH_SCALARS.md) |
+| `math.acos` | 1 | FULL | [numeric.acos](MATH_SCALARS.md) |
+| `math.acos` | 2 | FULL | [numeric.acos](MATH_SCALARS.md) |
+| `math.acos` | 3 | FULL | [numeric.acos](MATH_SCALARS.md) |
+| `math.asin` | 0 | FULL | [numeric.asin](MATH_SCALARS.md) |
+| `math.asin` | 1 | FULL | [numeric.asin](MATH_SCALARS.md) |
+| `math.asin` | 2 | FULL | [numeric.asin](MATH_SCALARS.md) |
+| `math.asin` | 3 | FULL | [numeric.asin](MATH_SCALARS.md) |
+| `math.atan` | 0 | FULL | [numeric.atan](MATH_SCALARS.md) |
+| `math.atan` | 1 | FULL | [numeric.atan](MATH_SCALARS.md) |
+| `math.atan` | 2 | FULL | [numeric.atan](MATH_SCALARS.md) |
+| `math.atan` | 3 | FULL | [numeric.atan](MATH_SCALARS.md) |
 | `math.avg` | 0 | PARTIAL | `numeric.avg` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
 | `math.avg` | 1 | PARTIAL | `numeric.avg` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
-| `math.ceil` | 0 | PARTIAL | `numeric.ceil` · полный контракт не подтверждён |
-| `math.ceil` | 1 | PARTIAL | `numeric.ceil` · полный контракт не подтверждён |
-| `math.ceil` | 2 | PARTIAL | `numeric.ceil` · полный контракт не подтверждён |
-| `math.ceil` | 3 | PARTIAL | `numeric.ceil` · полный контракт не подтверждён |
-| `math.cos` | 0 | PARTIAL | `numeric.cos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.cos` | 1 | PARTIAL | `numeric.cos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.cos` | 2 | PARTIAL | `numeric.cos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.cos` | 3 | PARTIAL | `numeric.cos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.exp` | 0 | PARTIAL | `numeric.exp` · полный контракт не подтверждён |
-| `math.exp` | 1 | PARTIAL | `numeric.exp` · полный контракт не подтверждён |
-| `math.exp` | 2 | PARTIAL | `numeric.exp` · полный контракт не подтверждён |
-| `math.exp` | 3 | PARTIAL | `numeric.exp` · полный контракт не подтверждён |
-| `math.floor` | 0 | PARTIAL | `numeric.floor` · полный контракт не подтверждён |
-| `math.floor` | 1 | PARTIAL | `numeric.floor` · полный контракт не подтверждён |
-| `math.floor` | 2 | PARTIAL | `numeric.floor` · полный контракт не подтверждён |
-| `math.floor` | 3 | PARTIAL | `numeric.floor` · полный контракт не подтверждён |
-| `math.log` | 0 | PARTIAL | `numeric.log` · полный контракт не подтверждён |
-| `math.log` | 1 | PARTIAL | `numeric.log` · полный контракт не подтверждён |
-| `math.log` | 2 | PARTIAL | `numeric.log` · полный контракт не подтверждён |
-| `math.log` | 3 | PARTIAL | `numeric.log` · полный контракт не подтверждён |
-| `math.log10` | 0 | PARTIAL | `numeric.log10` · полный контракт не подтверждён |
-| `math.log10` | 1 | PARTIAL | `numeric.log10` · полный контракт не подтверждён |
-| `math.log10` | 2 | PARTIAL | `numeric.log10` · полный контракт не подтверждён |
-| `math.log10` | 3 | PARTIAL | `numeric.log10` · полный контракт не подтверждён |
+| `math.ceil` | 0 | FULL | [numeric.ceil](MATH_SCALARS.md) |
+| `math.ceil` | 1 | FULL | [numeric.ceil](MATH_SCALARS.md) |
+| `math.ceil` | 2 | FULL | [numeric.ceil](MATH_SCALARS.md) |
+| `math.ceil` | 3 | FULL | [numeric.ceil](MATH_SCALARS.md) |
+| `math.cos` | 0 | FULL | [numeric.cos](MATH_SCALARS.md) |
+| `math.cos` | 1 | FULL | [numeric.cos](MATH_SCALARS.md) |
+| `math.cos` | 2 | FULL | [numeric.cos](MATH_SCALARS.md) |
+| `math.cos` | 3 | FULL | [numeric.cos](MATH_SCALARS.md) |
+| `math.exp` | 0 | FULL | [numeric.exp](MATH_SCALARS.md) |
+| `math.exp` | 1 | FULL | [numeric.exp](MATH_SCALARS.md) |
+| `math.exp` | 2 | FULL | [numeric.exp](MATH_SCALARS.md) |
+| `math.exp` | 3 | FULL | [numeric.exp](MATH_SCALARS.md) |
+| `math.floor` | 0 | FULL | [numeric.floor](MATH_SCALARS.md) |
+| `math.floor` | 1 | FULL | [numeric.floor](MATH_SCALARS.md) |
+| `math.floor` | 2 | FULL | [numeric.floor](MATH_SCALARS.md) |
+| `math.floor` | 3 | FULL | [numeric.floor](MATH_SCALARS.md) |
+| `math.log` | 0 | FULL | [numeric.log](MATH_SCALARS.md) |
+| `math.log` | 1 | FULL | [numeric.log](MATH_SCALARS.md) |
+| `math.log` | 2 | FULL | [numeric.log](MATH_SCALARS.md) |
+| `math.log` | 3 | FULL | [numeric.log](MATH_SCALARS.md) |
+| `math.log10` | 0 | FULL | [numeric.log10](MATH_SCALARS.md) |
+| `math.log10` | 1 | FULL | [numeric.log10](MATH_SCALARS.md) |
+| `math.log10` | 2 | FULL | [numeric.log10](MATH_SCALARS.md) |
+| `math.log10` | 3 | FULL | [numeric.log10](MATH_SCALARS.md) |
 | `math.max` | 0 | PARTIAL | `numeric.max` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
 | `math.max` | 1 | PARTIAL | `numeric.max` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
 | `math.max` | 2 | PARTIAL | `numeric.max` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
@@ -979,40 +979,40 @@
 | `math.min` | 5 | PARTIAL | `numeric.min` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
 | `math.min` | 6 | PARTIAL | `numeric.min` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
 | `math.min` | 7 | PARTIAL | `numeric.min` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
-| `math.pow` | 0 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
-| `math.pow` | 1 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
-| `math.pow` | 2 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
-| `math.pow` | 3 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
+| `math.pow` | 0 | FULL | [numeric.pow](MATH_SCALARS.md) |
+| `math.pow` | 1 | FULL | [numeric.pow](MATH_SCALARS.md) |
+| `math.pow` | 2 | FULL | [numeric.pow](MATH_SCALARS.md) |
+| `math.pow` | 3 | FULL | [numeric.pow](MATH_SCALARS.md) |
 | `math.random` | 0 | PARTIAL | `script.random` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
-| `math.round` | 0 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 1 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 2 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 3 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 4 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 5 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 6 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 7 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
+| `math.round` | 0 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 1 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 2 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 3 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 4 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 5 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 6 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 7 | FULL | [numeric.round](MATH_SCALARS.md) |
 | `math.round_to_mintick` | 0 | PARTIAL | `environment.round_to_mintick` · [шаг из снимка инструмента](TICK_PRICE.md) |
 | `math.round_to_mintick` | 1 | PARTIAL | `environment.round_to_mintick` · [шаг из снимка инструмента](TICK_PRICE.md) |
-| `math.sign` | 0 | PARTIAL | `numeric.sign` · полный контракт не подтверждён |
-| `math.sign` | 1 | PARTIAL | `numeric.sign` · полный контракт не подтверждён |
-| `math.sign` | 2 | PARTIAL | `numeric.sign` · полный контракт не подтверждён |
-| `math.sign` | 3 | PARTIAL | `numeric.sign` · полный контракт не подтверждён |
-| `math.sin` | 0 | PARTIAL | `numeric.sin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.sin` | 1 | PARTIAL | `numeric.sin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.sin` | 2 | PARTIAL | `numeric.sin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.sin` | 3 | PARTIAL | `numeric.sin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.sqrt` | 0 | PARTIAL | `numeric.sqrt` · полный контракт не подтверждён |
-| `math.sqrt` | 1 | PARTIAL | `numeric.sqrt` · полный контракт не подтверждён |
-| `math.sqrt` | 2 | PARTIAL | `numeric.sqrt` · полный контракт не подтверждён |
-| `math.sqrt` | 3 | PARTIAL | `numeric.sqrt` · полный контракт не подтверждён |
+| `math.sign` | 0 | FULL | [numeric.sign](MATH_SCALARS.md) |
+| `math.sign` | 1 | FULL | [numeric.sign](MATH_SCALARS.md) |
+| `math.sign` | 2 | FULL | [numeric.sign](MATH_SCALARS.md) |
+| `math.sign` | 3 | FULL | [numeric.sign](MATH_SCALARS.md) |
+| `math.sin` | 0 | FULL | [numeric.sin](MATH_SCALARS.md) |
+| `math.sin` | 1 | FULL | [numeric.sin](MATH_SCALARS.md) |
+| `math.sin` | 2 | FULL | [numeric.sin](MATH_SCALARS.md) |
+| `math.sin` | 3 | FULL | [numeric.sin](MATH_SCALARS.md) |
+| `math.sqrt` | 0 | FULL | [numeric.sqrt](MATH_SCALARS.md) |
+| `math.sqrt` | 1 | FULL | [numeric.sqrt](MATH_SCALARS.md) |
+| `math.sqrt` | 2 | FULL | [numeric.sqrt](MATH_SCALARS.md) |
+| `math.sqrt` | 3 | FULL | [numeric.sqrt](MATH_SCALARS.md) |
 | `math.sum` | 0 | PARTIAL | `window.sum` · полный контракт не подтверждён |
-| `math.tan` | 0 | PARTIAL | `numeric.tan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.tan` | 1 | PARTIAL | `numeric.tan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.tan` | 2 | PARTIAL | `numeric.tan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.tan` | 3 | PARTIAL | `numeric.tan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.todegrees` | 0 | PARTIAL | `numeric.todegrees` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.toradians` | 0 | PARTIAL | `numeric.toradians` · [числовой профиль углов](TRIGONOMETRY.md) |
+| `math.tan` | 0 | FULL | [numeric.tan](MATH_SCALARS.md) |
+| `math.tan` | 1 | FULL | [numeric.tan](MATH_SCALARS.md) |
+| `math.tan` | 2 | FULL | [numeric.tan](MATH_SCALARS.md) |
+| `math.tan` | 3 | FULL | [numeric.tan](MATH_SCALARS.md) |
+| `math.todegrees` | 0 | FULL | [numeric.todegrees](MATH_SCALARS.md) |
+| `math.toradians` | 0 | FULL | [numeric.toradians](MATH_SCALARS.md) |
 | `matrix.add_col` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.add_col` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.add_row` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
@@ -1650,52 +1650,52 @@
 | `map.remove` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
 | `map.size` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
 | `map.values` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `math.abs` | 0 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 1 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 2 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 3 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 4 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 5 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 6 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.abs` | 7 | PARTIAL | `numeric.abs` · полный контракт не подтверждён |
-| `math.acos` | 0 | PARTIAL | `numeric.acos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.acos` | 1 | PARTIAL | `numeric.acos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.acos` | 2 | PARTIAL | `numeric.acos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.acos` | 3 | PARTIAL | `numeric.acos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.asin` | 0 | PARTIAL | `numeric.asin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.asin` | 1 | PARTIAL | `numeric.asin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.asin` | 2 | PARTIAL | `numeric.asin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.asin` | 3 | PARTIAL | `numeric.asin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.atan` | 0 | PARTIAL | `numeric.atan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.atan` | 1 | PARTIAL | `numeric.atan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.atan` | 2 | PARTIAL | `numeric.atan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.atan` | 3 | PARTIAL | `numeric.atan` · [числовой профиль углов](TRIGONOMETRY.md) |
+| `math.abs` | 0 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 1 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 2 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 3 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 4 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 5 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 6 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.abs` | 7 | FULL | [numeric.abs](MATH_SCALARS.md) |
+| `math.acos` | 0 | FULL | [numeric.acos](MATH_SCALARS.md) |
+| `math.acos` | 1 | FULL | [numeric.acos](MATH_SCALARS.md) |
+| `math.acos` | 2 | FULL | [numeric.acos](MATH_SCALARS.md) |
+| `math.acos` | 3 | FULL | [numeric.acos](MATH_SCALARS.md) |
+| `math.asin` | 0 | FULL | [numeric.asin](MATH_SCALARS.md) |
+| `math.asin` | 1 | FULL | [numeric.asin](MATH_SCALARS.md) |
+| `math.asin` | 2 | FULL | [numeric.asin](MATH_SCALARS.md) |
+| `math.asin` | 3 | FULL | [numeric.asin](MATH_SCALARS.md) |
+| `math.atan` | 0 | FULL | [numeric.atan](MATH_SCALARS.md) |
+| `math.atan` | 1 | FULL | [numeric.atan](MATH_SCALARS.md) |
+| `math.atan` | 2 | FULL | [numeric.atan](MATH_SCALARS.md) |
+| `math.atan` | 3 | FULL | [numeric.atan](MATH_SCALARS.md) |
 | `math.avg` | 0 | PARTIAL | `numeric.avg` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
 | `math.avg` | 1 | PARTIAL | `numeric.avg` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
-| `math.ceil` | 0 | PARTIAL | `numeric.ceil` · полный контракт не подтверждён |
-| `math.ceil` | 1 | PARTIAL | `numeric.ceil` · полный контракт не подтверждён |
-| `math.ceil` | 2 | PARTIAL | `numeric.ceil` · полный контракт не подтверждён |
-| `math.ceil` | 3 | PARTIAL | `numeric.ceil` · полный контракт не подтверждён |
-| `math.cos` | 0 | PARTIAL | `numeric.cos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.cos` | 1 | PARTIAL | `numeric.cos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.cos` | 2 | PARTIAL | `numeric.cos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.cos` | 3 | PARTIAL | `numeric.cos` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.exp` | 0 | PARTIAL | `numeric.exp` · полный контракт не подтверждён |
-| `math.exp` | 1 | PARTIAL | `numeric.exp` · полный контракт не подтверждён |
-| `math.exp` | 2 | PARTIAL | `numeric.exp` · полный контракт не подтверждён |
-| `math.exp` | 3 | PARTIAL | `numeric.exp` · полный контракт не подтверждён |
-| `math.floor` | 0 | PARTIAL | `numeric.floor` · полный контракт не подтверждён |
-| `math.floor` | 1 | PARTIAL | `numeric.floor` · полный контракт не подтверждён |
-| `math.floor` | 2 | PARTIAL | `numeric.floor` · полный контракт не подтверждён |
-| `math.floor` | 3 | PARTIAL | `numeric.floor` · полный контракт не подтверждён |
-| `math.log` | 0 | PARTIAL | `numeric.log` · полный контракт не подтверждён |
-| `math.log` | 1 | PARTIAL | `numeric.log` · полный контракт не подтверждён |
-| `math.log` | 2 | PARTIAL | `numeric.log` · полный контракт не подтверждён |
-| `math.log` | 3 | PARTIAL | `numeric.log` · полный контракт не подтверждён |
-| `math.log10` | 0 | PARTIAL | `numeric.log10` · полный контракт не подтверждён |
-| `math.log10` | 1 | PARTIAL | `numeric.log10` · полный контракт не подтверждён |
-| `math.log10` | 2 | PARTIAL | `numeric.log10` · полный контракт не подтверждён |
-| `math.log10` | 3 | PARTIAL | `numeric.log10` · полный контракт не подтверждён |
+| `math.ceil` | 0 | FULL | [numeric.ceil](MATH_SCALARS.md) |
+| `math.ceil` | 1 | FULL | [numeric.ceil](MATH_SCALARS.md) |
+| `math.ceil` | 2 | FULL | [numeric.ceil](MATH_SCALARS.md) |
+| `math.ceil` | 3 | FULL | [numeric.ceil](MATH_SCALARS.md) |
+| `math.cos` | 0 | FULL | [numeric.cos](MATH_SCALARS.md) |
+| `math.cos` | 1 | FULL | [numeric.cos](MATH_SCALARS.md) |
+| `math.cos` | 2 | FULL | [numeric.cos](MATH_SCALARS.md) |
+| `math.cos` | 3 | FULL | [numeric.cos](MATH_SCALARS.md) |
+| `math.exp` | 0 | FULL | [numeric.exp](MATH_SCALARS.md) |
+| `math.exp` | 1 | FULL | [numeric.exp](MATH_SCALARS.md) |
+| `math.exp` | 2 | FULL | [numeric.exp](MATH_SCALARS.md) |
+| `math.exp` | 3 | FULL | [numeric.exp](MATH_SCALARS.md) |
+| `math.floor` | 0 | FULL | [numeric.floor](MATH_SCALARS.md) |
+| `math.floor` | 1 | FULL | [numeric.floor](MATH_SCALARS.md) |
+| `math.floor` | 2 | FULL | [numeric.floor](MATH_SCALARS.md) |
+| `math.floor` | 3 | FULL | [numeric.floor](MATH_SCALARS.md) |
+| `math.log` | 0 | FULL | [numeric.log](MATH_SCALARS.md) |
+| `math.log` | 1 | FULL | [numeric.log](MATH_SCALARS.md) |
+| `math.log` | 2 | FULL | [numeric.log](MATH_SCALARS.md) |
+| `math.log` | 3 | FULL | [numeric.log](MATH_SCALARS.md) |
+| `math.log10` | 0 | FULL | [numeric.log10](MATH_SCALARS.md) |
+| `math.log10` | 1 | FULL | [numeric.log10](MATH_SCALARS.md) |
+| `math.log10` | 2 | FULL | [numeric.log10](MATH_SCALARS.md) |
+| `math.log10` | 3 | FULL | [numeric.log10](MATH_SCALARS.md) |
 | `math.max` | 0 | PARTIAL | `numeric.max` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
 | `math.max` | 1 | PARTIAL | `numeric.max` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
 | `math.max` | 2 | PARTIAL | `numeric.max` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
@@ -1712,40 +1712,40 @@
 | `math.min` | 5 | PARTIAL | `numeric.min` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
 | `math.min` | 6 | PARTIAL | `numeric.min` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
 | `math.min` | 7 | PARTIAL | `numeric.min` · 2–32 позиционных аргументов · [Профиль](NUMERIC_AGGREGATES.md) |
-| `math.pow` | 0 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
-| `math.pow` | 1 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
-| `math.pow` | 2 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
-| `math.pow` | 3 | PARTIAL | `numeric.pow` · полный контракт не подтверждён |
+| `math.pow` | 0 | FULL | [numeric.pow](MATH_SCALARS.md) |
+| `math.pow` | 1 | FULL | [numeric.pow](MATH_SCALARS.md) |
+| `math.pow` | 2 | FULL | [numeric.pow](MATH_SCALARS.md) |
+| `math.pow` | 3 | FULL | [numeric.pow](MATH_SCALARS.md) |
 | `math.random` | 0 | PARTIAL | `script.random` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
-| `math.round` | 0 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 1 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 2 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 3 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 4 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 5 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 6 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
-| `math.round` | 7 | PARTIAL | `numeric.round` · полный контракт не подтверждён |
+| `math.round` | 0 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 1 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 2 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 3 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 4 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 5 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 6 | FULL | [numeric.round](MATH_SCALARS.md) |
+| `math.round` | 7 | FULL | [numeric.round](MATH_SCALARS.md) |
 | `math.round_to_mintick` | 0 | PARTIAL | `environment.round_to_mintick` · [шаг из снимка инструмента](TICK_PRICE.md) |
 | `math.round_to_mintick` | 1 | PARTIAL | `environment.round_to_mintick` · [шаг из снимка инструмента](TICK_PRICE.md) |
-| `math.sign` | 0 | PARTIAL | `numeric.sign` · полный контракт не подтверждён |
-| `math.sign` | 1 | PARTIAL | `numeric.sign` · полный контракт не подтверждён |
-| `math.sign` | 2 | PARTIAL | `numeric.sign` · полный контракт не подтверждён |
-| `math.sign` | 3 | PARTIAL | `numeric.sign` · полный контракт не подтверждён |
-| `math.sin` | 0 | PARTIAL | `numeric.sin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.sin` | 1 | PARTIAL | `numeric.sin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.sin` | 2 | PARTIAL | `numeric.sin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.sin` | 3 | PARTIAL | `numeric.sin` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.sqrt` | 0 | PARTIAL | `numeric.sqrt` · полный контракт не подтверждён |
-| `math.sqrt` | 1 | PARTIAL | `numeric.sqrt` · полный контракт не подтверждён |
-| `math.sqrt` | 2 | PARTIAL | `numeric.sqrt` · полный контракт не подтверждён |
-| `math.sqrt` | 3 | PARTIAL | `numeric.sqrt` · полный контракт не подтверждён |
+| `math.sign` | 0 | FULL | [numeric.sign](MATH_SCALARS.md) |
+| `math.sign` | 1 | FULL | [numeric.sign](MATH_SCALARS.md) |
+| `math.sign` | 2 | FULL | [numeric.sign](MATH_SCALARS.md) |
+| `math.sign` | 3 | FULL | [numeric.sign](MATH_SCALARS.md) |
+| `math.sin` | 0 | FULL | [numeric.sin](MATH_SCALARS.md) |
+| `math.sin` | 1 | FULL | [numeric.sin](MATH_SCALARS.md) |
+| `math.sin` | 2 | FULL | [numeric.sin](MATH_SCALARS.md) |
+| `math.sin` | 3 | FULL | [numeric.sin](MATH_SCALARS.md) |
+| `math.sqrt` | 0 | FULL | [numeric.sqrt](MATH_SCALARS.md) |
+| `math.sqrt` | 1 | FULL | [numeric.sqrt](MATH_SCALARS.md) |
+| `math.sqrt` | 2 | FULL | [numeric.sqrt](MATH_SCALARS.md) |
+| `math.sqrt` | 3 | FULL | [numeric.sqrt](MATH_SCALARS.md) |
 | `math.sum` | 0 | PARTIAL | `window.sum` · полный контракт не подтверждён |
-| `math.tan` | 0 | PARTIAL | `numeric.tan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.tan` | 1 | PARTIAL | `numeric.tan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.tan` | 2 | PARTIAL | `numeric.tan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.tan` | 3 | PARTIAL | `numeric.tan` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.todegrees` | 0 | PARTIAL | `numeric.todegrees` · [числовой профиль углов](TRIGONOMETRY.md) |
-| `math.toradians` | 0 | PARTIAL | `numeric.toradians` · [числовой профиль углов](TRIGONOMETRY.md) |
+| `math.tan` | 0 | FULL | [numeric.tan](MATH_SCALARS.md) |
+| `math.tan` | 1 | FULL | [numeric.tan](MATH_SCALARS.md) |
+| `math.tan` | 2 | FULL | [numeric.tan](MATH_SCALARS.md) |
+| `math.tan` | 3 | FULL | [numeric.tan](MATH_SCALARS.md) |
+| `math.todegrees` | 0 | FULL | [numeric.todegrees](MATH_SCALARS.md) |
+| `math.toradians` | 0 | FULL | [numeric.toradians](MATH_SCALARS.md) |
 | `matrix.add_col` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.add_row` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.avg` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
@@ -2785,6 +2785,7 @@
 | [lower-tf](../conformance/lower-tf/cases.json) | 12 | 10 |
 | [maps](../conformance/maps/cases.json) | 60 | 41 |
 | [market-tickers](../conformance/market-tickers/cases.json) | 7 | 5 |
+| [math-scalars](../conformance/math-scalars/cases.json) | 8 | 6 |
 | [matrices](../conformance/matrices/cases.json) | 80 | 40 |
 | [methods](../conformance/methods/cases.json) | 20 | 24 |
 | [momentum](../conformance/momentum/cases.json) | 16 | 14 |
@@ -2812,7 +2813,7 @@
 | [security-count](../conformance/security-count/cases.json) | 8 | 12 |
 | [security-currency](../conformance/security-currency/cases.json) | 8 | 6 |
 | [semantic-core](../conformance/semantic-core/cases.json) | 12 | 10 |
-| [series](../conformance/series/cases.json) | 54 | 42 |
+| [series](../conformance/series/cases.json) | 56 | 40 |
 | [session-flags](../conformance/session-flags/cases.json) | 19 | 31 |
 | [signals](../conformance/signals/cases.json) | 108 | 20 |
 | [strategies](../conformance/strategies/cases.json) | 24 | 0 |

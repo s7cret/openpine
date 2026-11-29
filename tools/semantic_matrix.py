@@ -9,6 +9,7 @@ from packages.contracts.chart_scale import TYPE as CHART_SCALE_TYPE
 from packages.contracts.inputs import input_policy
 from packages.contracts.markers import MARKER_KINDS
 from packages.contracts.numeric_functions import ANGLE_OPERATIONS
+from tools.math_scalar_contracts import checked_entries
 from packages.contracts.tick_price import ROUND as TICK_ROUNDING
 from packages.contracts.scopes import QUALIFIERS
 from packages.contracts.visual_ohlc import KINDS as OHLC_KINDS
@@ -506,13 +507,17 @@ def matrix():
     for version, reference in sorted(session.snapshot.references.items()):
         catalog = session.catalog_for(version)
         calls = catalog_calls(catalog)
+        numeric_full = checked_entries(reference['entries'],calls) if version in (5,6) else {}
         allow_widening = ['int', 'float'] in catalog.rules['rule.types']['implicit_conversions']
         rows[version] = []
         for entry in sorted(reference['entries'], key=lambda item: (item['name'], item['entry_id'])):
             if entry['category'] != 'functions':
                 continue
             availability[entry['name']].add(version)
-            status, scope = classify(entry, calls, version, allow_widening)
+            if operation := numeric_full.get(entry['entry_id']):
+                status, scope = 'FULL', f'[{operation}](MATH_SCALARS.md)'
+            else:
+                status, scope = classify(entry, calls, version, allow_widening)
             receiver, _, member = entry['name'].partition('.')
             if status != 'MISSING' and drawing_method(catalog, receiver, member):
                 scope += ' · вызов через объект'

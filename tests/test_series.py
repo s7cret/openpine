@@ -49,7 +49,7 @@ class SeriesTests(unittest.TestCase):
 
     def test_independent_corpus_covers_all_five_points_in_every_version(self):
         report = run_cases(self.session, cases_path=SERIES_CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (54, 42))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (56, 40))
         required = {'context.open', 'context.high', 'context.low', 'context.volume', 'series.history',
             'numeric.na', 'numeric.nz', 'numeric.min', 'numeric.max', 'numeric.round', 'numeric.int',
             'numeric.float', 'series.sma', 'series.change', 'series.cross', 'series.crossover',
@@ -173,7 +173,11 @@ plot(na(not missing) ? 1 : 0)''')
             name = 'round' if version < 5 else 'math.round'
             _, result = self.execute(version, f'plot({name}(-2.5))\nplot({name}(2.5))\nplot({name}(-1.25, 1))\nplot({name}(125, -1))\nplot({name}(9007199254740993))')
             self.assertEqual([o.values for o in result.outputs], [(-2,)*5,(3,)*5,(-1.2,)*5,(130.0,)*5,(9007199254740993,)*5])
-            self.reject(version, f'plot({name}(1, 16))', 'ROUND_PRECISION')
+            if version < 5:
+                self.reject(version, f'plot({name}(1, 16))', 'ROUND_PRECISION')
+            else:
+                _, extended = self.execute(version, f'plot({name}(1.2, 16))')
+                self.assertEqual(extended.outputs[0].values,(1.2,)*5)
 
     def test_min_max_common_types_and_bounded_arity(self):
         for version in range(1, 7):

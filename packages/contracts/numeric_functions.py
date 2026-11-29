@@ -158,6 +158,31 @@ def validate_call(node,version):
     if node.value_type!=result_type(c,[a.expression.value_type for a in node.arguments]):raise NumericError('NUMERIC_ABI','Numeric result type differs.')
     return c
 
+def modern_round(value, precision=None):
+    number = Decimal(str(value))
+    if precision is not None:
+        # A finer quantum cannot change the input. A quantum more than one
+        # order of magnitude above it always rounds to signed zero.
+        if precision >= -number.as_tuple().exponent:
+            return float(number)
+        if number.is_zero() or number.adjusted() + precision < -1:
+            return -0.0 if number.is_signed() else 0.0
+    with localcontext() as ctx:
+        ctx.prec = 400
+        quantum = Decimal(1).scaleb(0 if precision is None else -precision)
+        tie = ROUND_HALF_DOWN if number.is_signed() else ROUND_HALF_UP
+        rounded = number.quantize(quantum, rounding=tie)
+    return checked_result(int(rounded) if precision is None else float(rounded))
+
+
+def checked_result(result):
+    if type(result) is int and not -(2**63) <= result < 2**63:
+        raise NumericError('NUMERIC_RANGE','Numeric integer result exceeds int64.')
+    if type(result) is float and not math.isfinite(result):
+        raise NumericError('NUMERIC_OVERFLOW','Numeric result is outside the finite real range.')
+    return result
+
+
 def invoke(operation,arguments,budget=None,version=6):
     if operation not in OPERATIONS:raise NumericError('NUMERIC_ABI','Unregistered numeric operation.')
     if budget is not None:budget.charge(COSTS[operation]+len(arguments))
@@ -166,6 +191,14 @@ def invoke(operation,arguments,budget=None,version=6):
     if kind=='nz':return arguments[1] if arguments[0] is None else arguments[0]
     if kind=='round':
         source=arguments[0];precision=arguments[1] if len(arguments)==2 else 0
+        if version >= 5:
+            if type(precision) is not int or not -(2**63) <= precision < 2**63:
+                raise NumericError('ROUND_PRECISION','Round precision must be a defined int64.')
+            if source is None:
+                return None
+            if type(source) not in (int,float) or type(source) is float and not math.isfinite(source):
+                raise NumericError('NUMERIC_RANGE','Numeric input must be finite.')
+            return modern_round(source,precision if len(arguments)==2 else None)
         if type(precision) is not int or not -15<=precision<=15:raise NumericError('ROUND_PRECISION','Round precision must be a defined int in -15..15.')
         if source is None:return None
         with localcontext() as ctx:
@@ -173,7 +206,7 @@ def invoke(operation,arguments,budget=None,version=6):
         return int(rounded) if len(arguments)==1 else float(rounded)
     if any(value is None for value in arguments):return None
     value=arguments[0]
-    if kind=='abs':return abs(value)
+    if kind=='abs':return checked_result(abs(value)) if version>=5 else abs(value)
     if kind=='int':return int(value)
     if kind=='float':return float(value)
     if kind=='min':return min(arguments)
@@ -202,6 +235,4 @@ def invoke(operation,arguments,budget=None,version=6):
             if value<0 and math.trunc(exponent)%2:result=-result
         else:raise NumericError('NUMERIC_ABI','Numeric operation is missing.')
     except (OverflowError,ValueError) as error:raise NumericError('NUMERIC_OVERFLOW','Numeric result is outside the finite real range.') from error
-    if type(result) is int and not -(2**63)<=result<2**63:raise NumericError('NUMERIC_RANGE','Numeric integer result exceeds int64.')
-    if type(result) is float and not math.isfinite(result):raise NumericError('NUMERIC_OVERFLOW','Numeric result is outside the finite real range.')
-    return result
+    return checked_result(result)

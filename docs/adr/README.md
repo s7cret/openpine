@@ -99,3 +99,4 @@
 [0087. Публикация подтверждённых синтетических наблюдений](0087-confirmed-synthetic-candles.md)
 [0088. Volume Footprint по закреплённым младшим свечам](0088-confirmed-volume-footprint.md)
 [0089. Закреплённые зависимости Pine](0089-frozen-pine-dependencies.md)
+[0090. Перегрузки скалярной математики v5 и v6](0090-modern-scalar-math.md)
