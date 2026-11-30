@@ -1,3 +1,5 @@
+[Приёмка базовых сигналов и окон](../qualification/TA_WINDOWS_ACCEPTANCE.md). SHA 5dc0da0d, CI 57/57. На каждой ОС прошли 5683 сценария conformance.
+
 [Приёмка статистики, порядка и поиска в массивах](../qualification/ARRAY_SCALARS_ACCEPTANCE.md). SHA 3052177f, CI 57/57. На каждой ОС прошли 5673 сценариев conformance.
 
 [Приёмка скалярных строк Pine v5 и v6](../qualification/STRING_SCALARS_ACCEPTANCE.md). SHA de62d4c2, CI 57/57. На каждой ОС прошли 5659 сценариев conformance.
