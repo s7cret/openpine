@@ -1,3 +1,5 @@
+[Приёмка скалярной математики Pine v5 и v6](../qualification/MATH_SCALARS_ACCEPTANCE.md). SHA 5c24048b, CI 57/57. На каждой ОС прошли 5645 сценариев conformance.
+
 [Приёмка локальных библиотек и архивных рядов](../qualification/LIBRARY_ARCHIVES_ACCEPTANCE.md). SHA e761a3a2, CI 57/57. На каждой ОС прошли 5631 сценариев conformance.
 
 [Приёмка Volume Footprint](../qualification/FOOTPRINT_ACCEPTANCE.md). SHA c172d4e5, CI 57/57. На каждой ОС прошли 5625 сценариев conformance.
