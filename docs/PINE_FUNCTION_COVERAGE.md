@@ -14,8 +14,8 @@
 | v2 | 0 | 116 | 0 |
 | v3 | 0 | 113 | 0 |
 | v4 | 0 | 269 | 0 |
-| v5 | 103 | 616 | 0 |
-| v6 | 118 | 601 | 0 |
+| v5 | 120 | 599 | 0 |
+| v6 | 133 | 586 | 0 |
 
 ## Pine v1
 
@@ -651,17 +651,17 @@
 | --- | ---: | --- | --- |
 | `alert` | 0 | PARTIAL | `alerts.call` · локальные события replay, три режима частоты и ограниченное сообщение · [Профиль](ALERTS.md) |
 | `alertcondition` | 0 | PARTIAL | `alerts.condition` · глобальные условия, журнал replay, подстановки в отдельном профиле · [Профиль](ALERTS.md) |
-| `array.abs` | 0 | PARTIAL | [парные наблюдения, абсолютные значения и условия в массивах](ARRAY_STATISTICS.md) |
-| `array.abs` | 1 | PARTIAL | [парные наблюдения, абсолютные значения и условия в массивах](ARRAY_STATISTICS.md) |
-| `array.avg` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.avg` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.binary_search` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.binary_search_leftmost` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.binary_search_rightmost` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
+| `array.abs` | 0 | FULL | [array.abs](ARRAY_SCALARS.md) |
+| `array.abs` | 1 | FULL | [array.abs](ARRAY_SCALARS.md) |
+| `array.avg` | 0 | FULL | [array.avg](ARRAY_SCALARS.md) |
+| `array.avg` | 1 | PARTIAL | источники не задают округление дробного результата для int · [Профиль](ARRAY_SCALARS.md) |
+| `array.binary_search` | 0 | PARTIAL | источники не определяют поиск по na и в выборке с ключами na · [Профиль](ARRAY_SCALARS.md) |
+| `array.binary_search_leftmost` | 0 | PARTIAL | архив v5 не определяет поиск при na и крайние позиции на промахе · [Профиль](ARRAY_SCALARS.md) |
+| `array.binary_search_rightmost` | 0 | PARTIAL | архив v5 не определяет поиск при na и крайние позиции на промахе · [Профиль](ARRAY_SCALARS.md) |
 | `array.clear` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.concat` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.copy` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.covariance` | 0 | PARTIAL | [парные наблюдения, абсолютные значения и условия в массивах](ARRAY_STATISTICS.md) |
+| `array.covariance` | 0 | PARTIAL | источники не определяют обработку пар с na и разной длины · [Профиль](ARRAY_SCALARS.md) |
 | `array.every` | 0 | PARTIAL | [парные наблюдения, абсолютные значения и условия в массивах](ARRAY_STATISTICS.md) |
 | `array.fill` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.first` | 0 | PARTIAL | [массивы графических ID и действующие лимиты](DRAWING_ARRAYS.md) |
@@ -678,24 +678,24 @@
 | `array.from` | 8 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.from` | 9 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.get` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.includes` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.indexof` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
+| `array.includes` | 0 | PARTIAL | общая перегрузка включает графические массивы и chart.point вне допуска поиска · [Профиль](ARRAY_SCALARS.md) |
+| `array.indexof` | 0 | PARTIAL | общая перегрузка включает графические массивы и chart.point вне допуска поиска · [Профиль](ARRAY_SCALARS.md) |
 | `array.insert` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.join` | 0 | PARTIAL | [массивы строк, объединение чисел, ограничения размера и работы](ARRAY_TEXT.md) |
 | `array.last` | 0 | PARTIAL | [массивы графических ID и действующие лимиты](DRAWING_ARRAYS.md) |
-| `array.lastindexof` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.max` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.max` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.max` | 2 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.max` | 3 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.median` | 0 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.median` | 1 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.min` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.min` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.min` | 2 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.min` | 3 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.mode` | 0 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.mode` | 1 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
+| `array.lastindexof` | 0 | PARTIAL | общая перегрузка включает графические массивы и chart.point вне допуска поиска · [Профиль](ARRAY_SCALARS.md) |
+| `array.max` | 0 | FULL | [array.max](ARRAY_SCALARS.md) |
+| `array.max` | 1 | FULL | [array.max](ARRAY_SCALARS.md) |
+| `array.max` | 2 | PARTIAL | источники не определяют результат для недоступного ранга nth · [Профиль](ARRAY_SCALARS.md) |
+| `array.max` | 3 | PARTIAL | источники не определяют результат для недоступного ранга nth · [Профиль](ARRAY_SCALARS.md) |
+| `array.median` | 0 | FULL | [array.median](ARRAY_SCALARS.md) |
+| `array.median` | 1 | PARTIAL | источники не задают округление дробного результата для int · [Профиль](ARRAY_SCALARS.md) |
+| `array.min` | 0 | FULL | [array.min](ARRAY_SCALARS.md) |
+| `array.min` | 1 | FULL | [array.min](ARRAY_SCALARS.md) |
+| `array.min` | 2 | PARTIAL | источники не определяют результат для недоступного ранга nth · [Профиль](ARRAY_SCALARS.md) |
+| `array.min` | 3 | PARTIAL | источники не определяют результат для недоступного ранга nth · [Профиль](ARRAY_SCALARS.md) |
+| `array.mode` | 0 | PARTIAL | руководство и справочник по-разному описывают случай без повторов · [Профиль](ARRAY_SCALARS.md) |
+| `array.mode` | 1 | PARTIAL | руководство и справочник по-разному описывают случай без повторов · [Профиль](ARRAY_SCALARS.md) |
 | `array.new<type>` | 0 | PARTIAL | [закрытый набор типов, в том числе графические ID](ARRAYS.md) |
 | `array.new_bool` | 0 | PARTIAL | [закрытый набор типов элементов и лимиты массива](ARRAYS.md) |
 | `array.new_box` | 0 | PARTIAL | [массивы графических ID и действующие лимиты](DRAWING_ARRAYS.md) |
@@ -707,16 +707,16 @@
 | `array.new_linefill` | 0 | PARTIAL | [изменяемый массив ссылок, независимые ячейки и восстановление](DRAWING_REFERENCE_ARRAYS.md) |
 | `array.new_string` | 0 | PARTIAL | [закрытый набор типов элементов и лимиты массива](ARRAYS.md) |
 | `array.new_table` | 0 | PARTIAL | [изменяемый массив ссылок, независимые ячейки и восстановление](DRAWING_REFERENCE_ARRAYS.md) |
-| `array.percentile_linear_interpolation` | 0 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.percentile_linear_interpolation` | 1 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.percentile_nearest_rank` | 0 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.percentile_nearest_rank` | 1 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.percentrank` | 0 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.percentrank` | 1 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
+| `array.percentile_linear_interpolation` | 0 | PARTIAL | источники не задают точное соответствие процента соседним рангам · [Профиль](ARRAY_SCALARS.md) |
+| `array.percentile_linear_interpolation` | 1 | PARTIAL | источники не задают точное соответствие процента соседним рангам · [Профиль](ARRAY_SCALARS.md) |
+| `array.percentile_nearest_rank` | 0 | FULL | [array.percentile_nearest_rank](ARRAY_SCALARS.md) |
+| `array.percentile_nearest_rank` | 1 | FULL | [array.percentile_nearest_rank](ARRAY_SCALARS.md) |
+| `array.percentrank` | 0 | FULL | [array.percentrank](ARRAY_SCALARS.md) |
+| `array.percentrank` | 1 | PARTIAL | источники не задают округление дробного результата для int · [Профиль](ARRAY_SCALARS.md) |
 | `array.pop` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.push` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.range` | 0 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
-| `array.range` | 1 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
+| `array.range` | 0 | FULL | [array.range](ARRAY_SCALARS.md) |
+| `array.range` | 1 | FULL | [array.range](ARRAY_SCALARS.md) |
 | `array.remove` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.reverse` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.set` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
@@ -724,17 +724,17 @@
 | `array.size` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.slice` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.some` | 0 | PARTIAL | [парные наблюдения, абсолютные значения и условия в массивах](ARRAY_STATISTICS.md) |
-| `array.sort` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.sort_indices` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.standardize` | 0 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
-| `array.standardize` | 1 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
-| `array.stdev` | 0 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
-| `array.stdev` | 1 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
-| `array.sum` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.sum` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
+| `array.sort` | 0 | PARTIAL | архив v5 не определяет порядок na и пустых строк · [Профиль](ARRAY_SCALARS.md) |
+| `array.sort_indices` | 0 | PARTIAL | архив v5 не определяет порядок na и пустых строк · [Профиль](ARRAY_SCALARS.md) |
+| `array.standardize` | 0 | PARTIAL | источники не определяют результат при нулевом разбросе и округление int · [Профиль](ARRAY_SCALARS.md) |
+| `array.standardize` | 1 | PARTIAL | источники не определяют результат при нулевом разбросе и округление int · [Профиль](ARRAY_SCALARS.md) |
+| `array.stdev` | 0 | FULL | [array.stdev](ARRAY_SCALARS.md) |
+| `array.stdev` | 1 | PARTIAL | источники не задают округление дробного результата для int · [Профиль](ARRAY_SCALARS.md) |
+| `array.sum` | 0 | FULL | [array.sum](ARRAY_SCALARS.md) |
+| `array.sum` | 1 | FULL | [array.sum](ARRAY_SCALARS.md) |
 | `array.unshift` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.variance` | 0 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
-| `array.variance` | 1 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
+| `array.variance` | 0 | FULL | [array.variance](ARRAY_SCALARS.md) |
+| `array.variance` | 1 | PARTIAL | источники не задают округление дробного результата для int · [Профиль](ARRAY_SCALARS.md) |
 | `barcolor` | 0 | PARTIAL | `markers.barcolor` · параметры вне профиля editable · offset ограничен input · display ограничен display.all и display.none |
 | `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · параметры вне профиля editable · offset ограничен input · тип transp в источнике описан неполно · display ограничен display.all и display.none |
 | `bool` | 0 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
@@ -1375,20 +1375,20 @@
 | --- | ---: | --- | --- |
 | `alert` | 0 | PARTIAL | `alerts.call` · локальные события replay, три режима частоты и ограниченное сообщение · [Профиль](ALERTS.md) |
 | `alertcondition` | 0 | PARTIAL | `alerts.condition` · глобальные условия, журнал replay, подстановки в отдельном профиле · [Профиль](ALERTS.md) |
-| `array.abs` | 0 | PARTIAL | [парные наблюдения, абсолютные значения и условия в массивах](ARRAY_STATISTICS.md) |
-| `array.abs` | 1 | PARTIAL | [парные наблюдения, абсолютные значения и условия в массивах](ARRAY_STATISTICS.md) |
-| `array.avg` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.avg` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.binary_search` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.binary_search` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.binary_search_leftmost` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.binary_search_leftmost` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.binary_search_rightmost` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.binary_search_rightmost` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
+| `array.abs` | 0 | FULL | [array.abs](ARRAY_SCALARS.md) |
+| `array.abs` | 1 | FULL | [array.abs](ARRAY_SCALARS.md) |
+| `array.avg` | 0 | FULL | [array.avg](ARRAY_SCALARS.md) |
+| `array.avg` | 1 | PARTIAL | источники не задают округление дробного результата для int · [Профиль](ARRAY_SCALARS.md) |
+| `array.binary_search` | 0 | PARTIAL | источники не определяют поиск по na и в выборке с ключами na · [Профиль](ARRAY_SCALARS.md) |
+| `array.binary_search` | 1 | PARTIAL | текст описывает числовое поле, сигнатура включает строку, const-селекторы ограничены · [Профиль](ARRAY_SCALARS.md) |
+| `array.binary_search_leftmost` | 0 | PARTIAL | источники не определяют поиск по na и в выборке с ключами na · [Профиль](ARRAY_SCALARS.md) |
+| `array.binary_search_leftmost` | 1 | PARTIAL | текст описывает числовое поле, сигнатура включает строку, const-селекторы ограничены · [Профиль](ARRAY_SCALARS.md) |
+| `array.binary_search_rightmost` | 0 | PARTIAL | источники не определяют поиск по na и в выборке с ключами na · [Профиль](ARRAY_SCALARS.md) |
+| `array.binary_search_rightmost` | 1 | PARTIAL | текст описывает числовое поле, сигнатура включает строку, const-селекторы ограничены · [Профиль](ARRAY_SCALARS.md) |
 | `array.clear` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.concat` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.copy` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.covariance` | 0 | PARTIAL | [парные наблюдения, абсолютные значения и условия в массивах](ARRAY_STATISTICS.md) |
+| `array.covariance` | 0 | PARTIAL | источники не определяют обработку пар с na и разной длины · [Профиль](ARRAY_SCALARS.md) |
 | `array.every` | 0 | PARTIAL | [парные наблюдения, абсолютные значения и условия в массивах](ARRAY_STATISTICS.md) |
 | `array.fill` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.first` | 0 | PARTIAL | [массивы графических ID и действующие лимиты](DRAWING_ARRAYS.md) |
@@ -1405,20 +1405,20 @@
 | `array.from` | 8 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.from` | 9 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.get` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.includes` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.indexof` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
+| `array.includes` | 0 | PARTIAL | общая перегрузка включает графические массивы и chart.point вне допуска поиска · [Профиль](ARRAY_SCALARS.md) |
+| `array.indexof` | 0 | PARTIAL | общая перегрузка включает графические массивы и chart.point вне допуска поиска · [Профиль](ARRAY_SCALARS.md) |
 | `array.insert` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.join` | 0 | PARTIAL | [массивы строк, объединение чисел, ограничения размера и работы](ARRAY_TEXT.md) |
 | `array.last` | 0 | PARTIAL | [массивы графических ID и действующие лимиты](DRAWING_ARRAYS.md) |
-| `array.lastindexof` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.max` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.max` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.median` | 0 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.median` | 1 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.min` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.min` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.mode` | 0 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.mode` | 1 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
+| `array.lastindexof` | 0 | PARTIAL | общая перегрузка включает графические массивы и chart.point вне допуска поиска · [Профиль](ARRAY_SCALARS.md) |
+| `array.max` | 0 | PARTIAL | источники не определяют результат для недоступного ранга nth · [Профиль](ARRAY_SCALARS.md) |
+| `array.max` | 1 | PARTIAL | источники не определяют результат для недоступного ранга nth · [Профиль](ARRAY_SCALARS.md) |
+| `array.median` | 0 | FULL | [array.median](ARRAY_SCALARS.md) |
+| `array.median` | 1 | PARTIAL | источники не задают округление дробного результата для int · [Профиль](ARRAY_SCALARS.md) |
+| `array.min` | 0 | PARTIAL | источники не определяют результат для недоступного ранга nth · [Профиль](ARRAY_SCALARS.md) |
+| `array.min` | 1 | PARTIAL | источники не определяют результат для недоступного ранга nth · [Профиль](ARRAY_SCALARS.md) |
+| `array.mode` | 0 | PARTIAL | руководство и справочник по-разному описывают случай без повторов · [Профиль](ARRAY_SCALARS.md) |
+| `array.mode` | 1 | PARTIAL | руководство и справочник по-разному описывают случай без повторов · [Профиль](ARRAY_SCALARS.md) |
 | `array.new<type>` | 0 | PARTIAL | [закрытый набор типов, в том числе графические ID](ARRAYS.md) |
 | `array.new_bool` | 0 | PARTIAL | [закрытый набор типов элементов и лимиты массива](ARRAYS.md) |
 | `array.new_box` | 0 | PARTIAL | [массивы графических ID и действующие лимиты](DRAWING_ARRAYS.md) |
@@ -1430,16 +1430,16 @@
 | `array.new_linefill` | 0 | PARTIAL | [изменяемый массив ссылок, независимые ячейки и восстановление](DRAWING_REFERENCE_ARRAYS.md) |
 | `array.new_string` | 0 | PARTIAL | [закрытый набор типов элементов и лимиты массива](ARRAYS.md) |
 | `array.new_table` | 0 | PARTIAL | [изменяемый массив ссылок, независимые ячейки и восстановление](DRAWING_REFERENCE_ARRAYS.md) |
-| `array.percentile_linear_interpolation` | 0 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.percentile_linear_interpolation` | 1 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.percentile_nearest_rank` | 0 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.percentile_nearest_rank` | 1 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.percentrank` | 0 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
-| `array.percentrank` | 1 | PARTIAL | [порядковые статистики int/float, тип результата и пропуски](ARRAY_STATISTICS.md) |
+| `array.percentile_linear_interpolation` | 0 | PARTIAL | источники не задают точное соответствие процента соседним рангам · [Профиль](ARRAY_SCALARS.md) |
+| `array.percentile_linear_interpolation` | 1 | PARTIAL | источники не задают точное соответствие процента соседним рангам · [Профиль](ARRAY_SCALARS.md) |
+| `array.percentile_nearest_rank` | 0 | FULL | [array.percentile_nearest_rank](ARRAY_SCALARS.md) |
+| `array.percentile_nearest_rank` | 1 | FULL | [array.percentile_nearest_rank](ARRAY_SCALARS.md) |
+| `array.percentrank` | 0 | FULL | [array.percentrank](ARRAY_SCALARS.md) |
+| `array.percentrank` | 1 | PARTIAL | источники не задают округление дробного результата для int · [Профиль](ARRAY_SCALARS.md) |
 | `array.pop` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.push` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.range` | 0 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
-| `array.range` | 1 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
+| `array.range` | 0 | FULL | [array.range](ARRAY_SCALARS.md) |
+| `array.range` | 1 | FULL | [array.range](ARRAY_SCALARS.md) |
 | `array.remove` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.reverse` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.set` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
@@ -1447,19 +1447,19 @@
 | `array.size` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.slice` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
 | `array.some` | 0 | PARTIAL | [парные наблюдения, абсолютные значения и условия в массивах](ARRAY_STATISTICS.md) |
-| `array.sort` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.sort` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.sort_indices` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.sort_indices` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.standardize` | 0 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
-| `array.standardize` | 1 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
-| `array.stdev` | 0 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
-| `array.stdev` | 1 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
-| `array.sum` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.sum` | 1 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
+| `array.sort` | 0 | FULL | [array.sort](ARRAY_SCALARS.md) |
+| `array.sort` | 1 | PARTIAL | свертка const-селекторов допускает ограниченный набор выражений · [Профиль](ARRAY_SCALARS.md) |
+| `array.sort_indices` | 0 | FULL | [array.sort_indices](ARRAY_SCALARS.md) |
+| `array.sort_indices` | 1 | PARTIAL | свертка const-селекторов допускает ограниченный набор выражений · [Профиль](ARRAY_SCALARS.md) |
+| `array.standardize` | 0 | PARTIAL | источники не определяют результат при нулевом разбросе и округление int · [Профиль](ARRAY_SCALARS.md) |
+| `array.standardize` | 1 | PARTIAL | источники не определяют результат при нулевом разбросе и округление int · [Профиль](ARRAY_SCALARS.md) |
+| `array.stdev` | 0 | FULL | [array.stdev](ARRAY_SCALARS.md) |
+| `array.stdev` | 1 | PARTIAL | источники не задают округление дробного результата для int · [Профиль](ARRAY_SCALARS.md) |
+| `array.sum` | 0 | FULL | [array.sum](ARRAY_SCALARS.md) |
+| `array.sum` | 1 | FULL | [array.sum](ARRAY_SCALARS.md) |
 | `array.unshift` | 0 | PARTIAL | [закрытый набор типов элементов, операций и лимитов](ARRAYS.md) |
-| `array.variance` | 0 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
-| `array.variance` | 1 | PARTIAL | [массивы int/float, пропуски и версионный делитель](ARRAY_STATISTICS.md) |
+| `array.variance` | 0 | FULL | [array.variance](ARRAY_SCALARS.md) |
+| `array.variance` | 1 | PARTIAL | источники не задают округление дробного результата для int · [Профиль](ARRAY_SCALARS.md) |
 | `barcolor` | 0 | PARTIAL | `markers.barcolor` · параметры вне профиля editable · offset ограничен input · display ограничен display.all и display.none |
 | `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · параметры вне профиля editable · offset ограничен input · display ограничен display.all и display.none |
 | `bool` | 0 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
@@ -2728,6 +2728,7 @@
 | [alerts](../conformance/alerts/cases.json) | 13 | 17 |
 | [array-operations](../conformance/array-operations/cases.json) | 75 | 64 |
 | [array-order](../conformance/array-order/cases.json) | 68 | 70 |
+| [array-scalars](../conformance/array-scalars/cases.json) | 8 | 6 |
 | [array-slice](../conformance/array-slice/cases.json) | 72 | 39 |
 | [arrays](../conformance/arrays/cases.json) | 46 | 54 |
 | [box-borders](../conformance/box-borders/cases.json) | 9 | 21 |

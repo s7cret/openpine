@@ -95,8 +95,8 @@ b = array.new_float(2)
 plot(array.sum(b))
 array.clear(b)
 plot(array.avg(b))''')
-        self.assertEqual([o.values for o in result.outputs],[(6,)*4,(3.,)*4,(2,)*4,(4,)*4,(None,)*4,(None,)*4])
-        self.assertEqual([o.value_type.base for o in result.outputs],['int','float','int','int','float','float'])
+        self.assertEqual([o.values for o in result.outputs],[(6,)*4,(3,)*4,(2,)*4,(4,)*4,(None,)*4,(None,)*4])
+        self.assertEqual([o.value_type.base for o in result.outputs],['int','int','int','int','float','float'])
 
     def test_from_promotes_numeric_elements(self):
         self.assertEqual(self.values('a = array.from(1, 2.5)\nplot(array.get(a, 0))\nplot(array.sum(a))'),[(1.,)*4,(3.5,)*4])

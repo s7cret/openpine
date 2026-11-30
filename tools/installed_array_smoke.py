@@ -15,6 +15,30 @@ from packages.contracts.wire import digest
 from tools.acceptance_http import request_json
 
 
+def verify_ordered_resume(cli,work):
+    from tools.array_scalar_fixtures import CASES, DIRECTORY
+    from tools.conformance import observation_matches
+
+    directory = ROOT/DIRECTORY
+    cases = json.loads((ROOT/CASES).read_bytes())['cases']
+    for case in (row for row in cases if row['case_id'].endswith('-persistent-order')):
+        source = directory/case['source']
+        artifact = work/(source.stem+'.ir.json')
+        state = work/('job-'+source.stem)
+        cli('compile','--profile','historical','--source',source,'--output',artifact)
+        first = cli('job','--artifact',artifact,'--bars',directory/case['bars'],
+                    '--state-dir',state,'--pause-after',1)
+        job = first['job']
+        assert job['status']=='paused' and job['completed']==1,job
+        resumed = cli('job','--resume',job['job_id'],'--state-dir',state)
+        assert resumed['job']['status']=='succeeded',resumed['job']
+        result = resumed['response']['result']
+        actual = [dict(title=row['title'],type=row['value_type']['base'],values=row['values'])
+                  for row in result['outputs']]
+        assert observation_matches({'values':actual},{'values':case['expected']['outputs']},None),case['case_id']
+    return {'array_scalar_worker_resume':True}
+
+
 def verify(http,cli,work):
     example=ROOT/'examples/arrays'
     snapshots=[http('/api/snapshots',{'provider':'upload','raw':(example/name).read_text(encoding='utf-8')})['sha256'] for name in ('bars.json','higher.json')]
@@ -59,7 +83,8 @@ def verify(http,cli,work):
         if result['sha256']!=digest(result['report']) or not result['report']['variants']:raise AssertionError('Array research report differs.')
     return {'array_cli_http_versions':[4,5,6],'array_saved_ir_9':True,'array_prepared_jobs':jobs,
         'array_joint_resume':True,'array_bounded_chart':True,'array_frozen_settings':True,
-        'array_experiment':True,'array_search_holdout':True,'array_walkforward':True}
+        'array_experiment':True,'array_search_holdout':True,'array_walkforward':True,
+        **verify_ordered_resume(cli,work)}
 
 
 def main():

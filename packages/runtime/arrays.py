@@ -4,7 +4,6 @@ References contain a closed integer identity, never a Python container.
 Arrays may point to flat scalar records; recursive edges are not admitted.
 """
 
-import math
 from collections import Counter
 from dataclasses import dataclass
 
@@ -337,15 +336,8 @@ class ArrayHeap:
             self.charge(len(obj.items), evaluation, node)
             return self.create(element, obj.items.copy(), obj.string_bytes, evaluation, node)
         if op in ('sum', 'avg', 'min', 'max'):
-            self.charge(len(obj.items), evaluation, node)
-            values = [value for value in obj.items if value is not None]
-            if not values:return None
-            try:
-                if op == 'min':return min(values)
-                if op == 'max':return max(values)
-                total = math.fsum(values) if element == 'float' else sum(values)
-                return total / len(values) if op == 'avg' else total
-            except (OverflowError, ValueError):self.error('ARRAY_NUMERIC', 'Array aggregate exceeds the numeric range.', node)
+            from .array_statistics import aggregate
+            return aggregate(self,evaluation,node,obj.items)
         if op == 'set':
             index = self.index(args[1], obj, node)
             delta = string_bytes(args[2]) - string_bytes(obj.items[index])

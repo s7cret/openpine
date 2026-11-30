@@ -101,3 +101,4 @@
 [0089. Закреплённые зависимости Pine](0089-frozen-pine-dependencies.md)
 [0090. Перегрузки скалярной математики v5 и v6](0090-modern-scalar-math.md)
 [0091. Длина и границы скалярных строк v5 и v6](0091-modern-scalar-strings.md)
+[0092. Результаты агрегатов массивов v5 и v6](0092-reviewed-array-statistics.md)

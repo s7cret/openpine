@@ -1,0 +1,3 @@
+//@version=6
+indicator("Scalar array contracts")
+plot(array.from(9223372036854775807,1).sum())

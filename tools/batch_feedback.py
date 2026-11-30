@@ -18,8 +18,10 @@ SHARED = ('packages/compiler/frontend/', 'packages/compiler/semantic/binder.py',
           'packages/execution/session/', 'packages/execution/driver.py', 'packages/execution/realtime.py',
           'spec/bundles/', 'spec/lock.json', 'requirements-dev.txt', 'pyproject.toml', '.python-version')
 ALIASES = {
-    'array': ('arrays',), 'arrays': ('arrays', 'array-operations', 'array-order', 'array-slice', 'object-arrays',
-                                    'chart-points', 'polylines', 'maps', 'matrices'),
+    'array': ('arrays',), 'arrays': ('arrays', 'array-operations', 'array-order', 'array-slice', 'array-scalars',
+                                    'object-arrays', 'chart-points', 'polylines', 'maps', 'matrices'),
+    'array-statistics': ('arrays', 'array-operations', 'array-slice', 'array-scalars'),
+    'array-scalar-contracts': ('array-scalars',),
     'band': ('visual-bands',), 'bands': ('visual-bands',), 'box': ('boxes',),
     'chart-points': ('chart-points', 'polylines', 'line-styles', 'box-text', 'label-text'),
     'composite-results': ('composite',),
@@ -34,6 +36,7 @@ ALIASES = {
 TOOL_TESTS = {
     'tools/batch_feedback.py': 'test_batch_feedback.py',
     'tools/conformance.py': 'test_batch_feedback.py',
+    'tools/installed_array_smoke.py': 'test_installed_suites.py',
     'tools/release_gate.py': 'test_ci_artifacts.py',
     'tools/semantic_matrix.py': 'test_semantic_matrix.py',
     '.github/workflows/r6-feedback.yml': 'test_batch_feedback.py',

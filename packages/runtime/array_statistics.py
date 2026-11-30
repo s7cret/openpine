@@ -5,8 +5,37 @@ import math
 
 
 def checked_integer(value,heap,node):
-    if value>2**63-1:heap.error('ARRAY_NUMERIC','Array statistic exceeds signed int64.',node)
+    if not -(2**63)<=value<2**63:heap.error('ARRAY_NUMERIC','Array statistic exceeds signed int64.',node)
     return value
+
+
+def aggregate(heap,evaluation,node,items):
+    operation = node.operation
+    heap.charge(len(items),evaluation,node)
+    values = [value for value in items if value is not None]
+    if not values:return None
+    if operation=='min':return min(values)
+    if operation=='max':return max(values)
+    average = operation=='avg'
+    if node.element=='int':
+        total = sum(values)
+        if not average:return checked_integer(total,heap,node)
+        if node.value_type.base=='int':
+            quotient = abs(total)//len(values)
+            return -quotient if total<0 else quotient
+        return total/len(values)
+    divisor = len(values) if average else 1
+    try:
+        return math.fsum(values)/divisor
+    except OverflowError:
+        # A finite mean or a finite sum after cancellation can survive an
+        # overflowing intermediate floating-point sum.
+        heap.charge(len(values),evaluation,node)
+        total = sum(map(Fraction,values))
+        try:
+            return float(total/divisor)
+        except OverflowError:
+            heap.error('ARRAY_NUMERIC','Array aggregate exceeds the numeric range.',node)
 
 
 def sqrt_ratio(numerator, denominator):
@@ -23,8 +52,6 @@ def sqrt_ratio(numerator, denominator):
 def evaluate(heap,evaluation,node,items,biased):
     op=node.operation
     size=len(items)
-    if op=='standardize':
-        heap.capacity(len(heap.objects)+1,heap.cells+size,size,heap.bytes,node)
     heap.charge(size,evaluation,node)
     if biased is None:return None
     if op=='range':
@@ -58,7 +85,11 @@ def evaluate(heap,evaluation,node,items,biased):
     scatter=count*squares-total*total
     integer=node.element=='int'
     if op=='standardize':
-        heap.charge(size,evaluation,node)
+        length = 0 if heap.version>=5 and not count else size
+        heap.capacity(len(heap.objects)+1,heap.cells+length,length,heap.bytes,node)
+        if not length:
+            return heap.create(node.element,[],0,evaluation,node)
+        heap.charge(length,evaluation,node)
         normalized=[]
         for x in items:
             if x is None or not scatter:
@@ -105,6 +136,8 @@ def ranked(heap, evaluation, node, obj, args):
     if operation == 'mode':
         frequencies = Counter(values)
         highest = max(frequencies.values())
+        if heap.version>=5 and highest==1:
+            return None
         return min(value for value, count in frequencies.items() if count == highest)
 
     percentage = 50 if operation == 'median' else args[1]

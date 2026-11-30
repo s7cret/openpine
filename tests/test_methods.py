@@ -28,7 +28,7 @@ class MethodTests(unittest.TestCase):
         body='a=array.from(1,2,3)\na.push(4)\na.set(0,5)\nb=a.copy()\nb.unshift(6)\nb.shift()\nb.pop()\nplot(a.sum())\nplot(b.avg())\nplot(a.get(index=0))\nplot(a.min())\nplot(a.max())\nplot(a.size())'
         for v in (5,6):
             p,r=self.run_body(body,v)
-            self.assertEqual([o.values for o in r.outputs],[(14,)*4,(10/3,)*4,(5,)*4,(2,)*4,(5,)*4,(4,)*4])
+            self.assertEqual([o.values for o in r.outputs],[(14,)*4,(3,)*4,(5,)*4,(2,)*4,(5,)*4,(4,)*4])
             self.assertEqual(p.schema_version,'openpine.typed-ir.9')
 
     def test_four_scalar_receiver_types_and_typed_first_parameter(self):

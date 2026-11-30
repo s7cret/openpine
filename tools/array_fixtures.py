@@ -47,7 +47,8 @@ plot(array.avg(a))
 plot(array.min(a))
 plot(array.max(a))
 b = array.new_float(0)
-plot(array.sum(b))''',[('int',[6]*4),('float',[3.]*4),('int',[2]*4),('int',[4]*4),('float',[None]*4)])
+plot(array.sum(b))''',[('int',[6]*4),('int',[3]*4) if v>=5 else ('float',[3.]*4),
+                     ('int',[2]*4),('int',[4]*4),('float',[None]*4)])
         case(v,'fresh-history','''a = array.from(close)
 p = a[1]
 plot(na(p) ? na : array.get(p, 0))''',[('float',[None,10.,20.,30.])])

@@ -143,4 +143,4 @@ def bind(binder, call, *, prepared=None):
     args = tuple(bound[i] for i in range(len(names)))
     order = tuple(sorted(range(len(args)), key=lambda i: (args[i].origin == 'default',
         args[i].source_index if args[i].source_index is not None else i)))
-    return BoundArray(op, element, args, order, result_type(op, element), call.span, binder.namespace)
+    return BoundArray(op, element, args, order, result_type(op, element, version=version), call.span, binder.namespace)

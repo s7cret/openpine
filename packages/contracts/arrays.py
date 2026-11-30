@@ -115,7 +115,7 @@ def parameters(operation, arity=0, *, version=6):
     return ('id',)
 
 
-def result_type(operation, element):
+def result_type(operation, element, *, version=4):
     if operation == 'covariance':return ValueType('float','series')
     if operation in ('every','some'):return ValueType('bool','series')
     if operation in ('abs','standardize'):return ValueType(array_base(element),'series')
@@ -128,7 +128,8 @@ def result_type(operation, element):
     if operation in ('set', 'push', 'unshift', 'clear'): return ValueType('void')
     if operation == 'size': return ValueType('int', 'series')
     if operation == 'is_na': return ValueType('bool', 'series')
-    return ValueType('float' if operation == 'avg' else element, 'series')
+    base = 'float' if operation == 'avg' and version < 5 else element
+    return ValueType(base, 'series')
 
 
 def validate_operation(node, version, object_types=(), layouts=()):
@@ -218,4 +219,4 @@ def validate_operation(node, version, object_types=(), layouts=()):
         raise ValueError('Array element/argument types differ.')
     if op in ('sum', 'avg', 'min', 'max', 'abs', 'covariance',*DISPERSION,*RANKED_STATISTICS) and element not in ('int', 'float'):
         raise ValueError('Array statistics require numeric elements.')
-    if node.value_type != result_type(op, element): raise ValueError('Array result type differs.')
+    if node.value_type != result_type(op, element, version=version): raise ValueError('Array result type differs.')

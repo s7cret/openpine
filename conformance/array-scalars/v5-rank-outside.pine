@@ -1,0 +1,3 @@
+//@version=5
+indicator("Scalar array contracts")
+plot(array.from(6,2).min(2))

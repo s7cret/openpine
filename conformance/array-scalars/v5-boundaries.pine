@@ -1,0 +1,13 @@
+//@version=5
+indicator("Scalar array contracts")
+a = array.from(-4,-3,na)
+plot(a.avg(),"int-mean")
+plot(array.avg(array.from(1e308,1e308)),"finite-mean")
+plot(array.sum(array.from(1e308,1e308,-1e308)),"cancelled-sum")
+plot(array.mode(array.from(3,1,2)),"no-mode")
+plot(array.mode(array.from(3,2,3,2,1)),"mode-tie")
+plot(array.size(array.standardize(array.new_float(3,na))),"all-missing-standardize")
+plot(array.from(2,3,8).min(),"implicit-rank")
+plot(array.from(2,3,8).max(nth=2),"explicit-rank")
+plot(array.from(2.,3.,8.).percentrank(1),"rank-fraction")
+plot(array.from(2.,3.,8.).percentile_nearest_rank(100),"nearest-end")
