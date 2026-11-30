@@ -18,7 +18,12 @@ def verify(http,cli,work):
   check(cli('job','--artifact',artifact,'--bars',bars,'--state-dir',work/f'all-signals-cli-{v}')['response']['result']['outputs'],v)
   compiled=http('/api/compile',{'source':source.read_text(),'source_name':source.name})
   resources=http('/api/launches/requirements',{'input_ref':compiled['input_ref'],'inputs':{}})['history_resources']
-  assert resources['max_cells']==60 and {r['retention'] for c in resources['contexts'] for r in c['calls']}=={4}
+  calls=[row for context in resources['contexts'] for row in context['calls']]
+  vwma,=(row for row in calls if row['operation']=='swindow.vwma')
+  # Four-bar modern VWMA owns two five-cell prefixes. Legacy VWMA also retains four pairs.
+  expected_cells, expected_kind = (10,'exact') if v>=5 else (18,'paired_prefix')
+  assert (vwma['max_cells'],vwma['cell_kind'])==(expected_cells,expected_kind),(v,vwma)
+  assert resources['max_cells']==42+expected_cells and {row['retention'] for row in calls}=={4},(v,resources)
   launch=http('/api/launches',{'schema_version':'openpine.launch-request.1','request_id':uuid.uuid4().hex,'input_ref':compiled['input_ref'],'primary':{'kind':'snapshot','snapshot_id':snapshot},'contexts':[],'inputs':{},'timeout_seconds':120,'gap_policy':'fail'})
   key=http('/api/launches/'+launch['launch_id']+'/start',{})['job_id'];deadline=time.monotonic()+120
   while time.monotonic()<deadline:
