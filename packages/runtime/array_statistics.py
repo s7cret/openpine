@@ -112,7 +112,7 @@ def evaluate(heap,evaluation,node,items,biased):
         heap.error('ARRAY_NUMERIC','Array statistic exceeds the numeric range.',node)
 
 
-def ranked(heap, evaluation, node, obj, args):
+def ranked(heap, evaluation, node, obj, args, *, require_repetition=False):
     items = obj.items
     if not len(items):
         return None
@@ -136,7 +136,7 @@ def ranked(heap, evaluation, node, obj, args):
     if operation == 'mode':
         frequencies = Counter(values)
         highest = max(frequencies.values())
-        if heap.version>=5 and highest==1:
+        if require_repetition and highest==1:
             return None
         return min(value for value, count in frequencies.items() if count == highest)
 

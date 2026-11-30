@@ -310,7 +310,7 @@ class ArrayHeap:
             return self.create(element, values, 0, evaluation, node)
         if op in RANKED_STATISTICS:
             from .array_statistics import ranked
-            return ranked(self, evaluation, node, obj, args)
+            return ranked(self, evaluation, node, obj, args, require_repetition=self.version>=5)
         if op in DISPERSION:
             from .array_statistics import evaluate
             return evaluate(self,evaluation,node,obj.items,args[1] if len(args)==2 else True)

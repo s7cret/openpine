@@ -50,7 +50,6 @@ def witness(row,index,style):
     receiver = 'integers' if is_int else 'decimals'
     array = f'work_{index}'
     call = f'call_{index}'
-    first = '1'
     setup = ''
     arguments = {parameters[0]['name']:receiver, 'id2':'integers','biased':'true',
                  'nth':'2','percentage':'50.0','index':'0','order':'order.ascending','val':'2','sort_field':'"rank"'}
@@ -107,6 +106,8 @@ plot(array.avg(array.from(1e308,1e308)),"finite-mean")
 plot(array.sum(array.from(1e308,1e308,-1e308)),"cancelled-sum")
 plot(array.mode(array.from(3,1,2)),"no-mode")
 plot(array.mode(array.from(3,2,3,2,1)),"mode-tie")
+plot(array.mode(array.from(-4.)),"array-singleton-mode")
+plot(matrix.mode(matrix.new<float>(1,1,-4.)),"matrix-singleton-mode")
 plot(array.size(array.standardize(array.new_float(3,na))),"all-missing-standardize")
 plot(array.from(2,3,8).min(),"implicit-rank")
 plot(array.from(2,3,8).max(nth=2),"explicit-rank")
@@ -115,7 +116,9 @@ plot(array.from(2.,3.,8.).percentile_nearest_rank(100),"nearest-end")
 '''
 BOUNDARY_OUTPUTS = (
     ('int-mean','int',-3), ('finite-mean','float',1e308), ('cancelled-sum','float',1e308),
-    ('no-mode','int',None), ('mode-tie','int',2), ('all-missing-standardize','int',0),
+    ('no-mode','int',None), ('mode-tie','int',2),
+    ('array-singleton-mode','float',None), ('matrix-singleton-mode','float',-4.),
+    ('all-missing-standardize','int',0),
     ('implicit-rank','int',2), ('explicit-rank','int',2),
     ('rank-fraction','float',66.66666666666667), ('nearest-end','float',8.),
 )
