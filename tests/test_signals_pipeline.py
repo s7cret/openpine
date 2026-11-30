@@ -34,7 +34,7 @@ class SignalPipelineTests(unittest.TestCase):
                 plan=manager.plan(identifier);self.assertEqual(plan.settings['values']['input:length'],4)
                 manager.resume(identifier);status=wait(manager,identifier);self.assertEqual(status['resumed_from_bar'],17)
                 result=manager.result(identifier)['result'];outputs=result['outputs']
-                self.assertEqual(outputs[0]['values'],oracle('wma',values,length=4));self.assertEqual(outputs[1]['values'],oracle('vwma',values,[100.]*360,length=4))
+                self.assertEqual(outputs[0]['values'],oracle('wma',values,length=4));self.assertEqual(outputs[1]['values'],oracle('vwma',values,[100.]*360,length=4,version=v))
                 self.assertEqual(result['contexts'][0]['dataset']['count'],90);self.assertGreater(result['simulation']['statistics']['trades'],0, f'v{v}')
                 self.assertEqual(manager.chart(identifier,start=19,limit=7)['outputs'][0]['values'],outputs[0]['values'][19:26])
 

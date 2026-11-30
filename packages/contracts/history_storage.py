@@ -157,17 +157,21 @@ def plan(program,settings=None):
                     length_interval=[lo, hi], max_cells=cells, cell_kind=kind,
                     alignment='defined_samples' if op in DEVIATIONS or op == CMO else 'reached_calls',
                     charged_bytes=charge(kind, cells) + charge('state'))
-        if dynamic(node) and collect:
-            arg=node.arguments[-1 if node.operation.startswith('swindow.') else 1].expression
+        modern_vwma = (isinstance(node,CallIR) and node.operation in ('signals.vwma','swindow.vwma')
+                       and program.identity.language_version>=5)
+        if (dynamic(node) or modern_vwma) and collect:
+            arg=node.arguments[-1 if modern_vwma or node.operation.startswith('swindow.') else 1].expression
             lo,hi=bounds(arg,env);cap=max(1,min(HORIZON,hi))
             # An invalid/NA length still fails at runtime, before any mutation.
             if hi<1:cap=HORIZON
-            if node.operation=='swindow.vwma':cells=4*cap+2
+            if modern_vwma:cells=2*(cap+1)
+            elif node.operation=='swindow.vwma':cells=4*cap+2
             elif node.operation in ('window.sum',):cells=cap+1
             elif node.operation in ('swindow.mom','swindow.roc'):cells=cap+1
             elif node.operation in ('window.highest','window.lowest') or node.operation.startswith('swindow.'):cells=2*cap
             else:cells=2*(cap+1)
-            if node.operation=='swindow.vwma':amount=charge('pair',2*cap)+charge('exact',2*(cap+1));kind='paired_prefix'
+            if modern_vwma:amount=charge('exact',cells);kind='exact'
+            elif node.operation=='swindow.vwma':amount=charge('pair',2*cap)+charge('exact',2*(cap+1));kind='paired_prefix'
             elif node.operation.startswith('window.') and node.operation not in ('window.highest','window.lowest'):amount=charge('exact',cells);kind='exact'
             elif node.operation.startswith('swindow.') and node.operation not in ('swindow.mom','swindow.roc'):amount=cap*(charge('value')+charge('index'));kind='indexed'
             else:amount=charge('value',cells);kind='value'

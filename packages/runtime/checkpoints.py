@@ -10,6 +10,7 @@ from packages.contracts.objects import is_reference
 from packages.runtime.array_checkpoints import encode_reference, export_heap, restore_heap, decode_reference, root_heap
 from packages.runtime.series import EMAState,SMASeedEMAState
 from packages.runtime.series.basic import SMAState,ChangeState,CrossState
+from packages.runtime.series.vwma import KIND as VWMA_KIND, OPERATIONS as VWMA_OPERATIONS, VWMAState, export_vwma, restore_vwma
 from packages.runtime.sma_checkpoint import export_prefixes,restore_prefixes
 from packages.runtime.series.technical import TECHNICAL_KINDS,TECHNICAL_TYPES,export_technical,restore_technical
 from packages.runtime.series.composite import COMPOSITE_KINDS,COMPOSITE_TYPES,export_composite,restore_composite,KIND_OPERATIONS
@@ -150,6 +151,7 @@ def export_state(evaluation,*,streaming=False):
         elif type(state) is EMAState:kind,value="ema",{"previous":state.previous}
         elif type(state) is SMAState:
             kind,value="sma",{"prefixes":export_prefixes(state),"total":state.total,"count":state.count}
+        elif type(state) is VWMAState:kind,value=VWMA_KIND,export_vwma(state)
         elif type(state) is ChangeState:kind,value="change",{"values":ring_state(state.values)}
         elif type(state) is CrossState:kind,value="cross",{"previous":list(state.previous) if state.previous is not None else None}
         elif len(key) == 3 and key[2] in CHANNEL_OPERATIONS:
@@ -384,7 +386,9 @@ def _restore_state(evaluation,state,budget,heap=None):
         require(key not in kernels and key[0] in calls and key[1]==state["context_id"])
         op=calls[key[0]].operation
         updates = count * (ITERATIONS_PER_BAR + 1) if key[0] in repeated else count
-        if kind in (*VERSIONED_INDICATORS,'series.fixnan',RANDOM):
+        if op in VWMA_OPERATIONS and evaluation.program.identity.language_version>=5:
+            require(kind==VWMA_KIND)
+        elif kind in (*VERSIONED_INDICATORS,'series.fixnan',RANDOM):
             require(op == kind)
         else:
             require(kind in (*operations,"cross",*COMPOSITE_KINDS,*WINDOW_KINDS,*SW_KINDS,*INDICATOR_KINDS))
@@ -438,6 +442,8 @@ def _restore_state(evaluation,state,budget,heap=None):
         elif kind in CHANNEL_OPERATIONS:
             result = restore_channel(kind, value, budget, updates, evaluation.history_capacities[key[0]],
                                      evaluation.program.identity.language_version)
+        elif kind==VWMA_KIND:
+            result=restore_vwma(value,budget,updates,evaluation.history_capacities[key[0]])
         elif kind in SW_KINDS:
             result=restore_sw(kind,value,budget,updates,evaluation.program.identity.language_version,evaluation.history_capacities[key[0]])
         elif kind in WINDOW_KINDS:

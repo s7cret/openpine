@@ -30,6 +30,7 @@ from packages.runtime.series.pivot_levels import PivotLevels
 from packages.runtime.series.dynamic_windows import TYPES as WINDOW_TYPES,fork_window
 from packages.runtime.series.window_indicators import TYPES as INDICATOR_TYPES, fork_indicator
 from packages.runtime.series.dynamic_signals import TYPES as SW_TYPES,fork_window as fork_sw
+from packages.runtime.series.vwma import VWMAState, fork_vwma
 
 
 class RingOverlay:
@@ -41,6 +42,13 @@ class RingOverlay:
         self.string_bytes=base.string_bytes
         self.changed = {}
 
+    def slot(self, position):
+        if position in self.changed:
+            return self.changed[position]
+        if isinstance(self.base,RingOverlay):
+            return self.base.slot(position)
+        return self.base.items[position]
+
     def append(self, value):
         if not self.capacity:self.count+=1;return
         slot_kind='string_slot' if self.kind=='string' else self.kind
@@ -49,7 +57,7 @@ class RingOverlay:
         # Exact prefix integers plus a dict entry can exceed one cell charge.
         if index not in self.changed:
             self.budget.scratch(1,slot_kind,self.label,temporary=True);self.budget.scratch(1,'preview',self.label)
-        old = self.changed[index] if index in self.changed else self.base.items[index] if self.count >= self.capacity else None
+        old = self.slot(index) if self.count>=self.capacity else None
         if self.kind=='string':
             from packages.contracts.memory import string_payload
             if self.budget.temporary:self.budget.temporary.resize(string_payload(value),self.label+' string '+str(index),'byte')
@@ -62,7 +70,7 @@ class RingOverlay:
     def ago(self, offset):
         if not 0 <= offset < min(self.count, self.capacity): return None
         position = (self.count-offset-1) % self.capacity
-        return self.changed[position] if position in self.changed else self.base.items[position]
+        return self.slot(position)
 
 
 class AppendOverlay:
@@ -122,6 +130,9 @@ def branch(evaluation, sink):
             continue
         if type(state) in SW_TYPES:
             result.states[key]=fork_sw(state,result.budget)
+            continue
+        if type(state) is VWMAState:
+            result.states[key]=fork_vwma(state,result.budget)
             continue
         if type(state) in (*WINDOW_TYPES, SpreadWindow):
             result.states[key]=fork_window(state,result.budget)

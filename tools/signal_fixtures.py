@@ -8,7 +8,7 @@ VOLUMES=[1.,0.,2.,1.,3.,0.,2.,0.,1.]
 
 
 def oracle(kind,values,volumes=None,length=2,occurrence=1,version=6,conditions=None):
-    output=[];seen=[];events=[];elapsed=None;total=None
+    output=[];seen=[];events=[];elapsed=None;total=None;volume_history=[]
     for i,x in enumerate(values):
         v=volumes[i] if volumes else 1.
         if kind=='barssince':
@@ -21,6 +21,13 @@ def oracle(kind,values,volumes=None,length=2,occurrence=1,version=6,conditions=N
         elif kind=='cum':
             if x is not None:total=(total or Fraction(0))+Fraction(x)
             y=None if total is None else float(total)
+        elif kind=='vwma' and version>=5:
+            if v is not None:
+                volume_history.append(Fraction(v))
+                if x is not None:seen.append(Fraction(x*v))
+            weights,volumes_window=seen[-length:],volume_history[-length:]
+            total_volume=float(sum(volumes_window)/length)
+            y=float(sum(weights)/length)/total_volume if len(weights)==length and total_volume else None
         elif kind in ('sum','wma','vwma'):
             if x is not None and (kind!='vwma' or v is not None):seen.append((Fraction(x),Fraction(v)) if kind=='vwma' else Fraction(x))
             window=seen[-length:];y=None

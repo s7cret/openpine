@@ -14,6 +14,31 @@ from packages.contracts.wire import digest
 from tools.acceptance_http import request_json
 
 
+def verify_vwma_resume(cli,work):
+    from tools.conformance import observation_matches
+    from tools.ta_window_fixtures import CASES, DIRECTORY
+
+    directory = ROOT/DIRECTORY
+    cases = json.loads((ROOT/CASES).read_bytes())['cases']
+    for case in (row for row in cases if row['case_id'].endswith('-vwma-formula')):
+        source = directory/case['source']
+        artifact = work/(source.stem+'.ir.json')
+        state = work/('job-'+source.stem)
+        cli('compile','--profile','historical','--source',source,'--output',artifact)
+        first = cli('job','--artifact',artifact,'--bars',directory/case['bars'],
+                    '--state-dir',state,'--pause-after',2)
+        job = first['job']
+        assert job['status']=='paused' and job['completed']==2,job
+        resumed = cli('job','--resume',job['job_id'],'--state-dir',state)
+        assert resumed['job']['status']=='succeeded',resumed['job']
+        result = resumed['response']['result']
+        actual = [dict(title=row['title'],type=row['value_type']['base'],values=row['values'])
+                  for row in result['outputs']]
+        assert observation_matches({'values':actual},{'values':case['expected']['outputs']},
+                                   case['numeric_tolerance']),case['case_id']
+    return {'ta_vwma_worker_resume':True}
+
+
 def verify(http,cli,work):
     example=ROOT/'examples/signals';jobs=[];base=None
     snapshots=[http('/api/snapshots',{'provider':'upload','raw':(example/n).read_text(encoding='utf-8')})['sha256'] for n in ('input.json','higher.json')]
@@ -34,7 +59,7 @@ def verify(http,cli,work):
         if ready['status']!='ready':raise AssertionError(ready)
         job=http('/api/launches/'+ready['launch_id']+'/start',{})['job_id'];jobs.append(job)
         finish('/api/jobs/'+job,'paused');http('/api/jobs/'+job+'/resume',{});state=finish('/api/jobs/'+job);result=http('/api/jobs/'+job+'/result')['result']
-        if state['resumed_from_bar']!=17 or result['outputs'][0]['values']!=oracle('wma',closes,length=4) or result['outputs'][1]['values']!=oracle('vwma',closes,[100.]*360,length=4):raise AssertionError('Signal weighted oracle differs.')
+        if state['resumed_from_bar']!=17 or result['outputs'][0]['values']!=oracle('wma',closes,length=4) or result['outputs'][1]['values']!=oracle('vwma',closes,[100.]*360,length=4,version=v):raise AssertionError('Signal weighted oracle differs.')
         if result['contexts'][0]['dataset']['count']!=90 or result['simulation']['statistics']['trades']<1:raise AssertionError('Requested event/strategy result differs.')
         artifact=work/f'signal-ir-{v}.json';override=work/f'signal-inputs-{v}.json';override.write_text('{"length":4}',encoding='utf-8')
         cli('compile','--source',path,'--profile','historical','--output',artifact)
@@ -59,7 +84,7 @@ def verify(http,cli,work):
         state=work/f'signal-replay-{v}';made=cli('replay','create','--source',path,'--contexts',phases/'replay-contexts.json','--state-dir',state,'--timeout','120')['replay_id']
         cli('replay','append','--id',made,'--events',phases/'events.ndjson','--state-dir',state);cli('replay','advance','--id',made,'--max-events','3','--checkpoint-every','1','--state-dir',state);cli('replay','advance','--id',made,'--state-dir',state)
         if cli('replay','chart','--id',made,'--state-dir',state)['rows']!=expected:raise AssertionError('Signal recorded CLI/HTTP differs.')
-    return {'signal_cli_http_versions':list(range(1,7)),'signal_saved_ir':True,'signal_prepared_jobs':jobs,'signal_context_predicates':True,'signal_joint_resume':True,'signal_bounded_chart':True,'signal_frozen_settings':True,'signal_experiment':True,'signal_search_holdout':True,'signal_walkforward':True,'signal_replay_cli_http_versions':[1,6]}
+    return {'signal_cli_http_versions':list(range(1,7)),'signal_saved_ir':True,'signal_prepared_jobs':jobs,'signal_context_predicates':True,'signal_joint_resume':True,'signal_bounded_chart':True,'signal_frozen_settings':True,'signal_experiment':True,'signal_search_holdout':True,'signal_walkforward':True,'signal_replay_cli_http_versions':[1,6],**verify_vwma_resume(cli,work)}
 
 
 def main():

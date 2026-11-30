@@ -102,3 +102,5 @@
 [0090. Перегрузки скалярной математики v5 и v6](0090-modern-scalar-math.md)
 [0091. Длина и границы скалярных строк v5 и v6](0091-modern-scalar-strings.md)
 [0092. Результаты агрегатов массивов v5 и v6](0092-reviewed-array-statistics.md)
+
+[0093. Независимые окна VWMA в Pine v5 и v6](0093-ta-vwma-sample-windows.md)

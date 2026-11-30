@@ -1,0 +1,3 @@
+//@version=6
+indicator("TA window contracts")
+plot(ta.vwma(close,0))

@@ -35,8 +35,10 @@ class DynamicSignalStateTests(unittest.TestCase):
         program=self.session.compile(code(6,body(6)));runtime=self.session.validate_program(program)
         d=HistoricalDriver(runtime.prepare(program),MemorySource(DATA));saved=[]
         d.run(pause_after=4,checkpoint=lambda e:saved.append(loads(canonical(e.checkpoint()))))
-        def prefix(v):return next(r['value'] for r in v['states'] if r['kind']=='swindow.vwma')
-        mutations=[lambda v:v.update(budget_cells=v['budget_cells']+1),lambda v:prefix(v)['values'].__setitem__(0,1000.),
+        def prefix(v):return next(r['value'] for r in v['states'] if r['kind']=='vwma.modern')
+        mutations=[lambda v:v.update(budget_cells=v['budget_cells']+1),
+            lambda v:prefix(v)['weighted']['prefixes']['samples'].__setitem__(0,1000.),
+            lambda v:prefix(v)['volume']['prefixes']['samples'].__setitem__(0,-1.),
             lambda v:prefix(v).update(extra=True),lambda v:next(r for r in v['states'] if r['kind']=='swindow.highestbars').update(kind='swindow.mom')]
         for mutate in mutations:
             bad=copy.deepcopy(saved[0]);mutate(bad);target=runtime.prepare(program)

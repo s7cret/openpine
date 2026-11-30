@@ -208,6 +208,9 @@ def fork_signal(state,budget):
 
 def kernel(kind):
     def run(arguments,context):
+        if kind=='vwma' and context.language_version>=5:
+            from .vwma import run as modern_vwma
+            return modern_vwma(arguments,context,changing=False)
         def factory():
             if kind in ('barssince','valuewhen','cum'):return EventState(context.budget,kind,context.result_base,context.language_version)
             if kind in ('highestbars','lowestbars','rising','falling'):return IndexState(context.budget,kind,context.language_version)

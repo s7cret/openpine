@@ -112,6 +112,9 @@ TYPES=(SignalWindow,)
 
 def kernel(operation):
  def run(args,context):
+  if operation=='swindow.vwma' and context.language_version>=5:
+   from .vwma import run as modern_vwma
+   return modern_vwma(args,context,changing=True)
   parameters(operation,args)
   bound(args[-1],context.history_capacity)
   return context.state(operation,lambda:SignalWindow(context.budget,operation,context.language_version,context.history_capacity)).update(*args)

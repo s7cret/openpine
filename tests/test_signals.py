@@ -31,7 +31,7 @@ class SignalTests(unittest.TestCase):
         for kind in SIGNAL_KINDS:
             for length in (1,2,3,7,32):
                 s=state(kind);got=[s.update(*arguments(kind,x,i,length,vs[i])) for i,x in enumerate(xs)]
-                self.same(got,oracle(kind,xs,vs,length=length))
+                self.same(got,oracle(kind,xs,vs,length=length,version=4 if kind=='vwma' else 6))
 
     def test_weighted_sums_avoid_intermediate_overflow_and_cancellation(self):
         self.assertEqual(WindowState(StorageBudget(),'wma').update(1e308,1),1e308)
@@ -97,7 +97,7 @@ class SignalTests(unittest.TestCase):
                 a=state(kind);prefix=[a.update(*arguments(kind,x,i,3,VOLUMES[i])) for i,x in enumerate(VALUES[:cut])]
                 k,payload=export_signal(a);b=restore_signal(k,json.loads(json.dumps(payload)),StorageBudget(),cut,'float',6)
                 tail=[b.update(*arguments(kind,x,i,3,VOLUMES[i])) for i,x in enumerate(VALUES[cut:],cut)]
-                self.same(prefix+tail,oracle(kind,VALUES,VOLUMES,length=3))
+                self.same(prefix+tail,oracle(kind,VALUES,VOLUMES,length=3,version=4 if kind=='vwma' else 6))
 
     def test_preview_overlays_are_private_and_bounded(self):
         for kind in SIGNAL_KINDS:

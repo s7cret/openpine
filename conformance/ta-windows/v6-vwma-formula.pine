@@ -1,0 +1,7 @@
+//@version=6
+indicator("TA window contracts")
+s = bar_index == 1 ? na : close
+n = 2 + bar_index%1
+plot(ta.vwma(s,2),"fixed")
+plot(ta.vwma(length=n,source=s),"variable")
+plot(ta.sma(s * volume,n)/ta.sma(volume,n),"documented")

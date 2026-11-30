@@ -14,8 +14,8 @@
 | v2 | 0 | 116 | 0 |
 | v3 | 0 | 113 | 0 |
 | v4 | 0 | 269 | 0 |
-| v5 | 120 | 599 | 0 |
-| v6 | 133 | 586 | 0 |
+| v5 | 152 | 567 | 0 |
+| v6 | 161 | 558 | 0 |
 
 ## Pine v1
 
@@ -1239,83 +1239,83 @@
 | `syminfo.ticker` | 1 | PARTIAL | `ticker.ticker` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `ta.alma` | 0 | PARTIAL | `weighted.alma` · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
 | `ta.alma` | 1 | PARTIAL | `weighted.alma` · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
-| `ta.atr` | 0 | PARTIAL | `series.atr` · полный контракт не подтверждён |
-| `ta.barssince` | 0 | PARTIAL | `signals.barssince` · полный контракт не подтверждён |
+| `ta.atr` | 0 | FULL | [ta.atr](TA_WINDOWS.md) |
+| `ta.barssince` | 0 | FULL | [ta.barssince](TA_WINDOWS.md) |
 | `ta.bb` | 0 | PARTIAL | `channel.bb` · длина series int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `ta.bbw` | 0 | PARTIAL | `channel.bbw` · длина series int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `ta.cci` | 0 | PARTIAL | `momentum.cci` · [версии, длины и правила прогрева](MOMENTUM.md) |
-| `ta.change` | 0 | PARTIAL | `series.change` · [типизированный ряд и длина по умолчанию](CHANGE_VALUEWHEN.md) |
-| `ta.change` | 1 | PARTIAL | `series.change` · [типизированный ряд и длина по умолчанию](CHANGE_VALUEWHEN.md) |
-| `ta.change` | 2 | PARTIAL | `series.change` · [типизированный ряд и длина по умолчанию](CHANGE_VALUEWHEN.md) |
-| `ta.change` | 3 | PARTIAL | `series.change` · [типизированный ряд и длина по умолчанию](CHANGE_VALUEWHEN.md) |
-| `ta.change` | 4 | PARTIAL | `series.change` · [типизированный ряд и длина по умолчанию](CHANGE_VALUEWHEN.md) |
-| `ta.change` | 5 | PARTIAL | `series.change` · [типизированный ряд и длина по умолчанию](CHANGE_VALUEWHEN.md) |
+| `ta.change` | 0 | FULL | [ta.change](TA_WINDOWS.md) |
+| `ta.change` | 1 | PARTIAL | архив не уточняет булевый результат при недостающей истории · [Профиль](TA_WINDOWS.md) |
+| `ta.change` | 2 | FULL | [ta.change](TA_WINDOWS.md) |
+| `ta.change` | 3 | FULL | [ta.change](TA_WINDOWS.md) |
+| `ta.change` | 4 | PARTIAL | архив не уточняет булевый результат при недостающей истории · [Профиль](TA_WINDOWS.md) |
+| `ta.change` | 5 | FULL | [ta.change](TA_WINDOWS.md) |
 | `ta.cmo` | 0 | PARTIAL | `momentum.cmo` · [версии, длины и правила прогрева](MOMENTUM.md) |
 | `ta.cog` | 0 | PARTIAL | `weighted.cog` · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
 | `ta.correlation` | 0 | PARTIAL | `correlation.pearson` · окно определённых пар · [Профиль](CORRELATION.md) |
-| `ta.cross` | 0 | PARTIAL | `series.cross` · полный контракт не подтверждён |
-| `ta.crossover` | 0 | PARTIAL | `series.crossover` · полный контракт не подтверждён |
-| `ta.crossunder` | 0 | PARTIAL | `series.crossunder` · полный контракт не подтверждён |
-| `ta.cum` | 0 | PARTIAL | `signals.cum` · полный контракт не подтверждён |
+| `ta.cross` | 0 | PARTIAL | целочисленные аргументы приводятся к float и теряют точность за пределами точного диапазона float · [Профиль](TA_WINDOWS.md) |
+| `ta.crossover` | 0 | PARTIAL | целочисленные аргументы приводятся к float и теряют точность за пределами точного диапазона float · [Профиль](TA_WINDOWS.md) |
+| `ta.crossunder` | 0 | PARTIAL | целочисленные аргументы приводятся к float и теряют точность за пределами точного диапазона float · [Профиль](TA_WINDOWS.md) |
+| `ta.cum` | 0 | PARTIAL | справочник не уточняет накопление при последовательности na · [Профиль](TA_WINDOWS.md) |
 | `ta.dev` | 0 | PARTIAL | `momentum.dev` · [версии, длины и правила прогрева](MOMENTUM.md) |
 | `ta.dmi` | 0 | PARTIAL | `trend.dmi` · [прогрев, развороты и допуски](TREND_INDICATORS.md) |
-| `ta.ema` | 0 | PARTIAL | `series.ema` · полный контракт не подтверждён |
+| `ta.ema` | 0 | FULL | [ta.ema](TA_WINDOWS.md) |
 | `ta.falling` | 0 | PARTIAL | `swindow.falling` · полный контракт не подтверждён |
-| `ta.highest` | 0 | PARTIAL | `window.highest` · полный контракт не подтверждён |
-| `ta.highest` | 1 | PARTIAL | `window.highest` · полный контракт не подтверждён |
-| `ta.highestbars` | 0 | PARTIAL | `swindow.highestbars` · полный контракт не подтверждён |
-| `ta.highestbars` | 1 | PARTIAL | `swindow.highestbars` · полный контракт не подтверждён |
+| `ta.highest` | 0 | FULL | [ta.highest](TA_WINDOWS.md) |
+| `ta.highest` | 1 | FULL | [ta.highest](TA_WINDOWS.md) |
+| `ta.highestbars` | 0 | PARTIAL | архив не уточняет выбор смещения при равных экстремумах · [Профиль](TA_WINDOWS.md) |
+| `ta.highestbars` | 1 | PARTIAL | архив не уточняет выбор смещения при равных экстремумах · [Профиль](TA_WINDOWS.md) |
 | `ta.hma` | 0 | PARTIAL | `weighted.hma` · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
 | `ta.kc` | 0 | PARTIAL | `channel.kc` · длина simple int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `ta.kc` | 1 | PARTIAL | `channel.kc` · длина simple int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `ta.kcw` | 0 | PARTIAL | `channel.kcw` · длина simple int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `ta.kcw` | 1 | PARTIAL | `channel.kcw` · длина simple int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `ta.linreg` | 0 | PARTIAL | `indicator_window.linreg` · длина series int 1–100 000, [границы модели](WINDOW_INDICATORS.md) |
-| `ta.lowest` | 0 | PARTIAL | `window.lowest` · полный контракт не подтверждён |
-| `ta.lowest` | 1 | PARTIAL | `window.lowest` · полный контракт не подтверждён |
-| `ta.lowestbars` | 0 | PARTIAL | `swindow.lowestbars` · полный контракт не подтверждён |
-| `ta.lowestbars` | 1 | PARTIAL | `swindow.lowestbars` · полный контракт не подтверждён |
-| `ta.macd` | 0 | PARTIAL | `series.macd` · полный контракт не подтверждён |
-| `ta.max` | 0 | PARTIAL | `extrema.max` · [окна и накопительные экстремумы](EXTREMA.md) |
-| `ta.median` | 0 | PARTIAL | `statistics.median` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
-| `ta.median` | 1 | PARTIAL | `statistics.median` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
+| `ta.lowest` | 0 | FULL | [ta.lowest](TA_WINDOWS.md) |
+| `ta.lowest` | 1 | FULL | [ta.lowest](TA_WINDOWS.md) |
+| `ta.lowestbars` | 0 | PARTIAL | архив не уточняет выбор смещения при равных экстремумах · [Профиль](TA_WINDOWS.md) |
+| `ta.lowestbars` | 1 | PARTIAL | архив не уточняет выбор смещения при равных экстремумах · [Профиль](TA_WINDOWS.md) |
+| `ta.macd` | 0 | FULL | [ta.macd](TA_WINDOWS.md) |
+| `ta.max` | 0 | FULL | [ta.max](TA_WINDOWS.md) |
+| `ta.median` | 0 | FULL | [ta.median](TA_WINDOWS.md) |
+| `ta.median` | 1 | PARTIAL | архив не задаёт округление дробной медианы для int · [Профиль](TA_WINDOWS.md) |
 | `ta.mfi` | 0 | PARTIAL | `volume.mfi` · [правила объёма и якоря](VOLUME_INDICATORS.md) |
-| `ta.min` | 0 | PARTIAL | `extrema.min` · [окна и накопительные экстремумы](EXTREMA.md) |
-| `ta.mode` | 0 | PARTIAL | `statistics.mode` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
-| `ta.mode` | 1 | PARTIAL | `statistics.mode` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
+| `ta.min` | 0 | FULL | [ta.min](TA_WINDOWS.md) |
+| `ta.mode` | 0 | FULL | [ta.mode](TA_WINDOWS.md) |
+| `ta.mode` | 1 | FULL | [ta.mode](TA_WINDOWS.md) |
 | `ta.mom` | 0 | PARTIAL | `swindow.mom` · полный контракт не подтверждён |
-| `ta.percentile_linear_interpolation` | 0 | PARTIAL | `statistics.percentile_linear_interpolation` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
-| `ta.percentile_nearest_rank` | 0 | PARTIAL | `statistics.percentile_nearest_rank` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
-| `ta.percentrank` | 0 | PARTIAL | `statistics.percentrank` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
+| `ta.percentile_linear_interpolation` | 0 | PARTIAL | архив не задаёт точное отображение процента между соседними отсчётами · [Профиль](TA_WINDOWS.md) |
+| `ta.percentile_nearest_rank` | 0 | FULL | [ta.percentile_nearest_rank](TA_WINDOWS.md) |
+| `ta.percentrank` | 0 | FULL | [ta.percentrank](TA_WINDOWS.md) |
 | `ta.pivot_point_levels` | 0 | PARTIAL | `pivot.point_levels` · шесть формул по наблюдаемым OHLC · [Профиль](PIVOT_LEVELS.md) |
 | `ta.pivothigh` | 0 | PARTIAL | `pivot.pivothigh` · целые значения плеч, границы по версии · [Профиль](PIVOTS.md) |
 | `ta.pivothigh` | 1 | PARTIAL | `pivot.pivothigh` · целые значения плеч, границы по версии · [Профиль](PIVOTS.md) |
 | `ta.pivotlow` | 0 | PARTIAL | `pivot.pivotlow` · целые значения плеч, границы по версии · [Профиль](PIVOTS.md) |
 | `ta.pivotlow` | 1 | PARTIAL | `pivot.pivotlow` · целые значения плеч, границы по версии · [Профиль](PIVOTS.md) |
-| `ta.range` | 0 | PARTIAL | `extrema.range` · [окна и накопительные экстремумы](EXTREMA.md) |
-| `ta.range` | 1 | PARTIAL | `extrema.range` · [окна и накопительные экстремумы](EXTREMA.md) |
+| `ta.range` | 0 | FULL | [ta.range](TA_WINDOWS.md) |
+| `ta.range` | 1 | FULL | [ta.range](TA_WINDOWS.md) |
 | `ta.rising` | 0 | PARTIAL | `swindow.rising` · полный контракт не подтверждён |
-| `ta.rma` | 0 | PARTIAL | `series.rma` · полный контракт не подтверждён |
+| `ta.rma` | 0 | FULL | [ta.rma](TA_WINDOWS.md) |
 | `ta.roc` | 0 | PARTIAL | `swindow.roc` · полный контракт не подтверждён |
-| `ta.rsi` | 0 | PARTIAL | `series.rsi` · полный контракт не подтверждён |
+| `ta.rsi` | 0 | PARTIAL | источник не задаёт результат при нулевых средних росте и снижении · [Профиль](TA_WINDOWS.md) |
 | `ta.sar` | 0 | PARTIAL | `trend.sar` · [прогрев, развороты и допуски](TREND_INDICATORS.md) |
-| `ta.sma` | 0 | PARTIAL | `series.sma` · полный контракт не подтверждён |
-| `ta.stdev` | 0 | PARTIAL | `window.stdev` · полный контракт не подтверждён |
+| `ta.sma` | 0 | FULL | [ta.sma](TA_WINDOWS.md) |
+| `ta.stdev` | 0 | FULL | [ta.stdev](TA_WINDOWS.md) |
 | `ta.stoch` | 0 | PARTIAL | `indicator_window.stoch` · длина series int 1–100 000, [границы модели](WINDOW_INDICATORS.md) |
 | `ta.supertrend` | 0 | PARTIAL | `trend.supertrend` · [прогрев, развороты и допуски](TREND_INDICATORS.md) |
-| `ta.swma` | 0 | PARTIAL | `indicator_window.swma` · четыре отсчёта, [границы модели](WINDOW_INDICATORS.md) |
-| `ta.tr` | 0 | PARTIAL | `series.tr` · полный контракт не подтверждён |
+| `ta.swma` | 0 | FULL | [ta.swma](TA_WINDOWS.md) |
+| `ta.tr` | 0 | FULL | [ta.tr](TA_WINDOWS.md) |
 | `ta.tsi` | 0 | PARTIAL | `momentum.tsi` · [версии, длины и правила прогрева](MOMENTUM.md) |
-| `ta.valuewhen` | 0 | PARTIAL | `signals.valuewhen` · полный контракт не подтверждён |
-| `ta.valuewhen` | 1 | PARTIAL | `signals.valuewhen` · полный контракт не подтверждён |
-| `ta.valuewhen` | 2 | PARTIAL | `signals.valuewhen` · полный контракт не подтверждён |
-| `ta.valuewhen` | 3 | PARTIAL | `signals.valuewhen` · [цвет события и checkpoint](CHANGE_VALUEWHEN.md) |
-| `ta.variance` | 0 | PARTIAL | `window.variance` · полный контракт не подтверждён |
+| `ta.valuewhen` | 0 | FULL | [ta.valuewhen](TA_WINDOWS.md) |
+| `ta.valuewhen` | 1 | FULL | [ta.valuewhen](TA_WINDOWS.md) |
+| `ta.valuewhen` | 2 | FULL | [ta.valuewhen](TA_WINDOWS.md) |
+| `ta.valuewhen` | 3 | FULL | [ta.valuewhen](TA_WINDOWS.md) |
+| `ta.variance` | 0 | FULL | [ta.variance](TA_WINDOWS.md) |
 | `ta.vwap` | 0 | PARTIAL | `volume.vwap_daily` · [правила объёма и якоря](VOLUME_INDICATORS.md) |
 | `ta.vwap` | 1 | PARTIAL | `volume.vwap_anchor` · [правила объёма и якоря](VOLUME_INDICATORS.md) |
 | `ta.vwap` | 2 | PARTIAL | `volume.vwap_bands` · [правила объёма и якоря](VOLUME_INDICATORS.md) |
-| `ta.vwma` | 0 | PARTIAL | `swindow.vwma` · полный контракт не подтверждён |
-| `ta.wma` | 0 | PARTIAL | `window.wma` · полный контракт не подтверждён |
+| `ta.vwma` | 0 | PARTIAL | формула с двумя SMA и краткое примечание об игнорировании na допускают разное выравнивание окон · [Профиль](TA_WINDOWS.md) |
+| `ta.wma` | 0 | FULL | [ta.wma](TA_WINDOWS.md) |
 | `ta.wpr` | 0 | PARTIAL | `momentum.wpr` · [версии, длины и правила прогрева](MOMENTUM.md) |
 | `table` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `table.cell` | 0 | PARTIAL | `table.cell_layout_font` · размеры 0–100% и типографика с границами по версии · вызов через объект |
@@ -1955,74 +1955,74 @@
 | `syminfo.ticker` | 0 | PARTIAL | `ticker.ticker` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `syminfo.ticker` | 1 | PARTIAL | `ticker.ticker` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `ta.alma` | 0 | PARTIAL | `weighted.alma` · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
-| `ta.atr` | 0 | PARTIAL | `series.atr` · полный контракт не подтверждён |
-| `ta.barssince` | 0 | PARTIAL | `signals.barssince` · полный контракт не подтверждён |
+| `ta.atr` | 0 | FULL | [ta.atr](TA_WINDOWS.md) |
+| `ta.barssince` | 0 | FULL | [ta.barssince](TA_WINDOWS.md) |
 | `ta.bb` | 0 | PARTIAL | `channel.bb` · длина series int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `ta.bbw` | 0 | PARTIAL | `channel.bbw` · длина series int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `ta.cci` | 0 | PARTIAL | `momentum.cci` · [версии, длины и правила прогрева](MOMENTUM.md) |
-| `ta.change` | 0 | PARTIAL | `series.change` · [типизированный ряд и длина по умолчанию](CHANGE_VALUEWHEN.md) |
-| `ta.change` | 1 | PARTIAL | `series.change` · [типизированный ряд и длина по умолчанию](CHANGE_VALUEWHEN.md) |
-| `ta.change` | 2 | PARTIAL | `series.change` · [типизированный ряд и длина по умолчанию](CHANGE_VALUEWHEN.md) |
+| `ta.change` | 0 | FULL | [ta.change](TA_WINDOWS.md) |
+| `ta.change` | 1 | PARTIAL | архив не уточняет булевый результат при недостающей истории · [Профиль](TA_WINDOWS.md) |
+| `ta.change` | 2 | FULL | [ta.change](TA_WINDOWS.md) |
 | `ta.cmo` | 0 | PARTIAL | `momentum.cmo` · [версии, длины и правила прогрева](MOMENTUM.md) |
 | `ta.cog` | 0 | PARTIAL | `weighted.cog` · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
 | `ta.correlation` | 0 | PARTIAL | `correlation.pearson` · окно определённых пар · [Профиль](CORRELATION.md) |
-| `ta.cross` | 0 | PARTIAL | `series.cross` · полный контракт не подтверждён |
-| `ta.crossover` | 0 | PARTIAL | `series.crossover` · полный контракт не подтверждён |
-| `ta.crossunder` | 0 | PARTIAL | `series.crossunder` · полный контракт не подтверждён |
-| `ta.cum` | 0 | PARTIAL | `signals.cum` · полный контракт не подтверждён |
+| `ta.cross` | 0 | PARTIAL | целочисленные аргументы приводятся к float и теряют точность за пределами точного диапазона float · [Профиль](TA_WINDOWS.md) |
+| `ta.crossover` | 0 | PARTIAL | целочисленные аргументы приводятся к float и теряют точность за пределами точного диапазона float · [Профиль](TA_WINDOWS.md) |
+| `ta.crossunder` | 0 | PARTIAL | целочисленные аргументы приводятся к float и теряют точность за пределами точного диапазона float · [Профиль](TA_WINDOWS.md) |
+| `ta.cum` | 0 | PARTIAL | справочник не уточняет накопление при последовательности na · [Профиль](TA_WINDOWS.md) |
 | `ta.dev` | 0 | PARTIAL | `momentum.dev` · [версии, длины и правила прогрева](MOMENTUM.md) |
 | `ta.dmi` | 0 | PARTIAL | `trend.dmi` · [прогрев, развороты и допуски](TREND_INDICATORS.md) |
-| `ta.ema` | 0 | PARTIAL | `series.ema` · полный контракт не подтверждён |
+| `ta.ema` | 0 | FULL | [ta.ema](TA_WINDOWS.md) |
 | `ta.falling` | 0 | PARTIAL | `swindow.falling` · полный контракт не подтверждён |
-| `ta.highest` | 0 | PARTIAL | `window.highest` · полный контракт не подтверждён |
-| `ta.highestbars` | 0 | PARTIAL | `swindow.highestbars` · полный контракт не подтверждён |
+| `ta.highest` | 0 | FULL | [ta.highest](TA_WINDOWS.md) |
+| `ta.highestbars` | 0 | PARTIAL | архив не уточняет выбор смещения при равных экстремумах · [Профиль](TA_WINDOWS.md) |
 | `ta.hma` | 0 | PARTIAL | `weighted.hma` · версионные окна и правила пропусков · [Профиль](WEIGHTED_INDICATORS.md) |
 | `ta.kc` | 0 | PARTIAL | `channel.kc` · длина simple int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `ta.kcw` | 0 | PARTIAL | `channel.kcw` · длина simple int 1–100 000 · [профиль](CHANNEL_INDICATORS.md) |
 | `ta.linreg` | 0 | PARTIAL | `indicator_window.linreg` · длина series int 1–100 000, [границы модели](WINDOW_INDICATORS.md) |
-| `ta.lowest` | 0 | PARTIAL | `window.lowest` · полный контракт не подтверждён |
-| `ta.lowestbars` | 0 | PARTIAL | `swindow.lowestbars` · полный контракт не подтверждён |
-| `ta.macd` | 0 | PARTIAL | `series.macd` · полный контракт не подтверждён |
-| `ta.max` | 0 | PARTIAL | `extrema.max` · [окна и накопительные экстремумы](EXTREMA.md) |
-| `ta.median` | 0 | PARTIAL | `statistics.median` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
-| `ta.median` | 1 | PARTIAL | `statistics.median` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
+| `ta.lowest` | 0 | FULL | [ta.lowest](TA_WINDOWS.md) |
+| `ta.lowestbars` | 0 | PARTIAL | архив не уточняет выбор смещения при равных экстремумах · [Профиль](TA_WINDOWS.md) |
+| `ta.macd` | 0 | FULL | [ta.macd](TA_WINDOWS.md) |
+| `ta.max` | 0 | FULL | [ta.max](TA_WINDOWS.md) |
+| `ta.median` | 0 | FULL | [ta.median](TA_WINDOWS.md) |
+| `ta.median` | 1 | PARTIAL | архив не задаёт округление дробной медианы для int · [Профиль](TA_WINDOWS.md) |
 | `ta.mfi` | 0 | PARTIAL | `volume.mfi` · [правила объёма и якоря](VOLUME_INDICATORS.md) |
-| `ta.min` | 0 | PARTIAL | `extrema.min` · [окна и накопительные экстремумы](EXTREMA.md) |
-| `ta.mode` | 0 | PARTIAL | `statistics.mode` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
-| `ta.mode` | 1 | PARTIAL | `statistics.mode` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
+| `ta.min` | 0 | FULL | [ta.min](TA_WINDOWS.md) |
+| `ta.mode` | 0 | FULL | [ta.mode](TA_WINDOWS.md) |
+| `ta.mode` | 1 | FULL | [ta.mode](TA_WINDOWS.md) |
 | `ta.mom` | 0 | PARTIAL | `swindow.mom` · полный контракт не подтверждён |
-| `ta.percentile_linear_interpolation` | 0 | PARTIAL | `statistics.percentile_linear_interpolation` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
-| `ta.percentile_nearest_rank` | 0 | PARTIAL | `statistics.percentile_nearest_rank` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
-| `ta.percentrank` | 0 | PARTIAL | `statistics.percentrank` · [ранги, длины и пропуски](WINDOW_STATISTICS.md) |
+| `ta.percentile_linear_interpolation` | 0 | PARTIAL | архив не задаёт точное отображение процента между соседними отсчётами · [Профиль](TA_WINDOWS.md) |
+| `ta.percentile_nearest_rank` | 0 | FULL | [ta.percentile_nearest_rank](TA_WINDOWS.md) |
+| `ta.percentrank` | 0 | FULL | [ta.percentrank](TA_WINDOWS.md) |
 | `ta.pivot_point_levels` | 0 | PARTIAL | `pivot.point_levels` · шесть формул по наблюдаемым OHLC · [Профиль](PIVOT_LEVELS.md) |
 | `ta.pivothigh` | 0 | PARTIAL | `pivot.pivothigh` · целые значения плеч, границы по версии · [Профиль](PIVOTS.md) |
 | `ta.pivothigh` | 1 | PARTIAL | `pivot.pivothigh` · целые значения плеч, границы по версии · [Профиль](PIVOTS.md) |
 | `ta.pivotlow` | 0 | PARTIAL | `pivot.pivotlow` · целые значения плеч, границы по версии · [Профиль](PIVOTS.md) |
 | `ta.pivotlow` | 1 | PARTIAL | `pivot.pivotlow` · целые значения плеч, границы по версии · [Профиль](PIVOTS.md) |
-| `ta.range` | 0 | PARTIAL | `extrema.range` · [окна и накопительные экстремумы](EXTREMA.md) |
-| `ta.range` | 1 | PARTIAL | `extrema.range` · [окна и накопительные экстремумы](EXTREMA.md) |
+| `ta.range` | 0 | FULL | [ta.range](TA_WINDOWS.md) |
+| `ta.range` | 1 | FULL | [ta.range](TA_WINDOWS.md) |
 | `ta.rci` | 0 | PARTIAL | `correlation.rci` · фиксированная длина, средний ранг при равенстве · [Профиль](CORRELATION.md) |
 | `ta.rising` | 0 | PARTIAL | `swindow.rising` · полный контракт не подтверждён |
-| `ta.rma` | 0 | PARTIAL | `series.rma` · полный контракт не подтверждён |
+| `ta.rma` | 0 | FULL | [ta.rma](TA_WINDOWS.md) |
 | `ta.roc` | 0 | PARTIAL | `swindow.roc` · полный контракт не подтверждён |
-| `ta.rsi` | 0 | PARTIAL | `series.rsi` · полный контракт не подтверждён |
+| `ta.rsi` | 0 | PARTIAL | источник не задаёт результат при нулевых средних росте и снижении · [Профиль](TA_WINDOWS.md) |
 | `ta.sar` | 0 | PARTIAL | `trend.sar` · [прогрев, развороты и допуски](TREND_INDICATORS.md) |
-| `ta.sma` | 0 | PARTIAL | `series.sma` · полный контракт не подтверждён |
-| `ta.stdev` | 0 | PARTIAL | `window.stdev` · полный контракт не подтверждён |
+| `ta.sma` | 0 | FULL | [ta.sma](TA_WINDOWS.md) |
+| `ta.stdev` | 0 | FULL | [ta.stdev](TA_WINDOWS.md) |
 | `ta.stoch` | 0 | PARTIAL | `indicator_window.stoch` · длина series int 1–100 000, [границы модели](WINDOW_INDICATORS.md) |
 | `ta.supertrend` | 0 | PARTIAL | `trend.supertrend` · [прогрев, развороты и допуски](TREND_INDICATORS.md) |
-| `ta.swma` | 0 | PARTIAL | `indicator_window.swma` · четыре отсчёта, [границы модели](WINDOW_INDICATORS.md) |
-| `ta.tr` | 0 | PARTIAL | `series.tr` · полный контракт не подтверждён |
+| `ta.swma` | 0 | FULL | [ta.swma](TA_WINDOWS.md) |
+| `ta.tr` | 0 | FULL | [ta.tr](TA_WINDOWS.md) |
 | `ta.tsi` | 0 | PARTIAL | `momentum.tsi` · [версии, длины и правила прогрева](MOMENTUM.md) |
-| `ta.valuewhen` | 0 | PARTIAL | `signals.valuewhen` · полный контракт не подтверждён |
-| `ta.valuewhen` | 1 | PARTIAL | `signals.valuewhen` · полный контракт не подтверждён |
-| `ta.valuewhen` | 2 | PARTIAL | `signals.valuewhen` · полный контракт не подтверждён |
-| `ta.valuewhen` | 3 | PARTIAL | `signals.valuewhen` · [цвет события и checkpoint](CHANGE_VALUEWHEN.md) |
-| `ta.variance` | 0 | PARTIAL | `window.variance` · полный контракт не подтверждён |
+| `ta.valuewhen` | 0 | FULL | [ta.valuewhen](TA_WINDOWS.md) |
+| `ta.valuewhen` | 1 | FULL | [ta.valuewhen](TA_WINDOWS.md) |
+| `ta.valuewhen` | 2 | FULL | [ta.valuewhen](TA_WINDOWS.md) |
+| `ta.valuewhen` | 3 | FULL | [ta.valuewhen](TA_WINDOWS.md) |
+| `ta.variance` | 0 | FULL | [ta.variance](TA_WINDOWS.md) |
 | `ta.vwap` | 0 | PARTIAL | `volume.vwap_anchor` · [правила объёма и якоря](VOLUME_INDICATORS.md) |
 | `ta.vwap` | 1 | PARTIAL | `volume.vwap_bands` · [правила объёма и якоря](VOLUME_INDICATORS.md) |
-| `ta.vwma` | 0 | PARTIAL | `swindow.vwma` · полный контракт не подтверждён |
-| `ta.wma` | 0 | PARTIAL | `window.wma` · полный контракт не подтверждён |
+| `ta.vwma` | 0 | PARTIAL | формула с двумя SMA и краткое примечание об игнорировании na допускают разное выравнивание окон · [Профиль](TA_WINDOWS.md) |
+| `ta.wma` | 0 | FULL | [ta.wma](TA_WINDOWS.md) |
 | `ta.wpr` | 0 | PARTIAL | `momentum.wpr` · [версии, длины и правила прогрева](MOMENTUM.md) |
 | `table` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `table.cell` | 0 | PARTIAL | `table.cell_layout_format` · размеры 0–100% и типографика с границами по версии · вызов через объект |
@@ -2821,6 +2821,7 @@
 | [string-format](../conformance/string-format/cases.json) | 9 | 18 |
 | [string-scalars](../conformance/string-scalars/cases.json) | 8 | 6 |
 | [synthetic-tickers](../conformance/synthetic-tickers/cases.json) | 11 | 0 |
+| [ta-windows](../conformance/ta-windows/cases.json) | 6 | 4 |
 | [tables](../conformance/tables/cases.json) | 31 | 71 |
 | [technical](../conformance/technical/cases.json) | 54 | 18 |
 | [tick-price](../conformance/tick-price/cases.json) | 12 | 12 |

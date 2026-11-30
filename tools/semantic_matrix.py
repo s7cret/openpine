@@ -20,6 +20,7 @@ from packages.execution.session import Session
 from tools.specification import ROOT, read_json
 from tools.array_scalar_contracts import review as review_array, source_rows as array_rows
 from tools.string_scalar_contracts import V5_GAPS, checked_entries as checked_string_entries
+from tools.ta_window_contracts import gap as ta_window_gap, source_rows as ta_window_rows
 
 
 OUTPUT = ROOT / 'docs/PINE_FUNCTION_COVERAGE.md'
@@ -512,6 +513,7 @@ def matrix():
         numeric_full = checked_entries(reference['entries'],calls) if version in (5,6) else {}
         string_contracts = checked_string_entries(reference['entries'],calls) if version in (5,6) else {}
         array_contracts = {row['entry_id'] for row in array_rows(reference['entries'])} if version in (5,6) else set()
+        ta_contracts = {row['entry_id'] for row in ta_window_rows(reference['entries'])} if version in (5,6) else set()
         allow_widening = ['int', 'float'] in catalog.rules['rule.types']['implicit_conversions']
         rows[version] = []
         for entry in sorted(reference['entries'], key=lambda item: (item['name'], item['entry_id'])):
@@ -528,6 +530,10 @@ def matrix():
                 gap = review_array(entry,version)
                 status, scope = ('PARTIAL', f'{gap} · [Профиль](ARRAY_SCALARS.md)') if gap else (
                     'FULL', f'[{entry["name"]}](ARRAY_SCALARS.md)')
+            elif entry['entry_id'] in ta_contracts:
+                gap = ta_window_gap(entry)
+                status, scope = ('PARTIAL', f'{gap} · [Профиль](TA_WINDOWS.md)') if gap else (
+                    'FULL', f'[{entry["name"]}](TA_WINDOWS.md)')
             else:
                 status, scope = classify(entry, calls, version, allow_widening)
             receiver, _, member = entry['name'].partition('.')

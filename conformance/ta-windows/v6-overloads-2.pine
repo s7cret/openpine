@@ -1,0 +1,37 @@
+//@version=6
+indicator("TA window contracts")
+integer_source = bar_index*2+2
+real_source = close
+boolean_source = bar_index%2==1
+paint_source = bar_index%2==0 ? color.red : color.blue
+condition_source = bar_index%2==0
+probe_0 = ta.range(real_source,2)
+plot(probe_0,"range/0")
+probe_1 = ta.range(length=2,source=integer_source)
+plot(probe_1,"range/1")
+probe_2 = ta.rma(real_source,2)
+plot(probe_2,"rma/0")
+probe_3 = ta.rsi(length=2,source=real_source)
+plot(probe_3,"rsi/0")
+probe_4 = ta.sma(real_source,2)
+plot(probe_4,"sma/0")
+probe_5 = ta.stdev(biased=true,length=2,source=real_source)
+plot(probe_5,"stdev/0")
+probe_6 = ta.swma(real_source)
+plot(probe_6,"swma/0")
+probe_7 = ta.tr(handle_na=true)
+plot(probe_7,"tr/0")
+probe_8 = ta.valuewhen(condition_source,real_source,1)
+plot(probe_8,"valuewhen/0")
+probe_9 = ta.valuewhen(occurrence=1,source=integer_source,condition=condition_source)
+plot(probe_9,"valuewhen/1")
+probe_10 = ta.valuewhen(condition_source,condition_source,1)
+plot(probe_10 ? 1 : 0,"valuewhen/2")
+probe_11 = ta.valuewhen(occurrence=1,source=paint_source,condition=condition_source)
+plot(probe_11 == color.red ? 1 : 0,"valuewhen/3")
+probe_12 = ta.variance(real_source,2,true)
+plot(probe_12,"variance/0")
+probe_13 = ta.vwma(length=2,source=real_source)
+plot(probe_13,"vwma/0")
+probe_14 = ta.wma(real_source,2)
+plot(probe_14,"wma/0")
