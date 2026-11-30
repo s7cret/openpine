@@ -132,9 +132,16 @@ class NumericTargetTests(unittest.TestCase):
     def test_runtime_nested_numeric_and_string_calls_share_budget(self):
         from packages.marketdata import read_bars
         from tools.specification import ROOT
-        text='f(x) => str.replace_all(x,"aaaaaaaaaa","aaaaaaaaaa")\ns="'+('a'*4000)+'"\nplot(str.length(f(f(f(f(f(f(s))))))))\nplot(math.sqrt(4))\n'
-        p=self.session.compile(code(6,text))
-        with self.assertRaisesRegex(OpenPineError,'work budget'):self.session.execute(p,data=read_bars(ROOT/'examples/numeric-targets/b1.json'))
+        data=read_bars(ROOT/'examples/numeric-targets/b1.json')
+        # Four calls fit in one bar's string budget and leave four units.
+        text='f(n) => str.length(str.repeat("a",n))\n'+'plot(f(32766))\n'*4
+        without_numeric=self.session.compile(code(6,text))
+        result=self.session.execute(without_numeric,data=data)
+        self.assertTrue(all(output.values==(32766,)*len(data.bars) for output in result.outputs))
+        with_numeric=self.session.compile(code(6,text+'plot(math.sqrt(4))\n'))
+        with self.assertRaisesRegex(OpenPineError,'work budget') as caught:
+            self.session.execute(with_numeric,data=data)
+        self.assertEqual(caught.exception.diagnostic.code,'NUMERIC_BUDGET')
     def test_old_numeric_only_program_keeps_its_budget_envelope(self):
         from packages.runtime.engine import Evaluation
         p=self.session.compile(code(6,'plot(math.abs(-3))\n'));evaluation=Evaluation(p);evaluation.scalar_budget.remaining=0
