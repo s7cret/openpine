@@ -1,0 +1,3 @@
+//@version=5
+indicator("Scalar string contracts")
+plot(str.length(str.substring("abc",2,1)))

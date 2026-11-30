@@ -249,7 +249,9 @@ class ScalarTargetTests(unittest.TestCase):
     def test_runtime_nested_call_work_limit_rejects_before_output_publication(self):
         from packages.marketdata import read_bars
         from tools.specification import ROOT
-        text='f(x) => str.replace_all(x,"aaaaaaaaaa","aaaaaaaaaa")\ns="'+('a'*4000)+'"\nplot(str.length(f(f(f(f(f(f(s))))))))\n'
+        nested = 'f('*8 + 's' + ')'*8
+        text='f(x) => str.replace_all(x,"aaaaaaaaaa","aaaaaaaaaa")\ns="'+('a'*40_000)+'"\n'
+        text+=f'plot(str.length({nested}))\n'
         p=self.session.compile(code(6,text))
         with self.assertRaisesRegex(OpenPineError,'work budget') as caught:self.session.execute(p,data=read_bars(ROOT/'examples/scalar-targets/b1.json'))
         self.assertEqual(caught.exception.diagnostic.code,'SCALAR_LIMIT')

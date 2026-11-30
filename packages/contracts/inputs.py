@@ -6,6 +6,7 @@ import re
 from .model import BoxSnapshot,InputDefinition,InputIR,LabelSnapshot,LineFillRecord,LineSnapshot,PolylineSnapshot,RunResult,TableSnapshot,ValueType,Diagnostic,OpenPineError
 from .date_input import VERSIONS as DATE_VERSIONS,input_profile as date_input_profile,valid_timestamp
 from .trading_sessions import INPUT_VERSIONS as SESSION_VERSIONS,input_profile as session_input_profile,parse_session
+from .script_strings import LEGACY_LENGTH, length_limit
 from .wire import digest
 
 SOURCES=('open','high','low','close','volume')
@@ -32,7 +33,7 @@ def input_value_type(kind):
                      'series' if kind=='source' else 'input')
 
 
-def scalar(kind,value,*,relative=False):
+def scalar(kind,value,*,relative=False,version=4):
     from .enums import is_enum,valid_value
     if is_enum(kind):
         if value is None or not valid_value(value,kind):invalid('Input requires a member of its declared enum type.')
@@ -50,8 +51,9 @@ def scalar(kind,value,*,relative=False):
         try:value=float(value)
         except OverflowError:invalid('Input float exceeds its finite range.')
     expected={'int':int,'float':float,'bool':bool,'string':str,'source':str,'symbol':str,'timeframe':str,'session':str}.get(kind)
+    limit = length_limit(version) if kind == 'string' else LEGACY_LENGTH
     if (expected is None or type(value) is not expected or type(value) is float and not math.isfinite(value)
-            or type(value) is int and not -(2**63)<=value<2**63 or type(value) is str and len(value)>4096):
+            or type(value) is int and not -(2**63)<=value<2**63 or type(value) is str and len(value)>limit):
         invalid(f'Input value must be a finite {kind} within its supported range.')
     if kind=='source' and value not in SOURCES:invalid('Input source must select a supported OHLCV field.')
     if kind=='session':
@@ -104,7 +106,7 @@ def validate_definition(definition,version):
     if version<4 and any(getattr(d,k) for k in ('tooltip','group','inline')):invalid('Presentation metadata is unavailable in this version.')
     if d.input_type in ('price','text_area') and (version<5 or d.options or d.input_type=='text_area' and d.inline):
         invalid('Invalid price or multi-line input definition.')
-    default=scalar(d.input_type,d.default,relative=relative_input(d))
+    default=scalar(d.input_type,d.default,relative=relative_input(d),version=version)
     if d.input_type=='color' and default!=d.default:invalid('Color input default must be canonical RGBA.')
     if type(default) is not type(d.default):invalid('Input default must have its normalized type.')
     for key in ('minimum','maximum','step'):
@@ -119,16 +121,16 @@ def validate_definition(definition,version):
         invalid('Input options cannot be combined with range constraints or this input type/version.')
     seen=set()
     for option in d.options:
-        value=scalar(d.input_type,option,relative=relative_input(d))
+        value=scalar(d.input_type,option,relative=relative_input(d),version=version)
         if type(value) is not type(option) or (type(value),value) in seen:invalid('Input options must be normalized and unique.')
         seen.add((type(value),value))
-    validate_value(d,default)
+    validate_value(d,default,version=version)
     return d
 
 
-def validate_value(definition,value):
+def validate_value(definition,value,*,version=4):
     from .primary_targets import relative_input
-    d=definition;value=scalar(d.input_type,value,relative=relative_input(d))
+    d=definition;value=scalar(d.input_type,value,relative=relative_input(d),version=version)
     if d.minimum is not None and value<d.minimum or d.maximum is not None and value>d.maximum:invalid(f'Input {d.name} is outside its range.')
     if d.options and value not in d.options:invalid(f'Input {d.name} must select one of its options.')
     return value
@@ -197,7 +199,7 @@ def settings_for(program,overrides=None):
             raw=value['$int']
             if type(raw) is not str or not re.fullmatch(r'0|-?[1-9][0-9]{0,18}',raw):invalid('Use a canonical decimal int64 string in $int.')
             value=int(raw)
-        return validate_value(d,value)
+        return validate_value(d,value,version=program.identity.language_version)
     values={d.input_id:selected(d) for d in rows}
     payload={'schema_version':'openpine.execution-settings.1','input_schema_sha256':input_schema(program)['sha256'],'values':values}
     return {**payload,'sha256':digest(payload)}
@@ -211,7 +213,7 @@ def validate_settings(value):
             or digest({k:v for k,v in value.items() if k!='sha256'})!=value['sha256']):invalid('Invalid frozen execution settings.')
     for item in value['values'].values():
         if type(item) not in (str,int,float,bool):invalid('Execution settings contain a non-scalar value.')
-        scalar({str:'string',int:'int',float:'float',bool:'bool'}[type(item)],item)
+        scalar({str:'string',int:'int',float:'float',bool:'bool'}[type(item)],item,version=6)
     return value
 
 

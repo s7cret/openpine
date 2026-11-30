@@ -383,7 +383,8 @@ class Evaluation:
             return combine(operator,left,right)
         if self.scalar_mode and operator=='+' and type(left) is str and type(right) is str:
             from packages.contracts.scalar_functions import concat,ScalarError
-            try:return concat(left,right,self.scalar_budget)
+            from packages.contracts.script_strings import length_limit
+            try:return concat(left,right,self.scalar_budget,limit=length_limit(self.program.identity.language_version))
             except ScalarError as error:raise KernelError('SCALAR_LIMIT',str(error),'rule.scalar') from error
         from packages.contracts.scalar_ops import binary
         return binary(operator,left,right,node.value_type.base,self.program.language_policy)

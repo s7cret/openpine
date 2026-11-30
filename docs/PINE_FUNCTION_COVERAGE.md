@@ -14,8 +14,8 @@
 | v2 | 0 | 116 | 0 |
 | v3 | 0 | 113 | 0 |
 | v4 | 0 | 269 | 0 |
-| v5 | 76 | 643 | 0 |
-| v6 | 77 | 642 | 0 |
+| v5 | 103 | 616 | 0 |
+| v6 | 118 | 601 | 0 |
 
 ## Pine v1
 
@@ -1126,60 +1126,60 @@
 | `runtime.error` | 0 | PARTIAL | `diagnostic.error` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `second` | 0 | PARTIAL | `environment.second` · полный контракт не подтверждён |
 | `second` | 1 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
-| `str.contains` | 0 | PARTIAL | `scalar.contains` · полный контракт не подтверждён |
-| `str.contains` | 1 | PARTIAL | `scalar.contains` · полный контракт не подтверждён |
-| `str.contains` | 2 | PARTIAL | `scalar.contains` · полный контракт не подтверждён |
-| `str.endswith` | 0 | PARTIAL | `scalar.endswith` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.endswith` | 1 | PARTIAL | `scalar.endswith` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.endswith` | 2 | PARTIAL | `scalar.endswith` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
+| `str.contains` | 0 | FULL | [scalar.contains](STRING_SCALARS.md) |
+| `str.contains` | 1 | FULL | [scalar.contains](STRING_SCALARS.md) |
+| `str.contains` | 2 | FULL | [scalar.contains](STRING_SCALARS.md) |
+| `str.endswith` | 0 | FULL | [scalar.endswith](STRING_SCALARS.md) |
+| `str.endswith` | 1 | FULL | [scalar.endswith](STRING_SCALARS.md) |
+| `str.endswith` | 2 | FULL | [scalar.endswith](STRING_SCALARS.md) |
 | `str.format` | 0 | PARTIAL | `strings.format` · скаляры и числовые форматы · [Профиль](STRING_FORMAT.md) |
 | `str.format` | 1 | PARTIAL | `strings.format` · скаляры и числовые форматы · [Профиль](STRING_FORMAT.md) |
 | `str.format_time` | 0 | PARTIAL | `strings.format_time` · календарные маски и закреплённые пояса · [Профиль](TIME_FORMAT.md) |
-| `str.length` | 0 | PARTIAL | `scalar.length` · полный контракт не подтверждён |
-| `str.length` | 1 | PARTIAL | `scalar.length` · полный контракт не подтверждён |
-| `str.length` | 2 | PARTIAL | `scalar.length` · полный контракт не подтверждён |
-| `str.lower` | 0 | PARTIAL | `scalar.lower` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.lower` | 1 | PARTIAL | `scalar.lower` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.lower` | 2 | PARTIAL | `scalar.lower` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
+| `str.length` | 0 | FULL | [scalar.length](STRING_SCALARS.md) |
+| `str.length` | 1 | FULL | [scalar.length](STRING_SCALARS.md) |
+| `str.length` | 2 | FULL | [scalar.length](STRING_SCALARS.md) |
+| `str.lower` | 0 | FULL | [scalar.lower](STRING_SCALARS.md) |
+| `str.lower` | 1 | FULL | [scalar.lower](STRING_SCALARS.md) |
+| `str.lower` | 2 | FULL | [scalar.lower](STRING_SCALARS.md) |
 | `str.match` | 0 | PARTIAL | `scalar.match` · ограниченный синтаксис regex и бюджет поиска · [Профиль](STRING_MATCH.md) |
 | `str.match` | 1 | PARTIAL | `scalar.match` · ограниченный синтаксис regex и бюджет поиска · [Профиль](STRING_MATCH.md) |
-| `str.pos` | 0 | PARTIAL | `scalar.pos` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.pos` | 1 | PARTIAL | `scalar.pos` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.pos` | 2 | PARTIAL | `scalar.pos` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.repeat` | 0 | PARTIAL | `scalar.repeat` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.repeat` | 1 | PARTIAL | `scalar.repeat` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.repeat` | 2 | PARTIAL | `scalar.repeat` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.repeat` | 3 | PARTIAL | `scalar.repeat` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.replace` | 0 | PARTIAL | `scalar.replace` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.replace` | 1 | PARTIAL | `scalar.replace` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.replace` | 2 | PARTIAL | `scalar.replace` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.replace_all` | 0 | PARTIAL | `scalar.replace_all` · полный контракт не подтверждён |
-| `str.replace_all` | 1 | PARTIAL | `scalar.replace_all` · полный контракт не подтверждён |
+| `str.pos` | 0 | PARTIAL | архив v5 не определяет результат поиска na · [Профиль](STRING_SCALARS.md) |
+| `str.pos` | 1 | PARTIAL | архив v5 не определяет результат поиска na · [Профиль](STRING_SCALARS.md) |
+| `str.pos` | 2 | PARTIAL | архив v5 не определяет результат поиска na · [Профиль](STRING_SCALARS.md) |
+| `str.repeat` | 0 | FULL | [scalar.repeat](STRING_SCALARS.md) |
+| `str.repeat` | 1 | FULL | [scalar.repeat](STRING_SCALARS.md) |
+| `str.repeat` | 2 | FULL | [scalar.repeat](STRING_SCALARS.md) |
+| `str.repeat` | 3 | FULL | [scalar.repeat](STRING_SCALARS.md) |
+| `str.replace` | 0 | FULL | [scalar.replace](STRING_SCALARS.md) |
+| `str.replace` | 1 | FULL | [scalar.replace](STRING_SCALARS.md) |
+| `str.replace` | 2 | FULL | [scalar.replace](STRING_SCALARS.md) |
+| `str.replace_all` | 0 | FULL | [scalar.replace_all](STRING_SCALARS.md) |
+| `str.replace_all` | 1 | FULL | [scalar.replace_all](STRING_SCALARS.md) |
 | `str.split` | 0 | PARTIAL | [массивы строк, объединение чисел, ограничения размера и работы](ARRAY_TEXT.md) |
-| `str.startswith` | 0 | PARTIAL | `scalar.startswith` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.startswith` | 1 | PARTIAL | `scalar.startswith` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.startswith` | 2 | PARTIAL | `scalar.startswith` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.substring` | 0 | PARTIAL | `scalar.substring` · полный контракт не подтверждён |
-| `str.substring` | 1 | PARTIAL | `scalar.substring` · полный контракт не подтверждён |
-| `str.substring` | 2 | PARTIAL | `scalar.substring` · полный контракт не подтверждён |
-| `str.substring` | 3 | PARTIAL | `scalar.substring.end` · полный контракт не подтверждён |
-| `str.substring` | 4 | PARTIAL | `scalar.substring.end` · полный контракт не подтверждён |
-| `str.substring` | 5 | PARTIAL | `scalar.substring.end` · полный контракт не подтверждён |
-| `str.tonumber` | 0 | PARTIAL | `scalar.tonumber` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.tonumber` | 1 | PARTIAL | `scalar.tonumber` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.tonumber` | 2 | PARTIAL | `scalar.tonumber` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.tonumber` | 3 | PARTIAL | `scalar.tonumber` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
+| `str.startswith` | 0 | FULL | [scalar.startswith](STRING_SCALARS.md) |
+| `str.startswith` | 1 | FULL | [scalar.startswith](STRING_SCALARS.md) |
+| `str.startswith` | 2 | FULL | [scalar.startswith](STRING_SCALARS.md) |
+| `str.substring` | 0 | PARTIAL | архив v5 не определяет выход за правую границу и индексы na · [Профиль](STRING_SCALARS.md) |
+| `str.substring` | 1 | PARTIAL | архив v5 не определяет выход за правую границу и индексы na · [Профиль](STRING_SCALARS.md) |
+| `str.substring` | 2 | PARTIAL | архив v5 не определяет выход за правую границу и индексы na · [Профиль](STRING_SCALARS.md) |
+| `str.substring` | 3 | PARTIAL | архив v5 не определяет выход за правую границу и индексы na · [Профиль](STRING_SCALARS.md) |
+| `str.substring` | 4 | PARTIAL | архив v5 не определяет выход за правую границу и индексы na · [Профиль](STRING_SCALARS.md) |
+| `str.substring` | 5 | PARTIAL | архив v5 не определяет выход за правую границу и индексы na · [Профиль](STRING_SCALARS.md) |
+| `str.tonumber` | 0 | PARTIAL | архив v5 не уточняет допуск экспоненциальной записи · [Профиль](STRING_SCALARS.md) |
+| `str.tonumber` | 1 | PARTIAL | архив v5 не уточняет допуск экспоненциальной записи · [Профиль](STRING_SCALARS.md) |
+| `str.tonumber` | 2 | PARTIAL | архив v5 не уточняет допуск экспоненциальной записи · [Профиль](STRING_SCALARS.md) |
+| `str.tonumber` | 3 | PARTIAL | архив v5 не уточняет допуск экспоненциальной записи · [Профиль](STRING_SCALARS.md) |
 | `str.tostring` | 0 | PARTIAL | `scalar.tostring` · часть типов value вне профиля |
 | `str.tostring` | 1 | PARTIAL | `scalar.tostring` · полный контракт не подтверждён |
 | `str.tostring` | 2 | PARTIAL | `scalar.tostring.format` · часть типов value вне профиля · [форматирование по шагу инструмента](TICK_PRICE.md) |
 | `str.tostring` | 3 | PARTIAL | `scalar.tostring.format` · [форматирование по шагу инструмента](TICK_PRICE.md) |
-| `str.trim` | 0 | PARTIAL | `scalar.trim` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.trim` | 1 | PARTIAL | `scalar.trim` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.trim` | 2 | PARTIAL | `scalar.trim` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.trim` | 3 | PARTIAL | `scalar.trim` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.upper` | 0 | PARTIAL | `scalar.upper` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.upper` | 1 | PARTIAL | `scalar.upper` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.upper` | 2 | PARTIAL | `scalar.upper` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
+| `str.trim` | 0 | PARTIAL | архив v5 не задаёт точный набор пробелов и управляющих символов · [Профиль](STRING_SCALARS.md) |
+| `str.trim` | 1 | PARTIAL | архив v5 не задаёт точный набор пробелов и управляющих символов · [Профиль](STRING_SCALARS.md) |
+| `str.trim` | 2 | PARTIAL | архив v5 не задаёт точный набор пробелов и управляющих символов · [Профиль](STRING_SCALARS.md) |
+| `str.trim` | 3 | PARTIAL | архив v5 не задаёт точный набор пробелов и управляющих символов · [Профиль](STRING_SCALARS.md) |
+| `str.upper` | 0 | FULL | [scalar.upper](STRING_SCALARS.md) |
+| `str.upper` | 1 | FULL | [scalar.upper](STRING_SCALARS.md) |
+| `str.upper` | 2 | FULL | [scalar.upper](STRING_SCALARS.md) |
 | `strategy` | 0 | PARTIAL | `simulation.strategy_magnifier` · dynamic_requests по имени и позиции, const bool · [Профиль](DYNAMIC_REQUESTS.md) · параметры вне профиля shorttitle, max_bars_back, backtest_fill_limits_assumption, currency, margin_long, margin_short, calc_bars_count, risk_free_rate, fill_orders_on_standard_ohlc · scale.left/right/none, scale.none только с overlay |
 | `strategy.cancel` | 0 | PARTIAL | `simulation.cancel` · id ограничен const |
 | `strategy.cancel_all` | 0 | PARTIAL | `simulation.cancel_all` · полный контракт не подтверждён |
@@ -1846,58 +1846,58 @@
 | `request.splits` | 0 | PARTIAL | фиксированный рынок · [корпоративные события](CORPORATE_ACTIONS.md) |
 | `runtime.error` | 0 | PARTIAL | `diagnostic.error` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `second` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
-| `str.contains` | 0 | PARTIAL | `scalar.contains` · полный контракт не подтверждён |
-| `str.contains` | 1 | PARTIAL | `scalar.contains` · полный контракт не подтверждён |
-| `str.contains` | 2 | PARTIAL | `scalar.contains` · полный контракт не подтверждён |
-| `str.endswith` | 0 | PARTIAL | `scalar.endswith` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.endswith` | 1 | PARTIAL | `scalar.endswith` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.endswith` | 2 | PARTIAL | `scalar.endswith` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
+| `str.contains` | 0 | FULL | [scalar.contains](STRING_SCALARS.md) |
+| `str.contains` | 1 | FULL | [scalar.contains](STRING_SCALARS.md) |
+| `str.contains` | 2 | FULL | [scalar.contains](STRING_SCALARS.md) |
+| `str.endswith` | 0 | FULL | [scalar.endswith](STRING_SCALARS.md) |
+| `str.endswith` | 1 | FULL | [scalar.endswith](STRING_SCALARS.md) |
+| `str.endswith` | 2 | FULL | [scalar.endswith](STRING_SCALARS.md) |
 | `str.format` | 0 | PARTIAL | `strings.format` · скаляры и числовые форматы · [Профиль](STRING_FORMAT.md) |
 | `str.format` | 1 | PARTIAL | `strings.format` · скаляры и числовые форматы · [Профиль](STRING_FORMAT.md) |
 | `str.format_time` | 0 | PARTIAL | `strings.format_time` · календарные маски и закреплённые пояса · [Профиль](TIME_FORMAT.md) |
-| `str.length` | 0 | PARTIAL | `scalar.length` · полный контракт не подтверждён |
-| `str.length` | 1 | PARTIAL | `scalar.length` · полный контракт не подтверждён |
-| `str.length` | 2 | PARTIAL | `scalar.length` · полный контракт не подтверждён |
-| `str.lower` | 0 | PARTIAL | `scalar.lower` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.lower` | 1 | PARTIAL | `scalar.lower` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.lower` | 2 | PARTIAL | `scalar.lower` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
+| `str.length` | 0 | FULL | [scalar.length](STRING_SCALARS.md) |
+| `str.length` | 1 | FULL | [scalar.length](STRING_SCALARS.md) |
+| `str.length` | 2 | FULL | [scalar.length](STRING_SCALARS.md) |
+| `str.lower` | 0 | FULL | [scalar.lower](STRING_SCALARS.md) |
+| `str.lower` | 1 | FULL | [scalar.lower](STRING_SCALARS.md) |
+| `str.lower` | 2 | FULL | [scalar.lower](STRING_SCALARS.md) |
 | `str.match` | 0 | PARTIAL | `scalar.match` · ограниченный синтаксис regex и бюджет поиска · [Профиль](STRING_MATCH.md) |
 | `str.match` | 1 | PARTIAL | `scalar.match` · ограниченный синтаксис regex и бюджет поиска · [Профиль](STRING_MATCH.md) |
-| `str.pos` | 0 | PARTIAL | `scalar.pos` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.pos` | 1 | PARTIAL | `scalar.pos` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.pos` | 2 | PARTIAL | `scalar.pos` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.repeat` | 0 | PARTIAL | `scalar.repeat` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.repeat` | 1 | PARTIAL | `scalar.repeat` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.repeat` | 2 | PARTIAL | `scalar.repeat` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.repeat` | 3 | PARTIAL | `scalar.repeat` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.replace` | 0 | PARTIAL | `scalar.replace` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.replace` | 1 | PARTIAL | `scalar.replace` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.replace` | 2 | PARTIAL | `scalar.replace` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.replace_all` | 0 | PARTIAL | `scalar.replace_all` · полный контракт не подтверждён |
-| `str.replace_all` | 1 | PARTIAL | `scalar.replace_all` · полный контракт не подтверждён |
+| `str.pos` | 0 | FULL | [scalar.pos](STRING_SCALARS.md) |
+| `str.pos` | 1 | FULL | [scalar.pos](STRING_SCALARS.md) |
+| `str.pos` | 2 | FULL | [scalar.pos](STRING_SCALARS.md) |
+| `str.repeat` | 0 | FULL | [scalar.repeat](STRING_SCALARS.md) |
+| `str.repeat` | 1 | FULL | [scalar.repeat](STRING_SCALARS.md) |
+| `str.repeat` | 2 | FULL | [scalar.repeat](STRING_SCALARS.md) |
+| `str.repeat` | 3 | FULL | [scalar.repeat](STRING_SCALARS.md) |
+| `str.replace` | 0 | FULL | [scalar.replace](STRING_SCALARS.md) |
+| `str.replace` | 1 | FULL | [scalar.replace](STRING_SCALARS.md) |
+| `str.replace` | 2 | FULL | [scalar.replace](STRING_SCALARS.md) |
+| `str.replace_all` | 0 | FULL | [scalar.replace_all](STRING_SCALARS.md) |
+| `str.replace_all` | 1 | FULL | [scalar.replace_all](STRING_SCALARS.md) |
 | `str.split` | 0 | PARTIAL | [массивы строк, объединение чисел, ограничения размера и работы](ARRAY_TEXT.md) |
-| `str.startswith` | 0 | PARTIAL | `scalar.startswith` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.startswith` | 1 | PARTIAL | `scalar.startswith` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.startswith` | 2 | PARTIAL | `scalar.startswith` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.substring` | 0 | PARTIAL | `scalar.substring.end` · полный контракт не подтверждён |
-| `str.substring` | 1 | PARTIAL | `scalar.substring.end` · полный контракт не подтверждён |
-| `str.substring` | 2 | PARTIAL | `scalar.substring.end` · полный контракт не подтверждён |
-| `str.tonumber` | 0 | PARTIAL | `scalar.tonumber` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.tonumber` | 1 | PARTIAL | `scalar.tonumber` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.tonumber` | 2 | PARTIAL | `scalar.tonumber` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.tonumber` | 3 | PARTIAL | `scalar.tonumber` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
+| `str.startswith` | 0 | FULL | [scalar.startswith](STRING_SCALARS.md) |
+| `str.startswith` | 1 | FULL | [scalar.startswith](STRING_SCALARS.md) |
+| `str.startswith` | 2 | FULL | [scalar.startswith](STRING_SCALARS.md) |
+| `str.substring` | 0 | FULL | [scalar.substring.end](STRING_SCALARS.md) |
+| `str.substring` | 1 | FULL | [scalar.substring.end](STRING_SCALARS.md) |
+| `str.substring` | 2 | FULL | [scalar.substring.end](STRING_SCALARS.md) |
+| `str.tonumber` | 0 | FULL | [scalar.tonumber](STRING_SCALARS.md) |
+| `str.tonumber` | 1 | FULL | [scalar.tonumber](STRING_SCALARS.md) |
+| `str.tonumber` | 2 | FULL | [scalar.tonumber](STRING_SCALARS.md) |
+| `str.tonumber` | 3 | FULL | [scalar.tonumber](STRING_SCALARS.md) |
 | `str.tostring` | 0 | PARTIAL | `scalar.tostring` · подпись enum · [версионный контракт](ENUMS.md) · часть типов value вне профиля |
 | `str.tostring` | 1 | PARTIAL | `scalar.tostring` · подпись enum · [версионный контракт](ENUMS.md) |
 | `str.tostring` | 2 | FULL | подпись константного члена enum · [Версии и квалификаторы](ENUMS.md) |
 | `str.tostring` | 3 | PARTIAL | `scalar.tostring.format` · часть типов value вне профиля · [форматирование по шагу инструмента](TICK_PRICE.md) |
 | `str.tostring` | 4 | PARTIAL | `scalar.tostring.format` · [форматирование по шагу инструмента](TICK_PRICE.md) |
-| `str.trim` | 0 | PARTIAL | `scalar.trim` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.trim` | 1 | PARTIAL | `scalar.trim` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.trim` | 2 | PARTIAL | `scalar.trim` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.trim` | 3 | PARTIAL | `scalar.trim` · исторические бары, ограниченная обработка текста · [Формы чисел и пределы](PRICE_TEXT.md) |
-| `str.upper` | 0 | PARTIAL | `scalar.upper` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.upper` | 1 | PARTIAL | `scalar.upper` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
-| `str.upper` | 2 | PARTIAL | `scalar.upper` · Unicode, до 4096 кодовых точек, общий бюджет вычисления · [Строки](STRING_SEARCH.md) |
+| `str.trim` | 0 | FULL | [scalar.trim](STRING_SCALARS.md) |
+| `str.trim` | 1 | FULL | [scalar.trim](STRING_SCALARS.md) |
+| `str.trim` | 2 | FULL | [scalar.trim](STRING_SCALARS.md) |
+| `str.trim` | 3 | FULL | [scalar.trim](STRING_SCALARS.md) |
+| `str.upper` | 0 | FULL | [scalar.upper](STRING_SCALARS.md) |
+| `str.upper` | 1 | FULL | [scalar.upper](STRING_SCALARS.md) |
+| `str.upper` | 2 | FULL | [scalar.upper](STRING_SCALARS.md) |
 | `strategy` | 0 | PARTIAL | `simulation.strategy_magnifier` · dynamic_requests по имени и позиции, const bool · [Профиль](DYNAMIC_REQUESTS.md) · параметры вне профиля shorttitle, max_bars_back, backtest_fill_limits_assumption, currency, margin_long, margin_short, calc_bars_count, risk_free_rate, fill_orders_on_standard_ohlc, calc_on_every_history_tick · scale.left/right/none, scale.none только с overlay |
 | `strategy.cancel` | 0 | PARTIAL | `simulation.cancel` · id ограничен const |
 | `strategy.cancel_all` | 0 | PARTIAL | `simulation.cancel_all` · полный контракт не подтверждён |
@@ -2818,6 +2818,7 @@
 | [signals](../conformance/signals/cases.json) | 108 | 20 |
 | [strategies](../conformance/strategies/cases.json) | 24 | 0 |
 | [string-format](../conformance/string-format/cases.json) | 9 | 18 |
+| [string-scalars](../conformance/string-scalars/cases.json) | 8 | 6 |
 | [synthetic-tickers](../conformance/synthetic-tickers/cases.json) | 11 | 0 |
 | [tables](../conformance/tables/cases.json) | 31 | 71 |
 | [technical](../conformance/technical/cases.json) | 54 | 18 |

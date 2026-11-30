@@ -7,8 +7,10 @@ OPERATIONS=strings.OPERATIONS|numbers.OPERATIONS
 def contracts(version):
     return MappingProxyType({**{c.overload_id:c for c in strings.contracts(version).values()},**numbers.contracts(version)})
 
-def invoke(operation,arguments,budget=None,version=6):
-    return (numbers.invoke if operation in numbers.OPERATIONS else strings.invoke)(operation,arguments,budget,version)
+def invoke(operation,arguments,budget=None,version=6,*,script=False):
+    if operation in numbers.OPERATIONS:
+        return numbers.invoke(operation,arguments,budget,version)
+    return strings.invoke(operation,arguments,budget,version,script=script)
 
 def validate_call(node,version,*,allow_numeric=False):
     if node.operation in strings.RUNTIME_STRING_OPERATIONS:

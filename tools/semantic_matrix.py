@@ -18,6 +18,7 @@ from packages.contracts.volume_indicators import apis as volume_apis
 from packages.compiler.semantic.methods import drawing_method
 from packages.execution.session import Session
 from tools.specification import ROOT, read_json
+from tools.string_scalar_contracts import V5_GAPS, checked_entries as checked_string_entries
 
 
 OUTPUT = ROOT / 'docs/PINE_FUNCTION_COVERAGE.md'
@@ -508,6 +509,7 @@ def matrix():
         catalog = session.catalog_for(version)
         calls = catalog_calls(catalog)
         numeric_full = checked_entries(reference['entries'],calls) if version in (5,6) else {}
+        string_contracts = checked_string_entries(reference['entries'],calls) if version in (5,6) else {}
         allow_widening = ['int', 'float'] in catalog.rules['rule.types']['implicit_conversions']
         rows[version] = []
         for entry in sorted(reference['entries'], key=lambda item: (item['name'], item['entry_id'])):
@@ -516,6 +518,10 @@ def matrix():
             availability[entry['name']].add(version)
             if operation := numeric_full.get(entry['entry_id']):
                 status, scope = 'FULL', f'[{operation}](MATH_SCALARS.md)'
+            elif operation := string_contracts.get(entry['entry_id']):
+                gap = V5_GAPS.get(entry['name']) if version == 5 else None
+                status, scope = ('PARTIAL', f'{gap} · [Профиль](STRING_SCALARS.md)') if gap else (
+                    'FULL', f'[{operation}](STRING_SCALARS.md)')
             else:
                 status, scope = classify(entry, calls, version, allow_widening)
             receiver, _, member = entry['name'].partition('.')

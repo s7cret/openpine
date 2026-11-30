@@ -8,14 +8,18 @@ from decimal import Decimal, localcontext, ROUND_HALF_UP
 from types import MappingProxyType
 import math
 import re
+from .script_strings import LEGACY_LENGTH, SCALAR_NAMES, length_limit
 
-MAX_STRING=4096
+MAX_STRING=LEGACY_LENGTH
 MAX_WORK=262144
 PROFILE='openpine.scalar-functions.1'
 STRING_SEARCH=('lower','upper','startswith','endswith','pos')
 STRING_SEARCH_OPERATIONS=frozenset('scalar.'+name for name in STRING_SEARCH)
 RUNTIME_STRING_OPERATIONS=STRING_SEARCH_OPERATIONS | {'scalar.trim','scalar.repeat','scalar.replace','scalar.tonumber','scalar.match'}
-_DECIMAL_TEXT=re.compile(r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?')
+_PLAIN_DECIMAL = r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)'
+_DECIMAL_TEXT = re.compile(_PLAIN_DECIMAL + r'(?:[eE][+-]?[0-9]+)?')
+_V6_DECIMAL_TEXT = re.compile(_PLAIN_DECIMAL)
+_ASCII_WHITESPACE = ' \t\n\r\v\f'
 
 class ScalarError(ValueError):
     code='SCALAR_LIMIT'
@@ -26,12 +30,12 @@ class ScalarBudget:
     def charge(self,cost):
         if type(cost) is not int or cost<0 or cost>self.remaining:raise ScalarError('Scalar work budget exceeded.')
         self.remaining-=cost
-    def output(self,size):
-        if not 0<=size<=MAX_STRING:raise ScalarError('Scalar string exceeds 4096 code points before allocation.')
+    def output(self,size,*,limit=MAX_STRING):
+        if not 0<=size<=limit:raise ScalarError(f'Scalar string exceeds {limit} code points before allocation.')
         self.charge(size)
 
-def concat(left,right,budget):
-    budget.output(len(left)+len(right));return left+right
+def concat(left,right,budget,*,limit=MAX_STRING):
+    budget.output(len(left)+len(right),limit=limit);return left+right
 
 def apis(version):
     def row(kind,name,parameters,result,rule='scalar_simple',defaults=()):
@@ -151,18 +155,34 @@ def _intervals():
 _INTERVALS=_intervals()
 _SECONDS=MappingProxyType({text:seconds for seconds,text,_ in _INTERVALS}|{'D':86400,'W':604800,'M':2628003})
 
-def invoke(operation,arguments,budget=None,version=6):
+def invoke(operation,arguments,budget=None,version=6,*,script=False):
     budget=ScalarBudget() if budget is None else budget
     if operation not in OPERATIONS:raise ScalarError('Unregistered scalar kernel.')
+    kind=operation.removeprefix('scalar.')
+    modern = script and version >= 5 and (kind in SCALAR_NAMES or kind == 'substring.end')
+    documented_v6 = modern and version == 6
+    limit = length_limit(version) if modern else MAX_STRING
+
+    def search_work(source,target):
+        # Long literal operations use CPython's bounded forward search.
+        budget.charge(len(source)+len(target) if modern else len(source)*max(1,len(target)))
+
     budget.charge(1)
     for value in arguments:
         if type(value) is str:
-            if len(value)>MAX_STRING:raise ScalarError('Scalar input string exceeds 4096 code points.')
+            if len(value)>limit:raise ScalarError(f'Scalar input string exceeds {limit} code points.')
             budget.charge(len(value))
-    kind=operation.removeprefix('scalar.')
+    if documented_v6 and kind=='pos' and arguments[1] in (None,''):
+        return 0
+    if documented_v6 and kind.startswith('substring') and arguments[0] is not None:
+        source,start,*rest=arguments
+        start = 0 if start is None else start
+        end = rest[0] if rest else None
+        end = len(source) if end is None else min(end,len(source))
+        arguments = source,start,end
     if kind=='trim':
         source=arguments[0]
-        return '' if source is None else source.strip()
+        return '' if source is None else source.strip(_ASCII_WHITESPACE if documented_v6 else None)
     if kind.startswith('tostring'):
         value=arguments[0]
         if kind=='tostring.format':return _number(value,arguments[1],budget)
@@ -176,14 +196,15 @@ def invoke(operation,arguments,budget=None,version=6):
         return search(*arguments,budget)
     if kind=='tonumber':
         source=arguments[0]
-        if _DECIMAL_TEXT.fullmatch(source) is None:return None
+        grammar = _V6_DECIMAL_TEXT if documented_v6 else _DECIMAL_TEXT
+        if grammar.fullmatch(source) is None:return None
         number=float(source)
         return number if math.isfinite(number) else None
     if kind=='repeat':
         source,count,separator=arguments
         if count<0:raise ScalarError('String repeat count must be nonnegative.')
         size=len(source)*count+len(separator)*max(0,count-1)
-        budget.output(size)
+        budget.output(size,limit=limit)
         if not size:return ''
         if count==1:return source
         return (source+separator)*(count-1)+source
@@ -192,7 +213,7 @@ def invoke(operation,arguments,budget=None,version=6):
         if occurrence<0:raise ScalarError('String occurrence must be nonnegative.')
         if target:
             if occurrence>=len(source)//len(target):return source
-            budget.charge(len(source)*len(target))
+            search_work(source,target)
             start=0
             for _ in range(occurrence+1):
                 index=source.find(target,start)
@@ -201,31 +222,31 @@ def invoke(operation,arguments,budget=None,version=6):
         else:
             if occurrence>len(source):return source
             index=occurrence
-        budget.output(len(source)-len(target)+len(replacement))
+        budget.output(len(source)-len(target)+len(replacement),limit=limit)
         return source[:index]+replacement+source[index+len(target):]
     if kind in ('lower','upper'):
         source=arguments[0]
         convert=str.lower if kind=='lower' else str.upper
         # The default Unicode contextual case rule (final sigma) preserves length.
-        budget.output(sum(len(convert(character)) for character in source))
+        budget.output(sum(len(convert(character)) for character in source),limit=limit)
         return convert(source)
     if kind=='startswith':return arguments[0].startswith(arguments[1])
     if kind=='endswith':return arguments[0].endswith(arguments[1])
     if kind=='pos':
         source,target=arguments
-        budget.charge(len(source)*max(1,len(target)))
+        search_work(source,target)
         position=source.find(target)
         return position if position>=0 else None
     if kind=='length':return len(arguments[0])
     if kind.startswith('substring'):
         source,start=arguments[:2];end=arguments[2] if len(arguments)==3 else len(source)
         if type(start) is not int or type(end) is not int or not 0<=start<=end<=len(source):raise ScalarError('Substring indices require 0 <= begin <= end <= length.')
-        budget.output(end-start);return source[start:end]
+        budget.output(end-start,limit=limit);return source[start:end]
     if kind in ('contains','replace_all'):
-        source,target=arguments[:2];budget.charge(len(source)*max(1,len(target)))
+        source,target=arguments[:2];search_work(source,target)
         if kind=='contains':return target in source
         replacement=arguments[2];occurrences=source.count(target) if target else len(source)+1
-        budget.output(len(source)+occurrences*(len(replacement)-len(target)))
+        budget.output(len(source)+occurrences*(len(replacement)-len(target)),limit=limit)
         return source.replace(target,replacement)
     if kind=='in_seconds':
         try:return _SECONDS[arguments[0]]

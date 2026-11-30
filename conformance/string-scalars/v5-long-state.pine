@@ -1,0 +1,6 @@
+//@version=5
+indicator("Scalar string contracts")
+var string stored = str.repeat("😀",40960)
+plot(str.length(stored),"length")
+plot(str.substring(stored,40959) == "😀" ? 1 : 0,"last")
+plot(str.pos(stored,"😀😀😀"),"position")

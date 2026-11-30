@@ -1,0 +1,3 @@
+//@version=6
+indicator("Scalar string contracts")
+plot(str.length(str.repeat("x",40961)))
