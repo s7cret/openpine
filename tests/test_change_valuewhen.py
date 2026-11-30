@@ -41,9 +41,13 @@ class ChangeValueWhenTests(unittest.TestCase):
         report = run_cases(self.session, cases_path=fixtures.CASES)
         self.assertEqual((report['executed_programs'], report['expected_rejections']), (22, 6))
         rows, _ = matrix()
-        self.assertEqual([status for name, _, status, _ in rows[5] if name == 'ta.change'], ['PARTIAL'] * 6)
+        expected = {
+            5: ['FULL', 'PARTIAL', 'FULL', 'FULL', 'PARTIAL', 'FULL'],
+            6: ['FULL', 'PARTIAL', 'FULL'],
+        }
         for version in (5, 6):
-            self.assertEqual([status for name, _, status, _ in rows[version] if name == 'ta.valuewhen'], ['PARTIAL'] * 4)
+            self.assertEqual([status for name, _, status, _ in rows[version] if name == 'ta.change'], expected[version])
+            self.assertEqual([status for name, _, status, _ in rows[version] if name == 'ta.valuewhen'], ['FULL'] * 4)
 
     def test_color_overload_preserves_numeric_identity_and_diagnostics(self):
         for version in (5, 6):
