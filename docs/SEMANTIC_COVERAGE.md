@@ -1,3 +1,5 @@
+[Приёмка статистики, порядка и поиска в массивах](../qualification/ARRAY_SCALARS_ACCEPTANCE.md). SHA 3052177f, CI 57/57. На каждой ОС прошли 5673 сценариев conformance.
+
 [Приёмка скалярных строк Pine v5 и v6](../qualification/STRING_SCALARS_ACCEPTANCE.md). SHA de62d4c2, CI 57/57. На каждой ОС прошли 5659 сценариев conformance.
 
 [Приёмка скалярной математики Pine v5 и v6](../qualification/MATH_SCALARS_ACCEPTANCE.md). SHA 5c24048b, CI 57/57. На каждой ОС прошли 5645 сценариев conformance.
