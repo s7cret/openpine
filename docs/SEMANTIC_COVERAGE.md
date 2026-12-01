@@ -1,3 +1,5 @@
+[Приёмка приведений, пропусков и цветов](../qualification/SCALAR_COLORS_ACCEPTANCE.md). SHA d89ae949, CI 57/57. На каждой ОС прошли 5696 сценариев conformance.
+
 [Приёмка базовых сигналов и окон](../qualification/TA_WINDOWS_ACCEPTANCE.md). SHA 5dc0da0d, CI 57/57. На каждой ОС прошли 5683 сценария conformance.
 
 [Приёмка статистики, порядка и поиска в массивах](../qualification/ARRAY_SCALARS_ACCEPTANCE.md). SHA 3052177f, CI 57/57. На каждой ОС прошли 5673 сценариев conformance.
