@@ -1,0 +1,7 @@
+//@version=6
+indicator("Scalar and color contracts")
+paint = input.color(color.rgb(300,34,51,50))
+sample = bar_index%2==0 ? na : close
+tint = bar_index%2==0 ? na : paint
+plot(fixnan(source=sample),"last")
+plot(close,"shade",color=fixnan(source=tint))

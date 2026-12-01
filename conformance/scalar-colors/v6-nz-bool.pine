@@ -1,0 +1,3 @@
+//@version=6
+indicator("Scalar and color contracts")
+plot(nz(close>open) ? 1 : 0)

@@ -53,7 +53,8 @@ def policy(v):
         'legacy_palette':'v1-v3 reconstruction from historical names and v5 RGB baseline',
         'hex':'six_or_eight_digits_RGBA;early_versions_reconstructed', 'representation':'canonical_uppercase_RGBA_token_typed_as_color',
         'legacy_constructor':v in (2,3), 'modern_functions':v>=4, 'containers':'existing_version_boundaries',
-        'channels':'round_half_up;RGB0..255;transparency0..100;alpha=255*(100-transparency)/100;strict_finite_bounds',
+        'channels':('round_half_up;RGB0..255;transparency0..100;alpha=255*(100-transparency)/100;'
+                    + ('clamp_finite_bounds' if v==6 else 'strict_finite_bounds')),
         'gradient':'clamped_linear_RGBA;exact_ratio_of_int64_or_finite_binary_float_inputs;round_half_up;missing_endpoint_transparent_other_RGB;missing_numeric_missing_color',
         'plot_styles':styles(v), 'linewidth':'0..64_before_v6;1..64_v6;input_or_const',
         'transp_parameter':'v1-v5_input_int_0..100;only_overrides_opaque_color',
@@ -143,10 +144,13 @@ def admit(root,snapshot,v):
         or value['versions'][str(v)]!={'policy':policy(v),'apis':apis(v),'reference_sha256':digest(snapshot.references[v])}):
         raise ValueError('Color profile differs from pinned evidence.')
 
-def _number(value,lo,hi):
-    if type(value) not in (int,float) or not math.isfinite(value) or not lo<=value<=hi:
-        raise ValueError(f'Color component requires a finite number in {lo}..{hi}.')
-    return value
+def _number(value,lo,hi,*,clamp=False):
+    if type(value) in (int,float) and math.isfinite(value):
+        if clamp:
+            return min(hi,max(lo,value))
+        if lo<=value<=hi:
+            return value
+    raise ValueError(f'Color component requires a finite number in {lo}..{hi}.')
 
 def _round(value):
     if isinstance(value,Fraction):return (2*value.numerator+value.denominator)//(2*value.denominator)
@@ -154,7 +158,7 @@ def _round(value):
 def components(value):return tuple(int(value[i:i+2],16) for i in (1,3,5,7))
 def rgba(values):return '#'+''.join(f'{_round(x):02X}' for x in values)
 
-def invoke(operation,args):
+def invoke(operation,args,*,language_version=5):
     kind=operation.removeprefix('colors.')
     if kind=='is_na':return args[0] is None
     if kind=='cast':return args[0]
@@ -174,8 +178,12 @@ def invoke(operation,args):
         bc=components(b) if b is not None else (*components(a)[:3],0)
         return rgba([p+(q-p)*t for p,q in zip(ac,bc,strict=True)])
     if any(n is None for n in args):return None
-    if kind=='new':return args[0][:7]+f'{_round(255*(100-_number(args[1],0,100))/100):02X}'
-    if kind=='rgb':return rgba([_number(n,0,255) for n in args[:3]]+[255*(100-_number(args[3],0,100))/100])
+    if kind in ('new','rgb'):
+        clamp = language_version>=6
+        opacity = 255*(100-_number(args[-1],0,100,clamp=clamp))/100
+        if kind=='new':
+            return args[0][:7]+f'{_round(opacity):02X}'
+        return rgba([*(_number(n,0,255,clamp=clamp) for n in args[:3]),opacity])
     if kind in ('r','g','b','t'):
         c=components(args[0]);return float(c['rgb'.index(kind)]) if kind!='t' else 100*(255-c[3])/255
     raise ValueError('Unknown color operation.')

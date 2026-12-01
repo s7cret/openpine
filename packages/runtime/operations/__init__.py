@@ -88,7 +88,7 @@ def color_kernel(operation):
                 if params.get('force_overlay') is True:appearance['force_overlay']=True
                 presentation=validate_presentation(appearance,v)
                 return PlotEvent(value,title,presentation)
-            return invoke(operation,arguments)
+            return invoke(operation,arguments,language_version=context.language_version)
         except ValueError as error:raise KernelError('COLOR_RANGE',str(error),'rule.colors') from error
     return run
 

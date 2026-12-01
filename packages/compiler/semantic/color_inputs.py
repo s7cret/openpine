@@ -34,7 +34,8 @@ def selected(binder,node,args,typed):
         if isinstance(value,BoundUnary) and value.operator in ('+','-'):
             n=constant(value.operand,depth+1);return n if value.operator=='+' else -n
         if isinstance(value,BoundCall) and value.contract.operation.startswith('colors.') and not value.contract.effects:
-            try:return invoke(value.contract.operation,tuple(constant(a.expression,depth+1) for a in value.arguments))
+            try:return invoke(value.contract.operation,tuple(constant(a.expression,depth+1) for a in value.arguments),
+                              language_version=v)
             except ValueError as error:fail(str(error))
         fail('Color default permits HEX, palette constants and closed color constructors.')
     expression=binder.expression(default)

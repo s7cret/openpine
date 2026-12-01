@@ -1,0 +1,60 @@
+//@version=5
+indicator("Scalar and color contracts")
+in_int = input.int(3)
+series_int = bar_index>=0 ? 3 : 9
+in_float = input.float(-12.75)
+series_float = bar_index>=0 ? -12.75 : 9.5
+in_bool = input.bool(true)
+series_bool = bar_index>=0 ? true : false
+in_color = input.color(#12345680)
+series_color = bar_index>=0 ? #12345680 : #FEDCBA00
+in_string = input.string("pine")
+series_string = bar_index>=0 ? "pine" : "other"
+sparse_int = bar_index%2==0 ? na : series_int
+sparse_float = bar_index%2==0 ? na : series_float
+sparse_color = bar_index%2==0 ? na : series_color
+sparse_bool = bar_index%2==0 ? na : series_bool
+probe_18 = color.r(#12345680)
+plot(probe_18,"color.r/1")
+probe_19 = color.r(color=in_color)
+plot(probe_19,"color.r/2")
+probe_20(simple color sample) =>
+    result = color.r(sample)
+    result
+plot(probe_20(#12345680),"color.r/3")
+probe_21 = color.rgb(transp=0,blue=86,green=52,red=series_int)
+plot(probe_21 == #033456FF ? 1 : 0,"color.rgb/0")
+probe_22 = color.rgb(3,52,86,0)
+plot(probe_22 == #033456FF ? 1 : 0,"color.rgb/1")
+probe_23 = color.rgb(transp=0,blue=86,green=52,red=in_int)
+plot(probe_23 == #033456FF ? 1 : 0,"color.rgb/2")
+probe_24(simple int sample) =>
+    result = color.rgb(sample,52,86,0)
+    result == #033456FF ? 1 : 0
+plot(probe_24(3),"color.rgb/3")
+probe_25 = color.t(color=series_color)
+plot(probe_25,"color.t/0")
+probe_26 = color.t(#12345680)
+plot(probe_26,"color.t/1")
+probe_27 = color.t(color=in_color)
+plot(probe_27,"color.t/2")
+probe_28(simple color sample) =>
+    result = color.t(sample)
+    result
+plot(probe_28(#12345680),"color.t/3")
+probe_29 = color(x=#12345680)
+plot(probe_29 == #12345680 ? 1 : 0,"color/0")
+probe_30 = color(in_color)
+plot(probe_30 == #12345680 ? 1 : 0,"color/1")
+probe_31(simple color sample) =>
+    result = color(x=sample)
+    result == #12345680 ? 1 : 0
+plot(probe_31(#12345680),"color/2")
+probe_32 = color(series_color)
+plot(probe_32 == #12345680 ? 1 : 0,"color/3")
+probe_33 = fixnan(source=sparse_float)
+plot(probe_33,"fixnan/0")
+probe_34 = fixnan(sparse_int)
+plot(probe_34,"fixnan/1")
+probe_35 = fixnan(source=sparse_bool)
+plot(probe_35 ? 1 : 0,"fixnan/2")

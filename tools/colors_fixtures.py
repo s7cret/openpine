@@ -29,7 +29,7 @@ def fixtures():
         outputs=[{'title':'','type':t,'values':row} for t,row in zip(types or ['int']*len(values or []),values or [],strict=True)]
         if presentations:
             for i,p in presentations.items():outputs[i].update(p)
-        expected={'status':'rejected','category':category,'code':code} if code else {'status':'executed','title':'Colors','shorttitle':'','overlay':False,'outputs':outputs,'observation_count':4,'qualifiers':(['const']*len(outputs) if name in ('missing','channels') else ['series']*len(outputs))}
+        expected={'status':'rejected','category':category,'code':code} if code else {'status':'executed','title':'Colors','shorttitle':'','overlay':False,'outputs':outputs,'observation_count':4,'qualifiers':(['const']*len(outputs) if name in ('missing','channels','range') else ['series']*len(outputs))}
         cases.append({'case_id':f'v{v}-{name}','language_version':v,'source':path,'bars':'bars.json','expected':expected})
     for v in range(1,7):
         red='red' if v<4 else 'color.red';redhex='#F23645FF' if v==6 else '#FF5252FF'
@@ -85,7 +85,11 @@ def fixtures():
             add(v,'gradient','c=color.from_gradient(close,10,30,#000000,#FFFFFF)\nplot(close,color=c)',[[10.,20.,30.,40.]],['float'],{0:dict(colors=['#000000FF','#808080FF','#FFFFFFFF','#FFFFFFFF'],linewidth=1,style='line')})
             add(v,'mixed-gradient','c=color.from_gradient(1152921504606847006,1152921504606846976.0,1152921504606847036,#000000,#FFFFFF)\nplot(close,color=c)',[[10.,20.,30.,40.]],['float'],{0:dict(colors=['#808080FF']*4,linewidth=1,style='line')})
             add(v,'array','a=array.new_color(1,#123456)\nplot(close,color=array.get(a,0))',[[10.,20.,30.,40.]],['float'],{0:dict(colors=['#123456FF']*4,linewidth=1,style='line')})
-            add(v,'range','plot(color.r(color.rgb(256,0,0)))',code='COLOR_RANGE',category='RUNTIME_ERROR')
+            range_body='plot(color.r(color.rgb(256,0,0)))'
+            if v==6:
+                add(v,'range',range_body,[[255.]*4],['float'])
+            else:
+                add(v,'range',range_body,code='COLOR_RANGE',category='RUNTIME_ERROR')
         if v>=5:
             add(v,'udt-map-matrix','type N\n    color c=#123456\nn=N.new()\nm=map.new<color,color>()\nm.put(n.c,#ABCDEF)\ng=matrix.new<color>(1,1,m.get(n.c))\nplot(close,color=g.get(0,0))',[[10.,20.,30.,40.]],['float'],{0:dict(colors=['#ABCDEFFF']*4,linewidth=1,style='line')})
             add(v,'empty-loop','color c=while false\n    #123456\nplot(na(c) ? 1 : 0)',[[1]*4])

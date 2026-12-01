@@ -1,7 +1,32 @@
 """Shared-wheel color values through CLI, HTTP, workers, restore and chart windows."""
 import sys,time,uuid
 from tools.specification import ROOT
-from packages.contracts.wire import canonical
+from packages.contracts.wire import canonical, read_json
+
+
+def verify_fixnan_resume(cli,work):
+    from tools.scalar_color_fixtures import CASES, DIRECTORY
+
+    directory = ROOT/DIRECTORY
+    for case in read_json(ROOT/CASES)['cases']:
+        if not case['case_id'].endswith('-fixnan-checkpoint'):
+            continue
+        prefix = case['case_id']
+        artifact = work/(prefix+'.ir.json')
+        state = work/('job-'+prefix)
+        cli('compile','--source',directory/case['source'],'--profile','historical','--output',artifact)
+        paused = cli('job','--artifact',artifact,'--bars',directory/case['bars'],
+                     '--state-dir',state,'--pause-after',2)['job']
+        assert paused['status']=='paused' and paused['completed']==2,paused
+        resumed = cli('job','--resume',paused['job_id'],'--state-dir',state)
+        assert resumed['job']['status']=='succeeded',resumed['job']
+        outputs = resumed['response']['result']['outputs']
+        for expected,actual in zip(case['expected']['outputs'],outputs,strict=True):
+            assert all(actual[key]==expected[key] for key in ('title','values')),case['case_id']
+            if 'colors' in expected:
+                assert actual['colors']==expected['colors'],case['case_id']
+    return {'scalar_color_worker_resume':True}
+
 
 def verify(http,cli,work):
     bars=ROOT/'conformance/functions/fixed.json'
@@ -39,4 +64,5 @@ def verify(http,cli,work):
             other=direct['response']['result']
             raise AssertionError({'color_routes_differ':{k:{'cli':other.get(k),'http':result.get(k)} for k in other.keys()|result.keys() if other.get(k)!=result.get(k)}})
     return {'color_versions':list(range(1,7)),'color_worker_resume_bar':2,'color_rows':24,
-        'color_source_saved_ir_equal':True,'color_parquet_chart_ranges':True,'color_legacy_palette_reconstructed':True,'color_external_equivalence':False}
+        'color_source_saved_ir_equal':True,'color_parquet_chart_ranges':True,'color_legacy_palette_reconstructed':True,
+        'color_external_equivalence':False,**verify_fixnan_resume(cli,work)}

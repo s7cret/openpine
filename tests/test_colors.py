@@ -68,8 +68,20 @@ class ColorTests(unittest.TestCase):
             self.assertEqual([o.values for o in r.outputs[:4]],[(10.,)*4,(20.,)*4,(30.,)*4,(100.,)*4])
             self.assertEqual(r.outputs[-1].colors,('#0A141E80',)*4)
             self.assertEqual(invoke('colors.rgb',(1.5,2.5,3.5,0)),'#020304FF')
-            self.reject('plot(color.r(color.rgb(256,0,0)))',v,'COLOR_RANGE')
-            self.reject('plot(close,color=color.new(color.red,-1))',v,'COLOR_RANGE')
+            if v<6:
+                self.reject('plot(color.r(color.rgb(256,0,0)))',v,'COLOR_RANGE')
+                self.reject('plot(close,color=color.new(color.red,-1))',v,'COLOR_RANGE')
+
+    def test_v6_bounds_match_at_runtime_and_in_input_defaults(self):
+        _,r=self.run_body('c=input.color(color.rgb(256,-1,64,101))\n'
+                         'plot(close,color=c)\n'
+                         'plot(close,color=color.new(c,-1))\n'
+                         'plot(close,color=color.rgb(close+255,-close,64,101))\n'
+                         'plot(close,color=color.rgb(1.5,2.5,3.5,0.2))\n'
+                         'plot(close,color=color.new(#020304,0.2))')
+        self.assertEqual([o.colors for o in r.outputs],[
+            ('#FF004000',)*4,('#FF0040FF',)*4,('#FF004000',)*4,('#020304FE',)*4,('#020304FE',)*4])
+        self.reject('c=input.color(color.rgb(256,-1,64,101))\nplot(close,color=c)',5,'COLOR_INPUT')
 
     def test_function_availability(self):
         for v in (1,2,3):self.reject('c=color.rgb(1,2,3)\nplot(1)',v)

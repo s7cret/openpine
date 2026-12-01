@@ -1,0 +1,59 @@
+//@version=6
+indicator("Scalar and color contracts")
+in_int = input.int(3)
+series_int = bar_index>=0 ? 3 : 9
+in_float = input.float(-12.75)
+series_float = bar_index>=0 ? -12.75 : 9.5
+in_bool = input.bool(true)
+series_bool = bar_index>=0 ? true : false
+in_color = input.color(#12345680)
+series_color = bar_index>=0 ? #12345680 : #FEDCBA00
+in_string = input.string("pine")
+series_string = bar_index>=0 ? "pine" : "other"
+sparse_int = bar_index%2==0 ? na : series_int
+sparse_float = bar_index%2==0 ? na : series_float
+sparse_color = bar_index%2==0 ? na : series_color
+probe_0 = bool(true)
+plot(probe_0 ? 1 : 0,"bool/0")
+probe_1 = bool(x=in_bool)
+plot(probe_1 ? 1 : 0,"bool/1")
+probe_2(simple bool sample) =>
+    result = bool(sample)
+    result ? 1 : 0
+plot(probe_2(true),"bool/2")
+probe_3 = bool(x=series_bool)
+plot(probe_3 ? 1 : 0,"bool/3")
+probe_4 = color.b(series_color)
+plot(probe_4,"color.b/0")
+probe_5 = color.b(color=#12345680)
+plot(probe_5,"color.b/1")
+probe_6 = color.b(in_color)
+plot(probe_6,"color.b/2")
+probe_7(simple color sample) =>
+    result = color.b(color=sample)
+    result
+plot(probe_7(#12345680),"color.b/3")
+probe_8 = color.from_gradient(close,10.,20.,#12345680,#12345680)
+plot(probe_8 == #12345680 ? 1 : 0,"color.from_gradient/0")
+probe_9 = color.g(color=series_color)
+plot(probe_9,"color.g/0")
+probe_10 = color.g(#12345680)
+plot(probe_10,"color.g/1")
+probe_11 = color.g(color=in_color)
+plot(probe_11,"color.g/2")
+probe_12(simple color sample) =>
+    result = color.g(sample)
+    result
+plot(probe_12(#12345680),"color.g/3")
+probe_13 = color.new(transp=0,color=#12345680)
+plot(probe_13 == #123456FF ? 1 : 0,"color.new/0")
+probe_14 = color.new(series_color,0)
+plot(probe_14 == #123456FF ? 1 : 0,"color.new/1")
+probe_15 = color.new(transp=0,color=in_color)
+plot(probe_15 == #123456FF ? 1 : 0,"color.new/2")
+probe_16(simple color sample) =>
+    result = color.new(sample,0)
+    result == #123456FF ? 1 : 0
+plot(probe_16(#12345680),"color.new/3")
+probe_17 = color.r(color=series_color)
+plot(probe_17,"color.r/0")

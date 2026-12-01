@@ -1,0 +1,66 @@
+//@version=5
+indicator("Scalar and color contracts")
+in_int = input.int(3)
+series_int = bar_index>=0 ? 3 : 9
+in_float = input.float(-12.75)
+series_float = bar_index>=0 ? -12.75 : 9.5
+in_bool = input.bool(true)
+series_bool = bar_index>=0 ? true : false
+in_color = input.color(#12345680)
+series_color = bar_index>=0 ? #12345680 : #FEDCBA00
+in_string = input.string("pine")
+series_string = bar_index>=0 ? "pine" : "other"
+sparse_int = bar_index%2==0 ? na : series_int
+sparse_float = bar_index%2==0 ? na : series_float
+sparse_color = bar_index%2==0 ? na : series_color
+sparse_bool = bar_index%2==0 ? na : series_bool
+probe_36 = fixnan(sparse_color)
+plot(probe_36 == #12345680 ? 1 : 0,"fixnan/3")
+probe_37 = float(x=3)
+plot(probe_37,"float/0")
+probe_38 = float(in_int)
+plot(probe_38,"float/1")
+probe_39(simple int sample) =>
+    result = float(x=sample)
+    result
+plot(probe_39(3),"float/2")
+probe_40 = float(series_int)
+plot(probe_40,"float/3")
+probe_41(simple float sample) =>
+    result = int(x=sample)
+    result
+plot(probe_41(-12.75),"int/0")
+probe_42 = int(in_float)
+plot(probe_42,"int/1")
+probe_43 = int(x=-12.75)
+plot(probe_43,"int/2")
+probe_44 = int(series_float)
+plot(probe_44,"int/3")
+probe_45(simple float sample) =>
+    result = na(x=sample)
+    result ? 1 : 0
+plot(probe_45(-12.75),"na/0")
+probe_46 = na(sparse_float)
+plot(probe_46 ? 1 : 0,"na/1")
+probe_47(simple int sample) =>
+    result = nz(source=sample)
+    result
+plot(probe_47(3),"nz/0")
+probe_48(simple float sample) =>
+    result = nz(sample)
+    result
+plot(probe_48(-12.75),"nz/1")
+probe_49(simple color sample) =>
+    result = nz(replacement=#12345680,source=sample)
+    result == #12345680 ? 1 : 0
+plot(probe_49(#12345680),"nz/10")
+probe_50(simple bool sample) =>
+    result = nz(sample,true)
+    result ? 1 : 0
+plot(probe_50(true),"nz/11")
+probe_51 = nz(replacement=3,source=sparse_int)
+plot(probe_51,"nz/12")
+probe_52 = nz(sparse_float,-12.75)
+plot(probe_52,"nz/13")
+probe_53 = nz(replacement=#12345680,source=sparse_color)
+plot(probe_53 == #12345680 ? 1 : 0,"nz/14")

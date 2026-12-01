@@ -1,0 +1,49 @@
+//@version=6
+indicator("Scalar and color contracts")
+in_int = input.int(3)
+series_int = bar_index>=0 ? 3 : 9
+in_float = input.float(-12.75)
+series_float = bar_index>=0 ? -12.75 : 9.5
+in_bool = input.bool(true)
+series_bool = bar_index>=0 ? true : false
+in_color = input.color(#12345680)
+series_color = bar_index>=0 ? #12345680 : #FEDCBA00
+in_string = input.string("pine")
+series_string = bar_index>=0 ? "pine" : "other"
+sparse_int = bar_index%2==0 ? na : series_int
+sparse_float = bar_index%2==0 ? na : series_float
+sparse_color = bar_index%2==0 ? na : series_color
+probe_54(simple string sample) =>
+    result = string(sample)
+    result == "pine" ? 1 : 0
+plot(probe_54("pine"),"string/2")
+probe_55 = string(x=series_string)
+plot(probe_55 == "pine" ? 1 : 0,"string/3")
+probe_77 = color.rgb(blue=86,green=52,red=series_int)
+plot(probe_77 == #033456FF ? 1 : 0,"color.rgb/0/default")
+probe_78 = color.rgb(blue=86,green=52,red=3)
+plot(probe_78 == #033456FF ? 1 : 0,"color.rgb/1/default")
+probe_79 = color.rgb(blue=86,green=52,red=in_int)
+plot(probe_79 == #033456FF ? 1 : 0,"color.rgb/2/default")
+probe_80(simple int sample) =>
+    result = color.rgb(blue=86,green=52,red=sample)
+    result == #033456FF ? 1 : 0
+plot(probe_80(3),"color.rgb/3/default")
+probe_102(simple int sample) =>
+    result = nz(source=sample)
+    result
+plot(probe_102(3),"nz/0/default")
+probe_103(simple float sample) =>
+    result = nz(source=sample)
+    result
+plot(probe_103(-12.75),"nz/1/default")
+probe_104(simple color sample) =>
+    result = nz(source=sample)
+    result == #12345680 ? 1 : 0
+plot(probe_104(#12345680),"nz/2/default")
+probe_105 = nz(source=sparse_int)
+plot(probe_105,"nz/3/default")
+probe_106 = nz(source=sparse_float)
+plot(probe_106,"nz/4/default")
+probe_107 = nz(source=sparse_color)
+plot(probe_107 == #12345680 ? 1 : 0,"nz/5/default")

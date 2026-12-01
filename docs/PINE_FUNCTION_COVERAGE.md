@@ -14,8 +14,8 @@
 | v2 | 0 | 116 | 0 |
 | v3 | 0 | 113 | 0 |
 | v4 | 0 | 269 | 0 |
-| v5 | 152 | 567 | 0 |
-| v6 | 161 | 558 | 0 |
+| v5 | 203 | 516 | 0 |
+| v6 | 210 | 509 | 0 |
 
 ## Pine v1
 
@@ -737,10 +737,10 @@
 | `array.variance` | 1 | PARTIAL | источники не задают округление дробного результата для int · [Профиль](ARRAY_SCALARS.md) |
 | `barcolor` | 0 | PARTIAL | `markers.barcolor` · параметры вне профиля editable · offset ограничен input · display ограничен display.all и display.none |
 | `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · параметры вне профиля editable · offset ограничен input · тип transp в источнике описан неполно · display ограничен display.all и display.none |
-| `bool` | 0 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `bool` | 1 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `bool` | 2 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `bool` | 3 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `bool` | 0 | PARTIAL | архив допускает simple/input числа в форме с результатом const · [Профиль](SCALAR_COLORS.md) |
+| `bool` | 1 | FULL | [bool](SCALAR_COLORS.md) |
+| `bool` | 2 | FULL | [bool](SCALAR_COLORS.md) |
+| `bool` | 3 | PARTIAL | архив не уточняет результат явного преобразования числового series na · [Профиль](SCALAR_COLORS.md) |
 | `box` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `box.copy` | 0 | PARTIAL | `box.copy` · полный контракт не подтверждён · вызов через объект |
 | `box.delete` | 0 | PARTIAL | `box.delete` · полный контракт не подтверждён · вызов через объект |
@@ -775,35 +775,35 @@
 | `chart.point.from_time` | 0 | FULL | [chart.point.from_time](CHART_POINTS.md) |
 | `chart.point.new` | 0 | PARTIAL | `chart.point.new` · полный контракт не подтверждён |
 | `chart.point.now` | 0 | PARTIAL | `chart.point.now` · полный контракт не подтверждён |
-| `color` | 0 | PARTIAL | `colors.cast` · полный контракт не подтверждён |
-| `color` | 1 | PARTIAL | `colors.cast` · полный контракт не подтверждён |
-| `color` | 2 | PARTIAL | `colors.cast` · полный контракт не подтверждён |
-| `color` | 3 | PARTIAL | `colors.cast` · полный контракт не подтверждён |
-| `color.b` | 0 | PARTIAL | `colors.b` · полный контракт не подтверждён |
-| `color.b` | 1 | PARTIAL | `colors.b` · полный контракт не подтверждён |
-| `color.b` | 2 | PARTIAL | `colors.b` · полный контракт не подтверждён |
-| `color.b` | 3 | PARTIAL | `colors.b` · полный контракт не подтверждён |
-| `color.from_gradient` | 0 | PARTIAL | `colors.gradient` · полный контракт не подтверждён |
-| `color.g` | 0 | PARTIAL | `colors.g` · полный контракт не подтверждён |
-| `color.g` | 1 | PARTIAL | `colors.g` · полный контракт не подтверждён |
-| `color.g` | 2 | PARTIAL | `colors.g` · полный контракт не подтверждён |
-| `color.g` | 3 | PARTIAL | `colors.g` · полный контракт не подтверждён |
-| `color.new` | 0 | PARTIAL | `colors.new` · полный контракт не подтверждён |
-| `color.new` | 1 | PARTIAL | `colors.new` · полный контракт не подтверждён |
-| `color.new` | 2 | PARTIAL | `colors.new` · полный контракт не подтверждён |
-| `color.new` | 3 | PARTIAL | `colors.new` · полный контракт не подтверждён |
-| `color.r` | 0 | PARTIAL | `colors.r` · полный контракт не подтверждён |
-| `color.r` | 1 | PARTIAL | `colors.r` · полный контракт не подтверждён |
-| `color.r` | 2 | PARTIAL | `colors.r` · полный контракт не подтверждён |
-| `color.r` | 3 | PARTIAL | `colors.r` · полный контракт не подтверждён |
-| `color.rgb` | 0 | PARTIAL | `colors.rgb` · полный контракт не подтверждён |
-| `color.rgb` | 1 | PARTIAL | `colors.rgb` · полный контракт не подтверждён |
-| `color.rgb` | 2 | PARTIAL | `colors.rgb` · полный контракт не подтверждён |
-| `color.rgb` | 3 | PARTIAL | `colors.rgb` · полный контракт не подтверждён |
-| `color.t` | 0 | PARTIAL | `colors.t` · полный контракт не подтверждён |
-| `color.t` | 1 | PARTIAL | `colors.t` · полный контракт не подтверждён |
-| `color.t` | 2 | PARTIAL | `colors.t` · полный контракт не подтверждён |
-| `color.t` | 3 | PARTIAL | `colors.t` · полный контракт не подтверждён |
+| `color` | 0 | FULL | [color](SCALAR_COLORS.md) |
+| `color` | 1 | FULL | [color](SCALAR_COLORS.md) |
+| `color` | 2 | FULL | [color](SCALAR_COLORS.md) |
+| `color` | 3 | FULL | [color](SCALAR_COLORS.md) |
+| `color.b` | 0 | FULL | [color.b](SCALAR_COLORS.md) |
+| `color.b` | 1 | FULL | [color.b](SCALAR_COLORS.md) |
+| `color.b` | 2 | FULL | [color.b](SCALAR_COLORS.md) |
+| `color.b` | 3 | FULL | [color.b](SCALAR_COLORS.md) |
+| `color.from_gradient` | 0 | PARTIAL | архив не определяет результат при равных или обратных границах · [Профиль](SCALAR_COLORS.md) |
+| `color.g` | 0 | FULL | [color.g](SCALAR_COLORS.md) |
+| `color.g` | 1 | FULL | [color.g](SCALAR_COLORS.md) |
+| `color.g` | 2 | FULL | [color.g](SCALAR_COLORS.md) |
+| `color.g` | 3 | FULL | [color.g](SCALAR_COLORS.md) |
+| `color.new` | 0 | PARTIAL | архив фиксирует диапазоны, поведение за их пределами не определено · [Профиль](SCALAR_COLORS.md) |
+| `color.new` | 1 | PARTIAL | архив фиксирует диапазоны, поведение за их пределами не определено · [Профиль](SCALAR_COLORS.md) |
+| `color.new` | 2 | PARTIAL | архив фиксирует диапазоны, поведение за их пределами не определено · [Профиль](SCALAR_COLORS.md) |
+| `color.new` | 3 | PARTIAL | архив фиксирует диапазоны, поведение за их пределами не определено · [Профиль](SCALAR_COLORS.md) |
+| `color.r` | 0 | FULL | [color.r](SCALAR_COLORS.md) |
+| `color.r` | 1 | FULL | [color.r](SCALAR_COLORS.md) |
+| `color.r` | 2 | FULL | [color.r](SCALAR_COLORS.md) |
+| `color.r` | 3 | FULL | [color.r](SCALAR_COLORS.md) |
+| `color.rgb` | 0 | PARTIAL | архив фиксирует диапазоны, поведение за их пределами не определено · [Профиль](SCALAR_COLORS.md) |
+| `color.rgb` | 1 | PARTIAL | архив фиксирует диапазоны, поведение за их пределами не определено · [Профиль](SCALAR_COLORS.md) |
+| `color.rgb` | 2 | PARTIAL | архив фиксирует диапазоны, поведение за их пределами не определено · [Профиль](SCALAR_COLORS.md) |
+| `color.rgb` | 3 | PARTIAL | архив фиксирует диапазоны, поведение за их пределами не определено · [Профиль](SCALAR_COLORS.md) |
+| `color.t` | 0 | FULL | [color.t](SCALAR_COLORS.md) |
+| `color.t` | 1 | FULL | [color.t](SCALAR_COLORS.md) |
+| `color.t` | 2 | FULL | [color.t](SCALAR_COLORS.md) |
+| `color.t` | 3 | FULL | [color.t](SCALAR_COLORS.md) |
 | `dayofmonth` | 0 | PARTIAL | `environment.dayofmonth` · полный контракт не подтверждён |
 | `dayofmonth` | 1 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `dayofweek` | 0 | PARTIAL | `environment.dayofweek` · полный контракт не подтверждён |
@@ -811,14 +811,14 @@
 | `fill` | 0 | PARTIAL | `bands.gradient_plot` · параметры вне профиля editable, transp · display ограничен display.all и display.none · маска из двух plot, первые шесть аргументов позиционные |
 | `fill` | 1 | PARTIAL | `bands.fill_hline` · параметры вне профиля editable · тип transp в источнике описан неполно · display ограничен display.all и display.none · однотипные ссылки, первые три аргумента позиционные |
 | `fill` | 2 | PARTIAL | `bands.fill_plot` · параметры вне профиля editable · тип transp в источнике описан неполно · display ограничен display.all и display.none · однотипные ссылки, первые три аргумента позиционные |
-| `fixnan` | 0 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `fixnan` | 1 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `fixnan` | 2 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `fixnan` | 3 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `float` | 0 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
-| `float` | 1 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
-| `float` | 2 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
-| `float` | 3 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
+| `fixnan` | 0 | FULL | [fixnan](SCALAR_COLORS.md) |
+| `fixnan` | 1 | FULL | [fixnan](SCALAR_COLORS.md) |
+| `fixnan` | 2 | FULL | [fixnan](SCALAR_COLORS.md) |
+| `fixnan` | 3 | FULL | [fixnan](SCALAR_COLORS.md) |
+| `float` | 0 | FULL | [float](SCALAR_COLORS.md) |
+| `float` | 1 | FULL | [float](SCALAR_COLORS.md) |
+| `float` | 2 | FULL | [float](SCALAR_COLORS.md) |
+| `float` | 3 | FULL | [float](SCALAR_COLORS.md) |
 | `hline` | 0 | PARTIAL | `bands.hline` · параметры вне профиля editable · display ограничен display.all и display.none |
 | `hour` | 0 | PARTIAL | `environment.hour` · полный контракт не подтверждён |
 | `hour` | 1 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
@@ -844,10 +844,10 @@
 | `input.text_area` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.time` | 0 | PARTIAL | [константная дата, параметры запуска и поле UTC](DATE_INPUTS.md) |
 | `input.timeframe` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
-| `int` | 0 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
-| `int` | 1 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
-| `int` | 2 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
-| `int` | 3 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
+| `int` | 0 | PARTIAL | архив не определяет результат усечения float вне диапазона int64 · [Профиль](SCALAR_COLORS.md) |
+| `int` | 1 | PARTIAL | архив не определяет результат усечения float вне диапазона int64 · [Профиль](SCALAR_COLORS.md) |
+| `int` | 2 | PARTIAL | архив не определяет результат усечения float вне диапазона int64 · [Профиль](SCALAR_COLORS.md) |
+| `int` | 3 | PARTIAL | архив не определяет результат усечения float вне диапазона int64 · [Профиль](SCALAR_COLORS.md) |
 | `label` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `label.copy` | 0 | PARTIAL | `label.copy` · полный контракт не подтверждён · вызов через объект |
 | `label.delete` | 0 | PARTIAL | `label.delete` · полный контракт не подтверждён · вызов через объект |
@@ -1087,24 +1087,24 @@
 | `minute` | 1 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `month` | 0 | PARTIAL | `environment.month` · полный контракт не подтверждён |
 | `month` | 1 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
-| `na` | 0 | PARTIAL | `numeric.na` · полный контракт не подтверждён |
-| `na` | 1 | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
-| `nz` | 0 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 1 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 10 | PARTIAL | `bands.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 11 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 12 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 13 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 14 | PARTIAL | `bands.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 15 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 2 | PARTIAL | `bands.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 3 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 4 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 5 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 6 | PARTIAL | `bands.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 7 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 8 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 9 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `na` | 0 | FULL | [na](SCALAR_COLORS.md) |
+| `na` | 1 | PARTIAL | архив не перечисляет допустимые типы аргумента series na · [Профиль](SCALAR_COLORS.md) |
+| `nz` | 0 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 1 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 10 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 11 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 12 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 13 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 14 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 15 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 2 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 3 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 4 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 5 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 6 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 7 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 8 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 9 | FULL | [nz](SCALAR_COLORS.md) |
 | `plot` | 0 | PARTIAL | `colors.plot` · параметры вне профиля editable · тип transp в источнике описан неполно · offset ограничен input · четыре места вывода, константы и выбор через булев input · статические параметры оформления · статический offset в пределах ±10 000 |
 | `plotarrow` | 0 | PARTIAL | `markers.plotarrow` · параметры вне профиля editable, transp · offset ограничен input · панель, статус и окно данных, константы и выбор через булев input · статический offset и высота 1–1000 пикселей |
 | `plotbar` | 0 | PARTIAL | `ohlc.plotbar` · параметры вне профиля editable · четыре места вывода, константы и выбор через булев input · первые шесть аргументов позиционные |
@@ -1229,10 +1229,10 @@
 | `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · count ограничен const · alert_message ограничен const |
 | `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · value ограничен const · type ограничен const · alert_message ограничен const |
 | `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · contracts ограничен const |
-| `string` | 0 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `string` | 1 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `string` | 2 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `string` | 3 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `string` | 0 | FULL | [string](SCALAR_COLORS.md) |
+| `string` | 1 | FULL | [string](SCALAR_COLORS.md) |
+| `string` | 2 | FULL | [string](SCALAR_COLORS.md) |
+| `string` | 3 | FULL | [string](SCALAR_COLORS.md) |
 | `syminfo.prefix` | 0 | PARTIAL | `ticker.prefix` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `syminfo.prefix` | 1 | PARTIAL | `ticker.prefix` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `syminfo.ticker` | 0 | PARTIAL | `ticker.ticker` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
@@ -1462,10 +1462,10 @@
 | `array.variance` | 1 | PARTIAL | источники не задают округление дробного результата для int · [Профиль](ARRAY_SCALARS.md) |
 | `barcolor` | 0 | PARTIAL | `markers.barcolor` · параметры вне профиля editable · offset ограничен input · display ограничен display.all и display.none |
 | `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · параметры вне профиля editable · offset ограничен input · display ограничен display.all и display.none |
-| `bool` | 0 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `bool` | 1 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `bool` | 2 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `bool` | 3 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `bool` | 0 | PARTIAL | архив допускает simple/input числа в форме с результатом const · [Профиль](SCALAR_COLORS.md) |
+| `bool` | 1 | FULL | [bool](SCALAR_COLORS.md) |
+| `bool` | 2 | FULL | [bool](SCALAR_COLORS.md) |
+| `bool` | 3 | FULL | [bool](SCALAR_COLORS.md) |
 | `box` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `box.copy` | 0 | PARTIAL | `box.copy` · полный контракт не подтверждён · вызов через объект |
 | `box.delete` | 0 | PARTIAL | `box.delete` · полный контракт не подтверждён · вызов через объект |
@@ -1502,47 +1502,47 @@
 | `chart.point.from_time` | 0 | FULL | [chart.point.from_time](CHART_POINTS.md) |
 | `chart.point.new` | 0 | PARTIAL | `chart.point.new` · полный контракт не подтверждён |
 | `chart.point.now` | 0 | PARTIAL | `chart.point.now` · полный контракт не подтверждён |
-| `color` | 0 | PARTIAL | `colors.cast` · полный контракт не подтверждён |
-| `color` | 1 | PARTIAL | `colors.cast` · полный контракт не подтверждён |
-| `color` | 2 | PARTIAL | `colors.cast` · полный контракт не подтверждён |
-| `color` | 3 | PARTIAL | `colors.cast` · полный контракт не подтверждён |
-| `color.b` | 0 | PARTIAL | `colors.b` · полный контракт не подтверждён |
-| `color.b` | 1 | PARTIAL | `colors.b` · полный контракт не подтверждён |
-| `color.b` | 2 | PARTIAL | `colors.b` · полный контракт не подтверждён |
-| `color.b` | 3 | PARTIAL | `colors.b` · полный контракт не подтверждён |
-| `color.from_gradient` | 0 | PARTIAL | `colors.gradient` · полный контракт не подтверждён |
-| `color.g` | 0 | PARTIAL | `colors.g` · полный контракт не подтверждён |
-| `color.g` | 1 | PARTIAL | `colors.g` · полный контракт не подтверждён |
-| `color.g` | 2 | PARTIAL | `colors.g` · полный контракт не подтверждён |
-| `color.g` | 3 | PARTIAL | `colors.g` · полный контракт не подтверждён |
-| `color.new` | 0 | PARTIAL | `colors.new` · полный контракт не подтверждён |
-| `color.new` | 1 | PARTIAL | `colors.new` · полный контракт не подтверждён |
-| `color.new` | 2 | PARTIAL | `colors.new` · полный контракт не подтверждён |
-| `color.new` | 3 | PARTIAL | `colors.new` · полный контракт не подтверждён |
-| `color.r` | 0 | PARTIAL | `colors.r` · полный контракт не подтверждён |
-| `color.r` | 1 | PARTIAL | `colors.r` · полный контракт не подтверждён |
-| `color.r` | 2 | PARTIAL | `colors.r` · полный контракт не подтверждён |
-| `color.r` | 3 | PARTIAL | `colors.r` · полный контракт не подтверждён |
-| `color.rgb` | 0 | PARTIAL | `colors.rgb` · полный контракт не подтверждён |
-| `color.rgb` | 1 | PARTIAL | `colors.rgb` · полный контракт не подтверждён |
-| `color.rgb` | 2 | PARTIAL | `colors.rgb` · полный контракт не подтверждён |
-| `color.rgb` | 3 | PARTIAL | `colors.rgb` · полный контракт не подтверждён |
-| `color.t` | 0 | PARTIAL | `colors.t` · полный контракт не подтверждён |
-| `color.t` | 1 | PARTIAL | `colors.t` · полный контракт не подтверждён |
-| `color.t` | 2 | PARTIAL | `colors.t` · полный контракт не подтверждён |
-| `color.t` | 3 | PARTIAL | `colors.t` · полный контракт не подтверждён |
+| `color` | 0 | FULL | [color](SCALAR_COLORS.md) |
+| `color` | 1 | FULL | [color](SCALAR_COLORS.md) |
+| `color` | 2 | FULL | [color](SCALAR_COLORS.md) |
+| `color` | 3 | FULL | [color](SCALAR_COLORS.md) |
+| `color.b` | 0 | FULL | [color.b](SCALAR_COLORS.md) |
+| `color.b` | 1 | FULL | [color.b](SCALAR_COLORS.md) |
+| `color.b` | 2 | FULL | [color.b](SCALAR_COLORS.md) |
+| `color.b` | 3 | FULL | [color.b](SCALAR_COLORS.md) |
+| `color.from_gradient` | 0 | PARTIAL | архив не определяет результат при равных или обратных границах · [Профиль](SCALAR_COLORS.md) |
+| `color.g` | 0 | FULL | [color.g](SCALAR_COLORS.md) |
+| `color.g` | 1 | FULL | [color.g](SCALAR_COLORS.md) |
+| `color.g` | 2 | FULL | [color.g](SCALAR_COLORS.md) |
+| `color.g` | 3 | FULL | [color.g](SCALAR_COLORS.md) |
+| `color.new` | 0 | FULL | [color.new](SCALAR_COLORS.md) |
+| `color.new` | 1 | FULL | [color.new](SCALAR_COLORS.md) |
+| `color.new` | 2 | FULL | [color.new](SCALAR_COLORS.md) |
+| `color.new` | 3 | FULL | [color.new](SCALAR_COLORS.md) |
+| `color.r` | 0 | FULL | [color.r](SCALAR_COLORS.md) |
+| `color.r` | 1 | FULL | [color.r](SCALAR_COLORS.md) |
+| `color.r` | 2 | FULL | [color.r](SCALAR_COLORS.md) |
+| `color.r` | 3 | FULL | [color.r](SCALAR_COLORS.md) |
+| `color.rgb` | 0 | FULL | [color.rgb](SCALAR_COLORS.md) |
+| `color.rgb` | 1 | FULL | [color.rgb](SCALAR_COLORS.md) |
+| `color.rgb` | 2 | FULL | [color.rgb](SCALAR_COLORS.md) |
+| `color.rgb` | 3 | FULL | [color.rgb](SCALAR_COLORS.md) |
+| `color.t` | 0 | FULL | [color.t](SCALAR_COLORS.md) |
+| `color.t` | 1 | FULL | [color.t](SCALAR_COLORS.md) |
+| `color.t` | 2 | FULL | [color.t](SCALAR_COLORS.md) |
+| `color.t` | 3 | FULL | [color.t](SCALAR_COLORS.md) |
 | `dayofmonth` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `dayofweek` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `fill` | 0 | PARTIAL | `bands.gradient_plot` · параметры вне профиля editable · display ограничен display.all и display.none · маска из двух plot, первые шесть аргументов позиционные |
 | `fill` | 1 | PARTIAL | `bands.fill_hline` · параметры вне профиля editable · display ограничен display.all и display.none · однотипные ссылки, первые три аргумента позиционные |
 | `fill` | 2 | PARTIAL | `bands.fill_plot` · параметры вне профиля editable · display ограничен display.all и display.none · однотипные ссылки, первые три аргумента позиционные |
-| `fixnan` | 0 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `fixnan` | 1 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `fixnan` | 2 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `float` | 0 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
-| `float` | 1 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
-| `float` | 2 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
-| `float` | 3 | PARTIAL | `numeric.float` · полный контракт не подтверждён |
+| `fixnan` | 0 | FULL | [fixnan](SCALAR_COLORS.md) |
+| `fixnan` | 1 | FULL | [fixnan](SCALAR_COLORS.md) |
+| `fixnan` | 2 | FULL | [fixnan](SCALAR_COLORS.md) |
+| `float` | 0 | FULL | [float](SCALAR_COLORS.md) |
+| `float` | 1 | FULL | [float](SCALAR_COLORS.md) |
+| `float` | 2 | FULL | [float](SCALAR_COLORS.md) |
+| `float` | 3 | FULL | [float](SCALAR_COLORS.md) |
 | `footprint.buy_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
 | `footprint.delta` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
 | `footprint.get_row_by_price` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
@@ -1576,10 +1576,10 @@
 | `input.text_area` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
 | `input.time` | 0 | PARTIAL | [константная дата, параметры запуска и поле UTC](DATE_INPUTS.md) |
 | `input.timeframe` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) |
-| `int` | 0 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
-| `int` | 1 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
-| `int` | 2 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
-| `int` | 3 | PARTIAL | `numeric.int` · полный контракт не подтверждён |
+| `int` | 0 | PARTIAL | архив не определяет результат усечения float вне диапазона int64 · [Профиль](SCALAR_COLORS.md) |
+| `int` | 1 | PARTIAL | архив не определяет результат усечения float вне диапазона int64 · [Профиль](SCALAR_COLORS.md) |
+| `int` | 2 | PARTIAL | архив не определяет результат усечения float вне диапазона int64 · [Профиль](SCALAR_COLORS.md) |
+| `int` | 3 | PARTIAL | архив не определяет результат усечения float вне диапазона int64 · [Профиль](SCALAR_COLORS.md) |
 | `label` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
 | `label.copy` | 0 | PARTIAL | `label.copy` · полный контракт не подтверждён · вызов через объект |
 | `label.delete` | 0 | PARTIAL | `label.delete` · полный контракт не подтверждён · вызов через объект |
@@ -1817,14 +1817,14 @@
 | `max_bars_back` | 0 | PARTIAL | `history.reserve` · тип var в источнике описан неполно · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `minute` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `month` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
-| `na` | 0 | PARTIAL | `numeric.na` · полный контракт не подтверждён |
-| `na` | 1 | PARTIAL | `numeric.na` · тип x в источнике описан неполно |
-| `nz` | 0 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 1 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 2 | PARTIAL | `bands.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 3 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 4 | PARTIAL | `numeric.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `nz` | 5 | PARTIAL | `bands.nz` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `na` | 0 | FULL | [na](SCALAR_COLORS.md) |
+| `na` | 1 | PARTIAL | типизированные ID графических объектов из справочника пока не принимаются · [Профиль](SCALAR_COLORS.md) |
+| `nz` | 0 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 1 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 2 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 3 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 4 | FULL | [nz](SCALAR_COLORS.md) |
+| `nz` | 5 | FULL | [nz](SCALAR_COLORS.md) |
 | `plot` | 0 | PARTIAL | `colors.plot` · параметры вне профиля editable · offset ограничен input · четыре места вывода, константы и выбор через булев input · статические параметры оформления · статический offset в пределах ±10 000 |
 | `plotarrow` | 0 | PARTIAL | `markers.plotarrow` · параметры вне профиля editable · offset ограничен input · панель, статус и окно данных, константы и выбор через булев input · статический offset и высота 1–1000 пикселей |
 | `plotbar` | 0 | PARTIAL | `ohlc.plotbar` · параметры вне профиля editable · четыре места вывода, константы и выбор через булев input · первые шесть аргументов позиционные |
@@ -1946,10 +1946,10 @@
 | `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · count ограничен const · alert_message ограничен const |
 | `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · value ограничен const · type ограничен const · alert_message ограничен const |
 | `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · contracts ограничен const |
-| `string` | 0 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `string` | 1 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `string` | 2 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
-| `string` | 3 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) |
+| `string` | 0 | FULL | [string](SCALAR_COLORS.md) |
+| `string` | 1 | FULL | [string](SCALAR_COLORS.md) |
+| `string` | 2 | FULL | [string](SCALAR_COLORS.md) |
+| `string` | 3 | FULL | [string](SCALAR_COLORS.md) |
 | `syminfo.prefix` | 0 | PARTIAL | `ticker.prefix` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `syminfo.prefix` | 1 | PARTIAL | `ticker.prefix` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `syminfo.ticker` | 0 | PARTIAL | `ticker.ticker` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
@@ -2739,7 +2739,7 @@
 | [channel-indicators](../conformance/channel-indicators/cases.json) | 12 | 18 |
 | [chart-clock](../conformance/chart-clock/cases.json) | 14 | 11 |
 | [chart-points](../conformance/chart-points/cases.json) | 6 | 16 |
-| [colors](../conformance/colors/cases.json) | 74 | 39 |
+| [colors](../conformance/colors/cases.json) | 75 | 38 |
 | [composite](../conformance/composite/cases.json) | 42 | 30 |
 | [computed-targets](../conformance/computed-targets/cases.json) | 16 | 6 |
 | [context-graph](../conformance/context-graph/cases.json) | 60 | 30 |
@@ -2809,6 +2809,7 @@
 | [product-results](../conformance/product-results/cases.json) | 40 | 12 |
 | [request-environment](../conformance/request-environment/cases.json) | 27 | 15 |
 | [risk](../conformance/risk/cases.json) | 36 | 60 |
+| [scalar-colors](../conformance/scalar-colors/cases.json) | 10 | 3 |
 | [scalar-targets](../conformance/scalar-targets/cases.json) | 35 | 12 |
 | [script-operations](../conformance/script-operations/cases.json) | 6 | 2 |
 | [security-count](../conformance/security-count/cases.json) | 8 | 12 |
