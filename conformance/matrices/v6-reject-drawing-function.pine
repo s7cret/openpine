@@ -1,0 +1,4 @@
+//@version=6
+indicator("Matrices")
+read(matrix<line> m) => m.rows()
+plot(1)

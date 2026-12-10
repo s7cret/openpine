@@ -14,8 +14,8 @@
 | v2 | 0 | 116 | 0 |
 | v3 | 0 | 113 | 0 |
 | v4 | 0 | 269 | 0 |
-| v5 | 203 | 516 | 0 |
-| v6 | 210 | 509 | 0 |
+| v5 | 239 | 480 | 0 |
+| v6 | 246 | 473 | 0 |
 
 ## Pine v1
 
@@ -1013,75 +1013,75 @@
 | `math.tan` | 3 | FULL | [numeric.tan](MATH_SCALARS.md) |
 | `math.todegrees` | 0 | FULL | [numeric.todegrees](MATH_SCALARS.md) |
 | `math.toradians` | 0 | FULL | [numeric.toradians](MATH_SCALARS.md) |
-| `matrix.add_col` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.add_col` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.add_row` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.add_row` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.avg` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.avg` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.col` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.columns` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.concat` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.copy` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.add_col` | 0 | PARTIAL | архив расходится в описании позиции вставки и не определяет форму с нулевым измерением · [Профиль](MATRICES.md) |
+| `matrix.add_col` | 1 | PARTIAL | архив расходится в описании позиции вставки и не определяет форму с нулевым измерением · [Профиль](MATRICES.md) |
+| `matrix.add_row` | 0 | PARTIAL | архив расходится в описании позиции вставки и не определяет форму с нулевым измерением · [Профиль](MATRICES.md) |
+| `matrix.add_row` | 1 | PARTIAL | архив расходится в описании позиции вставки и не определяет форму с нулевым измерением · [Профиль](MATRICES.md) |
+| `matrix.avg` | 0 | PARTIAL | архив не определяет обработку пропусков · [Профиль](MATRICES.md) |
+| `matrix.avg` | 1 | PARTIAL | архив не определяет пропуски и округление дробного среднего · [Профиль](MATRICES.md) |
+| `matrix.col` | 0 | FULL | [matrix.col](MATRICES.md) |
+| `matrix.columns` | 0 | FULL | [matrix.columns](MATRICES.md) |
+| `matrix.concat` | 0 | FULL | [matrix.concat](MATRICES.md) |
+| `matrix.copy` | 0 | FULL | [matrix.copy](MATRICES.md) |
 | `matrix.det` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.det` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.diff` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.diff` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.diff` | 0 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.diff` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
 | `matrix.eigenvalues` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.eigenvalues` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.eigenvectors` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.eigenvectors` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.elements_count` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.fill` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.get` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.elements_count` | 0 | FULL | [matrix.elements_count](MATRICES.md) |
+| `matrix.fill` | 0 | FULL | [matrix.fill](MATRICES.md) |
+| `matrix.get` | 0 | FULL | [matrix.get](MATRICES.md) |
 | `matrix.inv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.inv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_antidiagonal` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_antisymmetric` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_binary` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_diagonal` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_identity` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_square` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_stochastic` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_symmetric` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_triangular` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_zero` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.kron` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.kron` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.max` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.max` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.median` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.median` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.min` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.min` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.mode` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.mode` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.mult` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.mult` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.mult` | 2 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.mult` | 3 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.new<type>` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.is_antidiagonal` | 0 | FULL | [matrix.is_antidiagonal](MATRICES.md) |
+| `matrix.is_antisymmetric` | 0 | FULL | [matrix.is_antisymmetric](MATRICES.md) |
+| `matrix.is_binary` | 0 | FULL | [matrix.is_binary](MATRICES.md) |
+| `matrix.is_diagonal` | 0 | FULL | [matrix.is_diagonal](MATRICES.md) |
+| `matrix.is_identity` | 0 | FULL | [matrix.is_identity](MATRICES.md) |
+| `matrix.is_square` | 0 | FULL | [matrix.is_square](MATRICES.md) |
+| `matrix.is_stochastic` | 0 | PARTIAL | архив не задаёт направление нормирования и допуск суммы · [Профиль](MATRICES.md) |
+| `matrix.is_symmetric` | 0 | FULL | [matrix.is_symmetric](MATRICES.md) |
+| `matrix.is_triangular` | 0 | FULL | [matrix.is_triangular](MATRICES.md) |
+| `matrix.is_zero` | 0 | FULL | [matrix.is_zero](MATRICES.md) |
+| `matrix.kron` | 0 | PARTIAL | общая форма пересекается с целочисленной формой с другим типом результата · [Профиль](MATRICES.md) |
+| `matrix.kron` | 1 | FULL | [matrix.kron](MATRICES.md) |
+| `matrix.max` | 0 | FULL | [matrix.max](MATRICES.md) |
+| `matrix.max` | 1 | FULL | [matrix.max](MATRICES.md) |
+| `matrix.median` | 0 | FULL | [matrix.median](MATRICES.md) |
+| `matrix.median` | 1 | PARTIAL | архив не определяет округление дробной медианы · [Профиль](MATRICES.md) |
+| `matrix.min` | 0 | FULL | [matrix.min](MATRICES.md) |
+| `matrix.min` | 1 | FULL | [matrix.min](MATRICES.md) |
+| `matrix.mode` | 0 | FULL | [matrix.mode](MATRICES.md) |
+| `matrix.mode` | 1 | FULL | [matrix.mode](MATRICES.md) |
+| `matrix.mult` | 0 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.mult` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.mult` | 2 | FULL | [matrix.mult](MATRICES.md) |
+| `matrix.mult` | 3 | PARTIAL | общая форма пересекается с целочисленной формой с другим типом результата · [Профиль](MATRICES.md) |
+| `matrix.new<type>` | 0 | PARTIAL | лимит открытой формы с нулевым измерением и графические матрицы в varip · [Профиль](MATRICES.md) |
 | `matrix.pinv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.pinv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.pow` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.pow` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.pow` | 0 | PARTIAL | архив не определяет нулевую и отрицательную степени и пересекает типы результата · [Профиль](MATRICES.md) |
+| `matrix.pow` | 1 | PARTIAL | архив не определяет нулевую и отрицательную степени и пересекает типы результата · [Профиль](MATRICES.md) |
 | `matrix.rank` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.remove_col` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.remove_row` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.reshape` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.reverse` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.row` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.rows` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.set` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.sort` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.submatrix` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.sum` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.sum` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.swap_columns` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.swap_rows` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.trace` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.trace` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.transpose` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.remove_col` | 0 | PARTIAL | архивный индекс по умолчанию равен размеру и выходит за границу · [Профиль](MATRICES.md) |
+| `matrix.remove_row` | 0 | PARTIAL | архивный индекс по умолчанию равен размеру и выходит за границу · [Профиль](MATRICES.md) |
+| `matrix.reshape` | 0 | FULL | [matrix.reshape](MATRICES.md) |
+| `matrix.reverse` | 0 | FULL | [matrix.reverse](MATRICES.md) |
+| `matrix.row` | 0 | FULL | [matrix.row](MATRICES.md) |
+| `matrix.rows` | 0 | FULL | [matrix.rows](MATRICES.md) |
+| `matrix.set` | 0 | FULL | [matrix.set](MATRICES.md) |
+| `matrix.sort` | 0 | PARTIAL | архив не определяет порядок равных ключей и пропусков · [Профиль](MATRICES.md) |
+| `matrix.submatrix` | 0 | FULL | [matrix.submatrix](MATRICES.md) |
+| `matrix.sum` | 0 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.sum` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.swap_columns` | 0 | FULL | [matrix.swap_columns](MATRICES.md) |
+| `matrix.swap_rows` | 0 | FULL | [matrix.swap_rows](MATRICES.md) |
+| `matrix.trace` | 0 | FULL | [matrix.trace](MATRICES.md) |
+| `matrix.trace` | 1 | FULL | [matrix.trace](MATRICES.md) |
+| `matrix.transpose` | 0 | FULL | [matrix.transpose](MATRICES.md) |
 | `max_bars_back` | 0 | PARTIAL | `history.reserve` · часть типов var вне профиля · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `minute` | 0 | PARTIAL | `environment.minute` · полный контракт не подтверждён |
 | `minute` | 1 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
@@ -1746,74 +1746,74 @@
 | `math.tan` | 3 | FULL | [numeric.tan](MATH_SCALARS.md) |
 | `math.todegrees` | 0 | FULL | [numeric.todegrees](MATH_SCALARS.md) |
 | `math.toradians` | 0 | FULL | [numeric.toradians](MATH_SCALARS.md) |
-| `matrix.add_col` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.add_row` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.avg` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.avg` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.col` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.columns` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.concat` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.copy` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.add_col` | 0 | PARTIAL | архив не поясняет, считается ли пустой форма 0×N или N×0 · [Профиль](MATRICES.md) |
+| `matrix.add_row` | 0 | PARTIAL | архив не поясняет, считается ли пустой форма 0×N или N×0 · [Профиль](MATRICES.md) |
+| `matrix.avg` | 0 | PARTIAL | архив не определяет обработку пропусков · [Профиль](MATRICES.md) |
+| `matrix.avg` | 1 | PARTIAL | архив не определяет пропуски и округление дробного среднего · [Профиль](MATRICES.md) |
+| `matrix.col` | 0 | FULL | [matrix.col](MATRICES.md) |
+| `matrix.columns` | 0 | FULL | [matrix.columns](MATRICES.md) |
+| `matrix.concat` | 0 | FULL | [matrix.concat](MATRICES.md) |
+| `matrix.copy` | 0 | FULL | [matrix.copy](MATRICES.md) |
 | `matrix.det` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.det` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.diff` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.diff` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.diff` | 0 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.diff` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
 | `matrix.eigenvalues` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.eigenvalues` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.eigenvectors` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.eigenvectors` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.elements_count` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.fill` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.get` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.elements_count` | 0 | FULL | [matrix.elements_count](MATRICES.md) |
+| `matrix.fill` | 0 | FULL | [matrix.fill](MATRICES.md) |
+| `matrix.get` | 0 | FULL | [matrix.get](MATRICES.md) |
 | `matrix.inv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.inv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_antidiagonal` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_antisymmetric` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_binary` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_diagonal` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_identity` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_square` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_stochastic` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_symmetric` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_triangular` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.is_zero` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.kron` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.kron` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.max` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.max` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.median` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.median` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.min` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.min` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.mode` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.mode` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.mult` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.mult` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.mult` | 2 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.mult` | 3 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.new<type>` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.is_antidiagonal` | 0 | FULL | [matrix.is_antidiagonal](MATRICES.md) |
+| `matrix.is_antisymmetric` | 0 | FULL | [matrix.is_antisymmetric](MATRICES.md) |
+| `matrix.is_binary` | 0 | FULL | [matrix.is_binary](MATRICES.md) |
+| `matrix.is_diagonal` | 0 | FULL | [matrix.is_diagonal](MATRICES.md) |
+| `matrix.is_identity` | 0 | FULL | [matrix.is_identity](MATRICES.md) |
+| `matrix.is_square` | 0 | FULL | [matrix.is_square](MATRICES.md) |
+| `matrix.is_stochastic` | 0 | PARTIAL | архив не задаёт направление нормирования и допуск суммы · [Профиль](MATRICES.md) |
+| `matrix.is_symmetric` | 0 | FULL | [matrix.is_symmetric](MATRICES.md) |
+| `matrix.is_triangular` | 0 | FULL | [matrix.is_triangular](MATRICES.md) |
+| `matrix.is_zero` | 0 | FULL | [matrix.is_zero](MATRICES.md) |
+| `matrix.kron` | 0 | PARTIAL | общая форма пересекается с целочисленной формой с другим типом результата · [Профиль](MATRICES.md) |
+| `matrix.kron` | 1 | FULL | [matrix.kron](MATRICES.md) |
+| `matrix.max` | 0 | FULL | [matrix.max](MATRICES.md) |
+| `matrix.max` | 1 | FULL | [matrix.max](MATRICES.md) |
+| `matrix.median` | 0 | FULL | [matrix.median](MATRICES.md) |
+| `matrix.median` | 1 | PARTIAL | архив не определяет округление дробной медианы · [Профиль](MATRICES.md) |
+| `matrix.min` | 0 | FULL | [matrix.min](MATRICES.md) |
+| `matrix.min` | 1 | FULL | [matrix.min](MATRICES.md) |
+| `matrix.mode` | 0 | FULL | [matrix.mode](MATRICES.md) |
+| `matrix.mode` | 1 | FULL | [matrix.mode](MATRICES.md) |
+| `matrix.mult` | 0 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.mult` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.mult` | 2 | FULL | [matrix.mult](MATRICES.md) |
+| `matrix.mult` | 3 | PARTIAL | общая форма пересекается с целочисленной формой с другим типом результата · [Профиль](MATRICES.md) |
+| `matrix.new<type>` | 0 | PARTIAL | лимит открытой формы с нулевым измерением и графические матрицы в varip · [Профиль](MATRICES.md) |
 | `matrix.pinv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.pinv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.pow` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.pow` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.pow` | 0 | PARTIAL | архив не определяет нулевую и отрицательную степени и пересекает типы результата · [Профиль](MATRICES.md) |
+| `matrix.pow` | 1 | PARTIAL | архив не определяет нулевую и отрицательную степени и пересекает типы результата · [Профиль](MATRICES.md) |
 | `matrix.rank` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.remove_col` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.remove_row` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.reshape` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.reverse` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.row` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.rows` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.set` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.sort` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.sort` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.submatrix` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.sum` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.sum` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.swap_columns` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.swap_rows` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.trace` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.trace` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.transpose` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.remove_col` | 0 | PARTIAL | архивный индекс по умолчанию равен размеру и выходит за границу · [Профиль](MATRICES.md) |
+| `matrix.remove_row` | 0 | PARTIAL | архивный индекс по умолчанию равен размеру и выходит за границу · [Профиль](MATRICES.md) |
+| `matrix.reshape` | 0 | FULL | [matrix.reshape](MATRICES.md) |
+| `matrix.reverse` | 0 | FULL | [matrix.reverse](MATRICES.md) |
+| `matrix.row` | 0 | FULL | [matrix.row](MATRICES.md) |
+| `matrix.rows` | 0 | FULL | [matrix.rows](MATRICES.md) |
+| `matrix.set` | 0 | FULL | [matrix.set](MATRICES.md) |
+| `matrix.sort` | 0 | PARTIAL | архив не определяет порядок равных ключей и пропусков · [Профиль](MATRICES.md) |
+| `matrix.sort` | 1 | PARTIAL | архив не определяет порядок равных ключей и пропусков · [Профиль](MATRICES.md) |
+| `matrix.submatrix` | 0 | FULL | [matrix.submatrix](MATRICES.md) |
+| `matrix.sum` | 0 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.sum` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.swap_columns` | 0 | FULL | [matrix.swap_columns](MATRICES.md) |
+| `matrix.swap_rows` | 0 | FULL | [matrix.swap_rows](MATRICES.md) |
+| `matrix.trace` | 0 | FULL | [matrix.trace](MATRICES.md) |
+| `matrix.trace` | 1 | FULL | [matrix.trace](MATRICES.md) |
+| `matrix.transpose` | 0 | FULL | [matrix.transpose](MATRICES.md) |
 | `max_bars_back` | 0 | PARTIAL | `history.reserve` · тип var в источнике описан неполно · [Границы исторического профиля](SCRIPT_OPERATIONS.md) |
 | `minute` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
 | `month` | 0 | PARTIAL | закреплённые часовые пояса и календарные границы · [Профиль](CALENDAR_ZONES.md) |
@@ -2787,7 +2787,7 @@
 | [maps](../conformance/maps/cases.json) | 60 | 41 |
 | [market-tickers](../conformance/market-tickers/cases.json) | 7 | 5 |
 | [math-scalars](../conformance/math-scalars/cases.json) | 8 | 6 |
-| [matrices](../conformance/matrices/cases.json) | 80 | 40 |
+| [matrices](../conformance/matrices/cases.json) | 90 | 44 |
 | [methods](../conformance/methods/cases.json) | 20 | 24 |
 | [momentum](../conformance/momentum/cases.json) | 16 | 14 |
 | [numeric-aggregates](../conformance/numeric-aggregates/cases.json) | 15 | 6 |

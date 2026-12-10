@@ -1,7 +1,8 @@
 """Matrix arguments use the shared Binder and closed default descriptors."""
 from dataclasses import dataclass
 from packages.contracts import ValueType
-from packages.contracts.matrices import NUMERIC_STATISTICS,OPERATIONS,signature,argument_type,result_type,base,element,is_matrix,admit
+from packages.contracts.drawings import BASES as DRAWING_BASES
+from packages.contracts.matrices import NUMERIC_STATISTICS,OPERATIONS,signature,argument_type,matches_argument,result_type,base,element,is_matrix,admit
 
 @dataclass(frozen=True)
 class BoundMatrix:
@@ -49,6 +50,8 @@ def bind(binder,call,*,prepared=None,is_na=False):
         if 0 not in bound:fail('MISSING_ARGUMENT','Missing matrix receiver.')
         t=element(bound[0].expression.value_type.base)
     if t is None or not is_matrix(base(t)):fail('MATRIX_TYPE','A matrix with an admitted element type is required.')
+    if t in DRAWING_BASES and binder.namespace:
+        binder.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices require local expressions outside functions.', call.span)
     if op in NUMERIC_STATISTICS and t not in ('int','float'):
         fail('MATRIX_NUMERIC','Matrix statistics require numeric elements.')
     operand=None
@@ -66,6 +69,8 @@ def bind(binder,call,*,prepared=None,is_na=False):
             if kind == 'operand':
                 operand=a.expression.value_type.base
                 continue
+            if kind == 'array' and matches_argument(kind, t, a.expression.value_type.base):
+                continue
             expression=BoundNA(ValueType('string'),a.expression.span) if isinstance(a.expression,BoundNA) and typ=='string' else binder.coerce(a.expression,typ,'MATRIX_ARGUMENT_TYPE')
             bound[i]=BoundArgument(name,expression,a.origin,a.source_index)
         else:
@@ -76,7 +81,7 @@ def bind(binder,call,*,prepared=None,is_na=False):
             if default=='ascending':e=BoundLiteral('ascending',ValueType('sort_order'),call.span)
             elif default=='zero':e=BoundLiteral(0,ValueType('int'),call.span)
             elif default=='missing' and t=='bool' and v==6:e=BoundLiteral(False,ValueType('bool'),call.span)
-            else:e=BoundNA(ValueType(typ,'series' if is_reference(typ) else 'const'),call.span)
+            else:e=BoundNA(ValueType(typ,'series' if is_reference(typ) or typ in DRAWING_BASES else 'const'),call.span)
             bound[i]=BoundArgument(name,e,'default',None)
     args=tuple(bound[i] for i in range(len(specs)))
     order=tuple(sorted((i for i,a in enumerate(args) if a.origin=='source'),key=lambda i:args[i].source_index))+tuple(i for i,a in enumerate(args) if a.origin=='default')

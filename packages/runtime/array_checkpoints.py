@@ -76,6 +76,7 @@ def restore_heap(value, version, account=None, heap=None,*,allow_views=False,all
             require(is_matrix('matrix.'+t) if type(t) is str else False)
             require(shape(r,c) and type(items) is list and len(items)==r*c and packed==is_object(t))
             if packed:require(t in heap.object_types and all(v is None or type(v) is int for v in items));compact.add(key)
+            elif t in DRAWING_BASES:require(all(v is None or valid_id(v) for v in items))
             else:require(all(value_matches(v,ValueType(t),version,missing_string=True) for v in items))
             byte_count=sum(map(string_bytes,items));heap.cells+=len(items);heap.bytes+=byte_count
             require(heap.cells<=MAX_CELLS and heap.bytes<=MAX_STRING_BYTES)

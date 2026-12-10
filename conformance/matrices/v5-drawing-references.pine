@@ -1,0 +1,21 @@
+//@version=5
+indicator("Matrices")
+var line original = line.new(0, 2., 3, 3.)
+var matrix<line> m = matrix.new<line>(rows=1, columns=1, initial_value=original)
+var matrix<line> duplicate = matrix.copy(id=m)
+var line independent = line.new(0, 6., 3, 8.)
+if bar_index == 0
+    duplicate.set(0, 0, independent)
+row = matrix.row(row=0, id=m)
+col = matrix.col(column=0, id=m)
+line.set_y1(row.get(0), 10. + bar_index)
+row.set(0, independent)
+m.add_row(row=1, array_id=duplicate.row(0))
+for [i, slots] in m
+    if i == 1
+        line.set_y1(slots.get(0), 20. + bar_index)
+removed = matrix.remove_row(row=1, id=m)
+plot(line.get_y1(matrix.get(column=0, row=0, id=m)))
+plot(line.get_y1(col.get(0)))
+plot(line.get_y1(removed.get(0)))
+plot(line.get_y1(duplicate.get(0, 0)))

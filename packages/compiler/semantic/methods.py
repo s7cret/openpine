@@ -66,8 +66,10 @@ def bind(binder,node):
             if name is None:slot=position;position+=1
             else:slot=intrinsic.names.index(name)
             expected=intrinsic.types[slot]
-            if isinstance(expression,BoundNA) and expression.value_type.base=='na' and (expected=='string' or is_enum(expected) or is_reference(expected)):
-                fixed[i]=BoundNA(ValueType(expected,'series' if is_reference(expected) else 'const'),expression.span)
+            if isinstance(expression,BoundNA) and expression.value_type.base=='na' and (
+                    expected=='string' or is_enum(expected) or is_reference(expected) or expected in DRAWING_BASES):
+                qualifier = 'series' if is_reference(expected) or expected in DRAWING_BASES else 'const'
+                fixed[i]=BoundNA(ValueType(expected,qualifier),expression.span)
         prepared=tuple(fixed)
     try:chosen=resolve(matching,intrinsic,names,tuple(e.value_type for e in prepared),v)
     except ValueError as e:binder.fail('LANGUAGE_INVALID',str(e),'No unique method matches the receiver and arguments.',node.span)

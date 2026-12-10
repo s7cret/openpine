@@ -86,8 +86,8 @@ def uses_points(value):
             *STYLED_POINT_LINES, STYLED_POINT_BOX, TEXT_POINT_BOX, STYLED_POINT_LABEL, VERTICAL_POINT_LABEL, TEXT_POINT_LABEL):
         return True
     if isinstance(value, ValueType):
-        return value.base in (BASE, POINT_ARRAY)
-    if isinstance(value, ParameterContract) and value.annotation in (BASE, POINT_ARRAY):
+        return value.base in (BASE, POINT_ARRAY, 'matrix.' + BASE)
+    if isinstance(value, ParameterContract) and value.annotation in (BASE, POINT_ARRAY, 'matrix.' + BASE):
         return True
     if type(value) is tuple:
         return any(map(uses_points, value))

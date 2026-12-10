@@ -1,0 +1,7 @@
+//@version=5
+indicator("Matrices")
+c=matrix.new<color>(1,2,#112233)
+b=c.copy()
+b.fill(#FF0000)
+plot(color.r(c.get(0,1)))
+plot(color.r(b.transpose().get(1,0)))

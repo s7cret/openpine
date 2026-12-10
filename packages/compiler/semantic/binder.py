@@ -775,6 +775,8 @@ class Binder:
                     self.fail("LANGUAGE_INVALID", "FUNCTION_CAPTURE_ORDER", "A function capture must be initialized before the call.", expression.span, "rule.scope")
                 if self.namespace and (is_drawing_array(info.value_type.base) or info.value_type.base in MUTABLE_TYPES):
                     self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays are local to the script calculation.', expression.span)
+                if self.namespace and matrix_element(info.value_type.base) in DRAWING_BASES:
+                    self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices are local to the script calculation.', expression.span)
                 return BoundLoad(info.contract(), info.value_type, expression.span)
             if expression.name in ALL_KINDS:
                 if self.catalog.language_version < 5:
@@ -1484,7 +1486,7 @@ class Binder:
             if not is_array(collection.value_type.base) and not is_map(collection.value_type.base) and not is_matrix(collection.value_type.base):
                 self.fail('LANGUAGE_INVALID','FOR_IN_TYPE','Array iteration requires an array.',node.collection.span)
             element = array_element(collection.value_type.base)
-            if is_matrix(collection.value_type.base):element='array.'+matrix_element(collection.value_type.base)
+            if is_matrix(collection.value_type.base):element=array_base(matrix_element(collection.value_type.base))
             pair=map_parts(collection.value_type.base)
             if pair is not None and len(node.targets)!=2:self.fail('LANGUAGE_INVALID','MAP_ITERATOR','Map iteration requires key and value targets.',node.span)
             targets = []
@@ -1613,6 +1615,8 @@ class Binder:
                 self.fail("LANGUAGE_INVALID", "FUNCTION_ARGUMENT_TYPE", "Function parameters require resolved scalar types.", call.span)
             if expression.value_type.base in MUTABLE_TYPES:
                 self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays cannot be function arguments.', call.span)
+            if matrix_element(expression.value_type.base) in DRAWING_BASES:
+                self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices cannot be function arguments.', call.span)
             info = local[parameter.name]
             qualifier = "series" if info.mutable else parameter.qualifier or expression.value_type.qualifier
             if parameter.qualifier == "simple" and (qualifier == "series" or self.qualifiers.index(expression.value_type.qualifier) > self.qualifiers.index("simple")):
@@ -1761,6 +1765,8 @@ class Binder:
                     self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing inventories require ordinary bindings outside functions.', node.span)
                 if value.value_type.base in MUTABLE_TYPES and (node.mode == 'varip' or self.namespace):
                     self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays require ordinary or var bindings outside functions.', node.span)
+                if matrix_element(value.value_type.base) in DRAWING_BASES and (node.mode == 'varip' or self.namespace):
+                    self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices require ordinary or var bindings outside functions.', node.span)
                 from packages.contracts.object_graphs import collection_varip
                 if node.mode=='varip' and not collection_varip(value.value_type.base,{t.type_id:t for t in self.object_types}):
                     self.fail('PROFILE_UNCOVERED','VARIP_GRAPH_TYPE','A varip collection requires UDT fields containing values or value-only collections.',node.span)
@@ -1850,6 +1856,8 @@ class Binder:
                     self.fail('LANGUAGE_INVALID', 'DRAWING_ALL_VERSION', 'Drawing inventories require Pine v5 or v6.', value.span)
                 if isinstance(value, parser.Parameter):
                     self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing inventories cannot be function parameters.', value.span)
+            if isinstance(value, parser.Parameter) and matrix_element(self.type_base(value.annotation)) in DRAWING_BASES:
+                self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices cannot be function parameters.', value.span)
             if isinstance(value, (parser.Declaration, parser.Parameter)) and value.annotation in DRAWING_BASES:
                 kind = value.annotation
                 self.check_drawing_type(kind, value.span)

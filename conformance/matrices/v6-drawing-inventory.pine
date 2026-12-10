@@ -1,0 +1,13 @@
+//@version=6
+indicator("Matrices")
+var line first = line.new(0, 2., 3, 3.)
+var line second = line.new(0, 6., 3, 8.)
+ids = line.all
+from_row = matrix.new<line>()
+from_col = matrix.new<line>()
+matrix.add_row(array_id=ids, id=from_row)
+from_col.add_col(array_id=ids)
+line.set_y1(from_col.remove_col().get(0), 9.)
+plot(line.get_y1(from_row.get(0, 0)))
+plot(line.get_y1(from_row.row(0).get(1)))
+plot(ids.size())

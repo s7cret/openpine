@@ -1,6 +1,7 @@
 """Closed rectangular collections on the shared reference heap."""
 from dataclasses import fields,is_dataclass
 from .model import ValueType
+from .drawings import BASES as DRAWING_BASES
 from .wire import read_json,digest
 
 PROFILE='openpine.matrices.1'
@@ -19,7 +20,7 @@ def is_matrix(value):
     from .arrays import ELEMENTS
     from .objects import is_object
     from .enums import is_enum
-    return t in (*ELEMENTS,'color') or is_object(t) or is_enum(t)
+    return t in (*ELEMENTS, 'color', *DRAWING_BASES) or is_object(t) or is_enum(t)
 
 def uses_matrices(value):
     from .model import ObjectFieldContract
@@ -57,7 +58,18 @@ def signature(op,version=6,t=None):
 def argument_type(kind,t):
     if kind in ('operand','selector'):return None
     if kind=='sort_order':return kind
-    return base(t) if kind=='matrix' else 'array.'+t if kind=='array' else t if kind=='element' else 'int'
+    from .arrays import array_base
+    return base(t) if kind=='matrix' else array_base(t) if kind=='array' else t if kind=='element' else 'int'
+
+
+def matches_argument(kind, element_type, supplied_type):
+    if kind in ('operand', 'selector'):
+        return True
+    if kind == 'array' and element_type in DRAWING_BASES and supplied_type == 'array.' + element_type:
+        return True
+    return supplied_type == argument_type(kind, element_type)
+
+
 def result_type(op,t,operand=None):
     if op in ARITHMETIC:
         if op=='pow':
@@ -79,7 +91,8 @@ def result_type(op,t,operand=None):
             raise ValueError('Expected a numeric matrix for this predicate.')
         return ValueType('bool','series')
     if op in NUMERIC_STATISTICS:return ValueType('int' if op=='rank' else t,'series')
-    result=base(t) if op in ('new','copy','transpose','submatrix','concat') else t if op=='get' else 'array.'+t if op in ('row','col','remove_row','remove_col') else 'int' if op in ('rows','columns','elements_count') else 'bool' if op=='is_na' else 'void'
+    from .arrays import array_base
+    result=base(t) if op in ('new','copy','transpose','submatrix','concat') else t if op=='get' else array_base(t) if op in ('row','col','remove_row','remove_col') else 'int' if op in ('rows','columns','elements_count') else 'bool' if op=='is_na' else 'void'
     return ValueType(result,'const' if result=='void' else 'series')
 
 def validate(node,version,nominal,object_types=()):
@@ -102,7 +115,7 @@ def validate(node,version,nominal,object_types=()):
             e=a.expression
             if type(e) is not LiteralIR or e.value_type!=ValueType('int' if type(e.value) is int else 'string'):raise ValueError('Expected a const matrix field selector.')
             field_layout(node.element,e.value,object_types)
-        if a.parameter_id!=name or kind not in ('operand','selector') and a.expression.value_type.base!=argument_type(kind,node.element):raise ValueError('Matrix parameter/type differs.')
+        if a.parameter_id!=name or not matches_argument(kind,node.element,a.expression.value_type.base):raise ValueError('Matrix parameter/type differs.')
         if a.origin=='source' and type(a.source_index) is int:source.append((a.source_index,i))
         elif a.origin=='default' and a.source_index is None and default is not None:
             e=a.expression
@@ -117,15 +130,15 @@ def validate(node,version,nominal,object_types=()):
     if node.value_type!=result_type(node.operation,node.element,operand):raise ValueError('Matrix result type differs.')
 
 def policy(v):
-    return {'profile_id':PROFILE if v>=5 else None,'available':v>=5,'language_version':v,'elements':['int','float','bool','string','enum','flat_udt'],
+    return {'profile_id':PROFILE if v>=5 else None,'available':v>=5,'language_version':v,'elements':['int','float','bool','string','color','enum','flat_udt','chart.point',*DRAWING_BASES] if v>=5 else [],
         'operations':list(OPERATIONS) if v>=5 else [],'methods':v>=5,'max_elements':100000,'max_dimension':MAX_DIMENSION,
         'indices':'defined_nonnegative_in_both_versions','empty_shape':'zero_dimensions_retained;only_0x0_infers_opposite_dimension_on_insert',
         'defaults':'new_0_0_typed_missing;bool_v6_false;insert_at_end;remove_last;fill_full_extent;omitted_array_fills_missing',
-        'copies':'independent_shape_and_slots;shallow_flat_udt_aliases','iteration':'row_count_and_shape_at_entry;independent_row_copy_read_before_iteration;shape_change_fails_next_iteration',
+        'copies':'independent_shape_and_slots;shallow_object_and_drawing_aliases','iteration':'row_count_and_shape_at_entry;independent_row_copy_read_before_iteration;shape_change_fails_next_iteration',
         'storage':'shared_heap;row_major_dense_buffer;matrix_to_flat_record_edges;no_cycles',
         'mutation':'full_buffer_staging;remove_and_returned_array_preflight_together;atomic_publication;existing_limits',
         'checkpoint':'typed-ir.18;runtime-state.11;array-heap.4;packed_udt_ids;legacy_programs_unchanged',
-        'excluded':['color','graphics','nested_collections','reference_udt_fields','matrix_requests','matrix_tuple_results'],
+        'excluded':['drawing_matrices_in_udf_or_varip','nested_collections','reference_udt_fields','matrix_requests','matrix_tuple_results'],
         'external_execution_verified':False,'limits_increased':False}
 
 def admit(root,snapshot,v):

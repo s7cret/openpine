@@ -1,0 +1,4 @@
+//@version=5
+indicator("Matrices")
+varip m=matrix.new<line>()
+plot(1)

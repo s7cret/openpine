@@ -227,13 +227,17 @@ def evaluate(e,node):
     if op in ('add_row','add_col'):
         byrow=op=='add_row';name='row' if byrow else 'column';at=(r if byrow else c) if name in defaults else args[1]
         index(heap,at,r if byrow else c,node,insertion=True)
-        source=None if 'array_id' in defaults else heap.object(args[2],node)
+        from .arrays import DrawingSnapshot
+        source = None
+        if 'array_id' not in defaults:
+            source = args[2] if isinstance(args[2], DrawingSnapshot) else heap.object(args[2], node)
         if source is not None and source.element!=t:heap.error('MATRIX_TYPE','Inserted array element type differs.',node)
         width=c if byrow else r
         if r==c==0 and source is not None:width=len(source.items)
         if source is not None and len(source.items)!=width:heap.error('MATRIX_ARRAY_SIZE','Inserted array size differs from matrix extent.',node)
         nr,nc=(r+1,width) if byrow else (width,c+1)
-        v=missing(t,heap.version);extra_bytes=source.string_bytes if source is not None else width*string_bytes(v)
+        v=missing(t,heap.version)
+        extra_bytes = 0 if source is None or isinstance(source, DrawingSnapshot) else source.string_bytes
         heap.charge(width+1,e,node)
         def build():
             values=list(source.items) if source is not None else [v]*width

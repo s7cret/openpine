@@ -60,6 +60,8 @@ def bind_positions(header, names):
 def choose(headers, names, types, version=6):
     from .objects import is_reference
     from .enums import is_enum
+    from .drawings import MUTABLE_ARRAY_PREFIX
+    from .matrices import element as matrix_element, matches_argument as matrix_argument_matches
     candidates=[];errors=[]
     for h in headers:
         supplied,error=bind_positions(h,names)
@@ -70,6 +72,9 @@ def choose(headers, names, types, version=6):
             if actual is None:cost=None;break
             if actual.base in ('void','tuple') or actual.base=='na' and expected is None and not h.function_id.startswith('builtin.array.binary_search'):break
             if expected is None or expected==actual.base:pass
+            elif (h.function_id in ('builtin.matrix.add_row', 'builtin.matrix.add_col')
+                  and expected.startswith(MUTABLE_ARRAY_PREFIX)
+                  and matrix_argument_matches('array', matrix_element(h.types[0]), actual.base)):pass
             elif expected=='float' and actual.base=='int':cost+=1
             elif actual.base=='na' and (expected in ('int','float','color') or is_reference(expected) or expected=='bool' and version<6
                 or h.function_id.startswith('builtin.array.') and (expected=='string' or is_enum(expected))):pass

@@ -235,14 +235,64 @@ plot(a.diff(1).get(1,2))
 plot(s.get(1,2))"""
 
 
+DRAWING_REFERENCE_BODY = """var line original = line.new(0, 2., 3, 3.)
+var matrix<line> m = matrix.new<line>(rows=1, columns=1, initial_value=original)
+var matrix<line> duplicate = matrix.copy(id=m)
+var line independent = line.new(0, 6., 3, 8.)
+if bar_index == 0
+    duplicate.set(0, 0, independent)
+row = matrix.row(row=0, id=m)
+col = matrix.col(column=0, id=m)
+line.set_y1(row.get(0), 10. + bar_index)
+row.set(0, independent)
+m.add_row(row=1, array_id=duplicate.row(0))
+for [i, slots] in m
+    if i == 1
+        line.set_y1(slots.get(0), 20. + bar_index)
+removed = matrix.remove_row(row=1, id=m)
+plot(line.get_y1(matrix.get(column=0, row=0, id=m)))
+plot(line.get_y1(col.get(0)))
+plot(line.get_y1(removed.get(0)))
+plot(line.get_y1(duplicate.get(0, 0)))"""
+
+DRAWING_REFERENCE_OUTPUTS = [[10., 11., 12., 13.]] * 2 + [[20., 21., 22., 23.]] * 2
+DRAWING_REFERENCE_LINES = [
+    {'id': 1, 'x1': 0, 'y1': 13., 'x2': 3, 'y2': 3.},
+    {'id': 2, 'x1': 0, 'y1': 23., 'x2': 3, 'y2': 8.},
+]
+
+POINT_REFERENCE_BODY = """var chart.point point = chart.point.from_index(0, 3.)
+m = matrix.new<chart.point>(1, 1)
+m.fill(point)
+copy = m.copy()
+cell = copy.col(0).get(0)
+cell.price := 24. + bar_index
+copy.set(0, 0, chart.point.from_index(0, 4.))
+plot(m.get(0, 0).price)
+plot(copy.get(0, 0).price)"""
+
+DRAWING_INVENTORY_BODY = """var line first = line.new(0, 2., 3, 3.)
+var line second = line.new(0, 6., 3, 8.)
+ids = line.all
+from_row = matrix.new<line>()
+from_col = matrix.new<line>()
+matrix.add_row(array_id=ids, id=from_row)
+from_col.add_col(array_id=ids)
+line.set_y1(from_col.remove_col().get(0), 9.)
+plot(line.get_y1(from_row.get(0, 0)))
+plot(line.get_y1(from_row.row(0).get(1)))
+plot(ids.size())"""
+
+
 def fixtures():
     files={};cases=[]
-    def add(v,name,body,values=None,types=None,code=None,category='LANGUAGE_INVALID',complete=False):
+    def add(v,name,body,values=None,types=None,code=None,category='LANGUAGE_INVALID',complete=False,graphics=None):
         file=f'v{v}-{name}.pine';files[file]=(body if complete else f'//@version={v}\n'+('study' if v<5 else 'indicator')+'("Matrices")\n'+body+'\n').encode()
         expected={'status':'rejected','category':category,'code':code} if code else {
             'status':'executed','title':'Matrix routing' if complete else 'Matrices','shorttitle':'','overlay':False,'observation_count':4,
             'outputs':[{'title':'','type':t,'values':row} for t,row in zip(types or ['int']*len(values),values,strict=True)],'qualifiers':['series']*len(values)}
         case={'case_id':f'v{v}-{name}','language_version':v,'source':file,'bars':'bars.json','expected':expected}
+        if graphics is not None:expected.update(graphics)
         if complete:case['inputs']={'scale':2}
         cases.append(case)
     for v in range(1,7):
@@ -263,6 +313,21 @@ def fixtures():
             ['int','int','float','float','int','int','float'])
         add(v,'numeric-statistics',NUMERIC_BODY,
             [[1.]*4,[9.,9.,5.,5.],[3.5,3.5,2.5,2.5],[2.]*4,[2.]*4,[10.,10.,6.,6.]],['float']*6)
+        add(v,'drawing-references',DRAWING_REFERENCE_BODY,DRAWING_REFERENCE_OUTPUTS,['float']*4,
+            graphics={'labels': [], 'lines': DRAWING_REFERENCE_LINES})
+        add(v,'drawing-inventory',DRAWING_INVENTORY_BODY,[[9.]*4,[6.]*4,[2]*4],['float','float','int'],
+            graphics={'labels': [], 'lines': [
+                {'id': 1, 'x1': 0, 'y1': 9., 'x2': 3, 'y2': 3.},
+                {'id': 2, 'x1': 0, 'y1': 6., 'x2': 3, 'y2': 8.},
+            ]})
+        add(v,'point-references',POINT_REFERENCE_BODY,[[24.,25.,26.,27.],[4.]*4],['float']*2)
+        drawing_types = ('label', 'line', 'box', 'table', 'linefill', 'polyline')
+        add(v,'drawing-defaults','\n'.join(
+            f'{kind}Matrix=matrix.new<{kind}>(1,1)\nplot({kind}Matrix.copy().row(0).size())'
+            for kind in drawing_types),[[1]*4 for _ in drawing_types],
+            graphics={name: [] for name in ('labels','lines','boxes','tables','linefills','polylines')})
+        add(v,'color-slots','c=matrix.new<color>(1,2,#112233)\nb=c.copy()\nb.fill(#FF0000)\n'
+            'plot(color.r(c.get(0,1)))\nplot(color.r(b.transpose().get(1,0)))',[[17.]*4,[255.]*4],['float']*2)
         rows=[
             ('empty','m=matrix.new<int>()\nplot(m.rows()+m.columns()+m.elements_count())',[[0]*4]),
             ('dimensions','m=matrix.new<int>(2,3,7)\nplot(m.rows()*100+m.columns()*10+m.elements_count())\nplot(m.get(1,2))',[[236]*4,[7]*4]),
@@ -309,6 +374,8 @@ def fixtures():
             ('argument','m=matrix.new<int>()\nmatrix.get(m,0)','MISSING_ARGUMENT','LANGUAGE_INVALID'),
             ('named','matrix.new<int>(wrong=1)','UNKNOWN_ARGUMENT','LANGUAGE_INVALID'),
             ('operator','m=matrix.new<int>()\nplot(m==m)','MATRIX_OPERATOR','PROFILE_UNCOVERED'),
+            ('drawing-varip','varip m=matrix.new<line>()','MATRIX_DRAWING_SCOPE','PROFILE_UNCOVERED'),
+            ('drawing-function','read(matrix<line> m) => m.rows()','MATRIX_DRAWING_SCOPE','PROFILE_UNCOVERED'),
         ]:add(v,'reject-'+name,body+'\nplot(1)',code=code,category=category)
     files['bars.json']=(ROOT/'conformance/functions/fixed.json').read_bytes()
     files['cases.json']=canonical({'schema_version':'openpine.conformance.cases.1','implementation_profile_id':'openpine.historical-bars.1',

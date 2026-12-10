@@ -588,8 +588,7 @@ class Parser:
             if token.text in ('array.new','matrix.new') and self.current.text == '<':
                 self.take()
                 element = self.take()
-                array_only = token.text == 'array.new' and element.text in ('chart.point', *DRAWING_BASES)
-                if not array_only and element.text not in ('int', 'float', 'bool', 'string', 'color') and element.text not in self.object_names|self.enum_names:
+                if element.text not in ('int', 'float', 'bool', 'string', 'color', 'chart.point', *DRAWING_BASES) and element.text not in self.object_names|self.enum_names:
                     self.source.fail('PROFILE_UNCOVERED', 'ARRAY_ELEMENT', 'Collection element type is outside this profile.', element.start, element.end)
                 self.expect('>')
                 call_name += '<' + element.text + '>'
@@ -1002,7 +1001,7 @@ class Parser:
             return token.text
         if self.current.text=='matrix' and self.peek().text=='<':
             opening=self.take();self.take();element=self.take();self.expect('>')
-            if element.text not in {'int','float','bool','string', 'color'}|self.object_names|self.enum_names:
+            if element.text not in {'int','float','bool','string', 'color', 'chart.point', *DRAWING_BASES}|self.object_names|self.enum_names:
                 self.source.fail('PROFILE_UNCOVERED','MATRIX_ELEMENT','Matrix element type is outside this profile.',opening.start,element.end)
             return 'matrix<'+element.text+'>'
         if self.current.text=='map' and self.peek().text=='<':

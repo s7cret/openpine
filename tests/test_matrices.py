@@ -67,6 +67,96 @@ class MatrixTests(unittest.TestCase):
             self.assertEqual(canonical(second.evaluation.checkpoint()),canonical(full.evaluation.checkpoint()))
         return out
 
+    def test_pinned_overloads_bind_all_supported_call_forms(self):
+        from packages.contracts import ValueType
+        from packages.contracts.model import MatrixIR
+        from tools.matrix_contracts import source_rows
+
+        # Numeric witnesses choose the result type explicitly where archive
+        # signatures intersect. Shape and arithmetic oracles run separately.
+        setup = (
+            'type MatrixItem\n    int key\n'
+            'ints=matrix.new<int>(1,1,1)\nfloats=matrix.new<float>(1,1,1.)\n'
+            'records=matrix.new<MatrixItem>(1,1,MatrixItem.new(2))\n'
+            'intVector=array.from(1)\nfloatVector=array.from(1.)'
+        )
+        values = {'row': '0', 'column': '0', 'rows': '1', 'columns': '1', 'initial_value': '1',
+                  'value': '1', 'from_row': '0', 'to_row': '1', 'from_column': '0', 'to_column': '1',
+                  'row1': '0', 'row2': '0', 'column1': '0', 'column2': '0', 'array_id': 'intVector',
+                  'power': '2', 'order': 'order.ascending', 'sort_field': '"key"'}
+        generic = {'<matrix_type>': 'int', 'matrix<type>': 'matrix.int', 'array<type>': 'array.int'}
+        for version, count in ((5,58),(6,57)):
+            rows = source_rows(self.session.snapshot.references[version]['entries'])
+            self.assertEqual(len(rows), count)
+            for form in ('positional', 'named', 'method'):
+                sources, expected = [], []
+                for row in rows:
+                    name = row['name'].removeprefix('matrix.')
+                    operation = name.split('<')[0]
+                    arguments = tuple(p['name'] for p in row['parameters'])
+                    result, = row['result_type_spellings']
+                    receiver = ('records' if 'sort_field' in arguments else
+                                'floats' if 'float' in result else 'ints')
+                    options = dict(values, id=receiver, id1=receiver, id2='ints')
+                    if name == 'mult' and result.startswith('array'):
+                        options['id2'] = 'floatVector' if result == 'array<float>' else 'intVector'
+                    if name == 'new<type>':
+                        name = 'new<int>'
+                    if form == 'method' and operation != 'new':
+                        sources.append(receiver+'.'+name+'('+', '.join(options[k] for k in arguments[1:])+')')
+                    elif form == 'named':
+                        sources.append('matrix.'+name+'('+', '.join(f'{k}={options[k]}' for k in reversed(arguments))+')')
+                    else:
+                        sources.append('matrix.'+name+'('+', '.join(options[k] for k in arguments)+')')
+                    base = generic.get(result, result.removeprefix('series ').replace('<','.').removesuffix('>'))
+                    expected.append((row['entry_id'], operation, ValueType(base, 'const' if base=='void' else 'series'), arguments))
+                program = self.session.compile(self.source(setup+'\n'+'\n'.join(sources)+'\nplot(1)',version), 'matrix-overloads.pine')
+                saved = decode(encode(program), ProgramIR)
+                self.session.validate_program(saved)
+                operations = saved.statements[-count-1:-1]
+                self.assertEqual(len(operations), count)
+                for statement, (entry, operation, result, arguments) in zip(operations, expected, strict=True):
+                    with self.subTest(entry=entry, form=form):
+                        node = statement.expression
+                        self.assertIsInstance(node, MatrixIR)
+                        self.assertEqual((node.operation, node.value_type), (operation, result))
+                        explicit = tuple(a.parameter_id for a in node.arguments if a.origin=='source')
+                        self.assertEqual(explicit, arguments)
+                        order = tuple(node.arguments[i].parameter_id for i in node.evaluation_order
+                                      if node.arguments[i].origin=='source')
+                        self.assertEqual(order, arguments[::-1] if form=='named' else arguments)
+
+    def test_drawing_checkpoint_keeps_aliases_and_rejects_future_ids(self):
+        from tools.matrices_fixtures import DRAWING_REFERENCE_BODY, DRAWING_REFERENCE_OUTPUTS
+
+        for version in (5,6):
+            program = self.session.compile(self.source(DRAWING_REFERENCE_BODY, version), 'matrix-drawings.pine')
+            runtime = self.session.validate_program(program)
+
+            def fresh():
+                return HistoricalDriver(runtime.prepare(program), MemorySource(self.data))
+
+            full = fresh()
+            full.run()
+            self.assertEqual([o[2] for o in full.evaluation.outputs.values()], DRAWING_REFERENCE_OUTPUTS)
+            for cut in (1,2,3):
+                first = fresh()
+                first.run(pause_after=cut, checkpoint=lambda _:None)
+                restored = fresh()
+                restored.restore(loads(canonical(first.checkpoint())))
+                restored.run()
+                self.assertEqual(restored.evaluation.checkpoint(), full.evaluation.checkpoint())
+                checkpoint = loads(canonical(first.evaluation.checkpoint()))
+                cells = next(o['items'] for o in checkpoint['heap']['objects']
+                             if 'rows' in o and o['element']=='line')
+                for invalid in (0, True, 3):
+                    cells[0] = invalid
+                    target = fresh().evaluation
+                    before = self.empty_state(target)
+                    with self.assertRaises(ValueError):
+                        target.restore(checkpoint)
+                    self.assertEqual(self.empty_state(target), before)
+
     def test_numeric_statistics_types_missing_and_precision(self):
         ops=('min','max','avg','median','mode','trace')
         for v in (5,6):

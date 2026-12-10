@@ -1,0 +1,11 @@
+//@version=6
+indicator("Matrices")
+var chart.point point = chart.point.from_index(0, 3.)
+m = matrix.new<chart.point>(1, 1)
+m.fill(point)
+copy = m.copy()
+cell = copy.col(0).get(0)
+cell.price := 24. + bar_index
+copy.set(0, 0, chart.point.from_index(0, 4.))
+plot(m.get(0, 0).price)
+plot(copy.get(0, 0).price)

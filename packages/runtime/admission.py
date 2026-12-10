@@ -10,7 +10,7 @@ from packages.contracts import (
     HISTORICAL_PROFILE_ID, LITERAL_PROFILE_ID, BlockIR, EvaluateIR, FunctionContract, OverloadedFunctionContract, MethodContract, ParameterContract, UserCallIR,InputIR,
     TupleIR,UnpackIR,TupleType,ForIR,WhileIR,LoopControlIR,ArrayIR,ForInIR,
 )
-from packages.contracts.arrays import ARRAY_BASES, array_element, uses_arrays, validate_operation,is_array
+from packages.contracts.arrays import ARRAY_BASES, array_base, array_element, uses_arrays, validate_operation,is_array
 from packages.contracts.momentum import OPERATIONS as MOMENTUM_OPERATIONS, WPR, WPR_MARKET
 from packages.contracts.volume_indicators import OPERATIONS as VOLUME_OPERATIONS, validate_call as validate_volume
 from packages.contracts.pivots import OPERATIONS as PIVOT_OPERATIONS, validate_call as validate_pivot
@@ -152,7 +152,7 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
         admitted_bases += (DESTINATION_TYPE, *(base for base in DRAWING_ARRAYS if base.removeprefix('array.') in admitted_bases))
     admitted_bases += tuple(base for base in MUTABLE_TYPES if array_element(base) in admitted_bases)
     admitted_bases=(*admitted_bases,*(map_base(k,v) for k in (*SCALARS,*enum_types) for v in (*SCALARS,*enum_types,*object_types)))
-    admitted_bases=(*admitted_bases,*(matrix_base(t) for t in (*SCALARS,*enum_types,*object_types)))
+    admitted_bases=(*admitted_bases,*(matrix_base(t) for t in (*SCALARS,*enum_types,*object_types,*DRAWING_BASES) if t in admitted_bases))
     from packages.contracts.prepared_requests import uses_prepared,base_schema
     from packages.contracts.overloads import uses_overloads,Header,validate_headers
     overloaded=uses_overloads(program)
@@ -201,8 +201,10 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             fail(f'IR_{kind.upper()}_BINDING', f'{kind.capitalize()}s require ordinary, var or iterator bindings.')
         if is_drawing_array(binding.value_type.base) and (binding.mode != 'bar' or binding.namespace):
             fail('IR_DRAWING_ARRAY_SCOPE', 'Drawing inventories require ordinary bindings outside functions.')
-        if binding.value_type.base in MUTABLE_TYPES and (binding.mode not in ('bar', 'var') or binding.namespace):
+        if binding.value_type.base in MUTABLE_TYPES and (binding.mode not in ('bar', 'var', 'counter') or binding.namespace):
             fail('IR_DRAWING_ARRAY_SCOPE', 'Drawing arrays require ordinary or var bindings outside functions.')
+        if matrix_element(binding.value_type.base) in DRAWING_BASES and (binding.mode not in ('bar', 'var') or binding.namespace):
+            fail('IR_MATRIX_DRAWING_SCOPE', 'Drawing matrices require ordinary or var bindings outside functions.')
         if graphs and binding.mode=='varip' and not collection_varip(binding.value_type.base,object_types):fail('IR_VARIP_GRAPH_TYPE','A varip collection requires value-only UDT field layouts.')
         bindings[binding.binding_id] = binding
     functions, groups = {}, {}
@@ -216,6 +218,8 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
         for parameter in function.parameters:
             if not isinstance(parameter, ParameterContract) or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", parameter.name) or parameter.annotation not in (*admitted_bases, None) or parameter.qualifier not in ("simple", "series", None) or (parameter.qualifier and not parameter.annotation) or (is_object(parameter.annotation) and parameter.qualifier=='simple') or not function.span.start <= parameter.span.start < parameter.span.end <= function.span.end:
                 fail("IR_FUNCTION", "Invalid function parameter specification.")
+            if matrix_element(parameter.annotation) in DRAWING_BASES:
+                fail('IR_MATRIX_DRAWING_SCOPE', 'Drawing matrices cannot be function parameters.')
             if is_drawing_array(parameter.annotation) or parameter.annotation in MUTABLE_TYPES:
                 fail('IR_DRAWING_ARRAY_SCOPE', 'Drawing inventories cannot be function parameters.')
         if any(key not in bindings or bindings[key].scope_id != "scope:root" for key in function.captures):
@@ -270,7 +274,7 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             fail('IR_VALUE_TYPE','Plot line styles require Pine v6.',node)
         if node.value_type.base in DRAWING_BASES:
             kind = node.value_type.base
-            if kind not in admitted_bases or namespace or not isinstance(node, (CallIR, ArrayIR, NAIR, LoadIR, ConditionalIR)):
+            if kind not in admitted_bases or namespace or not isinstance(node, (CallIR, ArrayIR, MatrixIR, NAIR, LoadIR, ConditionalIR)):
                 fail(f'IR_{kind.upper()}_VALUE', f'{kind.capitalize()} values require a local expression outside functions.', node)
         drawing_array = is_drawing_array(node.value_type.base)
         if drawing_array and (node.value_type.base not in admitted_bases or namespace
@@ -283,6 +287,8 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
         if ((is_object(node.value_type.base) or is_enum(node.value_type.base)) and node.value_type.base not in (*object_types,*enum_types) or is_array(node.value_type.base) and not drawing_array and node.value_type.base not in MUTABLE_TYPES and array_element(node.value_type.base) not in (*SCALARS,*object_types,*enum_types)):fail('IR_OBJECT_TYPE','Expression names a foreign nominal type.',node)
         if is_map(node.value_type.base) and node.value_type.base not in admitted_bases:fail('IR_MAP_TYPE','Foreign map type.',node)
         if is_matrix(node.value_type.base) and node.value_type.base not in admitted_bases:fail('IR_MATRIX_TYPE','Foreign matrix type.',node)
+        if namespace and matrix_element(node.value_type.base) in DRAWING_BASES:
+            fail('IR_MATRIX_DRAWING_SCOPE', 'Drawing matrices are outside the function profile.', node)
         if isinstance(node,EnumIR):
             visit(node.operand,scopes,depth+1)
             if node.operand.value_type.base not in enum_types or node.operation not in ('title','is_na') or node.value_type!=operation_type(node.operation,node.operand.value_type,runtime.identity.language_version):fail('IR_ENUM_OPERATION','Invalid enum operation.',node)
@@ -350,7 +356,7 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
                 visit(node.collection, scopes, depth + 1)
                 if not (is_array(node.collection.value_type.base) or is_map(node.collection.value_type.base) or is_matrix(node.collection.value_type.base)) or len(node.targets) not in (1,2):fail('IR_FOR_IN','Invalid array iterator.',node)
                 element = array_element(node.collection.value_type.base)
-                if is_matrix(node.collection.value_type.base):element='array.'+matrix_element(node.collection.value_type.base)
+                if is_matrix(node.collection.value_type.base):element=array_base(matrix_element(node.collection.value_type.base))
                 pair=map_parts(node.collection.value_type.base)
                 if pair is not None and len(node.targets)!=2:fail('IR_MAP_ITERATOR','Map iteration requires key/value targets.',node)
                 for index, target in enumerate(node.targets):
