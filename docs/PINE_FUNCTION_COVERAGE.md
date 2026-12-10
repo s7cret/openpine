@@ -1060,7 +1060,7 @@
 | `matrix.mult` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
 | `matrix.mult` | 2 | FULL | [matrix.mult](MATRICES.md) |
 | `matrix.mult` | 3 | PARTIAL | общая форма пересекается с целочисленной формой с другим типом результата · [Профиль](MATRICES.md) |
-| `matrix.new<type>` | 0 | PARTIAL | лимит открытой формы с нулевым измерением и графические матрицы в varip · [Профиль](MATRICES.md) |
+| `matrix.new<type>` | 0 | PARTIAL | лимит каждого измерения и графические матрицы в UDF · [Профиль](MATRICES.md) |
 | `matrix.pinv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.pinv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.pow` | 0 | PARTIAL | архив не определяет нулевую и отрицательную степени и пересекает типы результата · [Профиль](MATRICES.md) |
@@ -1791,7 +1791,7 @@
 | `matrix.mult` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
 | `matrix.mult` | 2 | FULL | [matrix.mult](MATRICES.md) |
 | `matrix.mult` | 3 | PARTIAL | общая форма пересекается с целочисленной формой с другим типом результата · [Профиль](MATRICES.md) |
-| `matrix.new<type>` | 0 | PARTIAL | лимит открытой формы с нулевым измерением и графические матрицы в varip · [Профиль](MATRICES.md) |
+| `matrix.new<type>` | 0 | PARTIAL | лимит каждого измерения, графические матрицы в UDF, типы footprint и volume_row, varip для chart.point · [Профиль](MATRICES.md) |
 | `matrix.pinv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.pinv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
 | `matrix.pow` | 0 | PARTIAL | архив не определяет нулевую и отрицательную степени и пересекает типы результата · [Профиль](MATRICES.md) |

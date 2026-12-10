@@ -22,7 +22,9 @@ def gap(row, version):
     name = row['name'].removeprefix('matrix.')
     result, = row['result_type_spellings']
     if name == 'new<type>':
-        return 'лимит открытой формы с нулевым измерением и графические матрицы в varip'
+        if version == 6:
+            return 'лимит каждого измерения, графические матрицы в UDF, типы footprint и volume_row, varip для chart.point'
+        return 'лимит каждого измерения и графические матрицы в UDF'
     if name in ('add_row', 'add_col'):
         if version == 5:
             return 'архив расходится в описании позиции вставки и не определяет форму с нулевым измерением'
