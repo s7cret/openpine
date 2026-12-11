@@ -19,7 +19,7 @@ POSITIONAL = {'line.new_xloc': 4, 'label.new_xloc': 3, 'box.new_xloc': 4}
 
 
 def allows_dynamic_xloc(operation, version):
-    return version >= 5 and operation.partition('.')[0] in ('line', 'label')
+    return version >= 5 and operation.partition('.')[0] in ('line', 'label', 'box')
 
 
 def valid_xloc_argument(expression, operation, version):

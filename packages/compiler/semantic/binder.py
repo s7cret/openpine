@@ -1084,10 +1084,12 @@ class Binder:
                     or names & {'line_style', 'line_width'}):
                 operation = STYLED_POLYLINE
             elif operation == TABLE_NEW:
-                overlay = 'force_overlay' in names
+                positional = sum(a.name is None for a in expression.arguments)
+                modern = self.catalog.language_version >= 5
+                overlay = 'force_overlay' in names or (modern and positional >= len(TABLE_OPERATIONS[STYLED_OVERLAY_TABLE]))
                 if overlay and self.catalog.language_version < 5:
                     self.fail('LANGUAGE_INVALID', 'TABLE_OVERLAY_VERSION', 'force_overlay requires Pine v5 or later.', expression.span)
-                if names & TABLE_STYLE_DEFAULTS.keys():
+                if names & TABLE_STYLE_DEFAULTS.keys() or (modern and positional > len(TABLE_OPERATIONS[TABLE_NEW])):
                     operation = STYLED_OVERLAY_TABLE if overlay else STYLED_TABLE
                 elif overlay:
                     operation = OVERLAY_TABLE
@@ -1250,7 +1252,7 @@ class Binder:
                 and not allows_dynamic_xloc(contract.operation, self.catalog.language_version)
                 and sum(a.name is None for a in call.arguments) > XLOC_POSITIONAL[contract.operation]):
             self.fail('PROFILE_UNCOVERED', 'XLOC_POSITIONAL_PROFILE', 'Drawing coordinate mode and styles require named arguments.', call.span)
-        if contract.operation == 'box.new' and sum(a.name is None for a in call.arguments) > 4:
+        if self.catalog.language_version < 5 and contract.operation == 'box.new' and sum(a.name is None for a in call.arguments) > 4:
             self.fail('PROFILE_UNCOVERED', 'BOX_POSITIONAL_PROFILE', 'Box colors must be supplied by name in this profile.', call.span)
         if (contract.operation in POINT_DRAWINGS
                 and not allows_dynamic_xloc(contract.operation, self.catalog.language_version)
@@ -1260,7 +1262,7 @@ class Binder:
                 and call.arguments[4].name is None and expressions[4].value_type.base == 'color'):
             self.fail('PROFILE_UNCOVERED', 'TABLE_POSITIONAL_PROFILE',
                       'Table cell position 5 is width. Supply text_color by name or at position 7.', call.span)
-        if (contract.operation in (OVERLAY_TABLE, STYLED_TABLE, STYLED_OVERLAY_TABLE)
+        if (self.catalog.language_version < 5 and contract.operation in (OVERLAY_TABLE, STYLED_TABLE, STYLED_OVERLAY_TABLE)
                 and sum(a.name is None for a in call.arguments) > len(TABLE_OPERATIONS[TABLE_NEW])):
             self.fail('PROFILE_UNCOVERED', 'TABLE_POSITIONAL_PROFILE', 'Table frame, border and overlay options require named arguments.', call.span)
         if contract.operation.startswith('ohlc.'):

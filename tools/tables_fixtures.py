@@ -371,6 +371,43 @@ def merged_after_tables():
             dict(id=2, position='bottom_left', columns=1, rows=1, bgcolor=None, cells=[dict(header, text='Solo')])]
 
 
+CORE = """var box original = box.new(0, 20, 3, 5)
+var box replica = original.copy()
+box alias = replica
+var table old = table.new(position.top_right, 2, 1)
+var table dash = table.new(position.top_right, 2, 1, #112233, #334455, 2, #556677, 1, true)
+old.delete()
+old.delete()
+old.cell(0, 0, "stale")
+if bar_index == 0
+    dash.merge_cells(0, 0, 1, 0)
+    dash.cell(0, 0, "seed")
+    alias.set_top(25)
+if bar_index == 1
+    dash.clear(0, 0, 1, 0)
+    dash.cell(0, 0, close < 20 ? "preview" : "confirmed")
+    dash.cell_set_bgcolor(0, 0, #12345680)
+    alias.set_left(1)
+if bar_index == 2
+    original.delete()
+    original.delete()
+    dash.cell(0, 0, "reset")
+if bar_index == 3
+    alias.set_rightbottom(4, 4)
+"""
+
+
+def core_table(text):
+    cell = dict(column=0, row=0, text=text, text_color='#363A45FF',
+                bgcolor='#12345680' if text in ('preview', 'confirmed') else None)
+    return dict(id=2, position='top_right', columns=2, rows=1, bgcolor='#112233FF',
+                frame_color='#334455FF', frame_width=2, border_color='#556677FF', border_width=1,
+                force_overlay=True, merges=[merge_range(0, 0, 1, 0)], cells=[cell])
+
+
+CORE_BOX = dict(id=2, left=1, top=25., right=4, bottom=4., border_color='#2196F3FF', bgcolor='#2196F3FF')
+
+
 def fixtures():
     files, cases = {}, []
 
@@ -410,7 +447,8 @@ def fixtures():
         add(version, 'force-overlay-mixed', OVERLAY, {**executed(overlay_tables('40')), 'overlay': False}, overlay=False)
         add(version, 'force-overlay-series', 'table.new(position.top_right, 1, 1, force_overlay=close > 0)\n', rejected('ARGUMENT_QUALIFIER'))
         add(version, 'force-overlay-type', 'table.new(position.top_right, 1, 1, force_overlay=1)\n', rejected('ARGUMENT_TYPE'))
-        add(version, 'force-overlay-positional', 'table.new(position.top_right, 1, 1, na, true)\n', rejected('TOO_MANY_ARGUMENTS'))
+        add(version, 'force-overlay-positional', 'table.new(position.top_right, 1, 1, na, true)\n', rejected('ARGUMENT_TYPE'))
+        add(version, 'box-table-core', CORE, executed([core_table('reset')], [CORE_BOX]))
     for version in range(1, 4):
         add(version, 'relocation-version', 'table.set_position(na, "top_left")\n', rejected('TABLE_VERSION'))
         add(version, 'cell-style-version', 'table.cell_set_text(na, 0, 0, "test")\n', rejected('TABLE_VERSION'))

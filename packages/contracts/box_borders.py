@@ -1,7 +1,7 @@
 """Versioned border appearance and extension for Pine boxes."""
 from . import drawings
 from .colors import constants as colors
-from .drawing_xloc import TOKENS
+from .drawing_xloc import TOKENS, allows_dynamic_xloc, valid_xloc_argument
 from .line_extensions import MODES
 from .line_styles import DEFAULT_STYLE, DEFAULT_WIDTH, MAX_WIDTH, STYLE_PREFIX, valid_width
 from .model import LiteralIR, ValueType
@@ -33,7 +33,7 @@ def apis(version):
     defaults = [blue, DEFAULT_WIDTH, STYLE_PREFIX + DEFAULT_STYLE, 'extend.none', TOKENS[0], blue]
     return [
         dict(id=f'openpine.box-borders.v{version}.{op}', name='box.new' if op in CONSTRUCTORS else op, operation=op,
-             parameters=[dict(name=name, types=[base], qualifier='const' if name == 'xloc' else 'series')
+             parameters=[dict(name=name, types=[base], qualifier='const' if name == 'xloc' and not allows_dynamic_xloc(op, version) else 'series')
                          for name, base in parameters], defaults=defaults if op in CONSTRUCTORS else [], named=True,
              result='box' if op in CONSTRUCTORS else 'void', effects=['draws_boxes'])
         for op, parameters in OPERATIONS.items() if version >= 5 or op != POINT_CONSTRUCTOR
@@ -60,14 +60,14 @@ def admit(root, snapshot, version):
 
 def validate_call(node, version):
     api = next(api for api in apis(version) if api['operation'] == node.operation)
-    validate_arguments(node, api)
+    validate_arguments(node, api, version)
 
 
-def validate_arguments(node, api):
+def validate_arguments(node, api, version):
     start = len(api['parameters']) - len(api['defaults'])
     for position, (argument, parameter) in enumerate(zip(node.arguments, api['parameters'], strict=True)):
         expression = argument.expression
-        if parameter['name'] == 'xloc' and (type(expression) is not LiteralIR or expression.value not in TOKENS):
+        if parameter['name'] == 'xloc' and not valid_xloc_argument(expression, node.operation, version):
             raise ValueError('Expected xloc.bar_index or xloc.bar_time.')
         if argument.origin == 'default' and (position < start or type(expression) is not LiteralIR
                 or expression.value_type != ValueType(parameter['types'][0])

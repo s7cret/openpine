@@ -7,7 +7,7 @@
 без поля `xloc`. Существующие setters используют режим объекта.
 [Закреплённые сигнатуры](../spec/drawing-xloc-profile.json)
 
-В Pine v5 и v6 режим у `line.new` и `label.new` можно вычислять
+В Pine v5 и v6 режим у `line.new`, `label.new` и `box.new` можно вычислять
 на каждом баре. Координатная перегрузка `line.new` допускает
 позиционные `xloc` и `extend`. [Графические контракты](DRAWING_CORE.md)
 

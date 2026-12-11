@@ -1,0 +1,25 @@
+//@version=5
+indicator("Tables", overlay=true)
+var box original = box.new(0, 20, 3, 5)
+var box replica = original.copy()
+box alias = replica
+var table old = table.new(position.top_right, 2, 1)
+var table dash = table.new(position.top_right, 2, 1, #112233, #334455, 2, #556677, 1, true)
+old.delete()
+old.delete()
+old.cell(0, 0, "stale")
+if bar_index == 0
+    dash.merge_cells(0, 0, 1, 0)
+    dash.cell(0, 0, "seed")
+    alias.set_top(25)
+if bar_index == 1
+    dash.clear(0, 0, 1, 0)
+    dash.cell(0, 0, close < 20 ? "preview" : "confirmed")
+    dash.cell_set_bgcolor(0, 0, #12345680)
+    alias.set_left(1)
+if bar_index == 2
+    original.delete()
+    original.delete()
+    dash.cell(0, 0, "reset")
+if bar_index == 3
+    alias.set_rightbottom(4, 4)

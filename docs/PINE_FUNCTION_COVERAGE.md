@@ -14,8 +14,8 @@
 | v2 | 0 | 116 | 0 |
 | v3 | 0 | 113 | 0 |
 | v4 | 0 | 269 | 0 |
-| v5 | 311 | 408 | 0 |
-| v6 | 318 | 401 | 0 |
+| v5 | 345 | 374 | 0 |
+| v6 | 352 | 367 | 0 |
 
 ## Pine v1
 
@@ -742,34 +742,34 @@
 | `bool` | 2 | FULL | [bool](SCALAR_COLORS.md) |
 | `bool` | 3 | PARTIAL | архив не уточняет результат явного преобразования числового series na · [Профиль](SCALAR_COLORS.md) |
 | `box` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
-| `box.copy` | 0 | PARTIAL | `box.copy` · полный контракт не подтверждён · вызов через объект |
-| `box.delete` | 0 | PARTIAL | `box.delete` · полный контракт не подтверждён · вызов через объект |
-| `box.get_bottom` | 0 | PARTIAL | `box.get_bottom` · полный контракт не подтверждён · вызов через объект |
-| `box.get_left` | 0 | PARTIAL | `box.get_left` · полный контракт не подтверждён · вызов через объект |
-| `box.get_right` | 0 | PARTIAL | `box.get_right` · полный контракт не подтверждён · вызов через объект |
-| `box.get_top` | 0 | PARTIAL | `box.get_top` · полный контракт не подтверждён · вызов через объект |
-| `box.new` | 0 | PARTIAL | `box.new_points_text` · xloc ограничен const · индикаторы и стратегии, координаты по допущенным профилям xloc |
-| `box.new` | 1 | PARTIAL | `box.new_text` · xloc ограничен const · индикаторы и стратегии, координаты по допущенным профилям xloc |
-| `box.set_bgcolor` | 0 | PARTIAL | `box.set_bgcolor` · полный контракт не подтверждён · вызов через объект |
-| `box.set_border_color` | 0 | PARTIAL | `box.set_border_color` · полный контракт не подтверждён · вызов через объект |
-| `box.set_border_style` | 0 | PARTIAL | `box.set_border_style` · полный контракт не подтверждён · вызов через объект |
-| `box.set_border_width` | 0 | PARTIAL | `box.set_border_width` · полный контракт не подтверждён · вызов через объект |
-| `box.set_bottom` | 0 | PARTIAL | `box.set_bottom` · полный контракт не подтверждён · вызов через объект |
-| `box.set_bottom_right_point` | 0 | PARTIAL | `box.set_bottom_right_point` · полный контракт не подтверждён · вызов через объект |
-| `box.set_extend` | 0 | PARTIAL | `box.set_extend` · полный контракт не подтверждён · вызов через объект |
-| `box.set_left` | 0 | PARTIAL | `box.set_left` · полный контракт не подтверждён · вызов через объект |
-| `box.set_lefttop` | 0 | PARTIAL | `box.set_lefttop` · полный контракт не подтверждён · вызов через объект |
-| `box.set_right` | 0 | PARTIAL | `box.set_right` · полный контракт не подтверждён · вызов через объект |
-| `box.set_rightbottom` | 0 | PARTIAL | `box.set_rightbottom` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text` | 0 | PARTIAL | `box.set_text` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_color` | 0 | PARTIAL | `box.set_text_color` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_font_family` | 0 | PARTIAL | `box.set_text_font_family` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_halign` | 0 | PARTIAL | `box.set_text_halign` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_size` | 0 | PARTIAL | `box.set_text_size` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_valign` | 0 | PARTIAL | `box.set_text_valign` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_wrap` | 0 | PARTIAL | `box.set_text_wrap` · полный контракт не подтверждён · вызов через объект |
-| `box.set_top` | 0 | PARTIAL | `box.set_top` · полный контракт не подтверждён · вызов через объект |
-| `box.set_top_left_point` | 0 | PARTIAL | `box.set_top_left_point` · полный контракт не подтверждён · вызов через объект |
+| `box.copy` | 0 | FULL | [box.copy](DRAWING_CORE.md) · вызов через объект |
+| `box.delete` | 0 | FULL | [box.delete](DRAWING_CORE.md) · вызов через объект |
+| `box.get_bottom` | 0 | FULL | [box.get_bottom](DRAWING_CORE.md) · вызов через объект |
+| `box.get_left` | 0 | FULL | [box.get_left](DRAWING_CORE.md) · вызов через объект |
+| `box.get_right` | 0 | FULL | [box.get_right](DRAWING_CORE.md) · вызов через объект |
+| `box.get_top` | 0 | FULL | [box.get_top](DRAWING_CORE.md) · вызов через объект |
+| `box.new` | 0 | PARTIAL | пределы координат и ширины рамки, 4096 символов текста, графическое отображение force_overlay требует сверки · [Профиль](DRAWING_CORE.md) |
+| `box.new` | 1 | PARTIAL | пределы координат и ширины рамки, 4096 символов текста, графическое отображение force_overlay требует сверки · [Профиль](DRAWING_CORE.md) |
+| `box.set_bgcolor` | 0 | FULL | [box.set_bgcolor](DRAWING_CORE.md) · вызов через объект |
+| `box.set_border_color` | 0 | FULL | [box.set_border_color](DRAWING_CORE.md) · вызов через объект |
+| `box.set_border_style` | 0 | FULL | [box.set_border_style](DRAWING_CORE.md) · вызов через объект |
+| `box.set_border_width` | 0 | PARTIAL | ширина ограничена диапазоном 1–64 пикселя · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `box.set_bottom` | 0 | FULL | [box.set_bottom](DRAWING_CORE.md) · вызов через объект |
+| `box.set_bottom_right_point` | 0 | FULL | [box.set_bottom_right_point](DRAWING_CORE.md) · вызов через объект |
+| `box.set_extend` | 0 | FULL | [box.set_extend](DRAWING_CORE.md) · вызов через объект |
+| `box.set_left` | 0 | FULL | [box.set_left](DRAWING_CORE.md) · вызов через объект |
+| `box.set_lefttop` | 0 | FULL | [box.set_lefttop](DRAWING_CORE.md) · вызов через объект |
+| `box.set_right` | 0 | FULL | [box.set_right](DRAWING_CORE.md) · вызов через объект |
+| `box.set_rightbottom` | 0 | FULL | [box.set_rightbottom](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text` | 0 | PARTIAL | длина текста ограничена 4096 символами · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_color` | 0 | FULL | [box.set_text_color](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_font_family` | 0 | FULL | [box.set_text_font_family](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_halign` | 0 | FULL | [box.set_text_halign](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_size` | 0 | FULL | [box.set_text_size](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_valign` | 0 | FULL | [box.set_text_valign](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_wrap` | 0 | FULL | [box.set_text_wrap](DRAWING_CORE.md) · вызов через объект |
+| `box.set_top` | 0 | FULL | [box.set_top](DRAWING_CORE.md) · вызов через объект |
+| `box.set_top_left_point` | 0 | FULL | [box.set_top_left_point](DRAWING_CORE.md) · вызов через объект |
 | `chart.point.copy` | 0 | PARTIAL | `chart.point.copy` · полный контракт не подтверждён |
 | `chart.point.from_index` | 0 | FULL | [chart.point.from_index](CHART_POINTS.md) |
 | `chart.point.from_time` | 0 | FULL | [chart.point.from_time](CHART_POINTS.md) |
@@ -1318,27 +1318,27 @@
 | `ta.wma` | 0 | FULL | [ta.wma](TA_WINDOWS.md) |
 | `ta.wpr` | 0 | PARTIAL | `momentum.wpr` · [версии, длины и правила прогрева](MOMENTUM.md) |
 | `table` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
-| `table.cell` | 0 | PARTIAL | `table.cell_layout_font` · размеры 0–100% и типографика с границами по версии · вызов через объект |
-| `table.cell_set_bgcolor` | 0 | PARTIAL | `table.cell_set_bgcolor` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_height` | 0 | PARTIAL | `table.cell_set_height` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text` | 0 | PARTIAL | `table.cell_set_text` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text_color` | 0 | PARTIAL | `table.cell_set_text_color` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text_font_family` | 0 | PARTIAL | `table.cell_set_text_font_family` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text_halign` | 0 | PARTIAL | `table.cell_set_text_halign` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text_size` | 0 | PARTIAL | `table.cell_set_text_size` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text_valign` | 0 | PARTIAL | `table.cell_set_text_valign` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_tooltip` | 0 | PARTIAL | `table.cell_set_tooltip` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_width` | 0 | PARTIAL | `table.cell_set_width` · полный контракт не подтверждён · вызов через объект |
-| `table.clear` | 0 | PARTIAL | `table.clear` · полный контракт не подтверждён · вызов через объект |
-| `table.delete` | 0 | PARTIAL | `table.delete` · полный контракт не подтверждён · вызов через объект |
-| `table.merge_cells` | 0 | PARTIAL | `table.merge_cells` · прямоугольники без пересечений, сохранение диапазона при очистке · вызов через объект |
-| `table.new` | 0 | PARTIAL | `table.new_styled_overlay` · индикаторы и стратегии, девять позиций, 256 ячеек, именованные frame_color, frame_width, border_color, border_width |
-| `table.set_bgcolor` | 0 | PARTIAL | `table.set_bgcolor` · полный контракт не подтверждён · вызов через объект |
-| `table.set_border_color` | 0 | PARTIAL | `table.set_border_color` · полный контракт не подтверждён · вызов через объект |
-| `table.set_border_width` | 0 | PARTIAL | `table.set_border_width` · полный контракт не подтверждён · вызов через объект |
-| `table.set_frame_color` | 0 | PARTIAL | `table.set_frame_color` · полный контракт не подтверждён · вызов через объект |
-| `table.set_frame_width` | 0 | PARTIAL | `table.set_frame_width` · полный контракт не подтверждён · вызов через объект |
-| `table.set_position` | 0 | PARTIAL | `table.set_position` · полный контракт не подтверждён · вызов через объект |
+| `table.cell` | 0 | PARTIAL | предел текста 512 символов, подсказки 4096, размеры 0–100 процентов · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_bgcolor` | 0 | FULL | [table.cell_set_bgcolor](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_height` | 0 | PARTIAL | высота ограничена диапазоном 0–100 процентов · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text` | 0 | PARTIAL | длина текста ограничена 512 символами · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text_color` | 0 | FULL | [table.cell_set_text_color](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text_font_family` | 0 | FULL | [table.cell_set_text_font_family](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text_halign` | 0 | FULL | [table.cell_set_text_halign](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text_size` | 0 | FULL | [table.cell_set_text_size](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text_valign` | 0 | FULL | [table.cell_set_text_valign](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_tooltip` | 0 | PARTIAL | длина подсказки ограничена 4096 символами · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_width` | 0 | PARTIAL | ширина ограничена диапазоном 0–100 процентов · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.clear` | 0 | PARTIAL | OpenPine сохраняет объединения при очистке, архив не определяет эту комбинацию · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.delete` | 0 | PARTIAL | устаревший ID игнорируется, преобразование всех ссылок в na не подтверждено · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.merge_cells` | 0 | PARTIAL | очистка и частичное пересечение объединённых диапазонов требуют сверки · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.new` | 0 | PARTIAL | `table.new_styled_overlay` поддерживает frame_color, frame_width, border_color, border_width, но действует лимит 256 ячеек · [Профиль](DRAWING_CORE.md) |
+| `table.set_bgcolor` | 0 | FULL | [table.set_bgcolor](DRAWING_CORE.md) · вызов через объект |
+| `table.set_border_color` | 0 | FULL | [table.set_border_color](DRAWING_CORE.md) · вызов через объект |
+| `table.set_border_width` | 0 | PARTIAL | ширина ограничена диапазоном 0–64 пикселя · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.set_frame_color` | 0 | FULL | [table.set_frame_color](DRAWING_CORE.md) · вызов через объект |
+| `table.set_frame_width` | 0 | PARTIAL | ширина ограничена диапазоном 0–64 пикселя · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.set_position` | 0 | FULL | [table.set_position](DRAWING_CORE.md) · вызов через объект |
 | `ticker.heikinashi` | 0 | PARTIAL | фиксированный тикер, исторический security · [Профиль](HEIKIN_ASHI.md) |
 | `ticker.inherit` | 0 | PARTIAL | фиксированный идентификатор рынка · [профиль](MARKET_TICKERS.md) |
 | `ticker.kagi` | 0 | PARTIAL | исторические ряды по подтверждённым свечам · [Профиль](SYNTHETIC_TICKERS.md) |
@@ -1467,36 +1467,36 @@
 | `bool` | 2 | FULL | [bool](SCALAR_COLORS.md) |
 | `bool` | 3 | FULL | [bool](SCALAR_COLORS.md) |
 | `box` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
-| `box.copy` | 0 | PARTIAL | `box.copy` · полный контракт не подтверждён · вызов через объект |
-| `box.delete` | 0 | PARTIAL | `box.delete` · полный контракт не подтверждён · вызов через объект |
-| `box.get_bottom` | 0 | PARTIAL | `box.get_bottom` · полный контракт не подтверждён · вызов через объект |
-| `box.get_left` | 0 | PARTIAL | `box.get_left` · полный контракт не подтверждён · вызов через объект |
-| `box.get_right` | 0 | PARTIAL | `box.get_right` · полный контракт не подтверждён · вызов через объект |
-| `box.get_top` | 0 | PARTIAL | `box.get_top` · полный контракт не подтверждён · вызов через объект |
-| `box.new` | 0 | PARTIAL | `box.new_points_text` · xloc ограничен const · индикаторы и стратегии, координаты по допущенным профилям xloc |
-| `box.new` | 1 | PARTIAL | `box.new_text` · xloc ограничен const · индикаторы и стратегии, координаты по допущенным профилям xloc |
-| `box.set_bgcolor` | 0 | PARTIAL | `box.set_bgcolor` · полный контракт не подтверждён · вызов через объект |
-| `box.set_border_color` | 0 | PARTIAL | `box.set_border_color` · полный контракт не подтверждён · вызов через объект |
-| `box.set_border_style` | 0 | PARTIAL | `box.set_border_style` · полный контракт не подтверждён · вызов через объект |
-| `box.set_border_width` | 0 | PARTIAL | `box.set_border_width` · полный контракт не подтверждён · вызов через объект |
-| `box.set_bottom` | 0 | PARTIAL | `box.set_bottom` · полный контракт не подтверждён · вызов через объект |
-| `box.set_bottom_right_point` | 0 | PARTIAL | `box.set_bottom_right_point` · полный контракт не подтверждён · вызов через объект |
-| `box.set_extend` | 0 | PARTIAL | `box.set_extend` · полный контракт не подтверждён · вызов через объект |
-| `box.set_left` | 0 | PARTIAL | `box.set_left` · полный контракт не подтверждён · вызов через объект |
-| `box.set_lefttop` | 0 | PARTIAL | `box.set_lefttop` · полный контракт не подтверждён · вызов через объект |
-| `box.set_right` | 0 | PARTIAL | `box.set_right` · полный контракт не подтверждён · вызов через объект |
-| `box.set_rightbottom` | 0 | PARTIAL | `box.set_rightbottom` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text` | 0 | PARTIAL | `box.set_text` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_color` | 0 | PARTIAL | `box.set_text_color` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_font_family` | 0 | PARTIAL | `box.set_text_font_family` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_formatting` | 0 | PARTIAL | `box.set_text_formatting` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_halign` | 0 | PARTIAL | `box.set_text_halign` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_size` | 0 | PARTIAL | `box.set_text_size` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_valign` | 0 | PARTIAL | `box.set_text_valign` · полный контракт не подтверждён · вызов через объект |
-| `box.set_text_wrap` | 0 | PARTIAL | `box.set_text_wrap` · полный контракт не подтверждён · вызов через объект |
-| `box.set_top` | 0 | PARTIAL | `box.set_top` · полный контракт не подтверждён · вызов через объект |
-| `box.set_top_left_point` | 0 | PARTIAL | `box.set_top_left_point` · полный контракт не подтверждён · вызов через объект |
-| `box.set_xloc` | 0 | PARTIAL | `box.set_xloc` · xloc ограничен const · вызов через объект |
+| `box.copy` | 0 | FULL | [box.copy](DRAWING_CORE.md) · вызов через объект |
+| `box.delete` | 0 | FULL | [box.delete](DRAWING_CORE.md) · вызов через объект |
+| `box.get_bottom` | 0 | FULL | [box.get_bottom](DRAWING_CORE.md) · вызов через объект |
+| `box.get_left` | 0 | FULL | [box.get_left](DRAWING_CORE.md) · вызов через объект |
+| `box.get_right` | 0 | FULL | [box.get_right](DRAWING_CORE.md) · вызов через объект |
+| `box.get_top` | 0 | FULL | [box.get_top](DRAWING_CORE.md) · вызов через объект |
+| `box.new` | 0 | PARTIAL | пределы координат и ширины рамки, 4096 символов текста, графическое отображение force_overlay требует сверки · [Профиль](DRAWING_CORE.md) |
+| `box.new` | 1 | PARTIAL | пределы координат и ширины рамки, 4096 символов текста, графическое отображение force_overlay требует сверки · [Профиль](DRAWING_CORE.md) |
+| `box.set_bgcolor` | 0 | FULL | [box.set_bgcolor](DRAWING_CORE.md) · вызов через объект |
+| `box.set_border_color` | 0 | FULL | [box.set_border_color](DRAWING_CORE.md) · вызов через объект |
+| `box.set_border_style` | 0 | FULL | [box.set_border_style](DRAWING_CORE.md) · вызов через объект |
+| `box.set_border_width` | 0 | PARTIAL | ширина ограничена диапазоном 1–64 пикселя · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `box.set_bottom` | 0 | FULL | [box.set_bottom](DRAWING_CORE.md) · вызов через объект |
+| `box.set_bottom_right_point` | 0 | FULL | [box.set_bottom_right_point](DRAWING_CORE.md) · вызов через объект |
+| `box.set_extend` | 0 | FULL | [box.set_extend](DRAWING_CORE.md) · вызов через объект |
+| `box.set_left` | 0 | FULL | [box.set_left](DRAWING_CORE.md) · вызов через объект |
+| `box.set_lefttop` | 0 | FULL | [box.set_lefttop](DRAWING_CORE.md) · вызов через объект |
+| `box.set_right` | 0 | FULL | [box.set_right](DRAWING_CORE.md) · вызов через объект |
+| `box.set_rightbottom` | 0 | FULL | [box.set_rightbottom](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text` | 0 | PARTIAL | длина текста ограничена 4096 символами · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_color` | 0 | FULL | [box.set_text_color](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_font_family` | 0 | FULL | [box.set_text_font_family](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_formatting` | 0 | PARTIAL | архив указывает text.format_none по умолчанию, профиль требует явный аргумент · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_halign` | 0 | FULL | [box.set_text_halign](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_size` | 0 | FULL | [box.set_text_size](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_valign` | 0 | FULL | [box.set_text_valign](DRAWING_CORE.md) · вызов через объект |
+| `box.set_text_wrap` | 0 | FULL | [box.set_text_wrap](DRAWING_CORE.md) · вызов через объект |
+| `box.set_top` | 0 | FULL | [box.set_top](DRAWING_CORE.md) · вызов через объект |
+| `box.set_top_left_point` | 0 | FULL | [box.set_top_left_point](DRAWING_CORE.md) · вызов через объект |
+| `box.set_xloc` | 0 | FULL | [box.set_xloc](DRAWING_CORE.md) · вызов через объект |
 | `chart.point.copy` | 0 | PARTIAL | `chart.point.copy` · полный контракт не подтверждён |
 | `chart.point.from_index` | 0 | FULL | [chart.point.from_index](CHART_POINTS.md) |
 | `chart.point.from_time` | 0 | FULL | [chart.point.from_time](CHART_POINTS.md) |
@@ -2025,28 +2025,28 @@
 | `ta.wma` | 0 | FULL | [ta.wma](TA_WINDOWS.md) |
 | `ta.wpr` | 0 | PARTIAL | `momentum.wpr` · [версии, длины и правила прогрева](MOMENTUM.md) |
 | `table` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
-| `table.cell` | 0 | PARTIAL | `table.cell_layout_format` · размеры 0–100% и типографика с границами по версии · вызов через объект |
-| `table.cell_set_bgcolor` | 0 | PARTIAL | `table.cell_set_bgcolor` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_height` | 0 | PARTIAL | `table.cell_set_height` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text` | 0 | PARTIAL | `table.cell_set_text` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text_color` | 0 | PARTIAL | `table.cell_set_text_color` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text_font_family` | 0 | PARTIAL | `table.cell_set_text_font_family` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text_formatting` | 0 | PARTIAL | `table.cell_set_text_formatting` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text_halign` | 0 | PARTIAL | `table.cell_set_text_halign` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text_size` | 0 | PARTIAL | `table.cell_set_text_size` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_text_valign` | 0 | PARTIAL | `table.cell_set_text_valign` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_tooltip` | 0 | PARTIAL | `table.cell_set_tooltip` · полный контракт не подтверждён · вызов через объект |
-| `table.cell_set_width` | 0 | PARTIAL | `table.cell_set_width` · полный контракт не подтверждён · вызов через объект |
-| `table.clear` | 0 | PARTIAL | `table.clear` · полный контракт не подтверждён · вызов через объект |
-| `table.delete` | 0 | PARTIAL | `table.delete` · полный контракт не подтверждён · вызов через объект |
-| `table.merge_cells` | 0 | PARTIAL | `table.merge_cells` · прямоугольники без пересечений, сохранение диапазона при очистке · вызов через объект |
-| `table.new` | 0 | PARTIAL | `table.new_styled_overlay` · индикаторы и стратегии, девять позиций, 256 ячеек, именованные frame_color, frame_width, border_color, border_width |
-| `table.set_bgcolor` | 0 | PARTIAL | `table.set_bgcolor` · полный контракт не подтверждён · вызов через объект |
-| `table.set_border_color` | 0 | PARTIAL | `table.set_border_color` · полный контракт не подтверждён · вызов через объект |
-| `table.set_border_width` | 0 | PARTIAL | `table.set_border_width` · полный контракт не подтверждён · вызов через объект |
-| `table.set_frame_color` | 0 | PARTIAL | `table.set_frame_color` · полный контракт не подтверждён · вызов через объект |
-| `table.set_frame_width` | 0 | PARTIAL | `table.set_frame_width` · полный контракт не подтверждён · вызов через объект |
-| `table.set_position` | 0 | PARTIAL | `table.set_position` · полный контракт не подтверждён · вызов через объект |
+| `table.cell` | 0 | PARTIAL | предел текста 512 символов, подсказки 4096, размеры 0–100 процентов · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_bgcolor` | 0 | FULL | [table.cell_set_bgcolor](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_height` | 0 | PARTIAL | высота ограничена диапазоном 0–100 процентов · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text` | 0 | PARTIAL | длина текста ограничена 512 символами · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text_color` | 0 | FULL | [table.cell_set_text_color](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text_font_family` | 0 | FULL | [table.cell_set_text_font_family](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text_formatting` | 0 | PARTIAL | архив указывает text.format_none по умолчанию, профиль требует явный аргумент · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text_halign` | 0 | FULL | [table.cell_set_text_halign](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text_size` | 0 | PARTIAL | числовой размер ограничен диапазоном 0–256 пунктов · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_text_valign` | 0 | FULL | [table.cell_set_text_valign](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_tooltip` | 0 | PARTIAL | длина подсказки ограничена 4096 символами · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.cell_set_width` | 0 | PARTIAL | ширина ограничена диапазоном 0–100 процентов · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.clear` | 0 | PARTIAL | OpenPine сохраняет объединения при очистке, архив не определяет эту комбинацию · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.delete` | 0 | PARTIAL | устаревший ID игнорируется, преобразование всех ссылок в na не подтверждено · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.merge_cells` | 0 | PARTIAL | очистка и частичное пересечение объединённых диапазонов требуют сверки · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.new` | 0 | PARTIAL | `table.new_styled_overlay` поддерживает frame_color, frame_width, border_color, border_width, но действует лимит 256 ячеек · [Профиль](DRAWING_CORE.md) |
+| `table.set_bgcolor` | 0 | FULL | [table.set_bgcolor](DRAWING_CORE.md) · вызов через объект |
+| `table.set_border_color` | 0 | FULL | [table.set_border_color](DRAWING_CORE.md) · вызов через объект |
+| `table.set_border_width` | 0 | PARTIAL | ширина ограничена диапазоном 0–64 пикселя · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.set_frame_color` | 0 | FULL | [table.set_frame_color](DRAWING_CORE.md) · вызов через объект |
+| `table.set_frame_width` | 0 | PARTIAL | ширина ограничена диапазоном 0–64 пикселя · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `table.set_position` | 0 | FULL | [table.set_position](DRAWING_CORE.md) · вызов через объект |
 | `ticker.heikinashi` | 0 | PARTIAL | фиксированный тикер, исторический security · [Профиль](HEIKIN_ASHI.md) |
 | `ticker.heikinashi` | 1 | PARTIAL | привязка Heikin Ashi к подготовленным рынкам · [Профиль](SYNTHETIC_TICKERS.md) |
 | `ticker.inherit` | 0 | PARTIAL | фиксированный идентификатор рынка · [профиль](MARKET_TICKERS.md) |
@@ -2733,7 +2733,7 @@
 | [arrays](../conformance/arrays/cases.json) | 46 | 54 |
 | [box-borders](../conformance/box-borders/cases.json) | 9 | 21 |
 | [box-text](../conformance/box-text/cases.json) | 9 | 30 |
-| [boxes](../conformance/boxes/cases.json) | 9 | 18 |
+| [boxes](../conformance/boxes/cases.json) | 11 | 16 |
 | [calendar-zones](../conformance/calendar-zones/cases.json) | 17 | 10 |
 | [change-valuewhen](../conformance/change-valuewhen/cases.json) | 22 | 6 |
 | [channel-indicators](../conformance/channel-indicators/cases.json) | 12 | 18 |
@@ -2823,7 +2823,7 @@
 | [string-scalars](../conformance/string-scalars/cases.json) | 8 | 6 |
 | [synthetic-tickers](../conformance/synthetic-tickers/cases.json) | 11 | 0 |
 | [ta-windows](../conformance/ta-windows/cases.json) | 6 | 4 |
-| [tables](../conformance/tables/cases.json) | 31 | 71 |
+| [tables](../conformance/tables/cases.json) | 33 | 71 |
 | [technical](../conformance/technical/cases.json) | 54 | 18 |
 | [tick-price](../conformance/tick-price/cases.json) | 12 | 12 |
 | [time-format](../conformance/time-format/cases.json) | 10 | 18 |

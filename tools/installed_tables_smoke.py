@@ -7,7 +7,7 @@ from packages.contracts.contexts import MarketContext
 from packages.contracts.drawings import KINDS
 from tools.installed_lines_smoke import market_events
 from tools.specification import ROOT
-from tools.tables_fixtures import ZONE, drawing_methods_table, layout_table, merge_table, status_table, styled_table
+from tools.tables_fixtures import CORE_BOX, core_table, ZONE, drawing_methods_table, layout_table, merge_table, status_table, styled_table
 
 
 def verify(http, cli, work):
@@ -99,6 +99,14 @@ def verify(http, cli, work):
             assert chart['tables'] == expected_merge, chart
         if version == 6:
             verify_replay(compiled, False, [merge_table('first')], [merge_table('preview')], expected_merge)
+    for version in (5, 6):
+        compiled, route = execute(fixtures / f'v{version}-box-table-core.pine')
+        result = http(route + '/result')['result']
+        assert result['tables'] == [core_table('reset')] and result['boxes'] == [CORE_BOX], result
+        replay = verify_replay(compiled, True, [core_table('seed')], [core_table('preview')],
+                               [core_table('reset')], [CORE_BOX])
+        events = http(route + '/box_events')
+        assert events['total'] > 0 and events == http(replay + '/box_events')
     _, qualified_route = execute(fixtures / 'v6-drawing-namespace.pine')
     compiled, instance_route = execute(fixtures / 'v6-drawing-methods.pine')
     for name in ('result', 'summary', 'chart?start=0&limit=4'):
@@ -114,7 +122,7 @@ def verify(http, cli, work):
         journal = http(f'{qualified_route}/{kind}_events')
         assert journal['total'] > 0 and http(f'{instance_route}/{kind}_events') == journal
         assert http(f'{replay_route}/{kind}_events') == journal
-    return {'table_versions': [4, 5, 6], 'table_pause_resume': True, 'table_window_independent': True,
+    return {'box_table_core_checkpoint_and_replay': True, 'table_versions': [4, 5, 6], 'table_pause_resume': True, 'table_window_independent': True,
             'table_replay_preview': True, 'table_mixed_drawings': True,
             'table_style_checkpoint_and_replay': True, 'table_cell_layout_checkpoint_and_replay': True,
             'table_merge_versions': [5, 6], 'table_merge_checkpoint_and_replay': True,
