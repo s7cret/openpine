@@ -1,0 +1,18 @@
+//@version=5
+indicator("Array operations")
+var line left = line.new(0, 10., 3, 10.)
+var line right = line.new(0, 20., 3, 20.)
+var ids = array.from(left, right, left, na)
+var window = ids.slice(1, 3)
+var independent = window.copy()
+if bar_index == 0
+    window.set(0, left)
+    window.insert(1, right)
+    window.remove(0)
+if bar_index == 2
+    window.reverse()
+line.set_y1(array.first(independent), 20. + bar_index)
+plot(array.indexof(value=right, id=ids))
+plot(ids.lastindexof(left))
+plot(line.get_y1(ids.get(1)))
+plot(ids.indexof(na))

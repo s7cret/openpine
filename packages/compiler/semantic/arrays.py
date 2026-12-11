@@ -1,19 +1,19 @@
 """Bind the finite array intrinsic family; evaluate source arguments only once."""
 
 from packages.contracts import ValueType
-from packages.contracts.arrays import V5_REDUCTIONS, RANKED_STATISTICS, ranked_since, DISPERSION,ELEMENTS, OPERATIONS, array_element, parameters, result_type,is_array
+from packages.contracts.arrays import V5_REDUCTIONS, RANKED_STATISTICS, ranked_since, DISPERSION,ELEMENTS, OPERATIONS, array_base, array_element, array_from_max_arity, parameters, result_type,is_array
 from packages.contracts.objects import is_object
 from packages.contracts.enums import is_enum
 from packages.contracts.chart_points import BASE as POINT, POINT_ARRAY, POINT_ARRAY_OPS
 from packages.contracts.drawings import BASES as DRAWING_BASES
-from packages.contracts.drawing_objects import MUTABLE_OPERATIONS, MUTABLE_TYPES, READ_OPERATIONS, is_drawing_array
+from packages.contracts.drawing_objects import MUTABLE_OPERATIONS, V5_MUTABLE_OPERATIONS, MUTABLE_TYPES, READ_OPERATIONS, is_drawing_array
 from .binder import BoundArgument, BoundArray, BoundNA, BoundLiteral
 ELEMENTS = (*ELEMENTS, 'color')
 
 
 def bind_is_na(binder, call, expression):
     if is_drawing_array(expression.value_type.base):
-        binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_READ_ONLY', 'Drawing inventories support array.size, array.get and for…in.', call.span)
+        binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_READ_ONLY', 'Drawing inventories support element reads, search and iteration.', call.span)
     if call.arguments[0].name not in (None, 'x'):
         binder.fail('LANGUAGE_INVALID', 'UNKNOWN_ARGUMENT', 'Expected na(x).', call.span)
     return BoundArray('is_na', array_element(expression.value_type.base),
@@ -49,7 +49,7 @@ def bind(binder, call, *, prepared=None):
         if element == 'polyline' and name.startswith('new_'):
             binder.fail('PROFILE_UNCOVERED', 'ARRAY_OPERATION', 'Use array.new<polyline>().', call.span)
     from packages.contracts.array_operations import OPERATIONS as ADDITIONAL,admit
-    if op in ADDITIONAL:
+    if op in ADDITIONAL or op == 'from' and version >= 5:
         from .specification import ROOT
         try:admit(ROOT,binder.catalog.snapshot,version)
         except ValueError as e:binder.fail('SPEC_UNRESOLVED','ARRAY_OPERATIONS_PROFILE',str(e),call.span)
@@ -59,25 +59,37 @@ def bind(binder, call, *, prepared=None):
         try:admit(ROOT,binder.catalog.snapshot,version)
         except ValueError as e:binder.fail('SPEC_UNRESOLVED','ARRAY_SLICE_PROFILE',str(e),call.span)
     expressions = tuple(binder.expression(a.expression) for a in call.arguments) if prepared is None else prepared
-    if op not in READ_OPERATIONS and any(is_drawing_array(e.value_type.base) for e in expressions):
-        binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_READ_ONLY', 'Drawing inventories support array.size, array.get and for…in.', call.span)
+    if op != 'concat' and op not in READ_OPERATIONS and any(is_drawing_array(e.value_type.base) for e in expressions):
+        binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_READ_ONLY', 'Drawing inventories are read-only.', call.span)
     if op not in POINT_ARRAY_OPS and any(e.value_type.base == POINT_ARRAY for e in expressions):
         binder.fail('PROFILE_UNCOVERED', 'POINT_ARRAY_OPERATION', 'Operation is outside the chart.point array profile.', call.span)
-    if op not in MUTABLE_OPERATIONS and any(e.value_type.base in MUTABLE_TYPES for e in expressions):
+    drawing_operations = V5_MUTABLE_OPERATIONS if version >= 5 else MUTABLE_OPERATIONS
+    if op not in drawing_operations and any(e.value_type.base in MUTABLE_TYPES for e in expressions):
         binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_OPERATION', 'Operation is outside the drawing array profile.', call.span)
     from packages.contracts.array_order import OPERATIONS as ORDER
     if op in ORDER or op in ('min','max') and len(expressions)>1:
         from .array_order import bind as bind_order
         return bind_order(binder,call,op,expressions)
     if op == 'from':
-        if not 1 <= len(expressions) <= 32:fail('ARRAY_ARITY', 'array.from requires 1..32 scalar values.')
+        if not expressions:fail('ARRAY_ARITY', 'array.from requires at least one argument.')
         if any(a.name is not None for a in call.arguments):fail('UNKNOWN_ARGUMENT', 'array.from accepts positional values.')
         bases = {e.value_type.base for e in expressions}
-        if bases <= {'int', 'float', 'na'} and bases != {'na'}:
+        if version >= 5 or bases <= {'int', 'float', 'na'}:
+            bases.discard('na')
+        if bases and bases <= {'int', 'float'}:
             element = 'float' if 'float' in bases else 'int'
-        elif len(bases) == 1 and bases <= set(ELEMENTS):element = next(iter(bases))
-        elif len(bases-{'na'})==1 and (is_object(next(iter(bases-{'na'}))) or is_enum(next(iter(bases-{'na'})))):element=next(iter(bases-{'na'}))
-        else:fail('ARRAY_ELEMENT_TYPE', 'Array elements must have one resolved scalar type.')
+        elif len(bases) == 1:
+            (element,) = bases
+            if element in DRAWING_BASES:
+                if version < 5:fail('ARRAY_VERSION', 'Drawing array.from requires Pine v5 or later.')
+                binder.check_drawing_type(element, call.span)
+                if binder.namespace:
+                    binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays are local to the script calculation.', call.span)
+            elif element not in ELEMENTS and not is_object(element) and not is_enum(element):
+                fail('ARRAY_ELEMENT_TYPE', 'Array elements must have one admitted type.')
+        else:fail('ARRAY_ELEMENT_TYPE', 'Array elements must have one admitted type.')
+        limit = array_from_max_arity(version, element)
+        if len(expressions) > limit:fail('ARRAY_ARITY', f'array.from accepts at most {limit} arguments of this type.')
     names = parameters(op, len(expressions),version=version)
     bound, positional, named = {}, 0, False
     for index, (argument, expression) in enumerate(zip(call.arguments, expressions, strict=True)):
@@ -107,13 +119,15 @@ def bind(binder, call, *, prepared=None):
     if op not in ('new', 'from','split'):
         base = bound[0].expression.value_type.base
         if not is_array(base):fail('ARRAY_TYPE', 'Array operation requires an array reference.')
+        if op == 'concat' and is_drawing_array(base):
+            binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_READ_ONLY', 'Drawing inventories are read-only.', call.span)
         element = array_element(base)
     if op in ('every','some') and element not in ('bool','int','float'):
         fail('ARRAY_PREDICATE_TYPE','Array predicate requires numeric or bool elements.')
     if op=='join' and element not in ('string','int','float'):
         fail('ARRAY_ELEMENT_TYPE','Join requires a string or numeric array.')
-    if op in ('first', 'last') and (element not in DRAWING_BASES or version < 5):
-        binder.fail('PROFILE_UNCOVERED', 'ARRAY_OPERATION', 'First/last require a mutable drawing array in Pine v5/v6.', call.span)
+    if op in ('first', 'last') and version < 5:
+        binder.fail('PROFILE_UNCOVERED', 'ARRAY_OPERATION', 'First/last require Pine v5 or v6.', call.span)
     if is_object(element):
         from .specification import ROOT
         from packages.contracts.object_arrays import admit
@@ -135,7 +149,10 @@ def bind(binder, call, *, prepared=None):
         elif op=='covariance' and name=='id2':
             if expression.value_type.base not in ('array.int','array.float'):
                 fail('ARRAY_NUMERIC','Covariance requires two numeric arrays.')
-        elif name=='id2':expression=binder.coerce(expression,'array.'+element,'ARRAY_ELEMENT_TYPE')
+        elif name=='id2':
+            supplied = expression.value_type.base
+            if not (op == 'concat' and is_drawing_array(supplied) and supplied == 'array.' + element):
+                expression = binder.coerce(expression, array_base(element), 'ARRAY_ELEMENT_TYPE')
         elif op == 'from' or name in ('initial_value', 'value'):
             if isinstance(expression, BoundNA) and element == 'string':expression = BoundNA(ValueType('string'), expression.span)
             else:expression = binder.coerce(expression, element, 'ARRAY_ELEMENT_TYPE')

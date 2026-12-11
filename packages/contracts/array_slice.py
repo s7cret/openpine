@@ -4,9 +4,10 @@ from .wire import digest,read_json
 PROFILE='openpine.array-slice.1'
 
 def policy(v):
+    from .drawings import BASES as DRAWING_BASES
     return {'profile_id':PROFILE if v>=4 else None,'language_version':v,'available':v>=4,
         'operations':['slice'] if v>=4 else [],'methods':v>=5,
-        'elements':['int','float','bool','string']+(['enum','flat_udt'] if v>=5 else []),
+        'elements':['int','float','bool','string']+(['color','enum','udt','chart.point',*DRAWING_BASES] if v>=5 else []),
         'parameters':['id','index_from','index_to'],'defaults':[],
         'creation':'defined_int;0<=from<to<=size;negative_bounds_rejected_in_all_versions',
         'identity':'new_array_id;shared_root_buffer;fixed_absolute_half_open_window',

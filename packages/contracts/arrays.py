@@ -2,11 +2,12 @@
 
 from dataclasses import fields, is_dataclass
 from .model import ValueType, ArrayIR, ForInIR, NAIR, LiteralIR
-from .drawing_objects import (MUTABLE_OPERATIONS, MUTABLE_TYPES, READ_OPERATIONS,
+from .drawing_objects import (MUTABLE_OPERATIONS, V5_MUTABLE_OPERATIONS, MUTABLE_TYPES, READ_OPERATIONS,
                               drawing_array_version, is_drawing_array)
 from .drawings import BASES as DRAWING_BASES, MUTABLE_ARRAY_PREFIX
 
 ELEMENTS = ('int', 'float', 'bool', 'string')
+ARRAY_FROM_WIDE_ARITY = 4000
 ARRAY_BASES = tuple('array.' + element for element in (*ELEMENTS,'color'))
 KNOWN_ARRAY_BASES = (*ARRAY_BASES, *MUTABLE_TYPES)
 
@@ -14,6 +15,12 @@ KNOWN_ARRAY_BASES = (*ARRAY_BASES, *MUTABLE_TYPES)
 def array_base(element):
     mutable = MUTABLE_ARRAY_PREFIX + element
     return mutable if mutable in MUTABLE_TYPES else 'array.' + element
+
+
+def array_from_max_arity(version, element):
+    if version < 5:
+        return 32
+    return ARRAY_FROM_WIDE_ARITY if element in ('int', 'float', 'bool', 'color') else 999
 
 
 def array_element(base):
@@ -142,15 +149,16 @@ def validate_operation(node, version, object_types=(), layouts=()):
     drawing = node.element in DRAWING_BASES
     op, element, args = node.operation, node.element, node.arguments
     array_type = array_base(element)
+    drawing_operations = V5_MUTABLE_OPERATIONS if version >= 5 else MUTABLE_OPERATIONS
     inventory = drawing and args and is_drawing_array(args[0].expression.value_type.base)
     if inventory:
         if version < 5 or op not in READ_OPERATIONS:
-            raise ValueError('Drawing inventories allow only array.size and array.get in Pine v5/v6.')
+            raise ValueError('Drawing inventories allow only element reads and search in Pine v5/v6.')
         array_type = 'array.' + element
-    elif drawing and (array_type not in MUTABLE_TYPES or version < drawing_array_version(element) or op not in MUTABLE_OPERATIONS):
+    elif drawing and (array_type not in MUTABLE_TYPES or version < drawing_array_version(element) or op not in drawing_operations):
         raise ValueError('Operation or version is outside the mutable drawing array profile.')
-    if op in ('first', 'last') and (not drawing or version < 5):
-        raise ValueError('First/last require a mutable drawing array in Pine v5/v6.')
+    if op in ('first', 'last') and version < 5:
+        raise ValueError('First/last require Pine v5 or v6.')
     if node.operation in ORDER_OPERATIONS or node.operation in ('min','max') and len(node.arguments)>1:
         from .array_order import validate
         return validate(node,version,layouts)
@@ -163,7 +171,8 @@ def validate_operation(node, version, object_types=(), layouts=()):
         raise ValueError('Array predicate requires numeric or bool elements.')
     if op in RANKED_STATISTICS and version < ranked_since(op):
         raise ValueError('Unsupported version for ranked array statistic.')
-    if op == 'from' and not 1 <= len(args) <= 32: raise ValueError('Array.from requires 1..32 scalar arguments.')
+    if op == 'from' and not 1 <= len(args) <= array_from_max_arity(version, element):
+        raise ValueError('Array.from arity exceeds the versioned element limit.')
     if op=='split' and element!='string' or op=='join' and element not in ('string','int','float'):
         raise ValueError('Invalid split/join array element type.')
     names = parameters(op, len(args),version=version)
@@ -196,7 +205,9 @@ def validate_operation(node, version, object_types=(), layouts=()):
             if not expected:raise ValueError('Array constructor default differs from its versioned signature.')
     if op in ADDITIONAL_OPERATIONS:
         from .array_operations import argument_types
-        types=argument_types(op,element)
+        types=argument_types(op,element,array_type)
+        if op == 'concat' and drawing and args[1].expression.value_type.base == 'array.' + element:
+            types = (array_type, 'array.' + element)
     elif op == 'new': types = ('int', element)
     elif op == 'covariance':
         second = args[1].expression.value_type.base
@@ -209,7 +220,7 @@ def validate_operation(node, version, object_types=(), layouts=()):
     elif op == 'from': types = (element,) * len(args)
     elif op == 'split': types = ('string','string')
     elif op == 'join': types = (array_type,'string')
-    elif op == 'slice': types = ('array.'+element,'int','int')
+    elif op == 'slice': types = (array_type,'int','int')
     elif op == 'get': types = (array_type, 'int')
     elif op == 'set': types = (array_type, 'int', element)
     elif op in ('push', 'unshift'): types = (array_type, element)

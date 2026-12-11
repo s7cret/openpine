@@ -6,7 +6,7 @@ from packages.contracts.wire import read_json,digest,canonical
 
 def profile():
     lock=read_json(ROOT/'spec/lock.json');refs={v:read_json(ROOT/lock['snapshot']/f'reference/v{v}.json') for v in range(1,7)}
-    return {'schema_version':'openpine.array-slice-spec.1','release':'pine-array-slice-20261101.1','source_lock_sha256':digest(lock),
+    return {'schema_version':'openpine.array-slice-spec.1','release':'pine-array-slice-20261211.1','source_lock_sha256':digest(lock),
         'versions':{str(v):{'policy':policy(v),'reference_sha256':digest(refs[v])} for v in refs},
         'evidence':{str(v):[{k:e[k] for k in ('entry_id','source_record_sha256','sources','parameters','result_type_spellings')} for e in refs[v]['entries'] if e['name']=='array.slice'] for v in refs},
         'review':{'external_execution_verified':False,'primary_sources':['https://www.tradingview.com/pine-script-docs/language/arrays/',
@@ -16,7 +16,7 @@ def profile():
                 'Current v6 slicing prose illustrates shrinking/regrowing windows, while its error section and older guides describe out-of-bounds errors. This profile preserves fixed bounds and raises on access; it does not claim live TradingView equivalence.',
                 'A slice of a slice normalizes to the root. Resizing changes only the receiver window extent; all other windows retain absolute bounds. This unspecified edge is an explicit OpenPine interpretation.',
                 'Clear/removing every slot leaves an empty valid receiver; creation of an empty slice is rejected. Parent growth can revive a previously invalidated window.',
-                'View IDs retain the root array; only roots own physical cells and UDT edges. No cycles, nested element collections, recursive UDT or new request expression types.',
+                'View IDs retain the root array; only roots own physical cells, nominal edges and drawing slots. V5/v6 views can wrap mutable drawing arrays and chart points.',
                 'ArrayIR layout remains; programs containing slice use runtime-state.9 and array-heap.2. Programs without slice retain legacy codecs and limits.'],
             'test_refs':['tests/test_array_slice.py','conformance/array-slice/cases.json']}}
 

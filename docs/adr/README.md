@@ -106,3 +106,7 @@
 [0093. Независимые окна VWMA в Pine v5 и v6](0093-ta-vwma-sample-windows.md)
 
 [0094. Границы RGB и прозрачности в Pine v6](0094-color-saturation.md)
+
+[0095. Ссылочные элементы матриц и архивные перегрузки](0095-matrix-reference-slots-and-archived-overloads.md)
+
+[0096. Арность, ссылки и срезы в ядре массивов](0096-array-core-contracts.md)

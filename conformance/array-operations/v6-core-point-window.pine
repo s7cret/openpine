@@ -1,0 +1,20 @@
+//@version=6
+indicator("Array operations")
+var chart.point p = chart.point.from_index(0, 5.)
+var chart.point q = chart.point.from_index(0, 5.)
+var points = array.from(p, q)
+var window = points.slice(0, 1)
+var clone = points.copy()
+if bar_index == 0
+    window.push(q)
+    window.pop()
+    window.unshift(q)
+    window.shift()
+if bar_index == 2
+    window.fill(q)
+changed = array.first(clone)
+changed.price := 10. + bar_index
+plot(points.first().price)
+plot(points.indexof(p))
+plot(points.lastindexof(q))
+plot(points.includes(chart.point.from_index(0, 5.)) ? 1 : 0)

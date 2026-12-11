@@ -237,7 +237,7 @@ def evaluate(e,node):
         if source is not None and len(source.items)!=width:heap.error('MATRIX_ARRAY_SIZE','Inserted array size differs from matrix extent.',node)
         nr,nc=(r+1,width) if byrow else (width,c+1)
         v=missing(t,heap.version)
-        extra_bytes = 0 if source is None or isinstance(source, DrawingSnapshot) else source.string_bytes
+        extra_bytes = 0 if source is None else source.string_bytes
         heap.charge(width+1,e,node)
         def build():
             values=list(source.items) if source is not None else [v]*width

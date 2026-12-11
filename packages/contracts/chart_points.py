@@ -15,7 +15,11 @@ from .wire import digest, read_json
 
 BASE = 'chart.point'
 POINT_ARRAY = 'array.' + BASE
-POINT_ARRAY_OPS = frozenset(('new', 'from', 'push', 'get', 'set', 'clear', 'size', 'is_na'))
+POINT_ARRAY_OPS = frozenset((
+    'new', 'from', 'get', 'set', 'push', 'pop', 'unshift', 'shift', 'clear', 'copy',
+    'size', 'first', 'last', 'fill', 'insert', 'remove', 'reverse', 'concat', 'slice',
+    'includes', 'indexof', 'lastindexof', 'is_na',
+))
 IR_SCHEMA = 'openpine.typed-ir.30'
 STATE_SCHEMA = 'openpine.runtime-state.22'
 FIELDS = (('time', 'int'), ('index', 'int'), ('price', 'float'))

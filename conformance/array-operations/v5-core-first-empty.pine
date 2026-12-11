@@ -1,0 +1,4 @@
+//@version=5
+indicator("Array operations")
+a=array.new<int>()
+plot(a.first())

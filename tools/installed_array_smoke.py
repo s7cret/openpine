@@ -23,6 +23,10 @@ def verify_collection_resume(cli, work):
         (ROOT / DIRECTORY, ROOT / CASES, '-persistent-order', 1, 'array_scalar_worker_resume'),
         (ROOT / 'conformance/matrices', ROOT / 'conformance/matrices/cases.json',
          '-drawing-references', 2, 'matrix_drawing_worker_resume'),
+        (ROOT / 'conformance/array-operations', ROOT / 'conformance/array-operations/cases.json',
+         '-core-drawing-window', 2, 'array_drawing_window_worker_resume'),
+        (ROOT / 'conformance/array-operations', ROOT / 'conformance/array-operations/cases.json',
+         '-core-point-window', 2, 'array_point_window_worker_resume'),
     )
     markers = {}
     for directory, cases_path, suffix, cut, marker in suites:

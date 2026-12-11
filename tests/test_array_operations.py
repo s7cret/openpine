@@ -21,6 +21,118 @@ class ArrayOperationsTests(unittest.TestCase):
     def source(self,body,v=6):return f'//@version={v}\n'+('study' if v<5 else 'indicator')+'("Array operations")\n'+body+'\n'
     def run_body(self,body,v=6):return self.session.run(self.source(body,v),'array-operations.pine',data=self.data)
     def values(self,body,v=6):return [o.values for o in self.run_body(body,v)[1].outputs]
+
+    def test_pinned_array_core_overloads_round_trip(self):
+        from packages.contracts.model import ArrayIR
+        from tools.array_core_contracts import source_rows
+
+        setup = """enum Side
+    up
+    down
+left = line.new(0, 1, 1, 2)
+right = line.new(0, 2, 1, 3)
+tag = label.new(0, 1)
+border = box.new(0, 2, 1, 1)
+panel = table.new(position.top_right, 1, 1)
+area = linefill.new(left, right, color.red)
+point = chart.point.from_index(0, 1.)
+values = array.from(1, 2)
+"""
+        element_values = {
+            'int': '1', 'float': '1.', 'bool': 'true', 'string': '"Pine"', 'color': 'color.red',
+            'box': 'border', 'line': 'left', 'label': 'tag', 'linefill': 'area',
+            'table': 'panel', 'enum': 'Side.up', 'chart.point': 'point',
+        }
+        options = dict(id='values', id1='values', id2='values', index='0',
+                       value='1', size='2', index_from='0', index_to='1')
+        for version in (5,6):
+            pinned = source_rows(self.session.snapshot.references[version]['entries'])
+            self.assertEqual(len(pinned),43)
+            for form in ('positional','named','method'):
+                sources, expected = [], []
+                for row in pinned:
+                    name = row['name'][6:]
+                    names = tuple(p['name'] for p in row['parameters'])
+                    result, = row['result_type_spellings']
+                    base = result.removeprefix('series ')
+                    if base.startswith('array<'):
+                        element = base[6:-1].removeprefix('series ')
+                        if element == 'type':
+                            element = 'chart.point' if name == 'from' else 'int'
+                        base = ('array.drawing.' if element in ('box','line','label','linefill','table')
+                                else 'array.') + element
+                    if base == '<type>':
+                        base = 'int'
+                    if name == 'from':
+                        if form != 'positional':
+                            continue
+                        a = element_values[element]
+                        args = (a, '2') if element == 'float' else (a, a)
+                        names = ('arg0','arg1')
+                        pine = f'array.from({", ".join(args)})'
+                    elif name.startswith('new'):
+                        if form == 'method':
+                            continue
+                        constructor = name.replace('<type>','<int>')
+                        args = dict(options, initial_value=element_values[element])
+                        inputs = (f'{key}={args[key]}' for key in reversed(names)) if form=='named' else (args[key] for key in names)
+                        pine = f'array.{constructor}({", ".join(inputs)})'
+                    elif form == 'method':
+                        pine = f'values.{name}({", ".join(options[key] for key in names[1:])})'
+                    else:
+                        inputs = (f'{key}={options[key]}' for key in reversed(names)) if form=='named' else (options[key] for key in names)
+                        pine = f'array.{name}({", ".join(inputs)})'
+                    sources.append(pine)
+                    expected.append((row['entry_id'], 'new' if name.startswith('new') else name, base, names))
+                program = self.session.compile(self.source(setup+'\n'.join(sources)+'\nplot(1)',version),'array-core.pine')
+                saved = decode(encode(program),ProgramIR)
+                self.session.validate_program(saved)
+                for statement, (entry, operation, base, names) in zip(saved.statements[-len(expected)-1:-1],expected,strict=True):
+                    with self.subTest(entry=entry,form=form):
+                        node = statement.expression
+                        self.assertIsInstance(node, ArrayIR)
+                        if base == 'array.enum':
+                            base = 'array.' + saved.enum_types[0].type_id
+                        self.assertEqual((node.operation,node.value_type),(operation,ValueType(base,'const' if base=='void' else 'series')))
+                        self.assertEqual(tuple(a.parameter_id for a in node.arguments),names)
+                        order = tuple(node.arguments[i].parameter_id for i in node.evaluation_order)
+                        self.assertEqual(order,names[::-1] if form=='named' else names)
+
+    def test_array_from_archived_count_limits(self):
+        from packages.execution.artifacts import export_program,import_program
+
+        for version in (5,6):
+            for literal, limit in (('1',4000),('1.5',4000),('true',4000),('#112233',4000),('"a"',999)):
+                with self.subTest(version=version, literal=literal):
+                    arguments = ','.join([literal]*limit)
+                    body = f'a=array.from({arguments})\nplot(a.size())'
+                    p = self.session.compile(self.source(body,version),'array-from-limit.pine')
+                    saved = import_program(export_program(p))
+                    self.assertEqual(self.session.execute(saved,data=self.data).outputs[0].values,(limit,)*4)
+                    with self.assertRaises(OpenPineError) as error:
+                        self.session.compile(self.source(f'a=array.from({arguments},{literal})\nplot(a.size())',version))
+                    self.assertEqual(error.exception.diagnostic.code,'ARRAY_ARITY')
+        over_v4 = ','.join(['1']*33)
+        self.reject(f'a=array.from({over_v4})\nplot(array.size(a))','ARRAY_ARITY',4)
+
+    def test_reference_windows_resume_with_mutated_roots(self):
+        from tools.array_operations_fixtures import (DRAWING_WINDOW_BODY, DRAWING_WINDOW_VALUES,
+                                                     POINT_WINDOW_BODY, POINT_WINDOW_VALUES)
+        for version in (5,6):
+            for body, outputs in ((DRAWING_WINDOW_BODY,DRAWING_WINDOW_VALUES),(POINT_WINDOW_BODY,POINT_WINDOW_VALUES)):
+                p = self.session.compile(self.source(body,version),'array-core-resume.pine')
+                saved = decode(encode(p),ProgramIR)
+                runtime = self.session.validate_program(saved)
+                full = HistoricalDriver(runtime.prepare(saved),MemorySource(self.data))
+                full.run()
+                self.assertEqual([o[2] for o in full.evaluation.outputs.values()],outputs)
+                for cut in (1,2,3):
+                    prefix = HistoricalDriver(runtime.prepare(saved),MemorySource(self.data))
+                    prefix.run(pause_after=cut,checkpoint=lambda _:None)
+                    tail = HistoricalDriver(runtime.prepare(saved),MemorySource(self.data))
+                    tail.restore(loads(canonical(prefix.checkpoint())))
+                    tail.run()
+                    self.assertEqual(tail.evaluation.checkpoint(),full.evaluation.checkpoint())
     def test_drawing_reference_array_signatures_and_restore(self):
         from tools.array_operations_fixtures import TABLE_IDS, FILL_IDS
         for v in (4,5,6):
@@ -404,7 +516,7 @@ class ArrayOperationsTests(unittest.TestCase):
     def test_conformance_and_all_eight_owned_programs_compile_as_pinned(self):
         from tools.conformance import run_cases
         from apps.openpine.corpus import Corpus,compile_batch
-        report=run_cases(cases_path='conformance/array-operations/cases.json');self.assertEqual((report['executed_programs'],report['expected_rejections']),(75,64))
+        report=run_cases(cases_path='conformance/array-operations/cases.json');self.assertEqual((report['executed_programs'],report['expected_rejections']),(83,72))
         corpus=Corpus();ids=[key for key in corpus.cases if key.startswith('array-ops-')];self.assertEqual(len(ids),8)
         self.assertEqual(compile_batch(corpus,ids)['status'],'passed')
 

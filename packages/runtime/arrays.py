@@ -29,6 +29,7 @@ class ArrayObject:
 class DrawingSnapshot:
     element: str
     items: tuple[int, ...]
+    string_bytes = 0
 
 
 @dataclass(frozen=True)
@@ -334,7 +335,8 @@ class ArrayHeap:
         if op == 'copy':
             self.capacity(len(self.objects) + 1, self.cells + len(obj.items), len(obj.items), self.bytes + obj.string_bytes, node)
             self.charge(len(obj.items), evaluation, node)
-            return self.create(element, obj.items.copy(), obj.string_bytes, evaluation, node)
+            items = list(obj.items) if isinstance(obj, DrawingSnapshot) else obj.items.copy()
+            return self.create(element, items, obj.string_bytes, evaluation, node)
         if op in ('sum', 'avg', 'min', 'max'):
             from .array_statistics import aggregate
             return aggregate(self,evaluation,node,obj.items)

@@ -1,0 +1,4 @@
+//@version=6
+indicator("Array operations")
+array.insert(line.all,0,na)
+plot(1)

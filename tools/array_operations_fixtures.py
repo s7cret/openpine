@@ -96,6 +96,62 @@ if bar_index==3
 plot(array.size(copy))"""
 
 
+DRAWING_WINDOW_BODY = """var line left = line.new(0, 10., 3, 10.)
+var line right = line.new(0, 20., 3, 20.)
+var ids = array.from(left, right, left, na)
+var window = ids.slice(1, 3)
+var independent = window.copy()
+if bar_index == 0
+    window.set(0, left)
+    window.insert(1, right)
+    window.remove(0)
+if bar_index == 2
+    window.reverse()
+line.set_y1(array.first(independent), 20. + bar_index)
+plot(array.indexof(value=right, id=ids))
+plot(ids.lastindexof(left))
+plot(line.get_y1(ids.get(1)))
+plot(ids.indexof(na))"""
+
+DRAWING_WINDOW_VALUES = [[1,1,2,2], [2,2,1,1], [20.,21.,10.,10.], [3]*4]
+DRAWING_WINDOW_LINES = [
+    {'id': 1, 'x1': 0, 'y1': 10., 'x2': 3, 'y2': 10.},
+    {'id': 2, 'x1': 0, 'y1': 23., 'x2': 3, 'y2': 20.},
+]
+
+POINT_WINDOW_BODY = """var chart.point p = chart.point.from_index(0, 5.)
+var chart.point q = chart.point.from_index(0, 5.)
+var points = array.from(p, q)
+var window = points.slice(0, 1)
+var clone = points.copy()
+if bar_index == 0
+    window.push(q)
+    window.pop()
+    window.unshift(q)
+    window.shift()
+if bar_index == 2
+    window.fill(q)
+changed = array.first(clone)
+changed.price := 10. + bar_index
+plot(points.first().price)
+plot(points.indexof(p))
+plot(points.lastindexof(q))
+plot(points.includes(chart.point.from_index(0, 5.)) ? 1 : 0)"""
+
+POINT_WINDOW_VALUES = [[10.,11.,5.,5.], [0,0,-1,-1], [1]*4, [0]*4]
+
+DRAWING_INVENTORY_BODY = """var line left = line.new(0, 10., 3, 10.)
+var line right = line.new(0, 20., 3, 20.)
+inventory = line.all
+copy = inventory.copy()
+copy.fill(na, index_from=1)
+copy.concat(inventory)
+plot(inventory.indexof(right))
+plot(line.get_y1(inventory.last()))
+plot(copy.indexof(na))
+plot(copy.size())"""
+
+
 def fixtures():
     files={};cases=[]
     def add(v,name,body,values=None,types=None,code=None,category='LANGUAGE_INVALID',complete=False):
@@ -182,6 +238,21 @@ def fixtures():
         if v==6:add(v,'negative-indices',neg,[[2]*4,[13]*4])
         else:add(v,'negative-indices',neg,code='ARRAY_INDEX',category='RUNTIME_ERROR')
         if v>=5:
+            add(v,'core-drawing-window',DRAWING_WINDOW_BODY,DRAWING_WINDOW_VALUES,types=['int','int','float','int'])
+            cases[-1]['expected'].update(labels=[],lines=DRAWING_WINDOW_LINES)
+            add(v,'core-point-window',POINT_WINDOW_BODY,POINT_WINDOW_VALUES,types=['float','int','int','int'])
+            add(v,'core-inventory',DRAWING_INVENTORY_BODY,[[1]*4,[20.]*4,[1]*4,[4]*4],
+                types=['int','float','int','int'])
+            cases[-1]['expected'].update(labels=[],lines=[
+                {'id':1,'x1':0,'y1':10.,'x2':3,'y2':10.}, {'id':2,'x1':0,'y1':20.,'x2':3,'y2':20.}])
+            add(v,'core-scalar-ends','a=array.from(2,7)\ns=array.from("one",na)\n'
+                'plot(array.first(id=a))\nplot(a.last())\nplot(s.includes(na) ? 1 : 0)',[[2]*4,[7]*4,[1]*4])
+            add(v,'core-first-empty','a=array.new<int>()\nplot(a.first())',code='ARRAY_EMPTY',category='RUNTIME_ERROR')
+            add(v,'core-last-empty','a=array.new<string>()\na.last()\nplot(1)',code='ARRAY_EMPTY',category='RUNTIME_ERROR')
+            add(v,'core-inventory-write','array.insert(line.all,0,na)\nplot(1)',
+                code='DRAWING_ARRAY_READ_ONLY',category='PROFILE_UNCOVERED')
+            add(v,'core-mixed-drawing-from','a=array.from(line.new(0,1,1,2), label.new(0,1))\nplot(1)',
+                code='ARRAY_ELEMENT_TYPE')
             add(v,'methods','a=array.from(1,2)\na.insert(1,9)\na.remove(0)\na.reverse()\na.fill(3,index_from=1)\na.concat(array.from(4))\nplot(a.get(0)*100+a.get(1)*10+a.get(2))\nplot(a.includes(3) ? a.lastindexof(3) : -1)',[[234]*4,[1]*4])
             add(v,'object-identity','type T\n    int x\nx=T.new(1)\ny=T.new(1)\na=array.from(x)\na.insert(0,y)\na.concat(array.from(x))\nplot(a.indexof(x))\nplot(a.lastindexof(x))\nplot(a.indexof(x.copy()))',[[1]*4,[2]*4,[-1]*4])
             add(v,'object-fill','type T\n    int x\nx=T.new(1)\na=array.new<T>(3)\na.fill(x)\na.remove(0).x:=7\nplot(a.get(0).x)',[[7]*4])

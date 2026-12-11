@@ -53,7 +53,9 @@ class SemanticMatrixTests(unittest.TestCase):
             for name in ('plot', 'bgcolor', 'plotshape', 'plotchar'):
                 self.assertTrue(any(status == 'PARTIAL' and 'force_overlay' not in detail
                     for (source, _), (status, detail) in rows.items() if source == name), name)
-            self.assertEqual(rows['array.push', '0'][0], 'PARTIAL')
+            self.assertEqual(rows['array.push', '0'][0], 'FULL')
+            self.assertEqual(rows['array.from', '6'][0], 'FULL')  # Drawing IDs.
+            self.assertEqual(rows['array.slice', '0'][0], 'PARTIAL')
             self.assertEqual(rows['timestamp', '0'][0], 'PARTIAL')  # Constant string overload.
             for name in ('input.price','input.text_area'):
                 self.assertEqual(rows[name, '0'][0], 'PARTIAL')

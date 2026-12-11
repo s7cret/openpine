@@ -1,0 +1,7 @@
+//@version=5
+indicator("Array operations")
+a=array.from(2,7)
+s=array.from("one",na)
+plot(array.first(id=a))
+plot(a.last())
+plot(s.includes(na) ? 1 : 0)

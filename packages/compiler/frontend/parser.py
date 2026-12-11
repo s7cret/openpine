@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass
 
 from packages.contracts import Diagnostic, OpenPineError, SourceSpan
+from packages.contracts.arrays import ARRAY_FROM_WIDE_ARITY
 from packages.contracts.drawings import BASES as DRAWING_BASES
 from packages.contracts.footprint import TYPES as FOOTPRINT_TYPES
 
@@ -339,12 +340,14 @@ def language_version(source: Source, pattern: str) -> int:
     return version
 
 
-def tokenize(source: Source, pattern: str) -> tuple[Token, ...]:
+def tokenize(source: Source, pattern: str, *, version=1) -> tuple[Token, ...]:
     matcher = re.compile(pattern.replace("(?P<OP>", r"(?P<OP>=>|\.|"))
     tokens = []
     position = depth = 0
     line_start = True
     indentation = [0]
+    array_from_depths = set()
+    array_from_separators = 0
     while position < len(source.text):
         if line_start and depth == 0:
             start = position
@@ -399,18 +402,24 @@ def tokenize(source: Source, pattern: str) -> tuple[Token, ...]:
             line_start = False
             if text in ("(", "["):
                 depth += 1
+                if version >= 5 and text == "(" and tokens and tokens[-1].text == "array.from":
+                    array_from_depths.add(depth)
             elif text in (")", "]"):
+                array_from_depths.discard(depth)
                 depth -= 1
                 if depth < 0:
                     source.fail("LANGUAGE_INVALID", "UNMATCHED_PARENTHESIS", "Unexpected closing parenthesis.", position, end)
+            elif text == "," and depth in array_from_depths:
+                # Keep the general token budget while allowing one call at the archived limit.
+                array_from_separators = min(array_from_separators + 1, ARRAY_FROM_WIDE_ARITY - 1)
             tokens.append(Token(kind, text, position, end))
-            if len(tokens) > 4096:
+            if len(tokens) - array_from_separators > 4096:
                 source.fail("PROFILE_UNCOVERED", "TOKEN_LIMIT", "Literal slice token limit exceeded.", position, end)
         position = end
     while len(indentation) > 1:
         indentation.pop()
         tokens.append(Token("DEDENT", "", len(source.text), len(source.text)))
-    if len(tokens) > 4096:
+    if len(tokens) - array_from_separators > 4096:
         source.fail("PROFILE_UNCOVERED", "TOKEN_LIMIT", "Token limit exceeded.", 0, 0)
     tokens.append(Token("EOF", "", len(source.text), len(source.text)))
     return tuple(tokens)
@@ -419,7 +428,7 @@ def tokenize(source: Source, pattern: str) -> tuple[Token, ...]:
 class Parser:
     def __init__(self, source: Source, grammar: dict, *, allow_strategy=False, version=1):
         self.source = source
-        self.tokens = tokenize(source, grammar["token_pattern"])
+        self.tokens = tokenize(source, grammar["token_pattern"], version=version)
         self.position = 0
         self.binary_operators = {row["token"] for row in grammar["operators"]}
         self.precedence = {row["token"]: row["precedence"] for row in grammar["operators"]}

@@ -1,0 +1,12 @@
+//@version=6
+indicator("Array operations")
+var line left = line.new(0, 10., 3, 10.)
+var line right = line.new(0, 20., 3, 20.)
+inventory = line.all
+copy = inventory.copy()
+copy.fill(na, index_from=1)
+copy.concat(inventory)
+plot(inventory.indexof(right))
+plot(line.get_y1(inventory.last()))
+plot(copy.indexof(na))
+plot(copy.size())

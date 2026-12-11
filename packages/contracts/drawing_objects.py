@@ -9,10 +9,12 @@ from .wire import digest
 COPY_KINDS = {'line.copy': 'line', 'label.copy': 'label', 'box.copy': 'box'}
 ALL_KINDS = {kind + '.all': kind for kind in BASES}
 ARRAY_TYPES = tuple('array.' + kind for kind in BASES)
-READ_OPERATIONS = ('size', 'get')
+READ_OPERATIONS = ('size', 'get', 'first', 'last', 'includes', 'indexof', 'lastindexof', 'copy')
 MUTABLE_TYPES = tuple(MUTABLE_ARRAY_PREFIX + kind for kind in BASES)
 MUTABLE_OPERATIONS = ('new', 'size', 'get', 'set', 'push', 'pop', 'unshift', 'shift',
                       'clear', 'copy', 'is_na', 'first', 'last')
+V5_MUTABLE_OPERATIONS = (*MUTABLE_OPERATIONS, 'from', 'fill', 'insert', 'remove', 'reverse',
+                         'concat', 'slice', 'includes', 'indexof', 'lastindexof')
 
 
 def drawing_array_version(kind):

@@ -87,12 +87,14 @@ def evaluate(heap,evaluation,node,args,reference,obj):
             return values
         replace_buffer(heap,reference,obj,n,byte_count,evaluation,node,build)
     elif op=='concat':
-        other=heap.object(args[1],node)
+        from .arrays import DrawingSnapshot
+        other = args[1] if isinstance(args[1], DrawingSnapshot) else heap.object(args[1],node)
         if other.element!=obj.element:heap.error('ARRAY_REFERENCE','Concat requires equal element types.',node)
         if not other.items:return reference
         size=n+len(other.items)
         heap.capacity(len(heap.objects),heap.cells+len(other.items),size,heap.bytes,node)
         heap.charge((n+size)*(3 if is_object(obj.element) else 1),evaluation,node)
-        replace_buffer(heap,reference,obj,size,obj.string_bytes+other.string_bytes,evaluation,node,lambda:obj.items+other.items)
+        replace_buffer(heap,reference,obj,size,obj.string_bytes+other.string_bytes,evaluation,node,
+                       lambda:[*obj.items, *other.items])
         return reference
     return None

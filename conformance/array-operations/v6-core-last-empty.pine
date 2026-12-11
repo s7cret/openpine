@@ -1,0 +1,5 @@
+//@version=6
+indicator("Array operations")
+a=array.new<string>()
+a.last()
+plot(1)

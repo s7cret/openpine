@@ -3,7 +3,8 @@
 Профиль `openpine.array-slice.1` реализует `array.slice(id, index_from, index_to)`
 для v4–v6 и instance-вызов `id.slice(...)` для v5/v6. V1–v3 отвергают array API;
 целые контрольные программы используют scalar-аналоги. Поддержаны существующие
-int/float/bool/string, с v5 — enum и плоские UDT. Детали generic-примитивов v4
+int/float/bool/string. С v5 доступны color, enum, UDT, chart.point и изменяемые
+массивы графических ID. Детали generic-примитивов v4
 сохраняют прежнюю историческую реконструкцию. Внешнее исполнение TradingView
 не проверено.
 
@@ -53,6 +54,10 @@ plot(b.size())
 [v4](https://www.tradingview.com/pine-script-docs/v4/essential/arrays/) и
 [v5](https://www.tradingview.com/pine-script-docs/v5/language/arrays/) также
 описывают фиксированное позиционное окно и такую ошибку.
+
+Закреплённый справочник v6 ограничивает запись через исторический срез.
+В OpenPine история сохраняет идентичность массива и окна. Это различие
+учтено в статусе `PARTIAL` для `slice` v6.
 
 Профиль сохраняет фиксированные границы. Если окно выходит за текущую длину
 корня, любая операция доступа, включая size/clear/copy, даёт
