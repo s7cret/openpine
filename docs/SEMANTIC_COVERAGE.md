@@ -1,3 +1,5 @@
+[Приёмка линий, меток и заливок](../qualification/DRAWING_CORE_ACCEPTANCE.md). SHA b3e3bffb, CI 57/57. На каждой ОС прошли 5730 сценариев conformance.
+
 [Приёмка ядра массивов](../qualification/ARRAY_CORE_ACCEPTANCE.md). SHA 607bb719, CI 57/57. На каждой ОС прошли 5726 сценариев conformance.
 
 [Приёмка перегрузок матриц](../qualification/MATRIX_OVERLOADS_ACCEPTANCE.md). SHA 25d3eb33, CI 57/57. На каждой ОС прошли 5710 сценариев conformance.
