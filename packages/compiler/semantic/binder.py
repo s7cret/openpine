@@ -33,7 +33,7 @@ from packages.contracts.tables import (
     MERGE as TABLE_MERGE,
 )
 from packages.contracts.linefills import OPERATIONS as LINEFILL_OPERATIONS, uses_linefills
-from packages.contracts.drawing_xloc import POSITIONAL as XLOC_POSITIONAL, TOKENS as XLOC_TOKENS
+from packages.contracts.drawing_xloc import POSITIONAL as XLOC_POSITIONAL, TOKENS as XLOC_TOKENS, allows_dynamic_xloc
 from packages.contracts.drawing_xloc_mutations import OPERATIONS as XLOC_ACCESS, SETTERS as XLOC_SETTERS
 from packages.contracts.drawings import BASES as DRAWING_BASES
 from packages.contracts.drawing_objects import ALL_KINDS, COPY_KINDS, MUTABLE_TYPES, is_drawing_array
@@ -1034,6 +1034,8 @@ class Binder:
                     operation = overlay_constructor
                 elif positional > (4 if with_points else 6) or any(a.name in LINE_STYLE_FIELDS for a in expression.arguments):
                     operation = STYLED_POINT_LINE if with_points else STYLED_COORDINATE_LINE
+                elif self.catalog.language_version >= 5 and not with_points and positional >= 5:
+                    operation = 'line.new_xloc'
             if expression.name == 'box.new':
                 with_points = operation == point_variant
                 positional = sum(a.name is None for a in expression.arguments)
@@ -1244,11 +1246,15 @@ class Binder:
         signature, contract = select_drawing_limits(self, call, signature, contract)
         formatting = number_format_fields(contract.overload_id)
         limits = drawing_limit_fields(contract.overload_id)
-        if contract.operation in XLOC_POSITIONAL and sum(a.name is None for a in call.arguments) > XLOC_POSITIONAL[contract.operation]:
+        if (contract.operation in XLOC_POSITIONAL
+                and not allows_dynamic_xloc(contract.operation, self.catalog.language_version)
+                and sum(a.name is None for a in call.arguments) > XLOC_POSITIONAL[contract.operation]):
             self.fail('PROFILE_UNCOVERED', 'XLOC_POSITIONAL_PROFILE', 'Drawing coordinate mode and styles require named arguments.', call.span)
         if contract.operation == 'box.new' and sum(a.name is None for a in call.arguments) > 4:
             self.fail('PROFILE_UNCOVERED', 'BOX_POSITIONAL_PROFILE', 'Box colors must be supplied by name in this profile.', call.span)
-        if contract.operation in POINT_DRAWINGS and sum(a.name is None for a in call.arguments) > 2:
+        if (contract.operation in POINT_DRAWINGS
+                and not allows_dynamic_xloc(contract.operation, self.catalog.language_version)
+                and sum(a.name is None for a in call.arguments) > 2):
             self.fail('PROFILE_UNCOVERED', 'POINT_POSITIONAL_PROFILE', 'Drawing coordinate mode and styles require named arguments.', call.span)
         if (contract.operation in TABLE_CELL_LAYOUT.values() and len(expressions) > 4
                 and call.arguments[4].name is None and expressions[4].value_type.base == 'color'):
@@ -1346,15 +1352,20 @@ class Binder:
             if contract.operation in XLOC_SETTERS and parameter['name'] == 'xloc':
                 source = call.arguments[bound[position].source_index].expression
                 mode = bound[position].expression
-                if (not isinstance(source, parser.Reference) or source.name not in XLOC_TOKENS
-                        or not isinstance(mode, BoundLiteral) or mode.value != source.name):
+                if isinstance(mode, BoundLiteral):
+                    valid_mode = isinstance(source, parser.Reference) and source.name in XLOC_TOKENS and mode.value == source.name
+                else:
+                    valid_mode = allows_dynamic_xloc(contract.operation, self.catalog.language_version)
+                if not valid_mode:
                     self.fail('LANGUAGE_INVALID', 'DRAWING_XLOC', 'Expected xloc.bar_index or xloc.bar_time.', mode.span)
             if (contract.operation in (*XLOC_POSITIONAL, *POINT_DRAWINGS, *STYLED_LINE_CONSTRUCTORS,
                                       *STYLED_BOX_CONSTRUCTORS, *STYLED_LABEL_CONSTRUCTORS,
                                       *VERTICAL_LABEL_CONSTRUCTORS, *label_text.CONSTRUCTORS, *box_text.CONSTRUCTORS, *POLYLINE_CONSTRUCTORS)
                     and parameter['name'] == 'xloc'):
                 mode = bound[position].expression
-                if not isinstance(mode, BoundLiteral) or mode.value not in XLOC_TOKENS:
+                dynamic = allows_dynamic_xloc(contract.operation, self.catalog.language_version)
+                if (isinstance(mode, BoundLiteral) and mode.value not in XLOC_TOKENS
+                        or not isinstance(mode, BoundLiteral) and not dynamic):
                     self.fail('LANGUAGE_INVALID', 'DRAWING_XLOC', 'Expected xloc.bar_index or xloc.bar_time.', mode.span)
             if contract.operation in STYLED_LABEL_CONSTRUCTORS and parameter['name'] == 'yloc':
                 location = bound[position].expression

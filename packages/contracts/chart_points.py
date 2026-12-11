@@ -5,7 +5,7 @@ from . import drawings
 from .box_borders import POINT_CONSTRUCTOR as STYLED_POINT_BOX
 from .box_text import POINT_CONSTRUCTOR as TEXT_POINT_BOX
 from .colors import constants
-from .drawing_xloc import TOKENS
+from .drawing_xloc import TOKENS, allows_dynamic_xloc, valid_xloc_argument
 from .label_styles import POINT_CONSTRUCTOR as STYLED_POINT_LABEL
 from .label_text import POINT_CONSTRUCTOR as TEXT_POINT_LABEL
 from .label_yloc import POINT_CONSTRUCTOR as VERTICAL_POINT_LABEL
@@ -73,7 +73,7 @@ def apis(version):
         effects = [] if op in CONSTRUCTORS else [f'draws_{drawings.PLURALS[kind]}']
         result.append(dict(id=f'openpine.chart-points.v{version}.{op}',
             name=op.removesuffix('_points'), operation=op,
-            parameters=[dict(name=name, types=[base], qualifier='const' if name == 'xloc' else 'series')
+            parameters=[dict(name=name, types=[base], qualifier='const' if name == 'xloc' and not allows_dynamic_xloc(op, version) else 'series')
                         for name, base in parameters], defaults=defaults.get(op, []), named=True,
             result=BASE if op in CONSTRUCTORS else kind if op in DRAWING_CONSTRUCTORS else 'void',
             effects=effects))
@@ -113,7 +113,7 @@ def validate_call(node, version):
     first_optional = len(api['parameters']) - len(api['defaults'])
     for i, (arg, parameter) in enumerate(zip(node.arguments, api['parameters'], strict=True)):
         expression = arg.expression
-        if parameter['name'] == 'xloc' and (type(expression) is not LiteralIR or expression.value not in TOKENS):
+        if parameter['name'] == 'xloc' and not valid_xloc_argument(expression, node.operation, version):
             raise ValueError('Expected xloc.bar_index or xloc.bar_time.')
         if arg.origin != 'default':
             continue

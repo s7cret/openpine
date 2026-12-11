@@ -1,0 +1,23 @@
+//@version=5
+indicator("Channel", overlay=true)
+bool useIndex = bar_index % 2 == 0
+string mode = useIndex ? xloc.bar_index : xloc.bar_time
+int left = useIndex ? bar_index : time
+int right = left + (useIndex ? 1 : 60000)
+chart.point pointA = chart.point.new(time, bar_index, 10)
+chart.point pointB = chart.point.new(time + 60000, bar_index + 1, 14)
+line positional = line.new(left, 1, right, 3, mode, extend.right)
+line points = line.new(pointA, pointB, mode)
+label pointTag = label.new(pointA, "point", mode)
+label coordinates = label.new(left, 5, "coord", xloc=mode)
+var line moving = line.new(0, 4, 1, 8)
+var label tag = label.new(0, 9, "moving")
+moving.set_xloc(x2=right, xloc=mode, x1=left)
+label.set_xloc(xloc=mode, id=tag, x=left)
+plot(positional.get_x2(), "positional")
+plot(line.get_x1(points), "point_line")
+plot(pointTag.get_x(), "point_label")
+plot(coordinates.get_x(), "coordinate_label")
+plot(moving.get_x2(), "moving_line")
+plot(tag.get_x(), "moving_label")
+plot(useIndex ? moving.get_price(right + 1) : na, "extrapolation")

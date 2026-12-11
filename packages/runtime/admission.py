@@ -736,7 +736,7 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
                 if namespace:
                     fail('IR_XLOC_FUNCTION', 'Drawing effects are outside the function profile.', node)
                 try:
-                    xloc_access_call(node)
+                    xloc_access_call(node, runtime.identity.language_version)
                 except ValueError as error:
                     fail('IR_DRAWING_XLOC', str(error), node)
             if node.operation in LINE_STYLE_OPERATIONS:

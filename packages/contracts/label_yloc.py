@@ -54,4 +54,4 @@ def admit(root, snapshot, version):
 
 def validate_call(node, version):
     api = next(api for api in apis(version) if api['operation'] == node.operation)
-    label_styles.validate_arguments(node, api)
+    label_styles.validate_arguments(node, api, version)

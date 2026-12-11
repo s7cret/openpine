@@ -110,3 +110,5 @@
 [0095. Ссылочные элементы матриц и архивные перегрузки](0095-matrix-reference-slots-and-archived-overloads.md)
 
 [0096. Арность, ссылки и срезы в ядре массивов](0096-array-core-contracts.md)
+
+[0097. Правила координат и границы графических контрактов](0097-drawing-core-contracts.md)

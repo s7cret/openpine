@@ -5,7 +5,10 @@ import uuid
 
 from packages.contracts.contexts import MarketContext
 from tools.installed_lines_smoke import market_events
-from tools.linefills_fixtures import FILL, INVENTORY_FINAL, LOWER, PROPERTY_SURVIVORS, UPPER
+from tools.linefills_fixtures import (
+    CORE_LIFECYCLE_LABEL, CORE_LIFECYCLE_LINE, CORE_LIFECYCLE_OUTPUTS, DYNAMIC_OUTPUTS,
+    FILL, INVENTORY_FINAL, LOWER, PROPERTY_SURVIVORS, UPPER,
+)
 from tools.specification import ROOT
 
 
@@ -60,6 +63,38 @@ def verify(http, cli, work):
         route = f'/api/replays/{replay}'
         http(route + '/events', {'events': market_events(bars, context)})
         return route
+
+    for version in (5, 6):
+        input_ref = compile_fixture(f'v{version}-core-lifecycle.pine')
+        job_route = historical_route(input_ref, 2)
+        result = http(job_route + '/result')['result']
+        assert result['lines'] == [CORE_LIFECYCLE_LINE] and result['linefills'] == []
+        assert result['labels'] == [CORE_LIFECYCLE_LABEL]
+        assert {row['title']: row['values'] for row in result['outputs']} == {
+            row['title']: row['values'] for row in CORE_LIFECYCLE_OUTPUTS}
+        journal = http(job_route + '/line_events')
+        route = replay_route(input_ref)
+        prefix = http(route + '/advance', {'max_events': 5, 'checkpoint_every': 1})
+        assert prefix['linefills'] == [FILL] and len(prefix['lines']) == len(prefix['labels']) == 2
+        preview = prefix['preview']
+        assert preview['linefills'] == [] and preview['lines'] == [CORE_LIFECYCLE_LINE]
+        assert preview['labels'] == prefix['labels']
+        assert next(row['value'] for row in preview['outputs'] if row['title'] == 'price') is None
+        final = http(route + '/advance', {'max_events': 3, 'checkpoint_every': 1})
+        assert final['preview'] is None and final['linefills'] == []
+        assert final['labels'] == result['labels'] and final['lines'] == result['lines']
+        assert http(route + '/line_events') == journal
+
+        input_ref = compile_fixture(f'v{version}-core-dynamic-coordinates.pine')
+        dynamic = http(historical_route(input_ref, 2) + '/result')['result']
+        assert {row['title']: row['values'] for row in dynamic['outputs']} == {
+            row['title']: row['values'] for row in DYNAMIC_OUTPUTS}
+        route = replay_route(input_ref)
+        prefix = http(route + '/advance', {'max_events': 3, 'checkpoint_every': 1})
+        assert prefix['lines'][2]['xloc'] == 'bar_index' and prefix['lines'][2]['x2'] == 1
+        assert prefix['preview']['lines'][2]['xloc'] == 'bar_time' and prefix['preview']['lines'][2]['x2'] == 120000
+        final = http(route + '/advance', {'max_events': 5, 'checkpoint_every': 1})
+        assert final['preview'] is None and final['lines'] == dynamic['lines'] and final['labels'] == dynamic['labels']
 
     route = replay_route(compile_fixture('v6-delete.pine'))
     prefix = http(route + '/advance', {'max_events': 3, 'checkpoint_every': 1})
@@ -159,4 +194,5 @@ def verify(http, cli, work):
     return {'linefill_versions': [5, 6], 'linefill_pause_resume': True, 'linefill_viewport': True,
             'linefill_replay_preview': True, 'linefill_boundary_cascade': True,
             'drawing_limits_checkpoint_and_ranges': True, 'drawing_inventory_checkpoint_and_replay': True,
-            'drawing_properties_checkpoint_and_replay': True, 'strategy_channel_mixed_checkpoint': True}
+            'drawing_properties_checkpoint_and_replay': True, 'strategy_channel_mixed_checkpoint': True,
+            'drawing_core_lifecycle_and_coordinates': True}

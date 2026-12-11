@@ -24,6 +24,7 @@ from tools.ta_window_contracts import gap as ta_window_gap, source_rows as ta_wi
 from tools.scalar_color_contracts import gap as scalar_color_gap, source_rows as scalar_color_rows
 from tools.matrix_contracts import gap as matrix_gap, source_rows as matrix_rows
 from tools.array_core_contracts import gap as array_core_gap, source_rows as array_core_rows
+from tools.drawing_core_contracts import gap as drawing_core_gap, source_rows as drawing_core_rows
 
 
 OUTPUT = ROOT / 'docs/PINE_FUNCTION_COVERAGE.md'
@@ -520,6 +521,7 @@ def matrix():
         scalar_color_contracts = {row['entry_id'] for row in scalar_color_rows(reference['entries'])} if version in (5,6) else set()
         matrix_contracts = {row['entry_id'] for row in matrix_rows(reference['entries'])} if version in (5,6) else set()
         array_core_contracts = {row['entry_id'] for row in array_core_rows(reference['entries'])} if version in (5,6) else set()
+        drawing_core_contracts = {row['entry_id'] for row in drawing_core_rows(reference['entries'])} if version in (5,6) else set()
         allow_widening = ['int', 'float'] in catalog.rules['rule.types']['implicit_conversions']
         rows[version] = []
         for entry in sorted(reference['entries'], key=lambda item: (item['name'], item['entry_id'])):
@@ -536,6 +538,10 @@ def matrix():
                 gap = array_core_gap(entry, version)
                 status, scope = ('PARTIAL', f'{gap} · [Профиль](ARRAYS.md)') if gap else (
                     'FULL', f'[{entry["name"]}](ARRAYS.md)')
+            elif entry['entry_id'] in drawing_core_contracts:
+                gap = drawing_core_gap(entry)
+                status, scope = ('PARTIAL', f'{gap} · [Профиль](DRAWING_CORE.md)') if gap else (
+                    'FULL', f'[{entry["name"]}](DRAWING_CORE.md)')
             elif entry['entry_id'] in array_contracts:
                 gap = review_array(entry,version)
                 status, scope = ('PARTIAL', f'{gap} · [Профиль](ARRAY_SCALARS.md)') if gap else (

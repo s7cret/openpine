@@ -1,7 +1,6 @@
 """Mode changes and raw coordinate reads for existing drawings."""
 from . import drawings
-from .drawing_xloc import TOKENS
-from .model import LiteralIR
+from .drawing_xloc import allows_dynamic_xloc, valid_xloc_argument
 from .wire import digest, read_json
 
 SETTERS = {
@@ -33,7 +32,7 @@ def apis(version):
         return []
     return [
         dict(id=f'openpine.drawing-xloc-mutations.v{version}.{op}', name=op, operation=op,
-             parameters=[dict(name=name, types=[base], qualifier='const' if name == 'xloc' else 'series')
+             parameters=[dict(name=name, types=[base], qualifier='const' if name == 'xloc' and not allows_dynamic_xloc(op, version) else 'series')
                          for name, base in parameters],
              defaults=[], named=True, result='void' if op in SETTERS else 'int', effects=list(effects(op)))
         for op, parameters in OPERATIONS.items() if version >= 6 or op != 'box.set_xloc'
@@ -53,10 +52,10 @@ def admit(root, snapshot, version):
         raise ValueError('Drawing coordinate mutation and read ABI differs from pinned evidence.')
 
 
-def validate_call(node):
+def validate_call(node, version):
     if any(arg.origin != 'source' for arg in node.arguments):
         raise ValueError('All drawing coordinate arguments must be supplied by the source.')
     if node.operation in SETTERS:
         mode = node.arguments[-1].expression
-        if type(mode) is not LiteralIR or mode.value not in TOKENS:
+        if not valid_xloc_argument(mode, node.operation, version):
             raise ValueError('Expected an explicit xloc.bar_index or xloc.bar_time.')

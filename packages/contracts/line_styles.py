@@ -1,7 +1,7 @@
 """Versioned appearance for Pine line constructors and mutations."""
 from . import drawings
 from .colors import constants as colors, valid as valid_color
-from .drawing_xloc import TOKENS
+from .drawing_xloc import TOKENS, allows_dynamic_xloc, valid_xloc_argument
 from .model import LiteralIR, ValueType
 from .wire import digest, read_json
 
@@ -43,7 +43,8 @@ def apis(version):
     defaults = [TOKENS[0], 'extend.none', colors(version)['color.blue'][0], STYLE_PREFIX + DEFAULT_STYLE, DEFAULT_WIDTH]
     return [
         dict(id=f'openpine.line-styles.v{version}.{op}', name='line.new' if op in CONSTRUCTORS else op, operation=op,
-             parameters=[dict(name=name, types=[base], qualifier='const' if name in ('xloc', 'force_overlay') else 'series')
+             parameters=[dict(name=name, types=[base], qualifier='const' if name == 'force_overlay'
+                              or name == 'xloc' and not allows_dynamic_xloc(op, version) else 'series')
                          for name, base in parameters],
              defaults=[*defaults, False] if op in OVERLAY_CONSTRUCTORS else defaults if op in CONSTRUCTORS else [],
              named=True,
@@ -74,7 +75,7 @@ def validate_call(node, version):
     start = len(api['parameters']) - len(api['defaults'])
     for position, (argument, parameter) in enumerate(zip(node.arguments, api['parameters'], strict=True)):
         expression = argument.expression
-        if parameter['name'] == 'xloc' and (type(expression) is not LiteralIR or expression.value not in TOKENS):
+        if parameter['name'] == 'xloc' and not valid_xloc_argument(expression, node.operation, version):
             raise ValueError('Expected xloc.bar_index or xloc.bar_time.')
         if argument.origin == 'default' and (position < start or type(expression) is not LiteralIR
                 or expression.value_type != ValueType(parameter['types'][0])

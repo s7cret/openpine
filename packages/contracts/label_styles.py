@@ -1,7 +1,7 @@
 """Versioned appearance for price-anchored labels."""
 from . import drawings
 from .colors import constants as colors, valid as valid_color
-from .drawing_xloc import TOKENS
+from .drawing_xloc import TOKENS, allows_dynamic_xloc, valid_xloc_argument
 from .markers import SIZES
 from .model import LiteralIR, ValueType
 from .wire import digest, read_json
@@ -43,7 +43,8 @@ def apis(version):
     return [
         dict(id=f'openpine.label-styles.v{version}.{op}', name='label.new' if op in CONSTRUCTORS else op, operation=op,
              parameters=[dict(name=name, types=[base, 'int'] if name == 'size' and version == 6 else [base],
-                              qualifier='const' if name in ('xloc', 'yloc') else 'series')
+                              qualifier='const' if name == 'yloc'
+                              or name == 'xloc' and not allows_dynamic_xloc(op, version) else 'series')
                          for name, base in parameters],
              defaults=optional.get(op, []),
              named=True, result='label' if op in CONSTRUCTORS else 'void', effects=['draws_labels'])
@@ -70,14 +71,14 @@ def admit(root, snapshot, version):
 
 def validate_call(node, version):
     api = next(api for api in apis(version) if api['operation'] == node.operation)
-    validate_arguments(node, api, price_only=True)
+    validate_arguments(node, api, version, price_only=True)
 
 
-def validate_arguments(node, api, *, price_only=False):
+def validate_arguments(node, api, version, *, price_only=False):
     start = len(api['parameters']) - len(api['defaults'])
     for position, (argument, parameter) in enumerate(zip(node.arguments, api['parameters'], strict=True)):
         expression = argument.expression
-        if parameter['name'] == 'xloc' and (type(expression) is not LiteralIR or expression.value not in TOKENS):
+        if parameter['name'] == 'xloc' and not valid_xloc_argument(expression, node.operation, version):
             raise ValueError('Expected xloc.bar_index or xloc.bar_time.')
         if price_only and parameter['name'] == 'yloc' and (type(expression) is not LiteralIR or expression.value != PRICE):
             raise ValueError('Label appearance requires yloc.price.')

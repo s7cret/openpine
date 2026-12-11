@@ -18,6 +18,16 @@ OPERATIONS = {
 POSITIONAL = {'line.new_xloc': 4, 'label.new_xloc': 3, 'box.new_xloc': 4}
 
 
+def allows_dynamic_xloc(operation, version):
+    return version >= 5 and operation.partition('.')[0] in ('line', 'label')
+
+
+def valid_xloc_argument(expression, operation, version):
+    if isinstance(expression, LiteralIR):
+        return expression.value in TOKENS
+    return allows_dynamic_xloc(operation, version) and expression.value_type.base == 'string'
+
+
 def constants(version):
     return {token: (token, 'string') for token in TOKENS} if version >= 4 else {}
 
@@ -32,7 +42,7 @@ def apis(version):
         kind, _ = op.split('.')
         plural = drawings.PLURALS[kind]
         result.append(dict(id=f'openpine.drawing-xloc.v{version}.{op}', name=kind + '.new', operation=op,
-            parameters=[dict(name=n, types=[t], qualifier='const' if n == 'xloc' else 'series') for n, t in parameters],
+            parameters=[dict(name=n, types=[t], qualifier='const' if n == 'xloc' and not allows_dynamic_xloc(op, version) else 'series') for n, t in parameters],
             defaults=values, named=True, result=kind, effects=[f'draws_{plural}']))
     return result
 
@@ -69,7 +79,7 @@ def validate_call(node, version):
     for i, (arg, parameter) in enumerate(zip(node.arguments, api['parameters'], strict=True)):
         expression = arg.expression
         if parameter['name'] == 'xloc' and (
-                arg.origin != 'source' or type(expression) is not LiteralIR or expression.value not in TOKENS):
+                arg.origin != 'source' or not valid_xloc_argument(expression, node.operation, version)):
             raise ValueError('Expected an explicit xloc.bar_index or xloc.bar_time.')
         if arg.origin == 'default' and (
                 i < first_optional or type(expression) is not LiteralIR

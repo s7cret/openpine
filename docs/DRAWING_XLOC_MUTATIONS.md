@@ -9,12 +9,15 @@
 | `label.get_x(id)` | `LABEL_VERSION` | Да | Да |
 | `box.get_left(id)`, `box.get_right(id)` | `BOX_VERSION` | Да | Да |
 
-Параметр `xloc` принимает константу `xloc.bar_index` или
-`xloc.bar_time` непосредственно в вызове. В режиме `bar_index`
+Параметр `xloc` принимает значения `xloc.bar_index` и `xloc.bar_time`.
+В Pine v5 и v6 операции для линий и меток также принимают
+`series string` с вычислением режима на текущем баре. В режиме `bar_index`
 переданные X обозначают индексы, в режиме `bar_time` обозначают
 Unix-время в миллисекундах. Setter сразу записывает режим и все переданные
 X. ID, координаты Y, текст, цвета, продолжение линии и связи `linefill`
 сохраняются. Переменные с тем же ID сразу видят обновление.
+При прямой передаче константы используется имя `xloc.bar_index` или
+`xloc.bar_time`.
 [Закреплённые сигнатуры](../spec/drawing-xloc-mutations-profile.json)
 
 ```pine

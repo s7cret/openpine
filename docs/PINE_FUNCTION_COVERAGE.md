@@ -14,8 +14,8 @@
 | v2 | 0 | 116 | 0 |
 | v3 | 0 | 113 | 0 |
 | v4 | 0 | 269 | 0 |
-| v5 | 274 | 445 | 0 |
-| v6 | 281 | 438 | 0 |
+| v5 | 311 | 408 | 0 |
+| v6 | 318 | 401 | 0 |
 
 ## Pine v1
 
@@ -849,57 +849,57 @@
 | `int` | 2 | PARTIAL | архив не определяет результат усечения float вне диапазона int64 · [Профиль](SCALAR_COLORS.md) |
 | `int` | 3 | PARTIAL | архив не определяет результат усечения float вне диапазона int64 · [Профиль](SCALAR_COLORS.md) |
 | `label` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
-| `label.copy` | 0 | PARTIAL | `label.copy` · полный контракт не подтверждён · вызов через объект |
-| `label.delete` | 0 | PARTIAL | `label.delete` · полный контракт не подтверждён · вызов через объект |
-| `label.get_text` | 0 | PARTIAL | `label.get_text` · полный контракт не подтверждён · вызов через объект |
-| `label.get_x` | 0 | PARTIAL | `label.get_x` · полный контракт не подтверждён · вызов через объект |
-| `label.get_y` | 0 | PARTIAL | `label.get_y` · полный контракт не подтверждён · вызов через объект |
-| `label.new` | 0 | PARTIAL | `label.new_points_text` · xloc ограничен const · индикаторы и стратегии, координаты по допущенным профилям xloc и yloc |
-| `label.new` | 1 | PARTIAL | `label.new_text` · xloc ограничен const · индикаторы и стратегии, координаты по допущенным профилям xloc и yloc |
-| `label.set_color` | 0 | PARTIAL | `label.set_color` · полный контракт не подтверждён · вызов через объект |
-| `label.set_point` | 0 | PARTIAL | `label.set_point` · полный контракт не подтверждён · вызов через объект |
-| `label.set_size` | 0 | PARTIAL | `label.set_size` · полный контракт не подтверждён · вызов через объект |
-| `label.set_style` | 0 | PARTIAL | `label.set_style` · полный контракт не подтверждён · вызов через объект |
-| `label.set_text` | 0 | PARTIAL | `label.set_text` · полный контракт не подтверждён · вызов через объект |
-| `label.set_text_font_family` | 0 | PARTIAL | `label.set_text_font_family` · полный контракт не подтверждён · вызов через объект |
-| `label.set_textalign` | 0 | PARTIAL | `label.set_textalign` · полный контракт не подтверждён · вызов через объект |
-| `label.set_textcolor` | 0 | PARTIAL | `label.set_textcolor` · полный контракт не подтверждён · вызов через объект |
-| `label.set_tooltip` | 0 | PARTIAL | `label.set_tooltip` · полный контракт не подтверждён · вызов через объект |
-| `label.set_x` | 0 | PARTIAL | `label.set_x` · полный контракт не подтверждён · вызов через объект |
-| `label.set_xloc` | 0 | PARTIAL | `label.set_xloc` · xloc ограничен const · вызов через объект |
-| `label.set_xy` | 0 | PARTIAL | `label.set_xy` · полный контракт не подтверждён · вызов через объект |
-| `label.set_y` | 0 | PARTIAL | `label.set_y` · полный контракт не подтверждён · вызов через объект |
-| `label.set_yloc` | 0 | PARTIAL | `label.set_yloc` · полный контракт не подтверждён · вызов через объект |
+| `label.copy` | 0 | FULL | [label.copy](DRAWING_CORE.md) · вызов через объект |
+| `label.delete` | 0 | FULL | [label.delete](DRAWING_CORE.md) · вызов через объект |
+| `label.get_text` | 0 | FULL | [label.get_text](DRAWING_CORE.md) · вызов через объект |
+| `label.get_x` | 0 | FULL | [label.get_x](DRAWING_CORE.md) · вызов через объект |
+| `label.get_y` | 0 | FULL | [label.get_y](DRAWING_CORE.md) · вызов через объект |
+| `label.new` | 0 | PARTIAL | доступны шесть стилей, предел текста 4096 символов, точные значения цветов и графический `force_overlay` требуют сверки · [Профиль](DRAWING_CORE.md) |
+| `label.new` | 1 | PARTIAL | доступны шесть стилей, предел текста 4096 символов, точные значения цветов и графический `force_overlay` требуют сверки · [Профиль](DRAWING_CORE.md) |
+| `label.set_color` | 0 | FULL | [label.set_color](DRAWING_CORE.md) · вызов через объект |
+| `label.set_point` | 0 | FULL | [label.set_point](DRAWING_CORE.md) · вызов через объект |
+| `label.set_size` | 0 | PARTIAL | архив показывает размер среди обязательных аргументов и одновременно указывает подразумеваемое значение · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `label.set_style` | 0 | PARTIAL | доступны шесть стилей OpenPine, остаются маркеры, диагональные выноски и обводка текста · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `label.set_text` | 0 | PARTIAL | длина текста ограничена 4096 символами · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `label.set_text_font_family` | 0 | FULL | [label.set_text_font_family](DRAWING_CORE.md) · вызов через объект |
+| `label.set_textalign` | 0 | FULL | [label.set_textalign](DRAWING_CORE.md) · вызов через объект |
+| `label.set_textcolor` | 0 | FULL | [label.set_textcolor](DRAWING_CORE.md) · вызов через объект |
+| `label.set_tooltip` | 0 | PARTIAL | длина подсказки ограничена 4096 символами · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `label.set_x` | 0 | FULL | [label.set_x](DRAWING_CORE.md) · вызов через объект |
+| `label.set_xloc` | 0 | FULL | [label.set_xloc](DRAWING_CORE.md) · вызов через объект |
+| `label.set_xy` | 0 | FULL | [label.set_xy](DRAWING_CORE.md) · вызов через объект |
+| `label.set_y` | 0 | FULL | [label.set_y](DRAWING_CORE.md) · вызов через объект |
+| `label.set_yloc` | 0 | FULL | [label.set_yloc](DRAWING_CORE.md) · вызов через объект |
 | `library` | 0 | PARTIAL | локальный импорт типизированных функций · [Профиль](LIBRARY_ARCHIVES.md) |
 | `line` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
-| `line.copy` | 0 | PARTIAL | `line.copy` · полный контракт не подтверждён · вызов через объект |
-| `line.delete` | 0 | PARTIAL | `line.delete` · полный контракт не подтверждён · вызов через объект |
-| `line.get_price` | 0 | PARTIAL | `line.get_price` · полный контракт не подтверждён · вызов через объект |
-| `line.get_x1` | 0 | PARTIAL | `line.get_x1` · полный контракт не подтверждён · вызов через объект |
-| `line.get_x2` | 0 | PARTIAL | `line.get_x2` · полный контракт не подтверждён · вызов через объект |
-| `line.get_y1` | 0 | PARTIAL | `line.get_y1` · полный контракт не подтверждён · вызов через объект |
-| `line.get_y2` | 0 | PARTIAL | `line.get_y2` · полный контракт не подтверждён · вызов через объект |
-| `line.new` | 0 | PARTIAL | `line.new_overlay` · xloc ограничен const · индикаторы и стратегии, закрытые xloc и стили, ширина 1–64 |
-| `line.new` | 1 | PARTIAL | `line.new_points_overlay` · xloc ограничен const · индикаторы и стратегии, закрытые xloc и стили, ширина 1–64 |
-| `line.set_color` | 0 | PARTIAL | `line.set_color` · полный контракт не подтверждён · вызов через объект |
-| `line.set_extend` | 0 | PARTIAL | `line.set_extend` · полный контракт не подтверждён · вызов через объект |
-| `line.set_first_point` | 0 | PARTIAL | `line.set_first_point` · полный контракт не подтверждён · вызов через объект |
-| `line.set_second_point` | 0 | PARTIAL | `line.set_second_point` · полный контракт не подтверждён · вызов через объект |
-| `line.set_style` | 0 | PARTIAL | `line.set_style` · полный контракт не подтверждён · вызов через объект |
-| `line.set_width` | 0 | PARTIAL | `line.set_width` · полный контракт не подтверждён · вызов через объект |
-| `line.set_x1` | 0 | PARTIAL | `line.set_x1` · полный контракт не подтверждён · вызов через объект |
-| `line.set_x2` | 0 | PARTIAL | `line.set_x2` · полный контракт не подтверждён · вызов через объект |
-| `line.set_xloc` | 0 | PARTIAL | `line.set_xloc` · xloc ограничен const · вызов через объект |
-| `line.set_xy1` | 0 | PARTIAL | `line.set_xy1` · полный контракт не подтверждён · вызов через объект |
-| `line.set_xy2` | 0 | PARTIAL | `line.set_xy2` · полный контракт не подтверждён · вызов через объект |
-| `line.set_y1` | 0 | PARTIAL | `line.set_y1` · полный контракт не подтверждён · вызов через объект |
-| `line.set_y2` | 0 | PARTIAL | `line.set_y2` · полный контракт не подтверждён · вызов через объект |
+| `line.copy` | 0 | FULL | [line.copy](DRAWING_CORE.md) · вызов через объект |
+| `line.delete` | 0 | FULL | [line.delete](DRAWING_CORE.md) · вызов через объект |
+| `line.get_price` | 0 | PARTIAL | архив не определяет результат для вертикали, отсутствующих координат и удалённого ID · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `line.get_x1` | 0 | FULL | [line.get_x1](DRAWING_CORE.md) · вызов через объект |
+| `line.get_x2` | 0 | FULL | [line.get_x2](DRAWING_CORE.md) · вызов через объект |
+| `line.get_y1` | 0 | FULL | [line.get_y1](DRAWING_CORE.md) · вызов через объект |
+| `line.get_y2` | 0 | FULL | [line.get_y2](DRAWING_CORE.md) · вызов через объект |
+| `line.new` | 0 | PARTIAL | индексные пределы, графические вызовы в UDF и соответствие `force_overlay` на графике · [Профиль](DRAWING_CORE.md) |
+| `line.new` | 1 | PARTIAL | индексные пределы, графические вызовы в UDF и соответствие `force_overlay` на графике · [Профиль](DRAWING_CORE.md) |
+| `line.set_color` | 0 | FULL | [line.set_color](DRAWING_CORE.md) · вызов через объект |
+| `line.set_extend` | 0 | FULL | [line.set_extend](DRAWING_CORE.md) · вызов через объект |
+| `line.set_first_point` | 0 | FULL | [line.set_first_point](DRAWING_CORE.md) · вызов через объект |
+| `line.set_second_point` | 0 | FULL | [line.set_second_point](DRAWING_CORE.md) · вызов через объект |
+| `line.set_style` | 0 | FULL | [line.set_style](DRAWING_CORE.md) · вызов через объект |
+| `line.set_width` | 0 | PARTIAL | OpenPine принимает ширину от 1 до 64 пикселей, архив верхний предел не задаёт · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `line.set_x1` | 0 | FULL | [line.set_x1](DRAWING_CORE.md) · вызов через объект |
+| `line.set_x2` | 0 | FULL | [line.set_x2](DRAWING_CORE.md) · вызов через объект |
+| `line.set_xloc` | 0 | FULL | [line.set_xloc](DRAWING_CORE.md) · вызов через объект |
+| `line.set_xy1` | 0 | FULL | [line.set_xy1](DRAWING_CORE.md) · вызов через объект |
+| `line.set_xy2` | 0 | FULL | [line.set_xy2](DRAWING_CORE.md) · вызов через объект |
+| `line.set_y1` | 0 | FULL | [line.set_y1](DRAWING_CORE.md) · вызов через объект |
+| `line.set_y2` | 0 | FULL | [line.set_y2](DRAWING_CORE.md) · вызов через объект |
 | `linefill` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
-| `linefill.delete` | 0 | PARTIAL | `linefill.delete` · полный контракт не подтверждён · вызов через объект |
-| `linefill.get_line1` | 0 | PARTIAL | `linefill.get_line1` · полный контракт не подтверждён · вызов через объект |
-| `linefill.get_line2` | 0 | PARTIAL | `linefill.get_line2` · полный контракт не подтверждён · вызов через объект |
-| `linefill.new` | 0 | PARTIAL | `linefill.new` · индикаторы и стратегии, заливка видна только в общей панели обеих линий |
-| `linefill.set_color` | 0 | PARTIAL | `linefill.set_color` · полный контракт не подтверждён · вызов через объект |
+| `linefill.delete` | 0 | FULL | [linefill.delete](DRAWING_CORE.md) · вызов через объект |
+| `linefill.get_line1` | 0 | FULL | [linefill.get_line1](DRAWING_CORE.md) · вызов через объект |
+| `linefill.get_line2` | 0 | FULL | [linefill.get_line2](DRAWING_CORE.md) · вызов через объект |
+| `linefill.new` | 0 | PARTIAL | OpenPine считает переставленную пару той же заливкой, архив не определяет обратный порядок и смешанные панели · [Профиль](DRAWING_CORE.md) |
+| `linefill.set_color` | 0 | FULL | [linefill.set_color](DRAWING_CORE.md) · вызов через объект |
 | `log.error` | 0 | PARTIAL | `diagnostic.log_error` · полный контракт не подтверждён |
 | `log.error` | 1 | PARTIAL | `diagnostic.log_error` · позиционные скаляры и ограничение длины сообщения · [Профиль](SCRIPT_OPERATIONS.md) |
 | `log.info` | 0 | PARTIAL | `diagnostic.log_info` · полный контракт не подтверждён |
@@ -1581,58 +1581,58 @@
 | `int` | 2 | PARTIAL | архив не определяет результат усечения float вне диапазона int64 · [Профиль](SCALAR_COLORS.md) |
 | `int` | 3 | PARTIAL | архив не определяет результат усечения float вне диапазона int64 · [Профиль](SCALAR_COLORS.md) |
 | `label` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
-| `label.copy` | 0 | PARTIAL | `label.copy` · полный контракт не подтверждён · вызов через объект |
-| `label.delete` | 0 | PARTIAL | `label.delete` · полный контракт не подтверждён · вызов через объект |
-| `label.get_text` | 0 | PARTIAL | `label.get_text` · полный контракт не подтверждён · вызов через объект |
-| `label.get_x` | 0 | PARTIAL | `label.get_x` · полный контракт не подтверждён · вызов через объект |
-| `label.get_y` | 0 | PARTIAL | `label.get_y` · полный контракт не подтверждён · вызов через объект |
-| `label.new` | 0 | PARTIAL | `label.new_points_text` · xloc ограничен const · индикаторы и стратегии, координаты по допущенным профилям xloc и yloc |
-| `label.new` | 1 | PARTIAL | `label.new_text` · xloc ограничен const · индикаторы и стратегии, координаты по допущенным профилям xloc и yloc |
-| `label.set_color` | 0 | PARTIAL | `label.set_color` · полный контракт не подтверждён · вызов через объект |
-| `label.set_point` | 0 | PARTIAL | `label.set_point` · полный контракт не подтверждён · вызов через объект |
-| `label.set_size` | 0 | PARTIAL | `label.set_size` · полный контракт не подтверждён · вызов через объект |
-| `label.set_style` | 0 | PARTIAL | `label.set_style` · полный контракт не подтверждён · вызов через объект |
-| `label.set_text` | 0 | PARTIAL | `label.set_text` · полный контракт не подтверждён · вызов через объект |
-| `label.set_text_font_family` | 0 | PARTIAL | `label.set_text_font_family` · полный контракт не подтверждён · вызов через объект |
-| `label.set_text_formatting` | 0 | PARTIAL | `label.set_text_formatting` · полный контракт не подтверждён · вызов через объект |
-| `label.set_textalign` | 0 | PARTIAL | `label.set_textalign` · полный контракт не подтверждён · вызов через объект |
-| `label.set_textcolor` | 0 | PARTIAL | `label.set_textcolor` · полный контракт не подтверждён · вызов через объект |
-| `label.set_tooltip` | 0 | PARTIAL | `label.set_tooltip` · полный контракт не подтверждён · вызов через объект |
-| `label.set_x` | 0 | PARTIAL | `label.set_x` · полный контракт не подтверждён · вызов через объект |
-| `label.set_xloc` | 0 | PARTIAL | `label.set_xloc` · xloc ограничен const · вызов через объект |
-| `label.set_xy` | 0 | PARTIAL | `label.set_xy` · полный контракт не подтверждён · вызов через объект |
-| `label.set_y` | 0 | PARTIAL | `label.set_y` · полный контракт не подтверждён · вызов через объект |
-| `label.set_yloc` | 0 | PARTIAL | `label.set_yloc` · полный контракт не подтверждён · вызов через объект |
+| `label.copy` | 0 | FULL | [label.copy](DRAWING_CORE.md) · вызов через объект |
+| `label.delete` | 0 | FULL | [label.delete](DRAWING_CORE.md) · вызов через объект |
+| `label.get_text` | 0 | FULL | [label.get_text](DRAWING_CORE.md) · вызов через объект |
+| `label.get_x` | 0 | FULL | [label.get_x](DRAWING_CORE.md) · вызов через объект |
+| `label.get_y` | 0 | FULL | [label.get_y](DRAWING_CORE.md) · вызов через объект |
+| `label.new` | 0 | PARTIAL | доступны шесть стилей, предел текста 4096 символов, точные значения цветов и графический `force_overlay` требуют сверки · [Профиль](DRAWING_CORE.md) |
+| `label.new` | 1 | PARTIAL | доступны шесть стилей, предел текста 4096 символов, точные значения цветов и графический `force_overlay` требуют сверки · [Профиль](DRAWING_CORE.md) |
+| `label.set_color` | 0 | FULL | [label.set_color](DRAWING_CORE.md) · вызов через объект |
+| `label.set_point` | 0 | FULL | [label.set_point](DRAWING_CORE.md) · вызов через объект |
+| `label.set_size` | 0 | PARTIAL | архив показывает размер среди обязательных аргументов и одновременно указывает подразумеваемое значение · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `label.set_style` | 0 | PARTIAL | доступны шесть стилей OpenPine, остаются маркеры, диагональные выноски и обводка текста · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `label.set_text` | 0 | PARTIAL | длина текста ограничена 4096 символами · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `label.set_text_font_family` | 0 | FULL | [label.set_text_font_family](DRAWING_CORE.md) · вызов через объект |
+| `label.set_text_formatting` | 0 | PARTIAL | архив одновременно указывает обязательность и значение text.format_none по умолчанию · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `label.set_textalign` | 0 | FULL | [label.set_textalign](DRAWING_CORE.md) · вызов через объект |
+| `label.set_textcolor` | 0 | FULL | [label.set_textcolor](DRAWING_CORE.md) · вызов через объект |
+| `label.set_tooltip` | 0 | PARTIAL | длина подсказки ограничена 4096 символами · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `label.set_x` | 0 | FULL | [label.set_x](DRAWING_CORE.md) · вызов через объект |
+| `label.set_xloc` | 0 | FULL | [label.set_xloc](DRAWING_CORE.md) · вызов через объект |
+| `label.set_xy` | 0 | FULL | [label.set_xy](DRAWING_CORE.md) · вызов через объект |
+| `label.set_y` | 0 | FULL | [label.set_y](DRAWING_CORE.md) · вызов через объект |
+| `label.set_yloc` | 0 | FULL | [label.set_yloc](DRAWING_CORE.md) · вызов через объект |
 | `library` | 0 | PARTIAL | локальный импорт типизированных функций · [Профиль](LIBRARY_ARCHIVES.md) |
 | `line` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
-| `line.copy` | 0 | PARTIAL | `line.copy` · полный контракт не подтверждён · вызов через объект |
-| `line.delete` | 0 | PARTIAL | `line.delete` · полный контракт не подтверждён · вызов через объект |
-| `line.get_price` | 0 | PARTIAL | `line.get_price` · полный контракт не подтверждён · вызов через объект |
-| `line.get_x1` | 0 | PARTIAL | `line.get_x1` · полный контракт не подтверждён · вызов через объект |
-| `line.get_x2` | 0 | PARTIAL | `line.get_x2` · полный контракт не подтверждён · вызов через объект |
-| `line.get_y1` | 0 | PARTIAL | `line.get_y1` · полный контракт не подтверждён · вызов через объект |
-| `line.get_y2` | 0 | PARTIAL | `line.get_y2` · полный контракт не подтверждён · вызов через объект |
-| `line.new` | 0 | PARTIAL | `line.new_overlay` · xloc ограничен const · индикаторы и стратегии, закрытые xloc и стили, ширина 1–64 |
-| `line.new` | 1 | PARTIAL | `line.new_points_overlay` · xloc ограничен const · индикаторы и стратегии, закрытые xloc и стили, ширина 1–64 |
-| `line.set_color` | 0 | PARTIAL | `line.set_color` · полный контракт не подтверждён · вызов через объект |
-| `line.set_extend` | 0 | PARTIAL | `line.set_extend` · полный контракт не подтверждён · вызов через объект |
-| `line.set_first_point` | 0 | PARTIAL | `line.set_first_point` · полный контракт не подтверждён · вызов через объект |
-| `line.set_second_point` | 0 | PARTIAL | `line.set_second_point` · полный контракт не подтверждён · вызов через объект |
-| `line.set_style` | 0 | PARTIAL | `line.set_style` · полный контракт не подтверждён · вызов через объект |
-| `line.set_width` | 0 | PARTIAL | `line.set_width` · полный контракт не подтверждён · вызов через объект |
-| `line.set_x1` | 0 | PARTIAL | `line.set_x1` · полный контракт не подтверждён · вызов через объект |
-| `line.set_x2` | 0 | PARTIAL | `line.set_x2` · полный контракт не подтверждён · вызов через объект |
-| `line.set_xloc` | 0 | PARTIAL | `line.set_xloc` · xloc ограничен const · вызов через объект |
-| `line.set_xy1` | 0 | PARTIAL | `line.set_xy1` · полный контракт не подтверждён · вызов через объект |
-| `line.set_xy2` | 0 | PARTIAL | `line.set_xy2` · полный контракт не подтверждён · вызов через объект |
-| `line.set_y1` | 0 | PARTIAL | `line.set_y1` · полный контракт не подтверждён · вызов через объект |
-| `line.set_y2` | 0 | PARTIAL | `line.set_y2` · полный контракт не подтверждён · вызов через объект |
+| `line.copy` | 0 | FULL | [line.copy](DRAWING_CORE.md) · вызов через объект |
+| `line.delete` | 0 | FULL | [line.delete](DRAWING_CORE.md) · вызов через объект |
+| `line.get_price` | 0 | PARTIAL | архив не определяет результат для вертикали, отсутствующих координат и удалённого ID · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `line.get_x1` | 0 | FULL | [line.get_x1](DRAWING_CORE.md) · вызов через объект |
+| `line.get_x2` | 0 | FULL | [line.get_x2](DRAWING_CORE.md) · вызов через объект |
+| `line.get_y1` | 0 | FULL | [line.get_y1](DRAWING_CORE.md) · вызов через объект |
+| `line.get_y2` | 0 | FULL | [line.get_y2](DRAWING_CORE.md) · вызов через объект |
+| `line.new` | 0 | PARTIAL | индексные пределы, графические вызовы в UDF и соответствие `force_overlay` на графике · [Профиль](DRAWING_CORE.md) |
+| `line.new` | 1 | PARTIAL | индексные пределы, графические вызовы в UDF и соответствие `force_overlay` на графике · [Профиль](DRAWING_CORE.md) |
+| `line.set_color` | 0 | FULL | [line.set_color](DRAWING_CORE.md) · вызов через объект |
+| `line.set_extend` | 0 | FULL | [line.set_extend](DRAWING_CORE.md) · вызов через объект |
+| `line.set_first_point` | 0 | FULL | [line.set_first_point](DRAWING_CORE.md) · вызов через объект |
+| `line.set_second_point` | 0 | FULL | [line.set_second_point](DRAWING_CORE.md) · вызов через объект |
+| `line.set_style` | 0 | FULL | [line.set_style](DRAWING_CORE.md) · вызов через объект |
+| `line.set_width` | 0 | PARTIAL | OpenPine принимает ширину от 1 до 64 пикселей, архив верхний предел не задаёт · [Профиль](DRAWING_CORE.md) · вызов через объект |
+| `line.set_x1` | 0 | FULL | [line.set_x1](DRAWING_CORE.md) · вызов через объект |
+| `line.set_x2` | 0 | FULL | [line.set_x2](DRAWING_CORE.md) · вызов через объект |
+| `line.set_xloc` | 0 | FULL | [line.set_xloc](DRAWING_CORE.md) · вызов через объект |
+| `line.set_xy1` | 0 | FULL | [line.set_xy1](DRAWING_CORE.md) · вызов через объект |
+| `line.set_xy2` | 0 | FULL | [line.set_xy2](DRAWING_CORE.md) · вызов через объект |
+| `line.set_y1` | 0 | FULL | [line.set_y1](DRAWING_CORE.md) · вызов через объект |
+| `line.set_y2` | 0 | FULL | [line.set_y2](DRAWING_CORE.md) · вызов через объект |
 | `linefill` | 0 | PARTIAL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) |
-| `linefill.delete` | 0 | PARTIAL | `linefill.delete` · полный контракт не подтверждён · вызов через объект |
-| `linefill.get_line1` | 0 | PARTIAL | `linefill.get_line1` · полный контракт не подтверждён · вызов через объект |
-| `linefill.get_line2` | 0 | PARTIAL | `linefill.get_line2` · полный контракт не подтверждён · вызов через объект |
-| `linefill.new` | 0 | PARTIAL | `linefill.new` · индикаторы и стратегии, заливка видна только в общей панели обеих линий |
-| `linefill.set_color` | 0 | PARTIAL | `linefill.set_color` · полный контракт не подтверждён · вызов через объект |
+| `linefill.delete` | 0 | FULL | [linefill.delete](DRAWING_CORE.md) · вызов через объект |
+| `linefill.get_line1` | 0 | FULL | [linefill.get_line1](DRAWING_CORE.md) · вызов через объект |
+| `linefill.get_line2` | 0 | FULL | [linefill.get_line2](DRAWING_CORE.md) · вызов через объект |
+| `linefill.new` | 0 | PARTIAL | OpenPine считает переставленную пару той же заливкой, архив не определяет обратный порядок и смешанные панели · [Профиль](DRAWING_CORE.md) |
+| `linefill.set_color` | 0 | FULL | [linefill.set_color](DRAWING_CORE.md) · вызов через объект |
 | `log.error` | 0 | PARTIAL | `diagnostic.log_error` · полный контракт не подтверждён |
 | `log.error` | 1 | PARTIAL | `diagnostic.log_error` · позиционные скаляры и ограничение длины сообщения · [Профиль](SCRIPT_OPERATIONS.md) |
 | `log.info` | 0 | PARTIAL | `diagnostic.log_info` · полный контракт не подтверждён |
@@ -2778,7 +2778,7 @@
 | [library-archives](../conformance/library-archives/cases.json) | 3 | 3 |
 | [line-extensions](../conformance/line-extensions/cases.json) | 6 | 9 |
 | [line-styles](../conformance/line-styles/cases.json) | 13 | 29 |
-| [linefills](../conformance/linefills/cases.json) | 20 | 37 |
+| [linefills](../conformance/linefills/cases.json) | 24 | 37 |
 | [lines](../conformance/lines/cases.json) | 9 | 17 |
 | [literal-harness](../conformance/literal-harness/cases.json) | 5 | 3 |
 | [loops](../conformance/loops/cases.json) | 60 | 32 |
