@@ -2803,7 +2803,7 @@
 | [performance](../conformance/performance/cases.json) | 50 | 14 |
 | [pivot-levels](../conformance/pivot-levels/cases.json) | 6 | 14 |
 | [pivots](../conformance/pivots/cases.json) | 12 | 10 |
-| [polylines](../conformance/polylines/cases.json) | 14 | 41 |
+| [polylines](../conformance/polylines/cases.json) | 16 | 39 |
 | [prepared-requests](../conformance/prepared-requests/cases.json) | 14 | 6 |
 | [primary-targets](../conformance/primary-targets/cases.json) | 32 | 6 |
 | [product-results](../conformance/product-results/cases.json) | 40 | 12 |
