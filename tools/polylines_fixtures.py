@@ -136,7 +136,7 @@ def fixtures():
             executed([], labels=[], lines=[], boxes=[], tables=[], linefills=[], polylines=[{**stroke, 'line_style': 'solid', 'line_width': 2}]))
         add(v, 'styled-width-range', f'polyline.new({pair}, line_width=65)\n', rejected('LINE_WIDTH', 'RUNTIME_ERROR'))
         add(v, 'point-array-pop', f'points = {pair}\nplot(array.pop(points).price)\n',
-            rejected('POINT_ARRAY_OPERATION', 'PROFILE_UNCOVERED'))
+            executed([('', 'float', [4.] * 4)]))
 
     for v in range(1, 5):
         add_case(v, 'strategy-region', f'//@version={v}\nstrategy("Limit levels")\npolyline.new(na)\n',
