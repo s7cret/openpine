@@ -1,3 +1,5 @@
+[Приёмка математики, индикаторов и массивов](../qualification/NUMERIC_BATCH_ACCEPTANCE.md). SHA e428d36a, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
+
 [Приёмка прямоугольников и таблиц](../qualification/BOX_TABLE_ACCEPTANCE.md). SHA 79c726fe, CI 57/57. На каждой ОС прошли 5732 сценариев conformance.
 
 [Приёмка линий, меток и заливок](../qualification/DRAWING_CORE_ACCEPTANCE.md). SHA b3e3bffb, CI 57/57. На каждой ОС прошли 5730 сценариев conformance.
