@@ -24,6 +24,18 @@
  check(getInputOverrides()['input:c']==='#ABCDEF40','Picker + alpha payload');applyInputValues({'input:c':'#FFFFFF00'});check(alpha.value==='0'&&picker.value==='#ffffff','Preset sync');
  $('input-reset').click();check(c.value==='#12345680'&&alpha.value==='128','Reset RGBA');setInputLock(true);check(picker.disabled&&alpha.disabled&&c.disabled,'Job lock');setInputLock(false);
  c.value='#123456';check(getInputOverrides()['input:c']==='#123456FF','Six-digit normalization');c.value='red';let rejected=false;try{getInputOverrides()}catch(e){rejected=true}check(rejected,'Invalid color rejected');
+ const gate={input_id:'input:g',name:'g',title:'Gate',input_type:'bool',default:false,active:true,options:[]};
+ await setInputSchema({sha256:'dependency',definitions:[gate,{...d,active:false,active_when:['input:g','false','!='],confirm:true}]});
+ const toggle=$('parameter-g'),color=$('parameter-c'),picker2=inputPanel.querySelector('input[type=color]');
+ check(color.disabled&&picker2.disabled,'Initial dependent controls disabled');
+ toggle.click();check(!color.disabled&&!picker2.disabled,'Boolean activation');
+ const original=window.confirm;let prompt='';
+ window.confirm=text=>{prompt=text;return false;};
+ check(!confirmInputValues()&&prompt.includes('#12345680'),'Confirmation includes active settings');
+ applyInputValues({'input:g':false,'input:c':'#001122FF'});
+ check(color.disabled&&confirmInputValues(),'Preset restores inactive state and skips confirmation');
+ window.confirm=original;
+ check(pineValueText({input_text:'9007199254740993'},0,String)==='9007199254740993','Exact input label');
  applyInputValues(null);clear();drawPineLayers(ctx,[a,b,fill],0,4,x,y);
  $('results').textContent=errors.length?'FAIL: '+errors.join('; '):'PASS: bands, gaps, alpha, levels, ranges, picker, preset, reset, lock';document.body.dataset.result=errors.length?'failed':'passed';
 })().catch(e=>{$('results').textContent='FAIL: '+e.stack;document.body.dataset.result='failed'});

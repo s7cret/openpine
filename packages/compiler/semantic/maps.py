@@ -1,7 +1,7 @@
 """Map binding through the shared Binder and its argument/source-order rules."""
 from dataclasses import dataclass
 from packages.contracts import ValueType
-from packages.contracts.maps import OPERATIONS,base,parts,is_map,parameters,argument_types,result_type,admit
+from packages.contracts.maps import OPERATIONS,base,parts,is_map,is_drawing_map,parameters,argument_types,result_type,admit
 
 @dataclass(frozen=True)
 class BoundMap:
@@ -47,6 +47,10 @@ def bind(binder,call,*,prepared=None,is_na=False):
     if op!='new':pair=parts(bound[0].expression.value_type.base)
     if pair is None or not is_map(base(*pair)):fail('MAP_TYPE','A typed map with admitted key/value types is required.')
     key,element=pair
+    if is_drawing_map(base(key, element)):
+        binder.check_drawing_type(element, call.span)
+        if binder.namespace:
+            binder.fail('PROFILE_UNCOVERED', 'MAP_DRAWING_SCOPE', 'Drawing maps are outside functions.', call.span)
     for i,t in enumerate(argument_types(op,key,element)):
         a=bound[i]
         # Missing strings are admitted inside a typed collection, as in arrays.

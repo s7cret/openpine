@@ -80,7 +80,7 @@ def prepare():
         for name,params,category,code in [('limit-zero','limit=0','RUNTIME_ERROR','ORDER_LEVEL'),('stop-zero','stop=0','RUNTIME_ERROR','ORDER_LEVEL'),
                 ('qty-zero','limit=95,qty=0','RUNTIME_ERROR','ORDER_LEVEL'),('oca','limit=95,oca_name="group"','LANGUAGE_INVALID','UNKNOWN_ARGUMENT'),
                 ('comment','limit=95,comment="x"','LANGUAGE_INVALID','UNKNOWN_ARGUMENT'),('expiry','limit=95,expiry=1','LANGUAGE_INVALID','UNKNOWN_ARGUMENT')]:
-            if name=='oca' or (name=='comment' and v>=5):
+            if name=='oca' or (name=='comment' and v>=3):
                 # Preserve the source and case ID; now verify the pending order.
                 from tools.order_group_oracle import statistics as group_stats,waiting
                 state=group_stats(orders=1);state['entries']=[waiting('L',10,95)]

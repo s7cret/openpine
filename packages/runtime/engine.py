@@ -221,6 +221,7 @@ class Evaluation:
         self.strategy_fx = None
         self.order_intents = []
         self.order_comments = {}
+        self.immediate_closes = set()
         self.persistent = {}
         self.values = {}
         from packages.contracts.array_slice import uses_slice
@@ -469,7 +470,9 @@ class Evaluation:
             from packages.contracts.risk import OPERATIONS as RISK_OPERATIONS
             if node.operation in RISK_OPERATIONS:return None
             if not self.strategy_values:order_fail('BROKER_REQUIRED','Strategy broker was not scheduled.','INPUT_UNAVAILABLE')
+            immediate=arguments.pop() if '+immediate' in node.overload_id else False
             if self.program.identity.language_version<6 and not arguments[-1]:return None
+            if immediate:self.immediate_closes.add(len(self.order_intents))
             if comments:self.order_comments[len(self.order_intents)] = comments
             if len(self.order_intents)>=16:order_fail('ORDER_LIMIT','At most 16 reached commands per calculation are admitted.','PROFILE_UNCOVERED')
             from packages.contracts.order_groups import GroupEntryIntent,GroupExitIntent,CloseAllIntent
@@ -758,6 +761,7 @@ class Evaluation:
         self.alert_intents = []
         self.pine_log_count = 0
         self.disabled_fill_alert_sites = set()
+        self.immediate_closes = set()
         self.lower_arrays={}
         if self.work:self.work.reset()
         from packages.contracts.scalar_functions import ScalarBudget
@@ -974,7 +978,16 @@ class Evaluation:
                 record = OverlayPlotOutput if forced else StyledPlotOutput
             return presented(record, *args, **{k: tuple(v) if k in ('colors','textcolors','references') else v for k,v in meta.items()})
 
-        outputs = tuple(output(site, *series) for site, series in self.outputs.items())
+        from packages.contracts.model import EDITABLE_OUTPUT_TYPES
+        from .visual_display import editability
+        editable = editability(self.program, self.input_settings)
+
+        def project(site, row):
+            if site not in editable:
+                return row
+            return EDITABLE_OUTPUT_TYPES[type(row)](**vars(row), editable=editable[site])
+
+        outputs = tuple(project(site, output(site, *series)) for site, series in self.outputs.items())
         result = (self.program.identity, program_hash(self.program), self.declaration, outputs, self.count, data)
         if self.lines is not None or self.boxes is not None or self.tables is not None or self.polylines is not None:
             from packages.contracts.model import (BoxRecord, BoxRunResult, ExtendedLineRecord,
@@ -1025,7 +1038,13 @@ class Evaluation:
                 (self.context_id, self.count, self.first_time, self.last_time)):
             fail("DATA_IDENTITY", "Stream identity does not match the executed frames.")
         self.closed = True
+        from .visual_display import editability
+        from packages.contracts.inputs import input_display
+        editable = editability(self.program, self.input_settings)
+        displayed = input_display(self.program, self.input_settings)
         return {"schema_version": "openpine.run-summary.3", "observation_count": self.count,
+            **({'editable': editable} if editable else {}),
+            **({'input_display': displayed} if displayed else {}),
             "declaration": asdict(self.declaration), "identity": asdict(self.program.identity),
             "program_sha256": program_hash(self.program), "data": asdict(data),
             **self.drawing_snapshots()}

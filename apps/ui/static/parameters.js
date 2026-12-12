@@ -25,10 +25,46 @@ async function setInputSchema(schema){
     if(kind==='timeframe')control.placeholder='1, 60, D, W, M';
     if(kind==='session'&&!options.length){control.placeholder='0930-1600:23456';control.maxLength=87;}
     if(definition.inherits_primary){control.placeholder=kind==='symbol'?'Основной инструмент':'Основной интервал';const help=document.createElement('small');help.textContent='Пустое значение использует основной '+(kind==='symbol'?'инструмент.':'интервал.');label.append(help);}
+    if(kind==='bool')control.addEventListener('change',refreshInputActivation);
+    if(definition.confirm)caption.textContent+=' · подтвердить при запуске';
     if(kind==='color')attachColorPicker(label,control);
     inputControls.set(definition.input_id,{control,definition});label.append(control);if(definition.tooltip){const help=document.createElement('small');help.textContent=definition.tooltip;label.append(help);}$('input-fields').append(label);
   }
+  refreshInputActivation();
   $('preset-name').value='';$('preset-status').textContent='';await refreshInputPresets();
+}
+function inputIsActive(definition) {
+  if (!definition.active_when?.length) return definition.active;
+  const stack=[];
+  for (const token of definition.active_when) {
+    if (token.startsWith('input:')) stack.push(inputControls.get(token).control.checked);
+    else if (token==='true'||token==='false') stack.push(token==='true');
+    else if (token==='not') stack.push(!stack.pop());
+    else {
+      const right=stack.pop(), left=stack.pop();
+      stack.push(token==='and'?left&&right:token==='or'?left||right:token==='=='?left===right:left!==right);
+    }
+  }
+  return stack[0];
+}
+function refreshInputActivation() {
+  for (const {control,definition} of inputControls.values()) {
+    if (!definition.active_when?.length) continue;
+    const active=inputIsActive(definition);
+    for (const field of control.closest('label').querySelectorAll('input,textarea,select')) {
+      field.dataset.inactive=String(!active);
+      field.disabled=busy||!active;
+    }
+  }
+}
+function confirmInputValues() {
+  const rows=[];
+  for (const {control,definition} of inputControls.values()) {
+    if (!definition.confirm || !inputIsActive(definition)) continue;
+    const value=definition.input_type==='bool'?control.checked:control.selectedOptions?.[0]?.textContent??control.value;
+    rows.push((definition.title||definition.name)+' = '+value);
+  }
+  return !rows.length || window.confirm('Подтвердите параметры запуска\n'+rows.join('\n'));
 }
 function getInputOverrides(){
   const values={};for(const [id,{control,definition}]of inputControls){let value=control.value;
@@ -51,6 +87,7 @@ function applyInputValues(values){
     else control.value=values?(value?.$int??String(value)):definition.input_type.startsWith('enum:')?definition.default:definition.default_text;
     if(definition.input_type==='color')control.dispatchEvent(new Event('input'));
   }
+  refreshInputActivation();
 }
 async function refreshInputPresets(){
   if(!inputSchema)return;const hash=inputSchema.sha256,ref=compiledRef,data=await api('/api/presets?input_ref='+encodeURIComponent(ref));if(inputSchema?.sha256!==hash||compiledRef!==ref)return;

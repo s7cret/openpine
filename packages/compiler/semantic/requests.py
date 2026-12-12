@@ -157,6 +157,24 @@ def register_prepared(catalog,contract):
     numeric=numeric_contract(contract,catalog.language_version);catalog.contracts[numeric.overload_id]=numeric
 
 
+def fixed_option(binder, expression):
+    """Fold only immutable aliases to scalar literals. Preserve the argument span."""
+    from .binder import BoundLiteral, BoundLoad
+
+    if not isinstance(expression, parser.Reference):
+        return expression
+    info = binder.resolver.references.get(id(expression))
+    if info is None or info.value_type is None or info.value_type.qualifier != 'const':
+        return expression
+    bindings = binder.shared.get('constant_bindings', {})
+    value = bindings.get(info.contract().binding_id)
+    while isinstance(value, BoundLoad):
+        value = bindings.get(value.binding.binding_id)
+    if isinstance(value, BoundLiteral) and type(value.value) in (str, bool, int):
+        return parser.Literal(value.value, expression.span)
+    return expression
+
+
 def bind(binder,call,signature,contract,top_level):
     policy=request_policy(binder.catalog.language_version);positions={n:i for i,n in enumerate(policy["parameters"])}
     optional = binder.catalog.language_version >= 4 and (
@@ -170,7 +188,8 @@ def bind(binder,call,signature,contract,top_level):
     if currency_arg is not None and binder.catalog.language_version<5:
         binder.fail("PROFILE_UNCOVERED","REQUEST_CURRENCY_VERSION","Security currency requires Pine v5 or v6.",currency_arg.span)
     currency_slot = currency_arg is not None and binder.catalog.language_version >= 5
-    converted = currency_slot and not (isinstance(currency_arg.expression,parser.Literal) and currency_arg.expression.value=="")
+    currency_value = fixed_option(binder, currency_arg.expression) if currency_slot else None
+    converted = currency_slot and not (isinstance(currency_value, parser.Literal) and currency_value.value == "")
     if counted or currency_slot:
         optional = True
     if optional:
@@ -189,7 +208,7 @@ def bind(binder,call,signature,contract,top_level):
     for argument in call.arguments:
         index=positions.get(argument.name,-1) if argument.name is not None else positional
         if argument.name is None:positional+=1
-        expression=argument.expression
+        expression = fixed_option(binder, argument.expression) if index >= 3 else argument.expression
         if counted and index==7:
             from packages.contracts.lower_tf import MAX_COUNT
             if not isinstance(expression,parser.Literal) or type(expression.value) is not int or not 1<=expression.value<=MAX_COUNT:

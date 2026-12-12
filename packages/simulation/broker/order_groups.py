@@ -17,7 +17,7 @@ class OrderGroups:
     @staticmethod
     def group(name,kind):
         if type(name) is not str or len(name)>128 or type(kind) is not str or kind not in ('none','cancel','reduce') or kind!='none' and not name:
-            raise ValueError('OCA requires a bounded literal name and none/cancel/reduce type.')
+            raise ValueError('OCA requires a bounded name and none/cancel/reduce type.')
 
     def validate_intent(self,intent):
         b=self.broker
@@ -163,9 +163,13 @@ class OrderGroups:
         for raw,p in zip(value['members'],live,strict=True):
             require(type(raw) is dict and raw.keys()=={'order_id','command','name','type','original_quantity','remaining_quantity'})
             require(raw['order_id']==p.order_id and p.intent.call_site_id in sites);rule=sites[p.intent.call_site_id]
-            require(raw['command']==rule['command'] and raw['name']==rule['oca_name'] and raw['type']==rule['oca_type'])
-            require(p.intent.entry_id==rule['entry_id'])
-            if type(p) is not EntryOrder:require(p.intent.exit_id==rule['exit_id'])
+            require(raw['command']==rule['command'])
+            require(rule['oca_name'] is None or raw['name']==rule['oca_name'])
+            require(rule['oca_type'] is None or raw['type']==rule['oca_type'])
+            require(rule['entry_id'] is None or p.intent.entry_id==rule['entry_id'])
+            if type(p) is not EntryOrder:
+                require(rule['exit_id'] is None or p.intent.exit_id==rule['exit_id'])
+                require(raw['type']==('reduce' if raw['name'] else 'none'))
             self.group(raw['name'],raw['type'])
             original=raw['original_quantity'];require(type(original) is str and decimal_text(original,positive=True)==original)
             require(Decimal(original)%Decimal(self.broker.policy.settings.quantity_step)==0 and Decimal(original)>=self.available(p))
@@ -178,5 +182,5 @@ class OrderGroups:
             require(p.intent.call_site_id in sites)
             rule=sites[p.intent.call_site_id]
             require(rule['command']==('close_all' if p.intent.kind=='close_all' else 'close'))
-            if p.intent.kind!='close_all':require(rule['entry_id']==p.intent.entry_id)
+            if p.intent.kind!='close_all':require(rule['entry_id'] is None or rule['entry_id']==p.intent.entry_id)
         return records

@@ -87,25 +87,29 @@ def integer_inverse(e, node, a, scratch, label):
     return result
 
 
+def inverse_items(e, node, matrix):
+    """Build the inverse in a caller-reserved buffer without publishing a heap ID."""
+    n = matrix.rows
+    if not n:
+        return []
+    if None in matrix.items:
+        return [None]*(n*n)
+    integer = matrix.element=='int'
+    scratch = Allocation(e.heap.account) if e.heap.account is not None else None
+    label = e.heap.owner+' / matrix inverse'
+    try:
+        if scratch:
+            scratch.reserve((2*n*n if integer else n*n+2*n),label,'array_cell')
+            scratch.reserve(n+2,label,'array_object')
+        a = [matrix.items[i:i+n] for i in range(0,n*n,n)]
+        return integer_inverse(e,node,a,scratch,label) if integer else float_inverse(e,node,a)
+    finally:
+        if scratch:
+            scratch.close()
+
+
 def inverse(e, node, matrix):
     n = matrix.rows
     if n != matrix.columns:
         e.heap.error('MATRIX_SHAPE','Inverse requires a square matrix.',node)
-    def build():
-        if not n:
-            return []
-        if None in matrix.items:
-            return [None]*(n*n)
-        integer = matrix.element=='int'
-        scratch = Allocation(e.heap.account) if e.heap.account is not None else None
-        label = e.heap.owner+' / matrix inverse'
-        try:
-            if scratch:
-                scratch.reserve((2*n*n if integer else n*n+2*n),label,'array_cell')
-                scratch.reserve(n+2,label,'array_object')
-            a = [matrix.items[i:i+n] for i in range(0,n*n,n)]
-            return integer_inverse(e,node,a,scratch,label) if integer else float_inverse(e,node,a)
-        finally:
-            if scratch:
-                scratch.close()
-    return publish(e,node,None,n,n,0,build)
+    return publish(e,node,None,n,n,0,lambda: inverse_items(e,node,matrix))

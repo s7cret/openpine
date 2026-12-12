@@ -27,6 +27,20 @@ def literal(node):
     invalid('Strategy settings and entry IDs must be literals in this profile.',node)
 
 
+def order_constant(node, expression):
+    """None denotes a field resolved on submission in the additive order ABI."""
+    if node.overload_id.startswith('overload.dynamic-orders.') and not isinstance(expression,LiteralIR):
+        return None
+    return literal(expression)
+
+
+def direction_valid(expression, dynamic):
+    from .model import ConditionalIR
+    if dynamic and isinstance(expression,ConditionalIR):
+        return all(direction_valid(branch, True) for branch in (expression.when_true,expression.when_false))
+    return isinstance(expression,LiteralIR) and expression.value in ('long','short')
+
+
 def strategy_nodes(program):
     header=program.statements[0] if program.statements else None
     strategy=isinstance(header,CallIR) and header.operation in STRATEGY_DECLARATIONS
@@ -61,6 +75,7 @@ def strategy_nodes(program):
                       'simulation.exit_partial':6+when,'simulation.close_partial':3+when,'simulation.cancel':1+when,'simulation.cancel_all':when,
                       'simulation.order':7+when,'simulation.entry_group':7+when,'simulation.exit_group':7+when,'simulation.close_all':when,TRAILING_OPERATION:12+when}[node.operation]
             alert_arguments=len(fill_alerts.fields(node))
+            expected+=int('+immediate' in node.overload_id)
             if len(node.arguments)!=expected+alert_arguments+len(comment_fields(node)):invalid('Order parameter count differs from its version profile.',node)
             if alert_arguments and not direct:
                 invalid('Order fill alert arguments require a global statement or an if block.',node,'FILL_ALERT_SCOPE')
@@ -68,22 +83,25 @@ def strategy_nodes(program):
             except ValueError as error:invalid(str(error),node,'FILL_ALERT_EXPRESSION')
             if node.operation in ('simulation.entry',PENDING_OPERATION,'simulation.order','simulation.entry_group') and program.identity.language_version>=5:
                 direction=node.arguments[1].expression
-                if not isinstance(direction,LiteralIR) or type(direction.value) is not str or direction.value not in ('long','short'):
+                if not direction_valid(direction,node.overload_id.startswith('overload.dynamic-orders.')):
                     invalid('Invalid typed strategy direction constant.',node)
             if node.operation==TRAILING_OPERATION:
                 activation=any(node.arguments[i].origin=='source' for i in (9,10))
                 offset=node.arguments[11].origin=='source'
                 if activation!=offset:invalid('Trailing requires trail_price/trail_points and trail_offset together.',node,'EXIT_TRAILING_REQUIRED')
             for argument in node.arguments[:2 if node.operation in ('simulation.exit','simulation.exit_partial','simulation.exit_group',TRAILING_OPERATION) else 0 if node.operation in ('simulation.cancel_all','simulation.close_all') else 1]:
-                entry_id=literal(argument.expression)
-                if type(entry_id) is not str or not 0<len(entry_id)<=128:invalid('Order IDs require nonempty literal strings of at most 128 characters.',node)
+                entry_id=order_constant(node,argument.expression)
+                if entry_id is not None and (type(entry_id) is not str or not 0<len(entry_id)<=128):
+                    invalid('Order IDs require nonempty strings of at most 128 characters.',node)
             if node.operation in ('simulation.exit','simulation.exit_partial','simulation.exit_group',TRAILING_OPERATION) and all(a.origin!='source' for i,a in enumerate(node.arguments) if i in ((2,3,7,8,9,10) if node.operation==TRAILING_OPERATION else (2,3))):
                 invalid('Protective exit requires stop or limit.',node,'EXIT_LEVEL_REQUIRED')
             if node.operation in (*GROUP_OPERATIONS,TRAILING_OPERATION) and node.operation!='simulation.close_all':
-                name=literal(node.arguments[6 if node.operation in ('simulation.exit_group',TRAILING_OPERATION) else 5].expression)
-                kind=('reduce' if name else 'none') if node.operation in ('simulation.exit_group',TRAILING_OPERATION) else literal(node.arguments[6].expression)
-                if type(name) is not str or len(name)>128 or kind not in ('none','cancel','reduce') or kind!='none' and not name:
-                    invalid('OCA requires a bounded literal name and none/cancel/reduce type.',node,'OCA_BINDING')
+                is_exit=node.operation in ('simulation.exit_group',TRAILING_OPERATION)
+                name=order_constant(node,node.arguments[6 if is_exit else 5].expression)
+                kind=None if is_exit else order_constant(node,node.arguments[6].expression)
+                if (name is not None and (type(name) is not str or len(name)>128)
+                        or kind not in (None,'none','cancel','reduce') or kind in ('cancel','reduce') and name==''):
+                    invalid('OCA requires a bounded name and none/cancel/reduce type.',node,'OCA_BINDING')
             orders.append(node)
         if isinstance(node,CallIR) and node.operation in (TRADE_READ,*TRADE_QUERIES) and not strategy:invalid('Trade readers require a strategy declaration.',node,'TRADE_STRATEGY')
         if isinstance(node,ReferenceIR) and node.contract.slot.startswith('strategy.') and not strategy:
@@ -139,7 +157,7 @@ def broker_policy(program,settings=None):
             raise OpenPineError(Diagnostic('INPUT_UNAVAILABLE','EXIT_TICK_METADATA','Relative/trailing exits require pinned tick_size metadata.',program.statements[0].span,language_version=program.identity.language_version))
         try:return TrailingPolicy(decimal_text(v[5],positive=True),decimal_text(v[4],positive=True),decimal_text(v[8]),v[6],settings or BrokerSettings(),pyramiding=v[2],close_entries_rule=v[9] if len(v)>=10 else 'FIFO',language_version=program.identity.language_version)
         except ValueError as error:raise OpenPineError(Diagnostic('PROFILE_UNCOVERED','STRATEGY_SETTINGS',str(error),program.statements[0].span,language_version=program.identity.language_version)) from error
-    if any(node.operation in GROUP_OPERATIONS for node in orders):
+    if any(node.operation in GROUP_OPERATIONS or '+immediate' in node.overload_id for node in orders):
         try:return OrderGroupPolicy(decimal_text(v[5],positive=True),decimal_text(v[4],positive=True),decimal_text(v[8]),v[6],settings or BrokerSettings(),pyramiding=v[2],close_entries_rule=v[9] if len(v)>=10 else 'FIFO')
         except ValueError as error:invalid(str(error),program.statements[0],'STRATEGY_SETTINGS')
     if program.statements[0].operation==LOT_OPERATION:
@@ -156,12 +174,13 @@ def group_site_rules(program):
         operation=node.operation;arguments=node.arguments
         command='entry' if operation in ('simulation.entry',PENDING_OPERATION,'simulation.entry_group') else 'order' if operation=='simulation.order' else 'exit' if operation in ('simulation.exit','simulation.exit_partial','simulation.exit_group',TRAILING_OPERATION) else 'close_all' if operation=='simulation.close_all' else 'close' if operation in ('simulation.close','simulation.close_partial') else 'cancel'
         rule={'command':command,'entry_id':'','exit_id':'','oca_name':'','oca_type':'none'}
-        if command in ('entry','order','close'):rule['entry_id']=literal(arguments[0].expression)
-        if command=='exit':rule.update(exit_id=literal(arguments[0].expression),entry_id=literal(arguments[1].expression))
+        if command in ('entry','order','close'):rule['entry_id']=order_constant(node,arguments[0].expression)
+        if command=='exit':rule.update(exit_id=order_constant(node,arguments[0].expression),entry_id=order_constant(node,arguments[1].expression))
         if operation in ('simulation.entry_group','simulation.order'):
-            rule.update(oca_name=literal(arguments[5].expression),oca_type=literal(arguments[6].expression))
+            rule.update(oca_name=order_constant(node,arguments[5].expression),oca_type=order_constant(node,arguments[6].expression))
         elif operation in ('simulation.exit_group',TRAILING_OPERATION):
-            rule['oca_name']=literal(arguments[6].expression);rule['oca_type']='reduce' if rule['oca_name'] else 'none'
+            rule['oca_name']=order_constant(node,arguments[6].expression)
+            rule['oca_type']=None if rule['oca_name'] is None else 'reduce' if rule['oca_name'] else 'none'
         if command=='exit':
             from .trailing import PARAMETERS
             slots={'stop':2,'limit':3,**{name:7+i for i,name in enumerate(PARAMETERS)}}

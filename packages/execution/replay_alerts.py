@@ -39,6 +39,7 @@ class ReplayAlerts:
         self.sink = sink
         self.seen = set()
         self.records = 0
+        self.submitting_disabled = ()
         self.fill_sites = ({node.call_site_id: node for node in strategy_nodes(program)
                             if node.operation in OPERATIONS} if fills else None)
         self.fill_profile = (EXTENDED_PROFILE if any(node.operation in EXTENDED_OPERATIONS
@@ -75,7 +76,7 @@ class ReplayAlerts:
     def capture_fill(self, order, fill, role):
         site = order.intent.call_site_id
         if (self.observation is not None and site in self.fill_sites
-                and fill.order_id not in self.disabled):
+                and fill.order_id not in self.disabled and site not in self.submitting_disabled):
             if self.phase_values is None:
                 self.phase_values = {key: self.phase_persistent.get(key, default)
                                      for key, default in self.persistent_bindings.items()}

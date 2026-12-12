@@ -4,7 +4,7 @@ import hashlib
 import itertools
 import math
 
-from packages.contracts.inputs import definitions, settings_for
+from packages.contracts.inputs import definitions, is_active, settings_for
 from packages.contracts.optimization import ALGORITHM, MAX_CANDIDATES, decimal_value
 from packages.contracts.wire import digest,canonical
 
@@ -24,7 +24,7 @@ def candidates(program, space, *, method, budget, seed, inputs=None):
         if identifier is None or identifier in axes:
             raise ValueError('Unknown or duplicate search axis: ' + str(key))
         definition = known[identifier]
-        if not definition.active:
+        if not is_active(definition, base['values']):
             raise ValueError('Inactive inputs cannot be searched.')
         if type(axis) is dict and axis.keys() == {'min', 'max', 'step'} and definition.input_type in ('int', 'float'):
             with localcontext() as context:

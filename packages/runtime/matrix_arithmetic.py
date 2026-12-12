@@ -35,8 +35,9 @@ def power(e, node, left, exponent, finish):
     size = left.rows
     if size != left.columns:
         e.heap.error('MATRIX_SHAPE', 'Matrix power requires a square matrix.', node)
-    if type(exponent) is not int or exponent < 0:
-        e.heap.error('MATRIX_POWER', 'Exponent must be a defined nonnegative integer.', node)
+    if type(exponent) is not int or (exponent < 0 and not size):
+        e.heap.error('MATRIX_POWER', 'Power must be defined and a negative power needs a nonempty matrix.', node)
+    magnitude = abs(exponent)
 
     def build():
         if exponent == 0:
@@ -44,17 +45,24 @@ def power(e, node, left, exponent, finish):
             return [one if i == j else zero for i in range(size) for j in range(size)]
         if exponent == 1:
             return left.items.copy()
-        # One product buffer is reserved by publish; later multiplications also
-        # keep the preceding result alive until its replacement is complete.
-        scratch = Allocation(e.heap.account) if exponent > 2 and e.heap.account is not None else None
+        # publish reserves the final result. Keep the unregistered inverse
+        # and a previous product alive while forming each next product.
+        buffers = int(magnitude > 2) + int(exponent < -1)
+        scratch = Allocation(e.heap.account) if buffers and e.heap.account is not None else None
         try:
             if scratch:
-                reserve(scratch,left.element,size*size,0,e.heap.owner+' / matrix power')
-            values = left.items
-            for bit in bin(exponent)[3:]:
+                for _ in range(buffers):
+                    reserve(scratch,left.element,size*size,0,e.heap.owner+' / matrix power')
+            if exponent < 0:
+                from .matrix_inverse import inverse_items
+                base = inverse_items(e, node, left)
+            else:
+                base = left.items
+            values = base
+            for bit in bin(magnitude)[3:]:
                 values = product(e,node,values,values,size,size,size,finish)
                 if bit == '1':
-                    values = product(e,node,values,left.items,size,size,size,finish)
+                    values = product(e,node,values,base,size,size,size,finish)
             return values
         finally:
             if scratch:

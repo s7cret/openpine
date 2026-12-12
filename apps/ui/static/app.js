@@ -66,7 +66,7 @@ async function prepare(){
   }catch(error){diagnostic({diagnostics:[{message:error.message}]});status("Ошибка данных");}
   finally{acquisitionTask=null;$("cancel-fetch").hidden=true;lock(false);}
 }
-async function run(){lock(true);job=null;result=null;renderProtection();$("charts").hidden=true;$("empty-chart").hidden=false;$("chart-title").textContent="Результат расчёта";$("chart-subtitle").textContent="Подготовка запуска";$("outputs").replaceChildren();$("identity").hidden=true;$("download-result").disabled=true;try{const prepared=await currentPreparedLaunch(true);const state=await api(`/api/launches/${prepared.launch_id}/start`,{binding_sha256:checkedBindingFor(prepared.launch_id)});showLaunch({...prepared,status:"submitted",job_id:state.job_id});await watchHistoricalJob(state.job_id);}catch(error){diagnostic({diagnostics:[{message:error.message}]});status("Ошибка запуска");}finally{lock(false);}}
+async function run(){lock(true);job=null;result=null;renderProtection();$("charts").hidden=true;$("empty-chart").hidden=false;$("chart-title").textContent="Результат расчёта";$("chart-subtitle").textContent="Подготовка запуска";$("outputs").replaceChildren();$("identity").hidden=true;$("download-result").disabled=true;try{const prepared=await currentPreparedLaunch(true);if(!confirmInputValues()){status("Запуск отменён");return;}const state=await api(`/api/launches/${prepared.launch_id}/start`,{binding_sha256:checkedBindingFor(prepared.launch_id)});showLaunch({...prepared,status:"submitted",job_id:state.job_id});await watchHistoricalJob(state.job_id);}catch(error){diagnostic({diagnostics:[{message:error.message}]});status("Ошибка запуска");}finally{lock(false);}}
 function number(value){return value===null||value===undefined?"na":new Intl.NumberFormat("ru",{maximumSignificantDigits:9}).format(value);}
 function renderResult(response,data,jobId){clearError();if(typeof showMagnifierResult==="function")showMagnifierResult(response.result?.simulation?.bar_magnifier);result=response;chartData=data;resultJob=jobId;const r=response.result;status("Готово",r.observation_count,r.observation_count);$("empty-chart").hidden=true;$("charts").hidden=false;$("chart-title").textContent=r.declaration.title;$("chart-subtitle").textContent=`${data.data.symbol} · Pine v${r.identity.language_version} · ${r.observation_count.toLocaleString("ru")} баров`;
 $("outputs").replaceChildren();
@@ -105,6 +105,7 @@ $("identity").hidden=false;$("identity-text").textContent=`Pine v${r.identity.la
 for(const [i,o]of r.outputs.slice(0,32).entries()){
   if(isPineLayerHidden(o))continue;
   const b=document.createElement("button");b.textContent=o.title||`Ряд ${i+1}`;b.style.color=colors[i%colors.length];b.setAttribute("aria-pressed","true");
+  if(o.editable===false){b.disabled=true;b.title="Редактирование отключено в скрипте";}
   b.onclick=()=>{visible[i]=!visible[i];b.setAttribute("aria-pressed",String(visible[i]));draw();};$("legend").append(b);
 }
 renderProtection();
@@ -127,7 +128,7 @@ function draw(){
   const {overlay,chart_scale:scale,visual_order:order}=result.result.declaration;
   const independent=pineIndependentScale(scale,overlay);
   const formatting=pineNumberFormatting(result.result.declaration.number_format,chartData.price_precision,number);
-  const plots=pineValuePlots(layers,result.result.identity?.language_version);
+  const plots=[...pineValuePlots(layers,result.result.identity?.language_version),...(result.result.input_display||[])];
   const outputs=splitPineOutputs(layers,overlay,independent);
   const linefills=result.result.linefills||[];
   const bars=chartData.data.bars,hasCandles=bars.some(b=>[b.open,b.high,b.low,b.close].every(Number.isFinite));

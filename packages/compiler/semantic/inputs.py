@@ -12,6 +12,11 @@ def is_input(name):return name=='input' or name.startswith('input.')
 def bind(binder,node):
     from .input_arguments import normalize
     node = normalize(binder, node)
+    from .input_presentation import present
+    return present(binder, node, bind_base)
+
+
+def bind_base(binder, node):
     if node.expression.name=='input.enum':
         from .enum_inputs import bind as bind_enum
         return bind_enum(binder,node)
@@ -34,13 +39,12 @@ def bind(binder,node):
         try:admit_profile(ROOT,binder.catalog.snapshot,version)
         except ValueError as error:fail(str(error))
     args={};positional=0;named=False;positions=['defval','title']+(['type'] if version<5 else [])
-    allowed={'defval','title','confirm'}
+    allowed={'defval','title'}
     if version<5:allowed|={'type','minval','maxval','step'}
     if version>=3 and typed not in ('price','text_area'):allowed.add('options')
     if typed in ('int','float'):allowed|={'minval','maxval','step'}
     if version>=4:allowed|={'tooltip','inline','group'}
     if typed=='text_area':allowed.discard('inline')
-    if version==6:allowed.add('active')
     for argument in call.arguments:
         if argument.name is None:
             if named or positional>=len(positions):fail('Only defval/title and legacy type are positional in this profile; name other arguments.')
@@ -54,7 +58,8 @@ def bind(binder,node):
         if isinstance(value,parser.Literal) and value.value is not None:return value.value
         if isinstance(value,parser.Unary) and value.operator in ('+','-') and isinstance(value.operand,parser.Literal) and type(value.operand.value) in (int,float):
             return value.operand.value if value.operator=='+' else -value.operand.value
-        fail('Input metadata requires scalar literals; source requires a supported OHLCV name.')
+        from .input_presentation import scalar_constant
+        return scalar_constant(binder, value, fail)
     from .color_inputs import selected as color_input
     picked=color_input(binder,node,args,typed)
     if picked is not None:return picked
@@ -87,14 +92,13 @@ def bind(binder,node):
     if kind=='source' and not source or source and kind!='source':fail('Source inputs require a supported OHLCV default.')
     if source and default not in binder.catalog.references:fail('Source inputs require the historical profile.')
     if kind in ('float','price') and type(default) is int:default=float(default)
-    if 'confirm' in args and literal(args['confirm']) is not False:fail('Interactive confirm is outside this input profile; use false.')
     options=()
     if 'options' in args:
         if not isinstance(args['options'],parser.InputOptions):fail('Input options require a literal list.')
         options=tuple(literal(v) for v in args['options'].values)
         if not options:fail('Input options cannot be empty.')
         if kind=='float':options=tuple(float(v) if type(v) is int else v for v in options)
-    metadata={key:literal(args[key]) for key in ('tooltip','group','inline','active') if key in args}
+    metadata={key:literal(args[key]) for key in ('tooltip','group','inline') if key in args}
     ranges={key:literal(args[name]) for name,key in (('minval','minimum'),('maxval','maximum'),('step','step')) if name in args}
     if kind=='float':ranges={k:float(v) if type(v) is int else v for k,v in ranges.items()}
     from packages.contracts.primary_targets import input_profile

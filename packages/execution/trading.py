@@ -114,8 +114,17 @@ class TradingExecution:
         if getattr(self.broker,"performance",None):
             options["comments"]=evaluation.order_comments.copy()
         evaluation.order_comments.clear()
+        if intents and evaluation.immediate_closes:
+            options["immediate"]=evaluation.immediate_closes.copy()
+        evaluation.immediate_closes.clear()
         first_order = self.broker.order_count
-        events = self.broker.commit(intents, index, time, **options)
+        if self.fill_alerts is not None:
+            self.fill_alerts.submitting_disabled = evaluation.disabled_fill_alert_sites
+        try:
+            events = self.broker.commit(intents, index, time, **options)
+        finally:
+            if self.fill_alerts is not None:
+                self.fill_alerts.submitting_disabled = ()
         if self.fill_alerts is not None:
             self.fill_alerts.submitted(self.broker, first_order, evaluation.disabled_fill_alert_sites)
         return events

@@ -44,10 +44,11 @@ def layouts():
 def uses_footprint(value):
     if getattr(value, 'operation', None) in SIGNATURES:
         return True
-    if isinstance(value,ValueType):
-        return value.base in (*TYPES, ROW_ARRAY)
-    if isinstance(value,ParameterContract):
-        return value.annotation in (*TYPES, ROW_ARRAY)
+    if isinstance(value, (ValueType, ParameterContract)):
+        from .maps import parts
+        base = value.base if isinstance(value, ValueType) else value.annotation
+        pair = parts(base)
+        return base in (*TYPES, ROW_ARRAY, 'array.' + FOOTPRINT, 'matrix.' + FOOTPRINT, 'matrix.' + ROW) or (pair is not None and pair[1] in TYPES)
     if is_dataclass(value):
         return any(uses_footprint(getattr(value,field.name)) for field in fields(value))
     return type(value) is tuple and any(map(uses_footprint,value))

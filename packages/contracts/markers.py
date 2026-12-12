@@ -44,7 +44,8 @@ def policy(v):
             color_qualifier='const' if v<=3 else 'series',
             heights='1..1000 CSS pixels; defaults 5 and 100',transp=v<=4),
         show_last='named nonnegative int applied before offset' if v>=3 else None,
-        excluded=['editable',*(['display'] if v<4 else ['display_destinations'] if v==4 else []),'format','precision',
+        editable='const_or_input_bool' if v==6 else 'const_bool' if v>=3 else 'barcolor_bgcolor' if v==1 else None,
+        excluded=[*(['display'] if v<4 else ['display_destinations'] if v==4 else []),'format','precision',
                   *([FLAG] if v<5 else []),'dynamic_offsets','drawing_objects'],
         external_execution_verified=False)
 

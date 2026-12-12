@@ -13,6 +13,7 @@ from tools.math_scalar_contracts import checked_entries
 from tools import batch_math, batch_ta, batch_array
 from tools.numeric_batch import family as numeric_family
 from tools.environment_batch import family as environment_family
+from tools.trading_batch import family as trading_family
 from packages.contracts.tick_price import ROUND as TICK_ROUNDING
 from packages.contracts.scopes import QUALIFIERS
 from packages.contracts.visual_ohlc import KINDS as OHLC_KINDS
@@ -536,6 +537,29 @@ def _environment_contract(group, version, entry, scope):
     return ('FULL' if gap is None else 'PARTIAL'), ' · '.join(parts)
 
 
+def _trading_contract(group, version, entry, scope):
+    from tools import trading_collections, trading_data, trading_interface, trading_strategy
+
+    reviewer = {'strategy': trading_strategy, 'visual': trading_interface, 'inputs': trading_interface,
+                'data': trading_data}.get(group, trading_collections)
+    gap = reviewer.gap(version, entry)
+    if gap is not None and (not isinstance(gap, str) or not gap.strip()):
+        raise ValueError(entry['entry_id'])
+    # Keep the original operation and provenance. Older residual descriptions can
+    # refer to pre-batch restrictions and must not survive as current verdicts.
+    if entry['name'] in ('request.security', 'request.security_lower_tf'):
+        parts = [scope]
+    else:
+        parts = [piece for piece in scope.split(' · ') if piece.startswith('`') or '](' in piece
+                 or 'реконструирована' in piece]
+        if group == 'inputs':
+            parts = [('[Настройки](INPUTS.md)' if '(INPUTS.md)' in p else p) for p in parts]
+    if gap is not None:
+        parts.append(gap)
+    parts.append('[Проверка](TRADING_BATCH.md)')
+    return ('FULL' if gap is None else 'PARTIAL'), ' · '.join(parts)
+
+
 def matrix():
     session = Session(profile_id=HISTORICAL_PROFILE_ID)
     rows, availability = {}, defaultdict(set)
@@ -601,6 +625,9 @@ def matrix():
             group = environment_family(version, entry)
             if group and status != 'MISSING':
                 status, scope = _environment_contract(group, version, entry, scope)
+            group = trading_family(version, entry)
+            if group and status != 'MISSING':
+                status, scope = _trading_contract(group, version, entry, scope)
             receiver, _, member = entry['name'].partition('.')
             if status != 'MISSING' and drawing_method(catalog, receiver, member):
                 scope += ' · вызов через объект'

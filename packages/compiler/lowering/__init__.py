@@ -76,13 +76,16 @@ def lower(expression: BoundExpression):
     if isinstance(expression, BoundConversion):
         return ConvertIR(lower(expression.operand), expression.value_type, expression.span)
     contract = expression.contract
-    return CallIR(
+    from packages.contracts.model import EditableCallIR
+    record = EditableCallIR if expression.editable is not None else CallIR
+    return record(
         contract.symbol_id, contract.overload_id, contract.assertion_id, contract.signature_sha256,
         contract.operation,
         tuple(ArgumentIR(argument.parameter_id, lower(argument.expression), argument.origin, argument.source_index)
               for argument in expression.arguments),
         expression.evaluation_order, contract.effects, expression.value_type,
         site_id("call", expression.span, expression.namespace), expression.span,
+        **({'editable': lower(expression.editable)} if expression.editable is not None else {}),
     )
 
 

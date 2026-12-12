@@ -90,7 +90,11 @@ def prepare():
             total=cycle_totals('relative',3,False);total.pop('exit_price')
             program=body(v,'relative','3',False)[:-1]+',alert_profit="Target")'
             add(v,'relative-fill-alert',program,'relative.json',expected('relative',3,1,False),statistics(**total))
-        reject(v,'unverified-immediate','strategy.close_all(immediately=true)','UNKNOWN_ARGUMENT','LANGUAGE_INVALID')
+        if v>=5:
+            from tools.order_group_oracle import statistics as group_stats
+            add(v,'reject-unverified-immediate','strategy.close_all(immediately=true)',one,([0.],[1000.],[None]),group_stats())
+        else:
+            reject(v,'unverified-immediate','strategy.close_all(immediately=true)','UNKNOWN_ARGUMENT','LANGUAGE_INVALID')
         if v==6:reject(v,'when',prefix+'profit=5,when=true)','UNKNOWN_ARGUMENT','LANGUAGE_INVALID')
         else:add(v,'when-false',prefix+'profit=5,when=false)',flat,([0.]*4,[1000.]*4,[None]*4),statistics())
     put('conformance/trailing/cases.json',{'schema_version':'openpine.conformance.cases.1','implementation_profile_id':'openpine.historical-bars.1','rule_refs':[],'assertion_refs':[],

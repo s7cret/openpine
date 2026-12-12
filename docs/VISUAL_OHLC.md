@@ -37,7 +37,8 @@ plotbar(open, high, low, close, "OHLC", color=#663399, force_overlay=true)
 
 Режимы `display` и вывод O/H/L/C вне графика описаны в
 [профиле мест вывода](PLOT_FAMILY_DISPLAY.md).
-Параметры `editable`, `format` и `precision` остаются за пределами
-этого среза. В матрице обе перегрузки отмечены `PARTIAL`.
+Параметр [`editable`](VISUAL_DISPLAY.md) доступен с v3.
+В v5–v6 поддерживаются также `format`, `precision` и `force_overlay`.
+Для v1–v2 архив не содержит полной сигнатуры.
 Сверка исполнения с TradingView проводится отдельно.
 [Профиль](../spec/visual-ohlc-profile.json) · [Сценарии](../conformance/visual-ohlc/cases.json) · [ADR 0028](adr/0028-visual-ohlc-layers.md)

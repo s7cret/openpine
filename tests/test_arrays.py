@@ -57,7 +57,7 @@ plot(na(array.join(array.new_string(1,na),",")) ? 1 : 0)'''
             self.rejected('a=str.split(1,",")','ARRAY_ELEMENT_TYPE',v)
             self.rejected('s=array.join(array.from(1),1)','ARRAY_ELEMENT_TYPE',v)
         with self.assertRaises(OpenPineError) as caught:
-            self.values('s=array.join(array.new_string(4097,"x"),"")\nplot(str.length(s))')
+            self.values('s=array.join(array.new_string(40961,"x"),"")\nplot(str.length(s))')
         self.assertEqual(caught.exception.diagnostic.code,'SCALAR_LIMIT')
         from unittest.mock import patch
         with patch('packages.runtime.arrays.MAX_CELLS',2),self.assertRaises(OpenPineError) as caught:

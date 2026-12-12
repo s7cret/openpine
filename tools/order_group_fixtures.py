@@ -95,6 +95,9 @@ def prepare():
             ('long-name',f'strategy.order("A",{long},oca_name="'+('x'*129)+'",oca_type=strategy.oca.cancel)','PROFILE_UNCOVERED','OCA_BINDING'),
             ('conflict',f'strategy.order("A",{long},oca_name="g",oca_type=strategy.oca.cancel)\nstrategy.order("B",{long},oca_name="g",oca_type=strategy.oca.reduce)','RUNTIME_ERROR','ORDER_QUANTITY')]
         for name,body,category,code in negatives:
+            if name=='immediate' and v>=5:
+                add(v,'reject-'+name,body,one,([0.],[1000.],[None]),statistics())
+                continue
             filename=f'v{v}-reject-{name}.pine';files['conformance/order-groups/'+filename]=source(v,body).encode()
             cases.append({'case_id':f'v{v}-reject-{name}','language_version':v,'source':filename,'bars':one,'expected':{'status':'rejected','category':category,'code':code}})
     files['conformance/order-groups/cases.json']=encode({'schema_version':'openpine.conformance.cases.1','implementation_profile_id':'openpine.historical-bars.1','rule_refs':[],'assertion_refs':[],

@@ -121,8 +121,11 @@ def legacy_response(objects, response, source, read_series, read_events=None):
         source.identity.timeframe, bars, schema_version=source.manifest["metadata"]["bar_schema"])
     result.update(schema_version="openpine.run-result.2", data=asdict(data_identity(legacy_data)), outputs=[{
             "output_id": info["output_id"], "title": info["title"], "value_type": info["value_type"],
+            **({'editable': info['editable']} if 'editable' in info else {}),
             **columns[info["output_id"]], **({'max_abs':info['max_abs']} if 'max_abs' in info else {})}
             for info in summary["outputs"]])
+    if 'input_display' in summary:
+        result['input_display'] = summary['input_display']
     if 'primary_context' in summary:
         result.update(schema_version="openpine.run-result.3",**{k:summary[k] for k in ("primary_context","contexts","requests")})
     if 'simulation' in summary:

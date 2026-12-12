@@ -24,7 +24,7 @@ function searchScore(value){if(value===null||value===undefined)return '—';cons
 async function prepareSearch(){
   await compile();if(!inputSchema)throw new Error('Скрипт должен содержать поддержанные input-параметры');if(!snapshot)throw new Error('Подготовьте данные');
   searchPreparedRef=compiledRef;searchSnapshot=snapshot.sha256;searchAxes.clear();$('search-axes').replaceChildren();
-  let first=true;for(const definition of inputSchema.definitions){if(!definition.active)continue;
+  let first=true;for(const definition of inputSchema.definitions){if(!inputIsActive(definition))continue;
     const box=document.createElement('div');box.className='search-axis';const label=document.createElement('label'),enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=first;first=false;label.append(enabled,document.createTextNode(' '+(definition.title||definition.name)));box.append(label);
     const numeric=['int','float'].includes(definition.input_type)&&!definition.options.length;
     const enumType=definition.input_type.startsWith('enum:');

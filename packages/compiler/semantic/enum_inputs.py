@@ -10,7 +10,7 @@ def bind(binder,node):
     def fail(code,text):binder.fail('LANGUAGE_INVALID',code,text,call.span)
     if version<5:fail('ENUM_VERSION','Enum inputs require Pine v5/v6.')
     if node.mode!='bar':fail('INPUT_DECLARATION','Inputs require ordinary direct global declarations.')
-    args={};position=0;named=False;positions=('defval','title');allowed={'defval','title','options','tooltip','inline','group','confirm'}|({'active'} if version==6 else set())
+    args={};position=0;named=False;positions=('defval','title');allowed={'defval','title','options','tooltip','inline','group'}
     for a in call.arguments:
         if a.name is None:
             if named or position>=len(positions):fail('ENUM_INPUT_ARGUMENT','Only defval and title are positional.')
@@ -34,10 +34,9 @@ def bind(binder,node):
         if any(v.value_type.base!=base for v in values):fail('ENUM_INPUT_TYPE','Enum options must have the default nominal type.')
         options=tuple(v.value for v in values)
     def literal(n):
-        if not isinstance(n,parser.Literal) or n.value is None:fail('INPUT_DECLARATION','Input metadata requires literals.')
-        return n.value
-    if 'confirm' in args and literal(args['confirm']) is not False:fail('INPUT_DECLARATION','Interactive confirm is outside this profile.')
-    metadata={k:literal(args[k]) for k in ('tooltip','inline','group','active') if k in args}
+        from .input_presentation import scalar_constant
+        return scalar_constant(binder, n, lambda message: fail('INPUT_DECLARATION', message))
+    metadata={k:literal(args[k]) for k in ('tooltip','inline','group') if k in args}
     definition=EnumInputDefinition('input:'+node.name,node.name,literal(args['title']) if 'title' in args else node.name,
         base,default.value,options=options,profile_id=PROFILE,enum_name=enum.name,
         member_names=tuple(m.name for m in enum.members),member_titles=tuple(m.title for m in enum.members),**metadata)

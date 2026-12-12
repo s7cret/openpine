@@ -97,7 +97,10 @@ def restore_heap(value, version, account=None, heap=None,*,allow_views=False,all
             for i in range(0,len(items),2):
                 require(value_matches(items[i],ValueType(key_type),version,missing_string=True))
                 digest=token(items[i]);require(digest not in positions);positions[digest]=i
-                if not is_object(element):require(value_matches(items[i+1],ValueType(element),version,missing_string=True))
+                if element in DRAWING_BASES:
+                    require(items[i+1] is None or valid_id(items[i+1]))
+                elif not is_object(element):
+                    require(value_matches(items[i+1],ValueType(element),version,missing_string=True))
             byte_count=sum(map(string_bytes,items));heap.cells+=len(items);heap.bytes+=byte_count
             require(heap.cells<=MAX_CELLS and heap.bytes<=MAX_STRING_BYTES)
             sync_map(heap,key,len(items),byte_count)

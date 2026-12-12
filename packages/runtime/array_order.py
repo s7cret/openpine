@@ -40,7 +40,12 @@ def evaluate(heap,evaluation,node,args,reference,obj):
         if not n:return -1
         def probe(i):
             value=key(heap,obj.items[i],index,node)
-            if value is None:heap.error('ARRAY_SEARCH_NA','Binary search requires defined keys at each probe.',node)
+            # The numeric ascending sorter puts missing cells after all
+            # defined keys. A lower bound can use that suffix as +infinity.
+            # Empty strings share a bucket with missing strings, so do not
+            # apply this numeric rule to textual record fields.
+            if value is None and (i == 0 or isinstance(target, str)):
+                heap.error('ARRAY_SEARCH_NA','Binary search requires a defined key.',node)
             return compare(heap,evaluation,node,value,target)
         lo,hi=0,n
         # The caller supplies ascending keys. Do not replace this logarithmic
@@ -66,6 +71,9 @@ def evaluate(heap,evaluation,node,args,reference,obj):
     else:
         nth=args[1]
         if type(nth) is not int or nth<0:heap.error('ARRAY_RANK','Rank must be a defined nonnegative integer.',node)
+        if nth == 0:
+            from .array_statistics import aggregate
+            return aggregate(heap, evaluation, node, obj.items)
         descending=op=='max'
     temporary=Allocation(heap.account) if heap.account is not None else None
     try:

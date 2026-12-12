@@ -130,7 +130,8 @@ def validate(node,version,nominal,object_types=()):
     if node.value_type!=result_type(node.operation,node.element,operand):raise ValueError('Matrix result type differs.')
 
 def policy(v):
-    return {'profile_id':PROFILE if v>=5 else None,'available':v>=5,'language_version':v,'elements':['int','float','bool','string','color','enum','flat_udt','chart.point',*DRAWING_BASES] if v>=5 else [],
+    from .footprint import TYPES
+    return {'profile_id':PROFILE if v>=5 else None,'available':v>=5,'language_version':v,'elements':['int','float','bool','string','color','enum','flat_udt','chart.point',*DRAWING_BASES,*(TYPES if v==6 else ())] if v>=5 else [],
         'operations':list(OPERATIONS) if v>=5 else [],'methods':v>=5,'max_elements':100000,'max_dimension':MAX_DIMENSION,
         'indices':'defined_nonnegative_in_both_versions','empty_shape':'zero_dimensions_retained;only_0x0_infers_opposite_dimension_on_insert',
         'defaults':'new_0_0_typed_missing;bool_v6_false;insert_at_end;remove_last;fill_full_extent;omitted_array_fills_missing',

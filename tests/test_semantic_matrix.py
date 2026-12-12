@@ -31,6 +31,22 @@ class SemanticMatrixTests(unittest.TestCase):
                     self.assertTrue(link and reason.strip(), (version, name, overload, detail))
                     self.assertNotIn('полный контракт не подтверждён', reason)
 
+    def test_trading_reviews_have_exact_overload_ids_and_reasons(self):
+        from tools.trading_batch import family
+        snapshot = load_snapshot()
+        for version, rows in self.rows.items():
+            expected = {(r['name'], r['entry_id'].partition(':overload:')[2] or '—')
+                        for r in snapshot.references[version]['entries'] if family(version, r)}
+            selected = {(n, i) for n, i, _, detail in rows if 'TRADING_BATCH.md' in detail}
+            self.assertEqual(selected, expected)
+            for name, overload, status, detail in rows:
+                if (name, overload) in selected:
+                    self.assertIn(status, ('FULL', 'PARTIAL'))
+                    self.assertNotIn('полный контракт не подтверждён', detail)
+                    if status == 'PARTIAL':
+                        reason = detail.partition(' · [Проверка](TRADING_BATCH.md)')[0].split(' · ')[-1]
+                        self.assertTrue(reason and '](' not in reason, (version, name, overload, detail))
+
     def test_security_profile_does_not_admit_neighboring_requests(self):
         for version in (5,6):
             rows = {(name, overload):(status,detail) for name,overload,status,detail in self.rows[version]}
@@ -78,8 +94,8 @@ class SemanticMatrixTests(unittest.TestCase):
             self.assertEqual(rows['array.from', '6'][0], 'FULL')  # Drawing IDs.
             self.assertEqual(rows['array.slice', '0'][0], 'PARTIAL')
             self.assertEqual(rows['timestamp', '0'][0], 'PARTIAL')  # Constant string overload.
-            for name in ('input.price','input.text_area'):
-                self.assertEqual(rows[name, '0'][0], 'PARTIAL')
+            self.assertEqual(rows['input.price', '0'][0], 'PARTIAL')
+            self.assertEqual(rows['input.text_area', '0'][0], 'FULL')
             self.assertEqual(rows['library', '0'][0], 'PARTIAL')
             self.assertIn('локальный импорт', rows['library', '0'][1])
 
@@ -96,7 +112,7 @@ class SemanticMatrixTests(unittest.TestCase):
         for version, rows in self.rows.items():
             for source in ('plotbar', 'plotcandle'):
                 (status, detail), = ((status, detail) for name, _, status, detail in rows if name == source)
-                self.assertEqual(status, 'PARTIAL')
+                self.assertEqual(status, 'PARTIAL' if version < 3 else 'FULL')
                 self.assertIn(f'ohlc.{source}', detail)
                 self.assertEqual('реконструирована' in detail, version < 3)
 
@@ -105,17 +121,17 @@ class SemanticMatrixTests(unittest.TestCase):
             rows = {overload: (status, detail) for name, overload, status, detail in entries if name == 'fill'}
             if version < 5:
                 (status, detail), = rows.values()
-                self.assertEqual(status, 'PARTIAL')
+                self.assertEqual(status, 'PARTIAL' if version < 3 else 'FULL')
                 self.assertIn('bands.fill_plot', detail)
                 self.assertIn('bands.fill_hline', detail)
                 if version>=3:
                     self.assertNotIn('show_last',detail)
             else:
-                self.assertEqual(rows['0'][0], 'PARTIAL')
+                self.assertEqual(rows['0'][0], 'FULL')
                 self.assertIn('bands.gradient_plot',rows['0'][1])
                 self.assertNotIn('bands.gradient_hline',rows['0'][1])
                 for overload, operation in (('1', 'bands.fill_hline'), ('2', 'bands.fill_plot')):
-                    self.assertEqual(rows[overload][0], 'PARTIAL')
+                    self.assertEqual(rows[overload][0], 'FULL')
                     self.assertIn(operation, rows[overload][1])
                 self.assertNotIn('show_last',rows['2'][1])
 
@@ -125,7 +141,8 @@ class SemanticMatrixTests(unittest.TestCase):
             rows = [row for row in self.rows[version] if row[0] in targets]
             self.assertEqual({row[0] for row in rows},targets)
             for name,_,status,detail in rows:
-                self.assertEqual(status,'PARTIAL',name)
+                covered = name in ('plotbar','plotcandle') or version < 5 and name in ('barcolor','bgcolor')
+                self.assertEqual(status,'FULL' if covered else 'PARTIAL', name)
                 self.assertNotIn('show_last',detail,name)
 
     def test_plot_appearance_is_reflected_in_every_pinned_version(self):
@@ -150,7 +167,10 @@ class SemanticMatrixTests(unittest.TestCase):
                 if name not in ('strategy.close_all', 'strategy.exit', 'strategy.order'):
                     continue
                 self.assertEqual(status, 'PARTIAL', (version, name))
-                self.assertNotIn('alert_message', detail, (version, name))
+                if name == 'strategy.close_all':
+                    self.assertIn('alert_message при исполнении', detail)
+                else:
+                    self.assertNotIn('alert_message', detail, (version, name))
                 if version >= 5:
                     for parameter in ('disable_alert', 'alert_profit', 'alert_loss', 'alert_trailing'):
                         self.assertNotIn(parameter, detail, (version, name))

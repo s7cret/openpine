@@ -16,12 +16,12 @@ def profile():
             'decisions':['V4 sort accepts numeric and string arrays and uses bool order; v5/v6 use closed sort_order tokens. New search/indices/nth APIs occur from v5.',
                 'V6 typed UDT search overloads admit string targets/fields, although some reference prose says numeric; typed overloads are the bounded authority.',
                 'Equal-key order is explicitly stable; historical missing/empty-string sorting follows the reviewed current ordering rule, without external execution proof.',
-                'Search precondition is caller-owned ascending order, not checked with a linear scan. Empty search returns -1; missing targets fail. Undefined precondition inputs carry no equivalence claim.',
+                'Search precondition is caller-owned ascending order, not checked with a linear scan. Empty search returns -1. Numeric keys can have a trailing missing suffix. Entirely missing keys and missing targets fail. Undefined precondition inputs carry no equivalence claim.',
                 'Leftmost clamps the predecessor to zero; rightmost may return size, as explicitly described by the current reference, despite the older guide saying existing index.',
                 'Nth counts duplicate defined slots; unavailable/negative/missing ranks fail explicitly. Empty/all-missing aggregates return na. Unspecified edges are OpenPine interpretations.',
                 'Only closed const sort_field selectors are serialized; pure const selector folding belongs to the same binder, no runtime field choice.',
                 'Existing ArrayIR layouts, heap graph, legacy bundles and limits remain. Profiles and implementation fingerprint change.'],
-            'test_refs':['tests/test_array_order.py','conformance/array-order/cases.json']}}
+            'test_refs':['tests/test_array_order.py','tests/test_trading_collections.py','conformance/array-order/cases.json']}}
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');a=p.parse_args(argv)

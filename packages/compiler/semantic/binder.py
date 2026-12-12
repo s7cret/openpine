@@ -63,7 +63,7 @@ from .enums import BoundEnum
 from .maps import BoundMap
 from .matrices import BoundMatrix
 from packages.contracts.matrices import is_matrix,element as matrix_element,base as matrix_base
-from packages.contracts.maps import is_map,parts as map_parts,base as map_base
+from packages.contracts.maps import is_map,is_drawing_map,parts as map_parts,base as map_base
 from packages.contracts.enums import is_enum
 
 
@@ -168,6 +168,7 @@ class BoundCall:
     value_type: ValueType
     span: SourceSpan
     namespace: str = ""
+    editable: BoundExpression | None = None
 
 
 @dataclass(frozen=True)
@@ -779,6 +780,8 @@ class Binder:
                     self.fail("LANGUAGE_INVALID", "FUNCTION_CAPTURE_ORDER", "A function capture must be initialized before the call.", expression.span, "rule.scope")
                 if self.namespace and (is_drawing_array(info.value_type.base) or info.value_type.base in MUTABLE_TYPES):
                     self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays are local to the script calculation.', expression.span)
+                if self.namespace and is_drawing_map(info.value_type.base):
+                    self.fail('PROFILE_UNCOVERED', 'MAP_DRAWING_SCOPE', 'Drawing maps are local to the script calculation.', expression.span)
                 if self.namespace and matrix_element(info.value_type.base) in DRAWING_BASES:
                     self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices are local to the script calculation.', expression.span)
                 return BoundLoad(info.contract(), info.value_type, expression.span)
@@ -910,6 +913,8 @@ class Binder:
             return cast
         if expression.name=='offset' and self.catalog.language_version<=4 and 'close' in self.catalog.references:
             return bind_offset(self,expression)
+        from .visual_editable import extract
+        expression, editable = extract(self, expression)
         from .legacy_calls import bind_iff, normalize as normalize_legacy
         expression = normalize_legacy(self, expression)
         from packages.contracts.legacy_data import PARAMETERS as DATA_REQUESTS
@@ -1232,6 +1237,9 @@ class Binder:
         from .technical import lower as lower_technical
         from .signals import lower as lower_signals
         from .scalars import lower as lower_scalars
+        if editable is not None:
+            from dataclasses import replace
+            return replace(matches[0], editable=editable)
         return lower_scalars(self, lower_signals(self, lower_technical(self, matches[0])))
 
     def call(self, call: parser.Call, expressions: tuple[BoundExpression, ...], signature: dict,
@@ -1627,6 +1635,8 @@ class Binder:
                 self.fail("LANGUAGE_INVALID", "FUNCTION_ARGUMENT_TYPE", "Function parameters require resolved scalar types.", call.span)
             if expression.value_type.base in MUTABLE_TYPES:
                 self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays cannot be function arguments.', call.span)
+            if is_drawing_map(expression.value_type.base):
+                self.fail('PROFILE_UNCOVERED', 'MAP_DRAWING_SCOPE', 'Drawing maps cannot be function arguments.', call.span)
             if matrix_element(expression.value_type.base) in DRAWING_BASES:
                 self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices cannot be function arguments.', call.span)
             info = local[parameter.name]
@@ -1777,6 +1787,8 @@ class Binder:
                     self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing inventories require ordinary bindings outside functions.', node.span)
                 if value.value_type.base in MUTABLE_TYPES and (node.mode == 'varip' or self.namespace):
                     self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays require ordinary or var bindings outside functions.', node.span)
+                if is_drawing_map(value.value_type.base) and (node.mode == 'varip' or self.namespace):
+                    self.fail('PROFILE_UNCOVERED', 'MAP_DRAWING_SCOPE', 'Drawing maps require ordinary or var bindings outside functions.', node.span)
                 if matrix_element(value.value_type.base) in DRAWING_BASES and (node.mode == 'varip' or self.namespace):
                     self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices require ordinary or var bindings outside functions.', node.span)
                 from packages.contracts.object_graphs import collection_varip
@@ -1853,7 +1865,7 @@ class Binder:
                 from packages.contracts.arrays import ELEMENTS, OPERATIONS
                 ELEMENTS=(*ELEMENTS,'color',*DRAWING_BASES)
                 name = value.name.removeprefix('array.')
-                valid = name in OPERATIONS and name not in ('new','is_na') or name.startswith('new_') and name[4:] in ELEMENTS or name.startswith('new<') and (name[4:-1] in (*ELEMENTS, POINT) or any(isinstance(n,(parser.ObjectType,parser.EnumType)) and n.name==name[4:-1] for n in statements)) and name.endswith('>')
+                valid = name in OPERATIONS and name not in ('new','is_na') or name.startswith('new_') and name[4:] in ELEMENTS or name.startswith('new<') and (name[4:-1] in (*ELEMENTS, POINT, *parser.FOOTPRINT_TYPES) or any(isinstance(n,(parser.ObjectType,parser.EnumType)) and n.name==name[4:-1] for n in statements)) and name.endswith('>')
                 if not valid:self.fail('PROFILE_UNCOVERED','ARRAY_OPERATION','Array operation/element is outside this profile.',value.span)
             if isinstance(value, (parser.Declaration, parser.Parameter)) and value.annotation in ARRAY_BASES and self.catalog.language_version < 4:
                 self.fail('LANGUAGE_INVALID','ARRAY_VERSION','Array types require Pine v4 or later.',value.span)
@@ -1868,6 +1880,8 @@ class Binder:
                     self.fail('LANGUAGE_INVALID', 'DRAWING_ALL_VERSION', 'Drawing inventories require Pine v5 or v6.', value.span)
                 if isinstance(value, parser.Parameter):
                     self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing inventories cannot be function parameters.', value.span)
+            if isinstance(value, parser.Parameter) and is_drawing_map(self.type_base(value.annotation)):
+                self.fail('PROFILE_UNCOVERED', 'MAP_DRAWING_SCOPE', 'Drawing maps cannot be function parameters.', value.span)
             if isinstance(value, parser.Parameter) and matrix_element(self.type_base(value.annotation)) in DRAWING_BASES:
                 self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices cannot be function parameters.', value.span)
             if isinstance(value, (parser.Declaration, parser.Parameter)) and value.annotation in DRAWING_BASES:

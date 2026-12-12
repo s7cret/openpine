@@ -12,10 +12,11 @@ def checked_integer(value,heap,node):
 def aggregate(heap,evaluation,node,items):
     operation = node.operation
     heap.charge(len(items),evaluation,node)
+    if operation in ('min','max'):
+        choose = min if operation == 'min' else max
+        return choose((value for value in items if value is not None), default=None)
     values = [value for value in items if value is not None]
     if not values:return None
-    if operation=='min':return min(values)
-    if operation=='max':return max(values)
     average = operation=='avg'
     if node.element=='int':
         total = sum(values)

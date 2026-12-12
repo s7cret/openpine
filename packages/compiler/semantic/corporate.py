@@ -7,6 +7,7 @@ from packages.contracts import CallContract, ValueType
 from packages.contracts import economic, financial
 from packages.contracts.corporate import FIELDS, PARAMETERS, field_names
 from .specification import value_sha
+from .requests import fixed_option
 
 
 def install(catalog):
@@ -55,6 +56,9 @@ def bind(binder, call, signature, contract, top_level):
     for i, arg in enumerate(call.arguments):
         key = arg.name or (names[i] if i < len(names) else None)
         expr = arg.expression
+        if key in ('period', 'financial_id', 'country_code', 'from', 'to', 'currency',
+                   'ignore_invalid_symbol', 'ignore_invalid_currency') or family == 'economic' and key == 'field':
+            expr = fixed_option(binder, expr)
         if family == 'financial' and key in ('period', 'financial_id'):
             if not isinstance(expr, parser.Literal) or type(expr.value) is not str:
                 binder.fail('PROFILE_UNCOVERED','ACTION_ARGUMENT','Use a literal financial metric and period.',arg.span)

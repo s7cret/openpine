@@ -97,7 +97,7 @@ def fixtures():
                 [layer('plotcandle', '', [sample(c, blue, blue, blue) for c in closes])])
         if version >= 3:
             add(version, 'positional-editable', 'plotcandle(open,high,low,close,"",#000000,#000000,false)',
-                code='OHLC_POSITIONAL_PROFILE', category='PROFILE_UNCOVERED')
+                [layer('plotcandle', '', [sample(c, '#000000FF', '#000000FF', blue) for c in closes])])
             add(version, 'bar-wick-rejected', 'plotbar(open,high,low,close,wickcolor=#000000)', code='UNKNOWN_ARGUMENT')
 
     files['bars.json'] = (ROOT / 'conformance/visual-signals/bars.json').read_bytes()

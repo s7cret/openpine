@@ -168,7 +168,7 @@ plot(strategy.position_size)''')
             source(3,body='strategy.entry("L",direction=true)'),
             source(5,body='strategy.entry("L",long=true)'),
             source(body='strategy.entry("L","long")'),
-            source(body='id="L"\nstrategy.entry(id,strategy.long)'),
+            source(body='id=1\nstrategy.entry(id,strategy.long)'),
             source(extra=',pyramiding=17'),
             '//@version=6\nstrategy("bad")',
             '//@version=6\nindicator("bad")\nstrategy.entry("L",strategy.long)\nplot(close)',

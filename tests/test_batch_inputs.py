@@ -270,7 +270,7 @@ plot(str.tonumber("-2e2"))
     def test_input_order_and_declaration_rejections(self):
         for version in (5,6):
             for args in ('1,"A",[1,2],minval=1','1,"A",1,2,1,step=1',
-                         '1,"A",1,2,1,group="a","b"', '1,"A",[]', '1,"A",[1,2],confirm=true'):
+                         '1,"A",1,2,1,group="a","b"', '1,"A",[]', '1,"A",[1,2],confirm=1'):
                 with self.subTest(version=version, args=args), self.assertRaises(OpenPineError):
                     self.saved(version, f'x=input.int({args})\nplot(x)')
         for version in range(1,7):

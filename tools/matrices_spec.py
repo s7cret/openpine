@@ -18,9 +18,9 @@ def profile():
                 'Stochastic requires a nonempty square matrix with each row nonnegative and summing to one after accurate float summation. Required missing values fail comparisons.',
                 'Half-open submatrix creates independent slots; concat appends rows into id1 and returns its identity. Reverse rotates both axes.',
                 'Sort reorders complete rows stably using the existing order tokens and missing-key bucket. V6 UDT sorting uses a closed field name/index, default zero.',
-                'Kronecker products expand row-major blocks with numeric promotion. Powers use nonnegative integer exponents on square matrices; power zero returns the identity.',
+                'Kronecker products expand row-major blocks with numeric promotion. Square matrices use integer powers. Zero gives the identity. Negative powers require a nonempty matrix and a representable inverse.',
                 'Binary exponentiation scans exponent bits from the most significant, rounding and range-checking each completed matrix product.',
-                'Determinant and rank use partial pivoting. Integer elimination uses exact divisions; float rank normalizes by the largest magnitude and discards pivots at or below max(rows,columns)*2^-52.',
+                'Determinant and rank use partial pivoting except for the exact two-product difference for a 2x2 float determinant. Integer elimination uses exact divisions; float rank normalizes by the largest magnitude and discards pivots at or below max(rows,columns)*2^-52.',
                 'Missing cells propagate to both results. The empty determinant is one; empty rank is zero. Only the determinant requires a square matrix.',
                 'Inverse uses pivoted LU for float, exact elimination for int. Fractional int results and singular matrices receive distinct diagnostics. Missing cells fill the result with missing values.',
                 'Float pseudoinverse uses scaled one-sided Jacobi SVD; cutoff is largest singular value times max dimension times machine epsilon. Full-rank squares reuse inverse.',
@@ -33,7 +33,7 @@ def profile():
                 'Iteration snapshots shape/row count, reads an independent row immediately before each iteration, and fails next iteration after shape changes. This is a bounded interpretation.',
                 'Mutations stage the whole buffer. Remove preflights the final buffer and returned vector together; existing work/memory/storage/cancellation limits apply.',
                 'Matrix programs use typed-ir.18/runtime-state.11/array-heap.4 with packed UDT IDs; imported bundles and old program formats remain unchanged.'],
-            'test_refs':['tests/test_matrices.py','conformance/matrices/cases.json']}}
+            'test_refs':['tests/test_matrices.py','tests/test_trading_collections.py','conformance/matrices/cases.json']}}
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');a=p.parse_args(argv)

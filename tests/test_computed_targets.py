@@ -62,7 +62,7 @@ class ComputedTargetTests(unittest.TestCase):
             with self.assertRaises(OpenPineError):self.session.compile(code(v,'sym=input.symbol("TEST:A")\nplot(1)'))
     def test_specialized_metadata_defaults_options_and_forged_types(self):
         for expr in ('input.symbol("unqualified")','input.symbol("TEST:A",options=["TEST:A"])','input.timeframe("2",options=["1"])',
-                'input.timeframe("01")','input.timeframe("1",confirm=true)'):
+                'input.timeframe("01")','input.timeframe("1",confirm=1)'):
             with self.assertRaises(OpenPineError):self.session.compile(code(6,'a='+expr+'\nplot(1)'))
         p=self.session.compile(source(6,specialized=True));n=p.statements[1];bad=replace(n,expression=replace(n.expression,value_type=replace(n.expression.value_type,base='symbol')))
         with self.assertRaises(OpenPineError):self.session.validate_program(replace(p,statements=(p.statements[0],bad,*p.statements[2:])))

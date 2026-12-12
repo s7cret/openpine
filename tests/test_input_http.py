@@ -51,6 +51,44 @@ class InputHTTPTests(unittest.TestCase):
                 self.assertEqual(json.loads(output.read_text(encoding='utf-8'))['result'],result)
             self.assertEqual(self.call('/api/jobs',{**request,'inputs':{'length':0}})[0],400)
 
+    def test_input_display_activation_and_editability_reach_cli_worker_and_chart(self):
+        source = """//@version=6
+indicator("Interface")
+gate=input.bool(true,display=display.none)
+n=input.int(2,"N",confirm=true,display=display.status_line,active=gate)
+plot(n,editable=gate)
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root/'interface.pine'
+            path.write_bytes(source.encode('utf-8'))
+            status, compiled = self.call('/api/compile', {'source':source, 'source_name':path.as_posix()})
+            self.assertEqual(status, 200, compiled)
+            definition = compiled['inputs']['definitions'][1]
+            self.assertEqual(definition['active_when'], ['input:gate'])
+            self.assertTrue(definition['confirm'])
+            inputs = {'gate':False, 'n':5}
+            status, job = self.call('/api/jobs', {'schema_version':'openpine.job-request.6',
+                'input_ref':compiled['input_ref'], 'snapshot_id':self.snapshot['sha256'],
+                'timeout_seconds':60, 'inputs':inputs})
+            self.assertEqual(status, 202, job)
+            state = self.finish(job['job_id'])
+            self.assertEqual(state['status'], 'succeeded', state)
+            prefix = '/api/jobs/'+job['job_id']
+            result = self.call(prefix+'/result')[1]['result']
+            self.assertEqual(result['input_display'], [
+                dict(input_id='input:n', title='N', display=['status_line'], input_text='5')])
+            self.assertIs(result['outputs'][0]['editable'], False)
+            self.assertIs(self.call(prefix+'/chart?start=0&limit=2')[1]['outputs'][0]['editable'], False)
+            self.assertTrue(all(v == 5 for v in result['outputs'][0]['values']))
+            (root/'bars.json').write_text(json.dumps(self.snapshot['data']), encoding='utf-8')
+            (root/'inputs.json').write_text(json.dumps(inputs), encoding='utf-8')
+            output = root/'result.json'
+            code = main(['run','--source',str(path),'--bars',str(root/'bars.json'),
+                         '--inputs',str(root/'inputs.json'),'--output',str(output)])
+            self.assertEqual(code, 0, output.read_text(encoding='utf-8'))
+            self.assertEqual(json.loads(output.read_text(encoding='utf-8'))['result'], result)
+
     def test_experiment_routes_presets_and_bounded_pages(self):
         source='//@version=6\nindicator("series")\ngain=input.int(2,minval=1,maxval=4)\nplot(close*gain)'
         compiled=self.call('/api/compile',{'source':source,'source_name':'series.pine'})[1]

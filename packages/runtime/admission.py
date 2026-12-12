@@ -19,7 +19,7 @@ from packages.contracts.objects import is_object,uses_objects,is_reference
 from packages.contracts import ObjectIR
 from packages.contracts import EnumIR
 from packages.contracts.enums import is_enum,member_qualifier,operation_type
-from packages.contracts.maps import is_map,parts as map_parts,base as map_base,uses_maps,validate as validate_map
+from packages.contracts.maps import is_map,is_drawing_map,parts as map_parts,base as map_base,uses_maps,validate as validate_map
 from packages.contracts.model import MapIR,MatrixIR
 from packages.contracts.matrices import is_matrix,element as matrix_element,base as matrix_base,uses_matrices,validate as validate_matrix
 from packages.contracts.composite import qualified,uses_composite
@@ -151,7 +151,7 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
     if runtime.identity.language_version >= 5:
         admitted_bases += (DESTINATION_TYPE, *(base for base in DRAWING_ARRAYS if base.removeprefix('array.') in admitted_bases))
     admitted_bases += tuple(base for base in MUTABLE_TYPES if array_element(base) in admitted_bases)
-    admitted_bases=(*admitted_bases,*(map_base(k,v) for k in (*SCALARS,*enum_types) for v in (*SCALARS,*enum_types,*object_types)))
+    admitted_bases=(*admitted_bases,*(map_base(k,v) for k in (*SCALARS,*enum_types) for v in (*SCALARS,*enum_types,*object_types,*DRAWING_BASES) if v in admitted_bases))
     admitted_bases=(*admitted_bases,*(matrix_base(t) for t in (*SCALARS,*enum_types,*object_types,*DRAWING_BASES) if t in admitted_bases))
     from packages.contracts.prepared_requests import uses_prepared,base_schema
     from packages.contracts.overloads import uses_overloads,Header,validate_headers
@@ -203,6 +203,8 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             fail('IR_DRAWING_ARRAY_SCOPE', 'Drawing inventories require ordinary bindings outside functions.')
         if binding.value_type.base in MUTABLE_TYPES and (binding.mode not in ('bar', 'var', 'counter') or binding.namespace):
             fail('IR_DRAWING_ARRAY_SCOPE', 'Drawing arrays require ordinary or var bindings outside functions.')
+        if is_drawing_map(binding.value_type.base) and (binding.mode not in ('bar', 'var') or binding.namespace):
+            fail('IR_MAP_DRAWING_SCOPE', 'Drawing maps require ordinary or var bindings outside functions.')
         if matrix_element(binding.value_type.base) in DRAWING_BASES and (binding.mode not in ('bar', 'var') or binding.namespace):
             fail('IR_MATRIX_DRAWING_SCOPE', 'Drawing matrices require ordinary or var bindings outside functions.')
         if graphs and binding.mode=='varip' and not collection_varip(binding.value_type.base,object_types):fail('IR_VARIP_GRAPH_TYPE','A varip collection requires value-only UDT field layouts.')
@@ -218,6 +220,8 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
         for parameter in function.parameters:
             if not isinstance(parameter, ParameterContract) or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", parameter.name) or parameter.annotation not in (*admitted_bases, None) or parameter.qualifier not in ("simple", "series", None) or (parameter.qualifier and not parameter.annotation) or (is_object(parameter.annotation) and parameter.qualifier=='simple') or not function.span.start <= parameter.span.start < parameter.span.end <= function.span.end:
                 fail("IR_FUNCTION", "Invalid function parameter specification.")
+            if is_drawing_map(parameter.annotation):
+                fail('IR_MAP_DRAWING_SCOPE', 'Drawing maps cannot be function parameters.')
             if matrix_element(parameter.annotation) in DRAWING_BASES:
                 fail('IR_MATRIX_DRAWING_SCOPE', 'Drawing matrices cannot be function parameters.')
             if is_drawing_array(parameter.annotation) or parameter.annotation in MUTABLE_TYPES:
@@ -274,7 +278,7 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             fail('IR_VALUE_TYPE','Plot line styles require Pine v6.',node)
         if node.value_type.base in DRAWING_BASES:
             kind = node.value_type.base
-            if kind not in admitted_bases or namespace or not isinstance(node, (CallIR, ArrayIR, MatrixIR, NAIR, LoadIR, ConditionalIR)):
+            if kind not in admitted_bases or namespace or not isinstance(node, (CallIR, ArrayIR, MatrixIR, MapIR, NAIR, LoadIR, ConditionalIR)):
                 fail(f'IR_{kind.upper()}_VALUE', f'{kind.capitalize()} values require a local expression outside functions.', node)
         drawing_array = is_drawing_array(node.value_type.base)
         if drawing_array and (node.value_type.base not in admitted_bases or namespace
@@ -287,6 +291,8 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
         if ((is_object(node.value_type.base) or is_enum(node.value_type.base)) and node.value_type.base not in (*object_types,*enum_types) or is_array(node.value_type.base) and not drawing_array and node.value_type.base not in MUTABLE_TYPES and array_element(node.value_type.base) not in (*SCALARS,*object_types,*enum_types)):fail('IR_OBJECT_TYPE','Expression names a foreign nominal type.',node)
         if is_map(node.value_type.base) and node.value_type.base not in admitted_bases:fail('IR_MAP_TYPE','Foreign map type.',node)
         if is_matrix(node.value_type.base) and node.value_type.base not in admitted_bases:fail('IR_MATRIX_TYPE','Foreign matrix type.',node)
+        if namespace and is_drawing_map(node.value_type.base):
+            fail('IR_MAP_DRAWING_SCOPE', 'Drawing maps are outside the function profile.', node)
         if namespace and matrix_element(node.value_type.base) in DRAWING_BASES:
             fail('IR_MATRIX_DRAWING_SCOPE', 'Drawing matrices are outside the function profile.', node)
         if isinstance(node,EnumIR):
@@ -544,6 +550,14 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             if expected.base not in (*admitted_bases,'tuple') or node.value_type != expected:
                 fail("IR_FUNCTION_RESULT", "Function result type differs from its body/arguments.", node)
         elif isinstance(node, CallIR):
+            from packages.contracts.model import EditableCallIR
+            if isinstance(node, EditableCallIR):
+                from packages.runtime.visual_display import resolve_editable
+                try:
+                    resolve_editable(node, runtime.identity.language_version, display_inputs)
+                except ValueError as error:
+                    fail('IR_VISUAL_EDITABLE', str(error), node)
+                visit(node.editable, scopes, depth + 1)
             from packages.contracts.alerts import CONDITION as ALERT_CONDITION, OPERATIONS as ALERT_OPERATIONS, nodes as alert_nodes, validate_call as validate_alert
             if node.operation in ALERT_OPERATIONS:
                 if expression or node.operation == ALERT_CONDITION and (not top_level or namespace):

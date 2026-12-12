@@ -22,13 +22,16 @@ def install(catalog):
         if a['name'] in ('fill','hline'):catalog.signatures.setdefault(a['name'],[]).append(pair)
 
 def handle_call(binder,call):
+    from dataclasses import replace
+    from .visual_editable import extract
+    call, editable = extract(binder, call)
     if call.name == 'plot':
         call = positional_plot(call, binder.catalog.language_version)
     check_version(binder,call)
     expressions=tuple(binder.expression(a.expression) for a in call.arguments)
     check_arguments(binder,call,expressions)
     pair=plot_signature(binder,call,expressions,reference=True) if call.name=='plot' else binder.catalog.band_calls['bands.'+call.name]
-    return binder.call(call,expressions,*pair,True)
+    return replace(binder.call(call,expressions,*pair,True), editable=editable)
 
 def nz_call(binder,call,arguments):
     from .binder import BoundNA

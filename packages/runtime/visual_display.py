@@ -57,6 +57,26 @@ def resolve(expression, inputs, admitted=None):
     return value.removeprefix('display.')
 
 
+def resolve_editable(node, version, inputs):
+    from packages.contracts.bands import OUTPUTS
+    if (node.operation not in OUTPUTS or version == 2 or version == 1 and
+            node.operation.startswith(('ohlc.', 'markers.plot', 'bands.gradient_'))):
+        raise ValueError('This visual has no editable argument in this version.')
+    value_type = node.editable.value_type
+    if value_type.base != 'bool' or value_type.qualifier not in (('input', 'const') if version == 6 else ('const',)):
+        raise ValueError('Invalid editable qualifier.')
+    return _condition(node.editable, inputs, 0)
+
+
+def editability(program, settings):
+    from packages.contracts.model import EditableCallIR
+    inputs = boolean_inputs(program, settings)
+    calls = (statement.expression if isinstance(statement, StoreIR) else statement
+             for statement in program.statements)
+    return {node.call_site_id: resolve_editable(node, program.identity.language_version, inputs)
+            for node in calls if isinstance(node, EditableCallIR)}
+
+
 def resolve_program(program, settings):
     inputs = boolean_inputs(program, settings)
     calls = (statement.expression if isinstance(statement, StoreIR) else statement

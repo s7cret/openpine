@@ -1,6 +1,7 @@
-"""Closed, additive typed maps over existing scalar/enum/flat-record types."""
+"""Ordered maps of scalar keys and typed scalar or reference values."""
 from dataclasses import fields,is_dataclass
 from .model import ValueType
+from .drawings import BASES as DRAWING_BASES
 from .wire import read_json,digest
 
 PROFILE='openpine.maps.1'
@@ -13,11 +14,15 @@ def parts(base):
     values=base[4:-1].split(',')
     return tuple(values) if len(values)==2 else None
 
+def is_drawing_map(base):
+    pair = parts(base)
+    return pair is not None and pair[1] in DRAWING_BASES
+
 def is_map(base):
     from .enums import is_enum
     from .objects import is_object
     pair=parts(base)
-    return pair is not None and (pair[0] in SCALARS or is_enum(pair[0])) and (pair[1] in SCALARS or is_enum(pair[1]) or is_object(pair[1]))
+    return pair is not None and (pair[0] in SCALARS or is_enum(pair[0])) and (pair[1] in (*SCALARS, *DRAWING_BASES) or is_enum(pair[1]) or is_object(pair[1]))
 
 def base(key,value):return 'map<'+key+','+value+'>'
 
@@ -41,7 +46,8 @@ def argument_types(op,key,value):
     return tuple(base(key,value) if n in ('id','id2') else key if n=='key' else value for n in parameters(op))
 
 def result_type(op,key,value):
-    result=base(key,value) if op in ('new','copy') else 'void' if op in ('put_all','clear') else 'int' if op=='size' else 'bool' if op in ('contains','is_na') else 'array.'+(key if op=='keys' else value) if op in ('keys','values') else value
+    from .arrays import array_base
+    result=base(key,value) if op in ('new','copy') else 'void' if op in ('put_all','clear') else 'int' if op=='size' else 'bool' if op in ('contains','is_na') else array_base(key if op=='keys' else value) if op in ('keys','values') else value
     return ValueType(result,'const' if result=='void' else 'series')
 
 def validate(node,version,nominal):
@@ -59,17 +65,18 @@ def validate(node,version,nominal):
     if node.value_type!=result_type(node.operation,node.key_type,node.element):raise ValueError('Map result type differs.')
 
 def policy(v):
+    from .footprint import TYPES
     return {'profile_id':PROFILE if v>=5 else None,'available':v>=5,'language_version':v,
-        'keys':['int','float','bool','string','enum'],'values':['int','float','bool','string','enum','flat_udt'],
+        'keys':[*SCALARS,'enum'],'values':[*SCALARS,'enum','udt','chart.point',*DRAWING_BASES,*(TYPES if v == 6 else ())],
         'operations':list(OPERATIONS) if v>=5 else [],'methods':v>=5,'max_pairs':MAX_PAIRS,
         'missing_key':'na;bool_v6_false','put_result':'previous_value_or_missing','order':'insertion;overwrite_retains_position;remove_reinsert_appends',
         'missing_keys':'typed_na_canonical_key;bool_v6_na_forbidden','float_keys':'finite_numeric_equality;negative_zero_equals_zero',
-        'copies':'independent_container;shallow_flat_udt_values','iteration':'two_targets_key_value;key_snapshot_at_entry;current_value_or_missing_if_removed',
-        'storage':'shared_reference_heap;two_physical_cells_per_pair;acyclic_map_to_flat_record;lookup_index_accounted',
+        'copies':'independent_container;shallow_reference_values','iteration':'two_targets_key_value;key_snapshot_at_entry;current_value_or_missing_if_removed',
+        'storage':'shared_reference_heap;two_physical_cells_per_pair;typed_record_edges;lookup_index_accounted',
         'mutation':'stage_entire_map;preflight_work_scratch_storage_and_cancel;atomic_publication',
         'checkpoint':'typed-ir.17;runtime-state.10;array-heap.3;legacy_programs_unchanged',
         'checkpoint_udt_values':'packed_object_ids;keys_and_order_preserved',
-        'excluded':['color','graphics','nested_collections','reference_udt_fields','map_requests','map_tuple_results'],
+        'excluded':['drawing_maps_in_udf_or_varip','nested_collections','map_requests','map_tuple_results'],
         'external_execution_verified':False,'limits_increased':False}
 
 def admit(root,snapshot,v):

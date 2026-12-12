@@ -75,6 +75,43 @@ def _verify_resume_and_replay(http, cli, work, path, bars, expected, wanted):
         (i, i * 60000, sites[o['title']]): value for o in expected for i, value in enumerate(o['values'])}
 
 
+def verify_trading_batch(http, cli, work):
+    """Check a pending exit across restart and discard unconfirmed collection changes."""
+    bars = ROOT / 'conformance/ta-windows/mixed-bars.json'
+    for version in (5, 6):
+        path = work / f'v{version}-trading.pine'
+        common = '''lots = input.int(2, "Lots")
+var grid = matrix.new<float>(1,2,0.)
+var state = map.new<string,float>()
+grid.set(0,0,grid.get(0,1))
+grid.set(0,1,close)
+state.put("total",array.sum(grid.row(0)))
+plot(state.get("total"), title="total", color=color.rgb(20,40,60))
+plot(grid.get(0,0), title="previous")
+'''
+        path.write_text(f"""//@version={version}
+strategy("Trading worker",default_qty_type=strategy.fixed,initial_capital=1000)
+{common}
+key = close < 5 ? "L" : "later"
+if bar_index == 0
+    strategy.entry(key,strategy.long,qty=lots)
+if bar_index == 1
+    strategy.close(key)
+plot(strategy.position_size,title="size")
+plot(strategy.closedtrades.profit(0),title="profit")
+""", encoding='utf8')
+        expected = [dict(title='total', type='float', values=[2., 6., 10., 14.]),
+                    dict(title='previous', type='float', values=[0., 2., 4., 6.])]
+        # Entry at 4 and exit at 4.5 on the following opens, two units.
+        positions = [dict(title='size', type='float', values=[0., 2., 0., 0.]),
+                     dict(title='profit', type='float', values=[None, None, 1., 1.])]
+        _verify_resume_and_replay(http, cli, work, path, bars, expected + positions, None)
+        indicator = work / f'v{version}-trading-preview.pine'
+        indicator.write_text(f'//@version={version}\nindicator("Trading preview")\n' + common, encoding='utf8')
+        _verify_resume_and_replay(http, cli, work, indicator, bars, expected, {'total': 8.5, 'previous': 4.})
+    return {'trading_batch_resume_and_rollback': True}
+
+
 def verify_environment_batch(http, cli, work):
     bars = ROOT / 'conformance/ta-windows/mixed-bars.json'
     for version in (5, 6):
@@ -157,7 +194,7 @@ def verify(http,cli,work):
         state=work/f'signal-replay-{v}';made=cli('replay','create','--source',path,'--contexts',phases/'replay-contexts.json','--state-dir',state,'--timeout','120')['replay_id']
         cli('replay','append','--id',made,'--events',phases/'events.ndjson','--state-dir',state);cli('replay','advance','--id',made,'--max-events','3','--checkpoint-every','1','--state-dir',state);cli('replay','advance','--id',made,'--state-dir',state)
         if cli('replay','chart','--id',made,'--state-dir',state)['rows']!=expected:raise AssertionError('Signal recorded CLI/HTTP differs.')
-    return {'signal_cli_http_versions':list(range(1,7)),'signal_saved_ir':True,'signal_prepared_jobs':jobs,'signal_context_predicates':True,'signal_joint_resume':True,'signal_bounded_chart':True,'signal_frozen_settings':True,'signal_experiment':True,'signal_search_holdout':True,'signal_walkforward':True,'signal_replay_cli_http_versions':[1,6],**verify_vwma_resume(cli,work),**verify_numeric_pipeline(http,cli,work),**verify_environment_batch(http,cli,work)}
+    return {'signal_cli_http_versions':list(range(1,7)),'signal_saved_ir':True,'signal_prepared_jobs':jobs,'signal_context_predicates':True,'signal_joint_resume':True,'signal_bounded_chart':True,'signal_frozen_settings':True,'signal_experiment':True,'signal_search_holdout':True,'signal_walkforward':True,'signal_replay_cli_http_versions':[1,6],**verify_vwma_resume(cli,work),**verify_numeric_pipeline(http,cli,work),**verify_environment_batch(http,cli,work),**verify_trading_batch(http,cli,work)}
 
 
 def main():

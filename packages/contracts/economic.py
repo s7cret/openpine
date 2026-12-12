@@ -2,7 +2,8 @@
 from math import isfinite
 
 PARAMETERS = ('country_code', 'field', 'gaps', 'ignore_invalid_symbol')
-UNITS = {('US','GDP'): 'billion_USD', ('US','GDPQQ'): 'percent'}
+UNITS = {('US', 'GDP'): 'billion_USD',
+         **{('US', field): 'percent' for field in ('GDPQQ', 'GDPYY', 'UR', 'INTR')}}
 
 
 def key(record):

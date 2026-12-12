@@ -15,6 +15,10 @@ def bin_index(price, width):
     index = (Decimal(str(price)) / width).to_integral_value(rounding=ROUND_FLOOR)
     if abs(index) >= 2**62:
         raise ValueError('Footprint price exceeds the supported price grid.')
+    # A displayed binary64 edge may round just below its decimal grid line.
+    # Binning its own down_price must still return the row that owns it.
+    if type(price) is float and price == float((index + 1) * width):
+        index += 1
     return int(index)
 
 

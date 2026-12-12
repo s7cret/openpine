@@ -7,11 +7,21 @@ UNITS = {
     'EARNINGS_PER_SHARE_BASIC': 'money_per_share',
     'TOTAL_SHARES_OUTSTANDING': 'shares',
 }
+MODERN = {
+    'NET_INCOME': 'money',
+    'EBIT': 'money',
+    'EBITDA': 'money',
+    'TOTAL_OPER_EXPENSE': 'money',
+    'EARNINGS_PER_SHARE_DILUTED': 'money_per_share',
+}
+UNITS.update(MODERN)
 PARAMETERS = ('symbol', 'financial_id', 'period', 'gaps', 'ignore_invalid_symbol')
 
 
 def supported(metric, period, version):
     if not isinstance(metric, str) or metric not in UNITS or version < 4:
+        return False
+    if version < 5 and metric in MODERN:
         return False
     return (period in ('FQ', 'FY') or period == 'FH' and version >= 5
             or period == 'TTM' and UNITS[metric] != 'shares')

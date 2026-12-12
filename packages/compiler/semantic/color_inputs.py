@@ -44,10 +44,9 @@ def selected(binder,node,args,typed):
     def literal(key,fallback):
         if key not in args:return fallback
         n=args[key]
-        if type(n) is not parser.Literal:fail('Input metadata must be literal.')
-        return n.value
-    if literal('confirm',False) is not False:fail('Interactive confirmation is outside this profile.')
+        from .input_presentation import scalar_constant
+        return scalar_constant(binder, n, fail)
     definition=InputDefinition('input:'+node.name,node.name,literal('title',node.name),'color',value,
-        tooltip=literal('tooltip',''),group=literal('group',''),inline=literal('inline',''),active=literal('active',True),profile_id=PROFILE)
+        tooltip=literal('tooltip',''),group=literal('group',''),inline=literal('inline',''),profile_id=PROFILE)
     validate_definition(definition,v)
     return BoundInput(definition,ValueType('color','input'),node.expression.span)

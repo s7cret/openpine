@@ -257,6 +257,11 @@ class CallIR:
 
 
 @dataclass(frozen=True)
+class EditableCallIR(CallIR):
+    editable: NodeIR = field(kw_only=True)
+
+
+@dataclass(frozen=True)
 class BlockIR:
     statements: tuple[StatementIR, ...]
     result: NodeIR
@@ -447,7 +452,7 @@ class EnumIR:
     kind: str = field(default='enum_operation', init=False)
 
 
-type NodeIR = LiteralIR | NAIR | LoadIR | BinaryIR | ConditionalIR | UnaryIR | ReferenceIR | HistoryIR | ConvertIR | CallIR | BlockIR | UserCallIR | InputIR | TupleIR | ForIR | WhileIR | ArrayIR | MapIR | MatrixIR | ForInIR | ObjectIR | EnumIR
+type NodeIR = LiteralIR | NAIR | LoadIR | BinaryIR | ConditionalIR | UnaryIR | ReferenceIR | HistoryIR | ConvertIR | CallIR | EditableCallIR | BlockIR | UserCallIR | InputIR | TupleIR | ForIR | WhileIR | ArrayIR | MapIR | MatrixIR | ForInIR | ObjectIR | EnumIR
 
 
 @dataclass(frozen=True)
@@ -468,7 +473,7 @@ class IfIR:
     kind: str = field(default="if", init=False)
 
 
-type StatementIR = CallIR | StoreIR | IfIR | EvaluateIR | UnpackIR | LoopControlIR
+type StatementIR = CallIR | EditableCallIR | StoreIR | IfIR | EvaluateIR | UnpackIR | LoopControlIR
 
 
 @dataclass(frozen=True)
@@ -530,6 +535,20 @@ class EnumInputDefinition(InputDefinition):
     enum_name: str = ''
     member_names: tuple[str, ...] = ()
     member_titles: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class PresentedInputDefinition(InputDefinition):
+    display: tuple[str, ...] = ()
+    confirm: bool = False
+    active_when: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class PresentedEnumInputDefinition(EnumInputDefinition):
+    display: tuple[str, ...] = ()
+    confirm: bool = False
+    active_when: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -790,9 +809,16 @@ DESTINATION_OUTPUT_TYPES = MappingProxyType({
                  ArrowLayerOutput, OverlayArrowLayerOutput, OHLCPlotOutput, OverlayOHLCPlotOutput,
                  WindowedOHLCPlotOutput, OverlayWindowedOHLCPlotOutput)
 })
-PLOT_OUTPUT_TYPES = MappingProxyType({
-    record.__name__: record for record in (*_STYLED_OUTPUTS, *DISPLAYED_OUTPUT_TYPES.values(), *DESTINATION_OUTPUT_TYPES.values())
+_PRESENTATIONS = (PlotOutput, *_STYLED_OUTPUTS, *DISPLAYED_OUTPUT_TYPES.values(), *DESTINATION_OUTPUT_TYPES.values())
+EDITABLE_OUTPUT_TYPES = MappingProxyType({
+    base: make_dataclass('Editable' + base.__name__, [('editable', bool)], bases=(base,),
+                         frozen=True, kw_only=True, module=__name__)
+    for base in _PRESENTATIONS
 })
+PLOT_OUTPUT_TYPES = MappingProxyType({
+    record.__name__: record for record in (*_PRESENTATIONS[1:], *EDITABLE_OUTPUT_TYPES.values())
+})
+globals().update(PLOT_OUTPUT_TYPES)
 
 
 @dataclass(frozen=True)

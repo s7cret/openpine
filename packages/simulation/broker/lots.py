@@ -314,11 +314,12 @@ class LotBroker(Broker):
         if self.groups:self.groups.attach(order,*(group or ('entry','','none')))
         self.event('order',self.describe_entry(order),index,time)
 
-    def commit(self,intents,index,time,*,confirmed=True,preserve_pending=False,comments=None):
+    def commit(self,intents,index,time,*,confirmed=True,preserve_pending=False,comments=None,immediate=()):
         try:
             if self.phase!='executing' or index!=self.count or len(intents)>16:raise ValueError('Invalid lot command boundary.')
             with localcontext() as c:
-                c.prec=80;pending={o.intent.entry_id:o for o in self.pending} if preserve_pending else {}
+                c.prec=80;pending={o.intent.entry_id if o.intent.kind!='close_all' else None:o for o in self.pending} if preserve_pending else {}
+                due=set()
                 for command_index,original in enumerate(intents):
                     if comments:
                         key=self.identifier('order',self.order_count)
@@ -330,7 +331,11 @@ class LotBroker(Broker):
                         if original is None:continue
                     self.validate_intent(original);intent=PartialProtectionIntent(**asdict(original)) if type(original) is ProtectionIntent else original
                     if self.exits and self.exits.command(intent,index,time):continue
-                    if self.groups and self.groups.command(intent,index,time,pending):continue
+                    prior_count=self.order_count
+                    if self.groups and self.groups.command(intent,index,time,pending):
+                        if command_index in immediate and self.order_count>prior_count:
+                            due.add(pending[None].order_id)
+                        continue
                     if intent.kind=='entry':
                         if type(intent) is OrderIntent:intent=EntryIntent(**asdict(intent))
                         self.submit_entry(intent,index,time)
@@ -348,6 +353,7 @@ class LotBroker(Broker):
                         frozen=PartialCloseIntent(intent.call_site_id,'close',intent.entry_id,0,self.text(sum(Decimal(t.quantity) for t in targets)),None)
                         order=LotCloseOrder(self.identifier('order',self.order_count),self.order_count,index,time,frozen,targets);self.order_count+=1
                         pending[key]=order;self.event('order',self.order_payload(order),index,time)
+                        if command_index in immediate:due.add(order.order_id)
                     elif intent.kind in ('cancel','cancel_all'):
                         for name in list(self.entries):
                             if intent.kind=='cancel_all' or name==intent.exit_id:self.cancel_entry(name,index,time,intent.kind)
@@ -358,6 +364,13 @@ class LotBroker(Broker):
                         self.event('cancel_command',{'id':intent.exit_id,'all':intent.kind=='cancel_all'},index,time)
                     else:self.reserve_exit(intent,index,time)
                 self.pending=sorted(pending.values(),key=lambda o:o.sequence)
+                # Settle surviving immediate closes after replacement/cancel resolution.
+                # Leave unrelated entries and next-price closes untouched.
+                for order in tuple(self.pending) if due else ():
+                    if order.order_id not in due or order not in self.pending:continue
+                    self.pending.remove(order)
+                    self.close_targets(order,order.targets,self.text(self.mark),index,time)
+                    if self.risk:self.risk.drain(self.mark,index,time,basis='fill')
                 if self.performance and self.performance.comments:
                     live={o.order_id for o in (*self.pending,*self.entries.values(),*self.protections.values())}
                     live.update(lot['order_id'] for lot in self.ledger.lots.values())

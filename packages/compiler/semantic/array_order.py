@@ -76,7 +76,9 @@ def bind(binder,call,op,expressions):
         elif a.parameter_id=='nth':e=binder.coerce(e,'int','ARRAY_RANK_TYPE')
         elif a.parameter_id=='val':
             from .binder import BoundNA
-            if not(key=='int' and e.value_type.base=='float'):
+            # Compare mixed numeric types directly. Converting a large integer
+            # needle to a float can manufacture a match at a neighbouring key.
+            if not (key in ('int', 'float') and e.value_type.base in ('int', 'float')):
                 e=BoundNA(ValueType('string'),e.span) if isinstance(e,BoundNA) and key=='string' else binder.coerce(e,key,'ARRAY_SEARCH_TYPE')
         bound[i]=BoundArgument(a.parameter_id,e,a.origin,a.source_index)
     args=tuple(bound[i] for i in range(len(names)));order=tuple(sorted(range(len(args)),key=lambda i:(args[i].origin=='default',args[i].source_index if args[i].source_index is not None else i)))

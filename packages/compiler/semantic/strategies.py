@@ -67,6 +67,8 @@ def install(catalog):
     install_fill_alerts(catalog)
     from .strategy_queries import install as install_queries
     install_queries(catalog)
+    from .order_arguments import install as install_order_arguments
+    install_order_arguments(catalog)
 
 
 def bind(binder,call,signature,contract,top_level):
@@ -81,7 +83,9 @@ def bind(binder,call,signature,contract,top_level):
             call=replace(call,arguments=tuple(arguments))
         if not top_level:binder.fail('PROFILE_UNCOVERED','RISK_POSITION','Risk rules require global statements.',call.span)
         return binder.call(call,tuple(binder.expression(a.expression) for a in call.arguments),signature,contract,top_level)
+    from .order_arguments import normalize, select, direction_expression
     version=binder.catalog.language_version
+    call=normalize(binder,call)
     if call.name=='strategy' and binder.catalog.lot_header:
         pyramiding=next((a.expression for a in call.arguments if a.name=='pyramiding'),None)
         if any(a.name=='close_entries_rule' for a in call.arguments) or isinstance(pyramiding,parser.Literal) and type(pyramiding.value) is int and pyramiding.value>0:
@@ -113,11 +117,12 @@ def bind(binder,call,signature,contract,top_level):
     call,signature,contract=select_account_currency(binder,call,signature,contract)
     from .fill_alerts import select as fill_alert_signature
     signature,contract=fill_alert_signature(binder,call,signature,contract)
+    contract=select(binder,call,signature,contract)
     max_positional=3 if call.name in ('strategy.entry','strategy.order') else 2 if call.name=='strategy.exit' else 0 if call.name in ('strategy.cancel_all','strategy.close_all') else 1
     if sum(a.name is None for a in call.arguments)>max_positional:
         binder.fail('PROFILE_UNCOVERED','STRATEGY_POSITIONAL','Optional strategy arguments require their version-specific names.',call.span)
     if call.name in ('strategy.entry','strategy.order') and version>=5:
         direction=next((a.expression for i,a in enumerate(call.arguments) if a.name=='direction' or a.name is None and i==1),None)
-        if not isinstance(direction,parser.Reference) or direction.name not in ('strategy.long','strategy.short'):
+        if not direction_expression(direction):
             binder.fail('PROFILE_UNCOVERED','STRATEGY_DIRECTION','Use strategy.long or strategy.short for this Pine version.',call.span)
     return binder.call(call,tuple(binder.expression(a.expression) for a in call.arguments),signature,contract,top_level)

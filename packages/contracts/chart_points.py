@@ -89,10 +89,10 @@ def uses_points(value):
     if operation in OPERATIONS or operation in (
             *STYLED_POINT_LINES, STYLED_POINT_BOX, TEXT_POINT_BOX, STYLED_POINT_LABEL, VERTICAL_POINT_LABEL, TEXT_POINT_LABEL):
         return True
-    if isinstance(value, ValueType):
-        return value.base in (BASE, POINT_ARRAY, 'matrix.' + BASE)
-    if isinstance(value, ParameterContract) and value.annotation in (BASE, POINT_ARRAY, 'matrix.' + BASE):
-        return True
+    if isinstance(value, (ValueType, ParameterContract)):
+        base = value.base if isinstance(value, ValueType) else value.annotation
+        return base in (BASE, POINT_ARRAY, 'matrix.' + BASE) or (
+            isinstance(base, str) and base.startswith('map<') and base.endswith(',' + BASE + '>'))
     if type(value) is tuple:
         return any(map(uses_points, value))
     return is_dataclass(value) and any(uses_points(getattr(value, field.name)) for field in fields(value))

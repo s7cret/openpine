@@ -595,14 +595,14 @@ class Parser:
             call_name = token.text
             if token.text == 'map.new' and self.current.text == '<':
                 self.take();key=self.take();self.expect(',');value=self.take();self.expect('>')
-                allowed={'int','float','bool','string', 'color'}|self.object_names|self.enum_names
-                if key.text not in allowed or value.text not in allowed:
-                    self.source.fail('PROFILE_UNCOVERED','MAP_ELEMENT','Map key/value type is outside this profile.',key.start,value.end)
+                self.check_map_types(key, value, key.start)
                 call_name+='<'+key.text+','+value.text+'>'
             if token.text in ('array.new','matrix.new') and self.current.text == '<':
                 self.take()
                 element = self.take()
-                if element.text not in ('int', 'float', 'bool', 'string', 'color', 'chart.point', *DRAWING_BASES) and element.text not in self.object_names|self.enum_names:
+                if element.text in FOOTPRINT_TYPES and self.version != 6:
+                    self.source.fail('LANGUAGE_INVALID','FOOTPRINT_VERSION','Footprint types require Pine v6.',element.start,element.end)
+                if element.text not in ('int', 'float', 'bool', 'string', 'color', 'chart.point', *DRAWING_BASES, *FOOTPRINT_TYPES) and element.text not in self.object_names|self.enum_names:
                     self.source.fail('PROFILE_UNCOVERED', 'ARRAY_ELEMENT', 'Collection element type is outside this profile.', element.start, element.end)
                 self.expect('>')
                 call_name += '<' + element.text + '>'
@@ -1007,6 +1007,13 @@ class Parser:
         self.newlines()
         return statement
 
+    def check_map_types(self, key, value, start):
+        allowed = {'int', 'float', 'bool', 'string', 'color'} | self.object_names | self.enum_names
+        if value.text in FOOTPRINT_TYPES and self.version != 6:
+            self.source.fail('LANGUAGE_INVALID','FOOTPRINT_VERSION','Footprint types require Pine v6.',value.start,value.end)
+        if key.text not in allowed or value.text not in allowed | {'chart.point', *DRAWING_BASES, *FOOTPRINT_TYPES}:
+            self.source.fail('PROFILE_UNCOVERED','MAP_ELEMENT','Map key/value type is outside this profile.',start,value.end)
+
     def annotation(self):
         if self.current.text == 'chart.point' and self.peek().kind == 'NAME':
             token = self.take()
@@ -1015,14 +1022,14 @@ class Parser:
             return token.text
         if self.current.text=='matrix' and self.peek().text=='<':
             opening=self.take();self.take();element=self.take();self.expect('>')
-            if element.text not in {'int','float','bool','string', 'color', 'chart.point', *DRAWING_BASES}|self.object_names|self.enum_names:
+            if element.text in FOOTPRINT_TYPES and self.version != 6:
+                self.source.fail('LANGUAGE_INVALID','FOOTPRINT_VERSION','Footprint types require Pine v6.',element.start,element.end)
+            if element.text not in {'int','float','bool','string', 'color', 'chart.point', *DRAWING_BASES, *FOOTPRINT_TYPES}|self.object_names|self.enum_names:
                 self.source.fail('PROFILE_UNCOVERED','MATRIX_ELEMENT','Matrix element type is outside this profile.',opening.start,element.end)
             return 'matrix<'+element.text+'>'
         if self.current.text=='map' and self.peek().text=='<':
             opening=self.take();self.take();key=self.take();self.expect(',');value=self.take();self.expect('>')
-            allowed={'int','float','bool','string', 'color'}|self.object_names|self.enum_names
-            if key.text not in allowed or value.text not in allowed:
-                self.source.fail('PROFILE_UNCOVERED','MAP_ELEMENT','Map key/value type is outside this profile.',opening.start,value.end)
+            self.check_map_types(key, value, opening.start)
             return 'map<'+key.text+','+value.text+'>'
         if self.current.text in self.object_names|self.enum_names and self.peek().kind=='NAME':return self.take().text
         if self.current.text == 'array' and self.peek().text == '<':

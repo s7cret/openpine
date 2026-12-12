@@ -7,7 +7,7 @@ from .specification import SpecError
 
 def add_comments(catalog, name, signature, base, reference):
     version = catalog.language_version
-    comment_names = COMMENTS if name == 'strategy.exit' else COMMENTS[:1]
+    comment_names = COMMENTS if version >= 5 and name == 'strategy.exit' else COMMENTS[:1]
     available_names = {item['name'] for item in reference['parameters']}
     if not set(comment_names) <= available_names:
         raise SpecError('SPEC_EVIDENCE', f'{name} comment fields differ in v{version}.')

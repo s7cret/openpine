@@ -351,6 +351,7 @@ const pineCursorBindings = new WeakMap();
 const pineValueWindows = new WeakMap();
 
 function pineValueText(layer, index, format, first = layer.firstSignalIndex ?? -Infinity) {
+    if (typeof layer.input_text==="string") return layer.input_text;
     const included = index >= first;
     if (isPineOHLC(layer)) {
         const bar = included ? layer.bars[index] : null;

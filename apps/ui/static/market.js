@@ -75,7 +75,7 @@ function selectedLiveAlertProfile() {
 async function startLive(){
   if(busy)return;clearError();lock(true);
   try{
-    const artifact=await compile();if(!artifact)return;
+    const artifact=await compile();if(!artifact||!confirmInputValues())return;
     const alertProfile = selectedLiveAlertProfile();
     const symbol=$("live-symbol").value;
     if(!/^BINANCE:[\p{L}\p{N}]{2,30}$/u.test(symbol)||symbol!==symbol.toUpperCase())throw new Error("Выберите BINANCE:SYMBOL из каталога Spot");

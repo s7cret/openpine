@@ -107,7 +107,7 @@ class GroupPipelineTests(unittest.TestCase):
         from tools.conformance import run_cases,GROUP_CASES
         from packages.contracts.order_groups import OPERATIONS
         report=run_cases(cases_path=GROUP_CASES)
-        self.assertEqual((report['executed_programs'],report['expected_rejections']),(132,54))
+        self.assertEqual((report['executed_programs'],report['expected_rejections']),(134,52))
         self.assertTrue(all(set(OPERATIONS)<=set(report['operations_by_version'][str(v)]) for v in range(1,7)))
 
     def test_release_and_examples_are_reproducible(self):

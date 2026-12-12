@@ -91,7 +91,11 @@ def decode(payload, expected):
                         return visit(value, variant, depth + 1)
             from .model import ProgramIR,ObjectProgramIR,ValueType,EnumProgramIR,InputDefinition,EnumInputDefinition
             if annotation is ProgramIR and type(value) is dict and value.get('$type')=='EnumProgramIR':return visit(value,EnumProgramIR,depth+1)
-            if annotation is InputDefinition and type(value) is dict and value.get('$type')=='EnumInputDefinition':return visit(value,EnumInputDefinition,depth+1)
+            if annotation is InputDefinition and type(value) is dict:
+                from .model import PresentedInputDefinition, PresentedEnumInputDefinition
+                for variant in (EnumInputDefinition, PresentedInputDefinition, PresentedEnumInputDefinition):
+                    if value.get('$type') == variant.__name__:
+                        return visit(value, variant, depth + 1)
             if annotation is ProgramIR and type(value) is dict and value.get('$type')=='ObjectProgramIR':
                 return visit(value,ObjectProgramIR,depth+1)
             members = fields(annotation)

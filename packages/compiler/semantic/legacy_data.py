@@ -31,7 +31,7 @@ def bind(binder, call, top_level):
         values[key] = argument.expression
 
     def literal(key, kind, default=None):
-        expression = values.get(key)
+        expression = requests.fixed_option(binder, values.get(key))
         if expression is None and default is not None:
             return default
         if not isinstance(expression,parser.Literal) or type(expression.value) is not kind:

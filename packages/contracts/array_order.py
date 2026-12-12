@@ -77,13 +77,13 @@ def policy(v):
         'primitive_sort_elements':['int','float']+(['string'] if v>=4 else []),'binary_primitive_elements':['int','float'],
         'udt_field_types':['int','float','string'] if v==6 else [],'selector':'closed_const_int_index_or_string_name;default_0',
         'sorting':'stable;ascending_default;missing_and_empty_strings_last_ascending_first_descending;udt_missing_ids_error',
-        'search_precondition':'ascending_defined_keys;caller_responsibility;no_implicit_sort_or_linear_validation;missing_probe_error',
+        'search_precondition':'ascending_keys;trailing_numeric_na_after_defined_keys;no_implicit_sort_or_linear_validation;missing_string_probe_error',
         'binary_search':'middle_match;otherwise_-1','leftmost':'first_equal;otherwise_max_0_predecessor',
         'rightmost':'last_equal;otherwise_successor_insertion_index_may_equal_size','empty_search':-1,'missing_search_target':'runtime_error',
         'nth':'zero_based;duplicates_count;skip_na;empty_all_na_return_na;invalid_or_unavailable_rank_error',
         'work':'linear_staging_and_actual_comparisons;string_comparisons_charge_length;probe_search_logarithmic',
         'ownership':'existing_heap;transactional_buffer_publication;separate_int_array_for_indices',
-        'limits_increased':False,'external_execution_verified':False,'excluded':['slice','nested_collections','new_request_expression_types','sort_order_arrays_or_object_fields']}
+        'limits_increased':False,'external_execution_verified':False,'excluded':['nested_collections','new_request_expression_types','sort_order_arrays_or_object_fields']}
 
 def admit(root,snapshot,v):
     value=read_json(root/'spec/array-order-profile.json')

@@ -1,5 +1,5 @@
 """String/array conversions on the existing per-bar scalar and array budgets."""
-from packages.contracts.scalar_functions import MAX_STRING, ScalarError, invoke
+from packages.contracts.scalar_functions import ScalarError, invoke
 from packages.contracts.script_strings import length_limit
 
 
@@ -24,20 +24,21 @@ def split(heap, evaluation, node, source, separator):
 def join(heap, evaluation, node, reference, separator):
     items=heap.object(reference,node).items
     if separator is None:return None
-    if len(separator)>MAX_STRING:
+    limit=length_limit(heap.version)
+    if len(separator)>limit:
         heap.error('SCALAR_LIMIT','Join separator exceeds the scalar string limit.',node)
     budget=evaluation.scalar_budget
     parts=[]
     size=len(separator)*max(0,len(items)-1)
     try:
-        budget.output(size)
+        budget.output(size,limit=limit)
         for value in items:
             heap.charge(1,evaluation,node)
             if value is None:return None
             text=value if node.element=='string' else invoke('scalar.tostring',(value,),budget,heap.version)
             size+=len(text)
-            if size>MAX_STRING:raise ScalarError('Join exceeds the scalar string limit.')
-            budget.output(len(text))
+            if size>limit:raise ScalarError('Join exceeds the scalar string limit.')
+            budget.output(len(text),limit=limit)
             if text or separator:parts.append(text)
     except ScalarError as error:
         heap.error('SCALAR_LIMIT',str(error),node)

@@ -69,6 +69,37 @@ def scalar(kind,value,*,relative=False,version=4):
     return value
 
 
+INPUT_DESTINATIONS = ('status_line', 'data_window')
+
+
+def active_value(tokens, values):
+    """Evaluate the closed postfix form against earlier boolean input values."""
+    stack = []
+    for token in tokens:
+        if type(token) is not str:
+            invalid('Invalid active token.')
+        if token in ('true', 'false'):
+            stack.append(token == 'true')
+        elif token.startswith('input:') and type(values.get(token)) is bool:
+            stack.append(values[token])
+        elif token == 'not' and stack:
+            stack[-1] = not stack[-1]
+        elif token in ('and', 'or', '==', '!=') and len(stack) >= 2:
+            right, left = stack.pop(), stack.pop()
+            stack.append({'and': left and right, 'or': left or right,
+                          '==': left == right, '!=': left != right}[token])
+        else:
+            invalid('Expected an earlier boolean input or logical operator.')
+    if len(stack) != 1:
+        invalid('Malformed active expression.')
+    return stack[0]
+
+
+def is_active(definition, values):
+    tokens = getattr(definition, 'active_when', ())
+    return active_value(tokens, values) if tokens else definition.active
+
+
 def validate_definition(definition,version):
     d=definition
     from .enums import is_enum,PROFILE,token
@@ -98,7 +129,16 @@ def validate_definition(definition,version):
             or type(d.options) is not tuple or not d.options or any(v not in tuple(token(d.input_type,i) for i in range(len(d.member_names))) for v in d.options)):
             invalid('Invalid closed enum input metadata.')
     elif is_enum(getattr(d,'input_type',None)):invalid('Enum inputs require their closed metadata record.')
-    if (type(d) is not (EnumInputDefinition if enum else InputDefinition) or type(d.name) is not str or not re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]{0,127}',d.name)
+    from .model import PresentedInputDefinition, PresentedEnumInputDefinition
+    presented = PresentedEnumInputDefinition if enum else PresentedInputDefinition
+    if type(d) is presented:
+        if (type(d.confirm) is not bool or type(d.display) is not tuple
+                or tuple(x for x in INPUT_DESTINATIONS if x in d.display) != d.display
+                or version < 5 and (not d.confirm or d.display)
+                or type(d.active_when) is not tuple or len(d.active_when) > 64
+                or d.active_when and version != 6):
+            invalid('Invalid input presentation.')
+    if (type(d) not in (presented, EnumInputDefinition if enum else InputDefinition) or type(d.name) is not str or not re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]{0,127}',d.name)
             or d.input_id!='input:'+d.name or d.profile_id!=expected_profile
             or any(type(getattr(d,k)) is not str or len(getattr(d,k))>4096 for k in ('title','tooltip','group','inline'))
             or type(d.active) is not bool or not d.active and version!=6 or type(d.options) is not tuple or len(d.options)>64):
@@ -146,6 +186,11 @@ def definitions(program):
             for child in value:walk(child)
     walk(program.statements)
     if len(found)>MAX_INPUTS or len({d.input_id for d in found})!=len(found):invalid('Input definitions must have unique identities, maximum 64.')
+    defaults = {}
+    for definition in found:
+        if is_active(definition, defaults) != definition.active:
+            invalid('Default activation differs from input dependencies.')
+        defaults[definition.input_id] = definition.default
     return tuple(found)
 
 
@@ -179,6 +224,27 @@ def enum_input_labels(program,*,values=None):
                 if type(value) is str:selected.setdefault(key,set()).add(value)
     return {d.input_id:{v:d.member_titles[index(v,d.input_type)] for v in d.options if selected is None or v in selected.get(d.input_id,())}
         for d in definitions(program) if is_enum(d.input_type) and (selected is None or d.input_id in selected)}
+
+
+def input_display(program, settings):
+    """Project frozen values, preserving int64 digits and user-facing enum titles."""
+    if not settings:
+        return []
+    from .enums import is_enum, index
+    result = []
+    for definition in definitions(program):
+        if not getattr(definition, 'display', ()):
+            continue
+        value = settings['values'][definition.input_id]
+        if is_enum(definition.input_type):
+            text = definition.member_titles[index(value, definition.input_type)]
+        elif type(value) is bool:
+            text = 'true' if value else 'false'
+        else:
+            text = str(value)
+        result.append(dict(input_id=definition.input_id, title=definition.title or definition.name,
+                           display=list(definition.display), input_text=text))
+    return result
 
 
 def settings_for(program,overrides=None):

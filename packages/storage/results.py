@@ -199,7 +199,11 @@ class ResultSink:
         if self.trade_sink is not None:summary={**summary,'simulation':{**summary['simulation'],'journal':self.trade_sink.finish()}}
         if journals := self.drawing_journals():
             summary = {**summary, **{kind: journal.publication() for kind, journal, _ in journals}}
-        return {**summary, "outputs": list(self.outputs.values()), "series": self.files}
+        summary = dict(summary)
+        editable = summary.pop('editable', {})
+        outputs = [{**row, 'editable': editable[site]} if site in editable else row
+                   for site, row in self.outputs.items()]
+        return {**summary, "outputs": outputs, "series": self.files}
 
     def close(self):
         for cleanup in self.cleanups:cleanup()

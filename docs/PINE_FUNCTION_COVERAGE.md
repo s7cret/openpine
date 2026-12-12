@@ -12,10 +12,10 @@
 | --- | ---: | ---: | ---: |
 | v1 | 16 | 93 | 1 |
 | v2 | 16 | 100 | 0 |
-| v3 | 7 | 106 | 0 |
-| v4 | 139 | 130 | 0 |
-| v5 | 434 | 285 | 0 |
-| v6 | 433 | 286 | 0 |
+| v3 | 16 | 97 | 0 |
+| v4 | 146 | 123 | 0 |
+| v5 | 502 | 217 | 0 |
+| v6 | 520 | 199 | 0 |
 
 ## Pine v1
 
@@ -28,9 +28,9 @@
 | `atan` | — | FULL | `numeric.atan` · [Профиль](NUMERIC_BATCH.md) |
 | `atr` | — | PARTIAL | `atr` · базовый тип в архиве указан неполно (результат) · [Профиль](NUMERIC_BATCH.md) |
 | `avg` | — | FULL | `numeric.avg` · [Профиль](NUMERIC_BATCH.md) |
-| `barcolor` | — | PARTIAL | `markers.barcolor` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `barcolor` | — | PARTIAL | `markers.barcolor` · [Проверка](ENVIRONMENT_BATCH.md) · архив не задаёт тип editable, принят постоянный bool · [Проверка](TRADING_BATCH.md) |
 | `barssince` | — | PARTIAL | `barssince` · базовый тип в архиве указан неполно (аргументы condition, результат) · [Профиль](NUMERIC_BATCH.md) |
-| `bgcolor` | — | PARTIAL | `markers.bgcolor` · архив допускает пропуск цвета, профиль требует явный аргумент · [Проверка](ENVIRONMENT_BATCH.md) |
+| `bgcolor` | — | PARTIAL | `markers.bgcolor` · [Проверка](ENVIRONMENT_BATCH.md) · архив допускает пропуск цвета, профиль требует явный аргумент · [Проверка](TRADING_BATCH.md) |
 | `cci` | — | PARTIAL | `cci` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `ceil` | — | FULL | `numeric.ceil` · [Профиль](NUMERIC_BATCH.md) |
 | `change` | — | PARTIAL | `change` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
@@ -47,16 +47,16 @@
 | `ema` | — | PARTIAL | `ema` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `exp` | — | FULL | `numeric.exp` · [Профиль](NUMERIC_BATCH.md) |
 | `falling` | — | PARTIAL | `falling` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
-| `fill` | — | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · нужен явный цвет, прозрачность принимает только целые значения · [Проверка](ENVIRONMENT_BATCH.md) |
+| `fill` | — | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · [Проверка](ENVIRONMENT_BATCH.md) · нужен явный цвет, прозрачность принимает только целые значения · [Проверка](TRADING_BATCH.md) |
 | `fixnan` | — | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) · архив не задаёт точный тип аргументов x · [Проверка](ENVIRONMENT_BATCH.md) |
 | `floor` | — | FULL | `numeric.floor` · [Профиль](NUMERIC_BATCH.md) |
 | `heikenashi` | — | PARTIAL | [Профиль](HEIKIN_ASHI.md) · только одно преобразование обычного рынка, без вложенного синтетического источника · [Проверка](ENVIRONMENT_BATCH.md) |
 | `highest` | — | PARTIAL | `highest` · базовый тип в архиве указан неполно (аргументы x, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `highestbars` | — | PARTIAL | `highestbars` · базовый тип в архиве указан неполно (аргументы x, результат) · [Профиль](NUMERIC_BATCH.md) |
-| `hline` | — | PARTIAL | `bands.hline` · [Профиль](LEGACY_CORE.md) · стили заданы токенами, архивная числовая кодировка не реализована · [Проверка](ENVIRONMENT_BATCH.md) |
+| `hline` | — | PARTIAL | `bands.hline` · [Профиль](LEGACY_CORE.md) · [Проверка](ENVIRONMENT_BATCH.md) · стили заданы токенами, архивная числовая кодировка не реализована · [Проверка](TRADING_BATCH.md) |
 | `hour` | — | PARTIAL | `environment.hour` · в архиве тип series без базового типа, приняты целые Unix-миллисекунды · [Проверка](ENVIRONMENT_BATCH.md) |
 | `iff` | — | PARTIAL | `legacy.iff` · архив не задаёт точный тип аргументов x, y, z · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | — | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · прямое глобальное объявление, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `input` | — | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · только глобальное объявление, тип source выбирает одно из полей OHLCV · [Проверка](TRADING_BATCH.md) |
 | `kagi` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · сегменты Kagi публикуются по подтверждённым разворотам без проекции открытой линии · [Проверка](ENVIRONMENT_BATCH.md) |
 | `linebreak` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · не более 1000 линий, только подтверждённые свечи источника · [Проверка](ENVIRONMENT_BATCH.md) |
 | `linreg` | — | PARTIAL | `linreg` · базовый тип в архиве указан неполно (аргументы x, результат) · [Профиль](NUMERIC_BATCH.md) |
@@ -78,12 +78,12 @@
 | `percentrank` | — | PARTIAL | `percentrank` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `pivothigh` | — | PARTIAL | `pivothigh` · архив содержит только имя, позиционная форма восстановлена по более поздней версии · [Профиль](NUMERIC_BATCH.md) |
 | `pivotlow` | — | PARTIAL | `pivotlow` · архив содержит только имя, позиционная форма восстановлена по более поздней версии · [Профиль](NUMERIC_BATCH.md) |
-| `plot` | — | PARTIAL | `colors.plot` · архивный параметр dataoffset не реализован · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotarrow` | — | PARTIAL | `markers.plotarrow` · архив указывает результат plot, профиль выводит сигнал без ссылки для fill · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotbar` | — | PARTIAL | `ohlc.plotbar` · базовая сигнатура реконструирована по историческим источникам · архив не содержит сигнатуры, восстановлены четыре цены, заголовок и цвет · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotcandle` | — | PARTIAL | `ohlc.plotcandle` · базовая сигнатура реконструирована по историческим источникам · архив не содержит сигнатуры, восстановлены четыре цены, заголовок и цвет · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotchar` | — | PARTIAL | `markers.plotchar` · архив указывает результат plot, профиль выводит сигнал без ссылки для fill · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotshape` | — | PARTIAL | `markers.plotshape` · архив указывает результат plot, профиль выводит сигнал без ссылки для fill · [Проверка](ENVIRONMENT_BATCH.md) |
+| `plot` | — | PARTIAL | `colors.plot` · [Проверка](ENVIRONMENT_BATCH.md) · архивный параметр dataoffset не реализован · [Проверка](TRADING_BATCH.md) |
+| `plotarrow` | — | PARTIAL | `markers.plotarrow` · [Проверка](ENVIRONMENT_BATCH.md) · архив указывает результат plot, профиль выводит сигнал без ссылки для fill · [Проверка](TRADING_BATCH.md) |
+| `plotbar` | — | PARTIAL | `ohlc.plotbar` · базовая сигнатура реконструирована по историческим источникам · [Проверка](ENVIRONMENT_BATCH.md) · архив не содержит сигнатуры, восстановлены четыре цены, заголовок и цвет · [Проверка](TRADING_BATCH.md) |
+| `plotcandle` | — | PARTIAL | `ohlc.plotcandle` · базовая сигнатура реконструирована по историческим источникам · [Проверка](ENVIRONMENT_BATCH.md) · архив не содержит сигнатуры, восстановлены четыре цены, заголовок и цвет · [Проверка](TRADING_BATCH.md) |
+| `plotchar` | — | PARTIAL | `markers.plotchar` · [Проверка](ENVIRONMENT_BATCH.md) · архив указывает результат plot, профиль выводит сигнал без ссылки для fill · [Проверка](TRADING_BATCH.md) |
+| `plotshape` | — | PARTIAL | `markers.plotshape` · [Проверка](ENVIRONMENT_BATCH.md) · архив указывает результат plot, профиль выводит сигнал без ссылки для fill · [Проверка](TRADING_BATCH.md) |
 | `pointfigure` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · разворот ограничен 1000 клетками, без внутрисвечной последовательности тиков · [Проверка](ENVIRONMENT_BATCH.md) |
 | `pow` | — | FULL | `numeric.pow` · [Профиль](NUMERIC_BATCH.md) |
 | `renko` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · до 4096 кирпичей на свечу, фитили реконструируются без истории тиков · [Проверка](ENVIRONMENT_BATCH.md) |
@@ -94,28 +94,28 @@
 | `rsi` | — | PARTIAL | `rsi` · ранний архив не разделяет длину и ряд в y, при нулевых средних результат принят равным na · [Профиль](NUMERIC_BATCH.md) |
 | `sar` | — | PARTIAL | `sar` · базовый тип в архиве указан неполно (результат) · [Профиль](NUMERIC_BATCH.md) |
 | `second` | — | PARTIAL | `environment.second` · в архиве тип series без базового типа, приняты целые Unix-миллисекунды · [Проверка](ENVIRONMENT_BATCH.md) |
-| `security` | — | PARTIAL | `context.request` · тип z в источнике описан неполно · тип a в источнике описан неполно |
+| `security` | — | PARTIAL | `context.request` · выражение ограничено подтверждёнными числовыми и логическими рядами и их кортежами · [Проверка](TRADING_BATCH.md) |
 | `sign` | — | FULL | `numeric.sign` · [Профиль](NUMERIC_BATCH.md) |
 | `sin` | — | FULL | `numeric.sin` · [Профиль](NUMERIC_BATCH.md) |
 | `sma` | — | PARTIAL | `sma` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `sqrt` | — | FULL | `numeric.sqrt` · [Профиль](NUMERIC_BATCH.md) |
 | `stdev` | — | PARTIAL | `stdev` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `stoch` | — | PARTIAL | `stoch` · базовый тип в архиве указан неполно (аргументы x, y, z, результат) · [Профиль](NUMERIC_BATCH.md) |
-| `strategy` | — | PARTIAL | `simulation.strategy_magnifier` · параметры исторического источника восстановлены частично |
-| `strategy.cancel` | — | PARTIAL | `simulation.cancel` · параметры исторического источника восстановлены частично |
-| `strategy.cancel_all` | — | PARTIAL | `simulation.cancel_all` · параметры исторического источника восстановлены частично |
-| `strategy.close` | — | PARTIAL | `simulation.close_partial` · параметры исторического источника восстановлены частично |
-| `strategy.close_all` | — | PARTIAL | `simulation.close_all` · параметры исторического источника восстановлены частично |
-| `strategy.entry` | — | PARTIAL | `simulation.entry_group` · параметры исторического источника восстановлены частично |
-| `strategy.exit` | — | PARTIAL | `simulation.exit_extended` · параметры исторического источника восстановлены частично |
-| `strategy.order` | — | PARTIAL | `simulation.order` · параметры исторического источника восстановлены частично |
-| `strategy.risk.allow_entry_in` | — | PARTIAL | `simulation.risk_allow_entry_in` · параметры исторического источника восстановлены частично |
-| `strategy.risk.max_cons_loss_days` | — | PARTIAL | `simulation.risk_max_cons_loss_days` · параметры исторического источника восстановлены частично |
-| `strategy.risk.max_drawdown` | — | PARTIAL | `simulation.risk_max_drawdown` · параметры исторического источника восстановлены частично |
-| `strategy.risk.max_intraday_filled_orders` | — | PARTIAL | `simulation.risk_max_intraday_filled_orders` · параметры исторического источника восстановлены частично |
-| `strategy.risk.max_intraday_loss` | — | PARTIAL | `simulation.risk_max_intraday_loss` · параметры исторического источника восстановлены частично |
-| `strategy.risk.max_position_size` | — | PARTIAL | `simulation.risk_max_position_size` · параметры исторического источника восстановлены частично |
-| `study` | — | PARTIAL | `harness.indicator` · только автоматическая глубина истории (max_bars_back=0) · [Проверка](ENVIRONMENT_BATCH.md) |
+| `strategy` | — | PARTIAL | `simulation.strategy_magnifier` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.cancel` | — | PARTIAL | `simulation.cancel` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.cancel_all` | — | PARTIAL | `simulation.cancel_all` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.close` | — | PARTIAL | `simulation.close_partial` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.close_all` | — | PARTIAL | `simulation.close_all` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.entry` | — | PARTIAL | `simulation.entry_group` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.exit` | — | PARTIAL | `simulation.exit_extended` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.order` | — | PARTIAL | `simulation.order` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.allow_entry_in` | — | PARTIAL | `simulation.risk_allow_entry_in` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_cons_loss_days` | — | PARTIAL | `simulation.risk_max_cons_loss_days` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_drawdown` | — | PARTIAL | `simulation.risk_max_drawdown` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_intraday_filled_orders` | — | PARTIAL | `simulation.risk_max_intraday_filled_orders` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_intraday_loss` | — | PARTIAL | `simulation.risk_max_intraday_loss` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_position_size` | — | PARTIAL | `simulation.risk_max_position_size` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `study` | — | PARTIAL | `harness.indicator` · [Проверка](ENVIRONMENT_BATCH.md) · только автоматическая глубина истории (max_bars_back=0) · [Проверка](TRADING_BATCH.md) |
 | `sum` | — | PARTIAL | `signals.sum` · в архиве часть типов не восстановлена · [Профиль](NUMERIC_BATCH.md) |
 | `swma` | — | PARTIAL | `swma` · базовый тип в архиве указан неполно (аргументы x, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `tan` | — | FULL | `numeric.tan` · [Профиль](NUMERIC_BATCH.md) |
@@ -144,14 +144,14 @@
 | `atan` | — | FULL | `numeric.atan` · [Профиль](NUMERIC_BATCH.md) |
 | `atr` | — | PARTIAL | `atr` · базовый тип в архиве указан неполно (результат) · [Профиль](NUMERIC_BATCH.md) |
 | `avg` | — | FULL | `numeric.avg` · [Профиль](NUMERIC_BATCH.md) |
-| `barcolor` | — | PARTIAL | `markers.barcolor` · поддержан позиционный вызов по реконструкции v2, нет первичной сигнатуры · [Проверка](ENVIRONMENT_BATCH.md) |
+| `barcolor` | — | PARTIAL | `markers.barcolor` · [Проверка](ENVIRONMENT_BATCH.md) · поддержан позиционный вызов по реконструкции v2, нет первичной сигнатуры · [Проверка](TRADING_BATCH.md) |
 | `barssince` | — | PARTIAL | `barssince` · базовый тип в архиве указан неполно (аргументы condition, результат) · [Профиль](NUMERIC_BATCH.md) |
-| `bgcolor` | — | PARTIAL | `markers.bgcolor` · архив допускает пропуск цвета, профиль требует явный аргумент · [Проверка](ENVIRONMENT_BATCH.md) |
+| `bgcolor` | — | PARTIAL | `markers.bgcolor` · [Проверка](ENVIRONMENT_BATCH.md) · архив допускает пропуск цвета, профиль требует явный аргумент · [Проверка](TRADING_BATCH.md) |
 | `cci` | — | PARTIAL | `cci` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `ceil` | — | FULL | `numeric.ceil` · [Профиль](NUMERIC_BATCH.md) |
 | `change` | — | PARTIAL | `change` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `cog` | — | PARTIAL | `cog` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
-| `color` | — | PARTIAL | `colors.new` · версия восстановлена по примерам, сигнатура и квалификаторы не указаны · [Проверка](ENVIRONMENT_BATCH.md) |
+| `color` | — | PARTIAL | `colors.new` · [Проверка](ENVIRONMENT_BATCH.md) · версия восстановлена по примерам, сигнатура и квалификаторы не указаны · [Проверка](TRADING_BATCH.md) |
 | `correlation` | — | PARTIAL | `correlation` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `cos` | — | FULL | `numeric.cos` · [Профиль](NUMERIC_BATCH.md) |
 | `cross` | — | PARTIAL | `cross` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
@@ -164,17 +164,17 @@
 | `ema` | — | PARTIAL | `ema` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `exp` | — | FULL | `numeric.exp` · [Профиль](NUMERIC_BATCH.md) |
 | `falling` | — | PARTIAL | `falling` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
-| `fill` | — | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · нужен явный цвет, прозрачность принимает только целые значения · [Проверка](ENVIRONMENT_BATCH.md) |
+| `fill` | — | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · [Проверка](ENVIRONMENT_BATCH.md) · нужен явный цвет, прозрачность принимает только целые значения · [Проверка](TRADING_BATCH.md) |
 | `fixnan` | — | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) · архив не задаёт точный тип аргументов x · [Проверка](ENVIRONMENT_BATCH.md) |
 | `floor` | — | FULL | `numeric.floor` · [Профиль](NUMERIC_BATCH.md) |
 | `heikenashi` | — | PARTIAL | [Профиль](HEIKIN_ASHI.md) · только одно преобразование обычного рынка, без вложенного синтетического источника · [Проверка](ENVIRONMENT_BATCH.md) |
 | `heikinashi` | — | PARTIAL | [Профиль](HEIKIN_ASHI.md) · только одно преобразование обычного рынка, без вложенного синтетического источника · [Проверка](ENVIRONMENT_BATCH.md) |
 | `highest` | — | PARTIAL | `highest` · базовый тип в архиве указан неполно (аргументы x, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `highestbars` | — | PARTIAL | `highestbars` · базовый тип в архиве указан неполно (аргументы x, результат) · [Профиль](NUMERIC_BATCH.md) |
-| `hline` | — | PARTIAL | `bands.hline` · [Профиль](LEGACY_CORE.md) · стили заданы токенами, архивная числовая кодировка не реализована · [Проверка](ENVIRONMENT_BATCH.md) |
+| `hline` | — | PARTIAL | `bands.hline` · [Профиль](LEGACY_CORE.md) · [Проверка](ENVIRONMENT_BATCH.md) · стили заданы токенами, архивная числовая кодировка не реализована · [Проверка](TRADING_BATCH.md) |
 | `hour` | — | PARTIAL | `environment.hour` · в архиве тип series без базового типа, приняты целые Unix-миллисекунды · [Проверка](ENVIRONMENT_BATCH.md) |
 | `iff` | — | PARTIAL | `legacy.iff` · архив не задаёт точный тип аргументов x, y, z · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | — | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · прямое глобальное объявление, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `input` | — | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · только глобальное объявление, тип source выбирает одно из полей OHLCV · [Проверка](TRADING_BATCH.md) |
 | `kagi` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · сегменты Kagi публикуются по подтверждённым разворотам без проекции открытой линии · [Проверка](ENVIRONMENT_BATCH.md) |
 | `linebreak` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · не более 1000 линий, только подтверждённые свечи источника · [Проверка](ENVIRONMENT_BATCH.md) |
 | `linreg` | — | PARTIAL | `linreg` · базовый тип в архиве указан неполно (аргументы x, результат) · [Профиль](NUMERIC_BATCH.md) |
@@ -197,12 +197,12 @@
 | `percentrank` | — | PARTIAL | `percentrank` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `pivothigh` | — | PARTIAL | `pivothigh` · архив содержит только имя, позиционная форма восстановлена по более поздней версии · [Профиль](NUMERIC_BATCH.md) |
 | `pivotlow` | — | PARTIAL | `pivotlow` · архив содержит только имя, позиционная форма восстановлена по более поздней версии · [Профиль](NUMERIC_BATCH.md) |
-| `plot` | — | PARTIAL | `colors.plot` · архивный параметр dataoffset не реализован · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotarrow` | — | PARTIAL | `markers.plotarrow` · архив указывает результат plot, профиль выводит сигнал без ссылки для fill · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotbar` | — | PARTIAL | `ohlc.plotbar` · базовая сигнатура реконструирована по историческим источникам · архив не содержит сигнатуры, восстановлены четыре цены, заголовок и цвет · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotcandle` | — | PARTIAL | `ohlc.plotcandle` · базовая сигнатура реконструирована по историческим источникам · архив не содержит сигнатуры, восстановлены четыре цены, заголовок и цвет · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotchar` | — | PARTIAL | `markers.plotchar` · архив указывает результат plot, профиль выводит сигнал без ссылки для fill · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotshape` | — | PARTIAL | `markers.plotshape` · архив указывает результат plot, профиль выводит сигнал без ссылки для fill · [Проверка](ENVIRONMENT_BATCH.md) |
+| `plot` | — | PARTIAL | `colors.plot` · [Проверка](ENVIRONMENT_BATCH.md) · архивный параметр dataoffset не реализован · [Проверка](TRADING_BATCH.md) |
+| `plotarrow` | — | PARTIAL | `markers.plotarrow` · [Проверка](ENVIRONMENT_BATCH.md) · архив указывает результат plot, профиль выводит сигнал без ссылки для fill · [Проверка](TRADING_BATCH.md) |
+| `plotbar` | — | PARTIAL | `ohlc.plotbar` · базовая сигнатура реконструирована по историческим источникам · [Проверка](ENVIRONMENT_BATCH.md) · архив не содержит сигнатуры, восстановлены четыре цены, заголовок и цвет · [Проверка](TRADING_BATCH.md) |
+| `plotcandle` | — | PARTIAL | `ohlc.plotcandle` · базовая сигнатура реконструирована по историческим источникам · [Проверка](ENVIRONMENT_BATCH.md) · архив не содержит сигнатуры, восстановлены четыре цены, заголовок и цвет · [Проверка](TRADING_BATCH.md) |
+| `plotchar` | — | PARTIAL | `markers.plotchar` · [Проверка](ENVIRONMENT_BATCH.md) · архив указывает результат plot, профиль выводит сигнал без ссылки для fill · [Проверка](TRADING_BATCH.md) |
+| `plotshape` | — | PARTIAL | `markers.plotshape` · [Проверка](ENVIRONMENT_BATCH.md) · архив указывает результат plot, профиль выводит сигнал без ссылки для fill · [Проверка](TRADING_BATCH.md) |
 | `pointfigure` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · разворот ограничен 1000 клетками, без внутрисвечной последовательности тиков · [Проверка](ENVIRONMENT_BATCH.md) |
 | `pow` | — | FULL | `numeric.pow` · [Профиль](NUMERIC_BATCH.md) |
 | `renko` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · до 4096 кирпичей на свечу, фитили реконструируются без истории тиков · [Проверка](ENVIRONMENT_BATCH.md) |
@@ -213,28 +213,28 @@
 | `rsi` | — | PARTIAL | `rsi` · ранний архив не разделяет длину и ряд в y, при нулевых средних результат принят равным na · [Профиль](NUMERIC_BATCH.md) |
 | `sar` | — | PARTIAL | `sar` · базовый тип в архиве указан неполно (результат) · [Профиль](NUMERIC_BATCH.md) |
 | `second` | — | PARTIAL | `environment.second` · в архиве тип series без базового типа, приняты целые Unix-миллисекунды · [Проверка](ENVIRONMENT_BATCH.md) |
-| `security` | — | PARTIAL | `context.request` · параметры исторического источника восстановлены частично |
+| `security` | — | PARTIAL | `context.request` · выражение ограничено подтверждёнными числовыми и логическими рядами и их кортежами · [Проверка](TRADING_BATCH.md) |
 | `sign` | — | FULL | `numeric.sign` · [Профиль](NUMERIC_BATCH.md) |
 | `sin` | — | FULL | `numeric.sin` · [Профиль](NUMERIC_BATCH.md) |
 | `sma` | — | PARTIAL | `sma` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `sqrt` | — | FULL | `numeric.sqrt` · [Профиль](NUMERIC_BATCH.md) |
 | `stdev` | — | PARTIAL | `stdev` · базовый тип в архиве указан неполно (аргументы x, y, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `stoch` | — | PARTIAL | `stoch` · базовый тип в архиве указан неполно (аргументы x, y, z, результат) · [Профиль](NUMERIC_BATCH.md) |
-| `strategy` | — | PARTIAL | `simulation.strategy` · архивная декларация с title, overlay, комиссиями и проскальзыванием |
-| `strategy.cancel` | — | PARTIAL | `simulation.cancel` · параметры исторического источника восстановлены частично |
-| `strategy.cancel_all` | — | PARTIAL | `simulation.cancel_all` · параметры исторического источника восстановлены частично |
-| `strategy.close` | — | PARTIAL | `simulation.close_partial` · параметры исторического источника восстановлены частично |
-| `strategy.close_all` | — | PARTIAL | `simulation.close_all` · параметры исторического источника восстановлены частично |
-| `strategy.entry` | — | PARTIAL | `simulation.entry_group` · параметры исторического источника восстановлены частично |
-| `strategy.exit` | — | PARTIAL | `simulation.exit_extended` · параметры исторического источника восстановлены частично |
-| `strategy.order` | — | PARTIAL | `simulation.order` · параметры исторического источника восстановлены частично |
-| `strategy.risk.allow_entry_in` | — | PARTIAL | `simulation.risk_allow_entry_in` · параметры исторического источника восстановлены частично |
-| `strategy.risk.max_cons_loss_days` | — | PARTIAL | `simulation.risk_max_cons_loss_days` · параметры исторического источника восстановлены частично |
-| `strategy.risk.max_drawdown` | — | PARTIAL | `simulation.risk_max_drawdown` · параметры исторического источника восстановлены частично |
-| `strategy.risk.max_intraday_filled_orders` | — | PARTIAL | `simulation.risk_max_intraday_filled_orders` · параметры исторического источника восстановлены частично |
-| `strategy.risk.max_intraday_loss` | — | PARTIAL | `simulation.risk_max_intraday_loss` · параметры исторического источника восстановлены частично |
-| `strategy.risk.max_position_size` | — | PARTIAL | `simulation.risk_max_position_size` · параметры исторического источника восстановлены частично |
-| `study` | — | PARTIAL | `harness.indicator` · только автоматическая глубина истории (max_bars_back=0) · [Проверка](ENVIRONMENT_BATCH.md) |
+| `strategy` | — | PARTIAL | `simulation.strategy` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.cancel` | — | PARTIAL | `simulation.cancel` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.cancel_all` | — | PARTIAL | `simulation.cancel_all` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.close` | — | PARTIAL | `simulation.close_partial` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.close_all` | — | PARTIAL | `simulation.close_all` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.entry` | — | PARTIAL | `simulation.entry_group` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.exit` | — | PARTIAL | `simulation.exit_extended` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.order` | — | PARTIAL | `simulation.order` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.allow_entry_in` | — | PARTIAL | `simulation.risk_allow_entry_in` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_cons_loss_days` | — | PARTIAL | `simulation.risk_max_cons_loss_days` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_drawdown` | — | PARTIAL | `simulation.risk_max_drawdown` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_intraday_filled_orders` | — | PARTIAL | `simulation.risk_max_intraday_filled_orders` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_intraday_loss` | — | PARTIAL | `simulation.risk_max_intraday_loss` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_position_size` | — | PARTIAL | `simulation.risk_max_position_size` · архив v1/v2 не задаёт полную сигнатуру, ранние параметры восстановлены в локальной модели · [Проверка](TRADING_BATCH.md) |
+| `study` | — | PARTIAL | `harness.indicator` · [Проверка](ENVIRONMENT_BATCH.md) · только автоматическая глубина истории (max_bars_back=0) · [Проверка](TRADING_BATCH.md) |
 | `sum` | — | PARTIAL | `signals.sum` · в архиве часть типов не восстановлена · [Профиль](NUMERIC_BATCH.md) |
 | `swma` | — | PARTIAL | `swma` · базовый тип в архиве указан неполно (аргументы x, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `tan` | — | FULL | `numeric.tan` · [Профиль](NUMERIC_BATCH.md) |
@@ -265,9 +265,9 @@
 | `atan` | 0 | PARTIAL | `numeric.atan` · в архиве нет типов параметров x · [Профиль](NUMERIC_BATCH.md) |
 | `atr` | 0 | PARTIAL | `atr` · базовый тип в архиве указан неполно (результат) · [Профиль](NUMERIC_BATCH.md) |
 | `avg` | 0 | PARTIAL | `numeric.avg` · в архиве нет типов параметров x, y, z, a, b, c · [Профиль](NUMERIC_BATCH.md) |
-| `barcolor` | 0 | PARTIAL | `markers.barcolor` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `barcolor` | 0 | FULL | `markers.barcolor` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
 | `barssince` | 0 | PARTIAL | `barssince` · базовый тип в архиве указан неполно (аргументы condition) · [Профиль](NUMERIC_BATCH.md) |
-| `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `bgcolor` | 0 | FULL | `markers.bgcolor` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
 | `cci` | 0 | PARTIAL | `cci` · базовый тип в архиве указан неполно (аргументы source, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `ceil` | 0 | PARTIAL | `numeric.ceil` · в архиве нет типов параметров x · [Профиль](NUMERIC_BATCH.md) |
 | `change` | 0 | PARTIAL | `change` · базовый тип в архиве указан неполно (аргументы source, результат) · [Профиль](NUMERIC_BATCH.md) |
@@ -285,16 +285,16 @@
 | `ema` | 0 | PARTIAL | `ema` · базовый тип в архиве указан неполно (аргументы source, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `exp` | 0 | PARTIAL | `numeric.exp` · в архиве нет типов параметров x · [Профиль](NUMERIC_BATCH.md) |
 | `falling` | 0 | PARTIAL | `falling` · базовый тип в архиве указан неполно (аргументы source) · [Профиль](NUMERIC_BATCH.md) |
-| `fill` | 0 | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `fill` | 0 | FULL | `bands.fill_hline` / `bands.fill_plot` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
 | `fixnan` | 0 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) · архив не задаёт точный тип аргументов x · [Проверка](ENVIRONMENT_BATCH.md) |
 | `floor` | 0 | PARTIAL | `numeric.floor` · в архиве нет типов параметров x · [Профиль](NUMERIC_BATCH.md) |
 | `heikinashi` | 0 | PARTIAL | [Профиль](HEIKIN_ASHI.md) · только одно преобразование обычного рынка, без вложенного синтетического источника · [Проверка](ENVIRONMENT_BATCH.md) |
 | `highest` | 0 | PARTIAL | `highest` · базовый тип в архиве указан неполно (аргументы source, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `highestbars` | 0 | PARTIAL | `highestbars` · базовый тип в архиве указан неполно (аргументы source) · [Профиль](NUMERIC_BATCH.md) |
-| `hline` | 0 | PARTIAL | `bands.hline` · [Профиль](LEGACY_CORE.md) · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `hline` | 0 | PARTIAL | `bands.hline` · [Профиль](LEGACY_CORE.md) · [Проверка](ENVIRONMENT_BATCH.md) · вместо числового значения linestyle принимаются только токены стиля · [Проверка](TRADING_BATCH.md) |
 | `hour` | 0 | PARTIAL | `environment.hour` · в архиве тип series без базового типа, приняты целые Unix-миллисекунды · [Проверка](ENVIRONMENT_BATCH.md) |
 | `iff` | 0 | PARTIAL | `legacy.iff` · архив не задаёт точный тип аргументов condition, then, _else · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 0 | PARTIAL | [глобальное объявление, в том числе type=session](TRADING_SESSIONS.md) · прямое глобальное объявление, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `input` | 0 | PARTIAL | [глобальное объявление, в том числе type=session](TRADING_SESSIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) · только глобальное объявление, тип source выбирает одно из полей OHLCV · [Проверка](TRADING_BATCH.md) |
 | `kagi` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · сегменты Kagi публикуются по подтверждённым разворотам без проекции открытой линии · [Проверка](ENVIRONMENT_BATCH.md) |
 | `linebreak` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · не более 1000 линий, только подтверждённые свечи источника · [Проверка](ENVIRONMENT_BATCH.md) |
 | `linreg` | 0 | PARTIAL | `linreg` · базовый тип в архиве указан неполно (аргументы source, результат) · [Профиль](NUMERIC_BATCH.md) |
@@ -316,12 +316,12 @@
 | `percentrank` | 0 | PARTIAL | `percentrank` · базовый тип в архиве указан неполно (аргументы source, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `pivothigh` | 0 | PARTIAL | `pivothigh` · базовый тип в архиве указан неполно (аргументы source, leftbars, rightbars, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `pivotlow` | 0 | PARTIAL | `pivotlow` · базовый тип в архиве указан неполно (аргументы source, leftbars, rightbars, результат) · [Профиль](NUMERIC_BATCH.md) |
-| `plot` | 0 | PARTIAL | `colors.plot` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotarrow` | 0 | PARTIAL | `markers.plotarrow` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotbar` | 0 | PARTIAL | `ohlc.plotbar` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotcandle` | 0 | PARTIAL | `ohlc.plotcandle` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotchar` | 0 | PARTIAL | `markers.plotchar` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotshape` | 0 | PARTIAL | `markers.plotshape` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `plot` | 0 | PARTIAL | `colors.plot` · [Проверка](ENVIRONMENT_BATCH.md) · ширина линии ограничена диапазоном 0–64 · [Проверка](TRADING_BATCH.md) |
+| `plotarrow` | 0 | PARTIAL | `markers.plotarrow` · [Проверка](ENVIRONMENT_BATCH.md) · высота стрелок ограничена диапазоном 1–1000 пикселей · [Проверка](TRADING_BATCH.md) |
+| `plotbar` | 0 | FULL | `ohlc.plotbar` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `plotcandle` | 0 | FULL | `ohlc.plotcandle` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `plotchar` | 0 | PARTIAL | `markers.plotchar` · [Проверка](ENVIRONMENT_BATCH.md) · текст ограничен 4096 символами, смещение от −10000 до 10000 · [Проверка](TRADING_BATCH.md) |
+| `plotshape` | 0 | PARTIAL | `markers.plotshape` · [Проверка](ENVIRONMENT_BATCH.md) · текст ограничен 4096 символами, смещение от −10000 до 10000 · [Проверка](TRADING_BATCH.md) |
 | `pointfigure` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · разворот ограничен 1000 клетками, без внутрисвечной последовательности тиков · [Проверка](ENVIRONMENT_BATCH.md) |
 | `pow` | 0 | PARTIAL | `numeric.pow` · архив не уточняет доступность меняющейся степени, OpenPine принимает series · [Профиль](NUMERIC_BATCH.md) |
 | `renko` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · до 4096 кирпичей на свечу, фитили реконструируются без истории тиков · [Проверка](ENVIRONMENT_BATCH.md) |
@@ -332,28 +332,28 @@
 | `rsi` | 0 | PARTIAL | `rsi` · ранний архив не разделяет длину и ряд в y, при нулевых средних результат принят равным na · [Профиль](NUMERIC_BATCH.md) |
 | `sar` | 0 | PARTIAL | `sar` · базовый тип в архиве указан неполно (результат) · [Профиль](NUMERIC_BATCH.md) |
 | `second` | 0 | PARTIAL | `environment.second` · в архиве тип series без базового типа, приняты целые Unix-миллисекунды · [Проверка](ENVIRONMENT_BATCH.md) |
-| `security` | 0 | PARTIAL | `context.request` · тип expression в источнике описан неполно |
+| `security` | 0 | PARTIAL | `context.request` · выражение ограничено подтверждёнными числовыми и логическими рядами и их кортежами · [Проверка](TRADING_BATCH.md) |
 | `sign` | 0 | PARTIAL | `numeric.sign` · в архиве нет типов параметров x · [Профиль](NUMERIC_BATCH.md) |
 | `sin` | 0 | FULL | `numeric.sin` · [Профиль](NUMERIC_BATCH.md) |
 | `sma` | 0 | PARTIAL | `sma` · базовый тип в архиве указан неполно (аргументы source, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `sqrt` | 0 | PARTIAL | `numeric.sqrt` · в архиве нет типов параметров x · [Профиль](NUMERIC_BATCH.md) |
 | `stdev` | 0 | PARTIAL | `stdev` · базовый тип в архиве указан неполно (аргументы source, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `stoch` | 0 | PARTIAL | `stoch` · базовый тип в архиве указан неполно (аргументы source, high, low, результат) · [Профиль](NUMERIC_BATCH.md) |
-| `strategy` | 0 | PARTIAL | `simulation.strategy` · параметры вне профиля shorttitle, calc_on_order_fills, calc_on_every_tick, max_bars_back, backtest_fill_limits_assumption, currency, linktoseries · тип initial_capital в источнике описан неполно · scale.left/right/none, scale.none только с overlay |
-| `strategy.cancel` | 0 | PARTIAL | `simulation.cancel` · полный контракт не подтверждён |
-| `strategy.cancel_all` | 0 | PARTIAL | `simulation.cancel_all` · полный контракт не подтверждён |
-| `strategy.close` | 0 | PARTIAL | `simulation.close` · полный контракт не подтверждён |
-| `strategy.close_all` | 0 | PARTIAL | `simulation.close_all` · полный контракт не подтверждён |
-| `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · параметры вне профиля comment |
-| `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · параметры вне профиля comment |
-| `strategy.order` | 0 | PARTIAL | `simulation.order` · параметры вне профиля comment |
-| `strategy.risk.allow_entry_in` | 0 | PARTIAL | `simulation.risk_allow_entry_in` · полный контракт не подтверждён |
-| `strategy.risk.max_cons_loss_days` | 0 | PARTIAL | `simulation.risk_max_cons_loss_days` · исторический порог принимает только целые значения |
-| `strategy.risk.max_drawdown` | 0 | PARTIAL | `simulation.risk_max_drawdown` · полный контракт не подтверждён |
-| `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · исторический порог принимает только целые значения |
-| `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · полный контракт не подтверждён |
-| `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · полный контракт не подтверждён |
-| `study` | 0 | PARTIAL | `harness.indicator` · только автоматическая глубина истории (max_bars_back=0) · нет linktoseries · [Проверка](ENVIRONMENT_BATCH.md) |
+| `strategy` | 0 | PARTIAL | `simulation.strategy` · нет проверки очереди лимитных заявок backtest_fill_limits_assumption и настройки max_bars_back · [Проверка](TRADING_BATCH.md) |
+| `strategy.cancel` | 0 | FULL | `simulation.cancel` · [Проверка](TRADING_BATCH.md) |
+| `strategy.cancel_all` | 0 | FULL | `simulation.cancel_all` · [Проверка](TRADING_BATCH.md) |
+| `strategy.close` | 0 | FULL | `simulation.close` · [Проверка](TRADING_BATCH.md) |
+| `strategy.close_all` | 0 | FULL | `simulation.close_all` · [Проверка](TRADING_BATCH.md) |
+| `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · на одном баре внутри диапазона OHLC исполняется только одна заявка входа после открытия · [Проверка](TRADING_BATCH.md) |
+| `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · обязателен from_entry, нет выхода по всем текущим и будущим входам без привязки к ID · [Проверка](TRADING_BATCH.md) |
+| `strategy.order` | 0 | PARTIAL | `simulation.order` · на одном баре внутри диапазона OHLC исполняется только одна заявка входа после открытия · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.allow_entry_in` | 0 | PARTIAL | `simulation.risk_allow_entry_in` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_cons_loss_days` | 0 | PARTIAL | `simulation.risk_max_cons_loss_days` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_drawdown` | 0 | PARTIAL | `simulation.risk_max_drawdown` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `study` | 0 | PARTIAL | `harness.indicator` · [Проверка](ENVIRONMENT_BATCH.md) · только автоматическая глубина истории (max_bars_back=0) · нет linktoseries · [Проверка](TRADING_BATCH.md) |
 | `sum` | 0 | PARTIAL | `signals.sum` · тип integer не уточняет доступность меняющейся длины · [Профиль](NUMERIC_BATCH.md) |
 | `swma` | 0 | PARTIAL | `swma` · базовый тип в архиве указан неполно (аргументы x, результат) · [Профиль](NUMERIC_BATCH.md) |
 | `tan` | 0 | FULL | `numeric.tan` · [Профиль](NUMERIC_BATCH.md) |
@@ -380,21 +380,21 @@
 | `alert` | 0 | PARTIAL | `alerts.call` · [Профиль](ALERTS.md) · локальный replay с тремя режимами частоты, сообщение до 4096 байт UTF-8 · [Проверка](ENVIRONMENT_BATCH.md) |
 | `alertcondition` | 0 | PARTIAL | `alerts.condition` · [Профиль](ALERTS.md) · события локального replay, только ограниченные константные выражения title и message · [Проверка](ENVIRONMENT_BATCH.md) |
 | `alma` | 0 | FULL | `alma` · [Профиль](NUMERIC_BATCH.md) |
-| `array.avg` | 0 | PARTIAL | `array.avg` · в v4 архив перечисляет два результата, OpenPine возвращает float и для массива int · [Профиль](NUMERIC_BATCH.md) |
+| `array.avg` | 0 | PARTIAL | `array.avg` · [Профиль](NUMERIC_BATCH.md) · в v4 архив перечисляет два результата, OpenPine возвращает float и для массива int · [Проверка](TRADING_BATCH.md) |
 | `array.clear` | 0 | FULL | `array.clear` · [Профиль](NUMERIC_BATCH.md) |
 | `array.concat` | 0 | FULL | `array.concat` · [Профиль](NUMERIC_BATCH.md) |
 | `array.copy` | 0 | FULL | `array.copy` · [Профиль](NUMERIC_BATCH.md) |
-| `array.covariance` | 0 | PARTIAL | `array.covariance` · источники не определяют обработку пар с na и разной длины · [Профиль](NUMERIC_BATCH.md) |
+| `array.covariance` | 0 | PARTIAL | `array.covariance` · [Профиль](NUMERIC_BATCH.md) · источники не определяют обработку пар с na и разной длины · [Проверка](TRADING_BATCH.md) |
 | `array.fill` | 0 | FULL | `array.fill` · [Профиль](NUMERIC_BATCH.md) |
 | `array.from` | 0 | FULL | `array.from` · [Профиль](NUMERIC_BATCH.md) |
 | `array.get` | 0 | FULL | `array.get` · [Профиль](NUMERIC_BATCH.md) |
-| `array.includes` | 0 | PARTIAL | `array.includes` · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Профиль](NUMERIC_BATCH.md) |
-| `array.indexof` | 0 | PARTIAL | `array.indexof` · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Профиль](NUMERIC_BATCH.md) |
+| `array.includes` | 0 | PARTIAL | `array.includes` · [Профиль](NUMERIC_BATCH.md) · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Проверка](TRADING_BATCH.md) |
+| `array.indexof` | 0 | PARTIAL | `array.indexof` · [Профиль](NUMERIC_BATCH.md) · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Проверка](TRADING_BATCH.md) |
 | `array.insert` | 0 | FULL | `array.insert` · [Профиль](NUMERIC_BATCH.md) |
-| `array.join` | 0 | PARTIAL | `array.join` · строковый предел 4096 символов, формат чисел и обработка na требуют сверки · [Профиль](NUMERIC_BATCH.md) |
-| `array.lastindexof` | 0 | PARTIAL | `array.lastindexof` · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Профиль](NUMERIC_BATCH.md) |
+| `array.join` | 0 | PARTIAL | `array.join` · [Профиль](NUMERIC_BATCH.md) · архив не уточняет строковое представление дробных чисел и пропусков · [Проверка](TRADING_BATCH.md) |
+| `array.lastindexof` | 0 | PARTIAL | `array.lastindexof` · [Профиль](NUMERIC_BATCH.md) · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Проверка](TRADING_BATCH.md) |
 | `array.max` | 0 | FULL | `array.max` · [Профиль](NUMERIC_BATCH.md) |
-| `array.median` | 0 | PARTIAL | `array.median` · не определено округление дробной медианы для массива int · [Профиль](NUMERIC_BATCH.md) |
+| `array.median` | 0 | PARTIAL | `array.median` · [Профиль](NUMERIC_BATCH.md) · не определено округление дробной медианы для массива int · [Проверка](TRADING_BATCH.md) |
 | `array.min` | 0 | FULL | `array.min` · [Профиль](NUMERIC_BATCH.md) |
 | `array.mode` | 0 | FULL | `array.mode` · [Профиль](NUMERIC_BATCH.md) |
 | `array.new_bool` | 0 | FULL | `array.new_bool` · [Профиль](NUMERIC_BATCH.md) |
@@ -414,22 +414,22 @@
 | `array.set` | 0 | FULL | `array.set` · [Профиль](NUMERIC_BATCH.md) |
 | `array.shift` | 0 | FULL | `array.shift` · [Профиль](NUMERIC_BATCH.md) |
 | `array.size` | 0 | FULL | `array.size` · [Профиль](NUMERIC_BATCH.md) |
-| `array.slice` | 0 | PARTIAL | `array.slice` · архив v4 не определяет границы вложенного окна при сокращении родителя · [Профиль](NUMERIC_BATCH.md) |
-| `array.sort` | 0 | PARTIAL | `array.sort` · v4 допускает также строки, но порядок na и пустых строк не задан · [Профиль](NUMERIC_BATCH.md) |
-| `array.standardize` | 0 | PARTIAL | `array.standardize` · источники не определяют результат при нулевом разбросе и округление int · [Профиль](NUMERIC_BATCH.md) |
-| `array.stdev` | 0 | PARTIAL | `array.stdev` · не определено округление дробного отклонения для массива int · [Профиль](NUMERIC_BATCH.md) |
+| `array.slice` | 0 | PARTIAL | `array.slice` · [Профиль](NUMERIC_BATCH.md) · архив v4 не определяет границы вложенного окна при сокращении родителя · [Проверка](TRADING_BATCH.md) |
+| `array.sort` | 0 | PARTIAL | `array.sort` · [Профиль](NUMERIC_BATCH.md) · v4 допускает также строки, но порядок na и пустых строк не задан · [Проверка](TRADING_BATCH.md) |
+| `array.standardize` | 0 | PARTIAL | `array.standardize` · [Профиль](NUMERIC_BATCH.md) · источники не определяют результат при нулевом разбросе и округление int · [Проверка](TRADING_BATCH.md) |
+| `array.stdev` | 0 | PARTIAL | `array.stdev` · [Профиль](NUMERIC_BATCH.md) · не определено округление дробного отклонения для массива int · [Проверка](TRADING_BATCH.md) |
 | `array.sum` | 0 | FULL | `array.sum` · [Профиль](NUMERIC_BATCH.md) |
 | `array.unshift` | 0 | FULL | `array.unshift` · [Профиль](NUMERIC_BATCH.md) |
-| `array.variance` | 0 | PARTIAL | `array.variance` · не определено округление дробной дисперсии для массива int · [Профиль](NUMERIC_BATCH.md) |
+| `array.variance` | 0 | PARTIAL | `array.variance` · [Профиль](NUMERIC_BATCH.md) · не определено округление дробной дисперсии для массива int · [Проверка](TRADING_BATCH.md) |
 | `asin` | 0 | PARTIAL | `numeric.asin` · в архиве нет типов параметров x · [Профиль](NUMERIC_BATCH.md) |
 | `atan` | 0 | PARTIAL | `numeric.atan` · в архиве нет типов параметров x · [Профиль](NUMERIC_BATCH.md) |
 | `atr` | 0 | FULL | `atr` · [Профиль](NUMERIC_BATCH.md) |
 | `avg` | 0 | PARTIAL | `numeric.avg` · в архиве нет типов параметров x1, x2 · [Профиль](NUMERIC_BATCH.md) |
-| `barcolor` | 0 | PARTIAL | `markers.barcolor` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `barcolor` | 0 | FULL | `markers.barcolor` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
 | `barssince` | 0 | PARTIAL | `barssince` · базовый тип в архиве указан неполно (аргументы condition) · [Профиль](NUMERIC_BATCH.md) |
 | `bb` | 0 | FULL | `bb` · [Профиль](NUMERIC_BATCH.md) |
 | `bbw` | 0 | FULL | `bbw` · [Профиль](NUMERIC_BATCH.md) |
-| `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `bgcolor` | 0 | FULL | `markers.bgcolor` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
 | `bool` | 0 | PARTIAL | `cast.bool` · [Версии, типы и пропуски](SCALAR_CASTS.md) · архив не задаёт точный тип аргументов x · [Проверка](ENVIRONMENT_BATCH.md) |
 | `box` | 0 | FULL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `box.delete` | 0 | FULL | `box.delete` · [Проверка](ENVIRONMENT_BATCH.md) |
@@ -456,11 +456,11 @@
 | `cog` | 0 | FULL | `cog` · [Профиль](NUMERIC_BATCH.md) |
 | `color` | 0 | FULL | `colors.cast` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `color.b` | 0 | FULL | `colors.b` · [Проверка](ENVIRONMENT_BATCH.md) |
-| `color.from_gradient` | 0 | PARTIAL | `colors.gradient` · требуются возрастающие границы, равные и обратные границы отклоняются · [Проверка](ENVIRONMENT_BATCH.md) |
+| `color.from_gradient` | 0 | PARTIAL | `colors.gradient` · [Проверка](ENVIRONMENT_BATCH.md) · требуются возрастающие границы, равные и обратные границы отклоняются · [Проверка](TRADING_BATCH.md) |
 | `color.g` | 0 | FULL | `colors.g` · [Проверка](ENVIRONMENT_BATCH.md) |
-| `color.new` | 0 | PARTIAL | `colors.new` · за пределами прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](ENVIRONMENT_BATCH.md) |
+| `color.new` | 0 | PARTIAL | `colors.new` · [Проверка](ENVIRONMENT_BATCH.md) · за пределами прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](TRADING_BATCH.md) |
 | `color.r` | 0 | FULL | `colors.r` · [Проверка](ENVIRONMENT_BATCH.md) |
-| `color.rgb` | 0 | PARTIAL | `colors.rgb` · вне диапазонов RGB 0–255 и прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](ENVIRONMENT_BATCH.md) |
+| `color.rgb` | 0 | PARTIAL | `colors.rgb` · [Проверка](ENVIRONMENT_BATCH.md) · вне диапазонов RGB 0–255 и прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](TRADING_BATCH.md) |
 | `color.t` | 0 | FULL | `colors.t` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `correlation` | 0 | PARTIAL | `correlation` · нулевая дисперсия и окно из одного значения дают na, архив не задаёт эти случаи · [Профиль](NUMERIC_BATCH.md) |
 | `cos` | 0 | FULL | `numeric.cos` · [Профиль](NUMERIC_BATCH.md) |
@@ -471,25 +471,25 @@
 | `dayofmonth` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `dayofweek` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `dev` | 0 | FULL | `dev` · [Профиль](NUMERIC_BATCH.md) |
-| `dividends` | 0 | PARTIAL | фиксированный рынок · [корпоративные события](CORPORATE_ACTIONS.md) |
+| `dividends` | 0 | PARTIAL | [корпоративные события](CORPORATE_ACTIONS.md) · фиксированный рынок и поле, флаги слияния не могут меняться в ходе исполнения · [Проверка](TRADING_BATCH.md) |
 | `dmi` | 0 | FULL | `dmi` · [Профиль](NUMERIC_BATCH.md) |
-| `earnings` | 0 | PARTIAL | фиксированный рынок и исходная валюта · [EPS](EARNINGS.md) |
+| `earnings` | 0 | PARTIAL | [EPS](EARNINGS.md) · фиксированный рынок и поле, флаги слияния не могут меняться в ходе исполнения · [Проверка](TRADING_BATCH.md) |
 | `ema` | 0 | PARTIAL | `ema` · базовый тип в архиве указан неполно (аргументы source) · [Профиль](NUMERIC_BATCH.md) |
 | `exp` | 0 | PARTIAL | `numeric.exp` · в архиве нет типов параметров x · [Профиль](NUMERIC_BATCH.md) |
 | `falling` | 0 | FULL | `falling` · [Профиль](NUMERIC_BATCH.md) |
-| `fill` | 0 | PARTIAL | `bands.fill_hline` / `bands.fill_plot` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `financial` | 0 | PARTIAL | четыре показателя отчётности · [периоды и публикации](FINANCIAL.md) |
+| `fill` | 0 | FULL | `bands.fill_hline` / `bands.fill_plot` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `financial` | 0 | PARTIAL | [периоды и публикации](FINANCIAL.md) · четыре показателя, периоды FQ, FY и для потоков TTM · [Проверка](TRADING_BATCH.md) |
 | `fixnan` | 0 | PARTIAL | `series.fixnan` · [Версии, типы и пропуски](SCALAR_CASTS.md) · архив не задаёт точный тип аргументов x · [Проверка](ENVIRONMENT_BATCH.md) |
 | `float` | 0 | PARTIAL | `numeric.float` · архив не задаёт точный тип аргументов x · [Проверка](ENVIRONMENT_BATCH.md) |
 | `floor` | 0 | PARTIAL | `numeric.floor` · в архиве нет типов параметров x · [Профиль](NUMERIC_BATCH.md) |
 | `heikinashi` | 0 | PARTIAL | [Профиль](HEIKIN_ASHI.md) · только одно преобразование обычного рынка, без вложенного синтетического источника · [Проверка](ENVIRONMENT_BATCH.md) |
 | `highest` | 0 | FULL | `highest` · [Профиль](NUMERIC_BATCH.md) |
 | `highestbars` | 0 | PARTIAL | `highestbars` · при повторе экстремума выбирается ближайший бар, архив не фиксирует выбор · [Профиль](NUMERIC_BATCH.md) |
-| `hline` | 0 | PARTIAL | `bands.hline` · [Профиль](LEGACY_CORE.md) · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `hline` | 0 | PARTIAL | `bands.hline` · [Профиль](LEGACY_CORE.md) · [Проверка](ENVIRONMENT_BATCH.md) · вместо числового значения linestyle принимаются только токены стиля · [Проверка](TRADING_BATCH.md) |
 | `hma` | 0 | PARTIAL | `hma` · базовый тип в архиве указан неполно (аргументы source) · [Профиль](NUMERIC_BATCH.md) |
 | `hour` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `iff` | 0 | PARTIAL | `legacy.iff` · скалярные ветви, без массивов и графических ID · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 0 | PARTIAL | [type=input.session](TRADING_SESSIONS.md) · type=input.time](DATE_INPUTS.md) · прямое глобальное объявление, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `input` | 0 | PARTIAL | [type=input.session](TRADING_SESSIONS.md) · type=input.time](DATE_INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · только глобальное объявление, тип source выбирает одно из полей OHLCV · [Проверка](TRADING_BATCH.md) |
 | `int` | 0 | PARTIAL | `numeric.int` · архив не задаёт точный тип аргументов x · [Проверка](ENVIRONMENT_BATCH.md) |
 | `kagi` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · сегменты Kagi публикуются по подтверждённым разворотам без проекции открытой линии · [Проверка](ENVIRONMENT_BATCH.md) |
 | `kc` | 0 | PARTIAL | `kc` · базовый тип в архиве указан неполно (аргументы series) · [Профиль](NUMERIC_BATCH.md) |
@@ -539,7 +539,7 @@
 | `lowestbars` | 0 | PARTIAL | `lowestbars` · при повторе экстремума выбирается ближайший бар, архив не фиксирует выбор · [Профиль](NUMERIC_BATCH.md) |
 | `macd` | 0 | PARTIAL | `macd` · базовый тип в архиве указан неполно (аргументы source) · [Профиль](NUMERIC_BATCH.md) |
 | `max` | 0 | PARTIAL | `numeric.max` · в архиве нет типов параметров x1, x2 · [Профиль](NUMERIC_BATCH.md) |
-| `max_bars_back` | 0 | PARTIAL | `history.reserve` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) · архив не раскрывает тип series, резервирование только для именованных чисел, bool и цвета · [Проверка](ENVIRONMENT_BATCH.md) |
+| `max_bars_back` | 0 | PARTIAL | `history.reserve` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) · архив не раскрывает тип series, резервирование только для именованных чисел, bool и цвета · [Проверка](TRADING_BATCH.md) |
 | `median` | 0 | PARTIAL | `median` · базовый тип в архиве указан неполно (аргументы source) · [Профиль](NUMERIC_BATCH.md) |
 | `mfi` | 0 | FULL | `mfi` · [Профиль](NUMERIC_BATCH.md) |
 | `min` | 0 | PARTIAL | `numeric.min` · в архиве нет типов параметров x1, x2 · [Профиль](NUMERIC_BATCH.md) |
@@ -555,15 +555,15 @@
 | `percentrank` | 0 | FULL | `percentrank` · [Профиль](NUMERIC_BATCH.md) |
 | `pivothigh` | 0 | PARTIAL | `pivothigh` · базовый тип в архиве указан неполно (аргументы source, leftbars, rightbars) · [Профиль](NUMERIC_BATCH.md) |
 | `pivotlow` | 0 | PARTIAL | `pivotlow` · базовый тип в архиве указан неполно (аргументы source, leftbars, rightbars) · [Профиль](NUMERIC_BATCH.md) |
-| `plot` | 0 | PARTIAL | `colors.plot` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotarrow` | 0 | PARTIAL | `markers.plotarrow` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotbar` | 0 | PARTIAL | `ohlc.plotbar` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotcandle` | 0 | PARTIAL | `ohlc.plotcandle` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotchar` | 0 | PARTIAL | `markers.plotchar` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotshape` | 0 | PARTIAL | `markers.plotshape` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `plot` | 0 | PARTIAL | `colors.plot` · [Проверка](ENVIRONMENT_BATCH.md) · ширина линии ограничена диапазоном 0–64 · [Проверка](TRADING_BATCH.md) |
+| `plotarrow` | 0 | PARTIAL | `markers.plotarrow` · [Проверка](ENVIRONMENT_BATCH.md) · высота стрелок ограничена диапазоном 1–1000 пикселей · [Проверка](TRADING_BATCH.md) |
+| `plotbar` | 0 | FULL | `ohlc.plotbar` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `plotcandle` | 0 | FULL | `ohlc.plotcandle` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `plotchar` | 0 | PARTIAL | `markers.plotchar` · [Проверка](ENVIRONMENT_BATCH.md) · текст ограничен 4096 символами, смещение от −10000 до 10000 · [Проверка](TRADING_BATCH.md) |
+| `plotshape` | 0 | PARTIAL | `markers.plotshape` · [Проверка](ENVIRONMENT_BATCH.md) · текст ограничен 4096 символами, смещение от −10000 до 10000 · [Проверка](TRADING_BATCH.md) |
 | `pointfigure` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · разворот ограничен 1000 клетками, без внутрисвечной последовательности тиков · [Проверка](ENVIRONMENT_BATCH.md) |
 | `pow` | 0 | PARTIAL | `numeric.pow` · архив не уточняет доступность меняющейся степени, OpenPine принимает series · [Профиль](NUMERIC_BATCH.md) |
-| `quandl` | 0 | PARTIAL | дневные закреплённые снимки · [Профиль](LIBRARY_ARCHIVES.md) |
+| `quandl` | 0 | PARTIAL | [Профиль](LIBRARY_ARCHIVES.md) · дневные закреплённые снимки, источник и идентификатор ряда фиксированы · [Проверка](TRADING_BATCH.md) |
 | `random` | 0 | PARTIAL | `script.random` · собственный генератор OpenPine с фиксированным seed по умолчанию, архив не задаёт последовательность · [Профиль](NUMERIC_BATCH.md) |
 | `range` | 0 | PARTIAL | `range` · базовый тип в архиве указан неполно (аргументы source) · [Профиль](NUMERIC_BATCH.md) |
 | `renko` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · до 4096 кирпичей на свечу, фитили реконструируются без истории тиков · [Проверка](ENVIRONMENT_BATCH.md) |
@@ -575,11 +575,11 @@
 | `rsi` | 0 | PARTIAL | `rsi` · ранний архив не разделяет длину и ряд в y, при нулевых средних результат принят равным na · [Профиль](NUMERIC_BATCH.md) |
 | `sar` | 0 | FULL | `sar` · [Профиль](NUMERIC_BATCH.md) |
 | `second` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
-| `security` | 0 | PARTIAL | `context.request` · тип expression в источнике описан неполно |
+| `security` | 0 | PARTIAL | `context.request` · выражение ограничено подтверждёнными числовыми и логическими рядами и их кортежами · [Проверка](TRADING_BATCH.md) |
 | `sign` | 0 | PARTIAL | `numeric.sign` · в архиве нет типов параметров x · [Профиль](NUMERIC_BATCH.md) |
 | `sin` | 0 | FULL | `numeric.sin` · [Профиль](NUMERIC_BATCH.md) |
 | `sma` | 0 | FULL | `sma` · [Профиль](NUMERIC_BATCH.md) |
-| `splits` | 0 | PARTIAL | фиксированный рынок · [корпоративные события](CORPORATE_ACTIONS.md) |
+| `splits` | 0 | PARTIAL | [корпоративные события](CORPORATE_ACTIONS.md) · фиксированный рынок и поле, флаги слияния не могут меняться в ходе исполнения · [Проверка](TRADING_BATCH.md) |
 | `sqrt` | 0 | PARTIAL | `numeric.sqrt` · в архиве нет типов параметров x · [Профиль](NUMERIC_BATCH.md) |
 | `stdev` | 0 | FULL | `stdev` · [Профиль](NUMERIC_BATCH.md) |
 | `stoch` | 0 | FULL | `stoch` · [Профиль](NUMERIC_BATCH.md) |
@@ -587,22 +587,22 @@
 | `str.length` | 0 | FULL | `scalar.length` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `str.replace_all` | 0 | FULL | `scalar.replace_all` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `str.split` | 0 | FULL | [массивы строк, объединение чисел, ограничения размера и работы](ARRAY_TEXT.md) · [Проверка](ENVIRONMENT_BATCH.md) |
-| `strategy` | 0 | PARTIAL | `simulation.strategy_cycle` · параметры вне профиля shorttitle, max_bars_back, backtest_fill_limits_assumption, currency, margin_long, margin_short · scale.left/right/none, scale.none только с overlay |
-| `strategy.cancel` | 0 | PARTIAL | `simulation.cancel` · id ограничен const |
-| `strategy.cancel_all` | 0 | PARTIAL | `simulation.cancel_all` · полный контракт не подтверждён |
-| `strategy.close` | 0 | PARTIAL | `simulation.close_partial` · параметры вне профиля comment · id ограничен const |
-| `strategy.close_all` | 0 | PARTIAL | `simulation.close_all` · параметры вне профиля comment |
-| `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · параметры вне профиля comment · id ограничен const |
-| `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · параметры вне профиля comment · id ограничен const · from_entry ограничен const |
-| `strategy.order` | 0 | PARTIAL | `simulation.order` · параметры вне профиля comment · id ограничен const |
-| `strategy.risk.allow_entry_in` | 0 | PARTIAL | `simulation.risk_allow_entry_in` · полный контракт не подтверждён |
-| `strategy.risk.max_cons_loss_days` | 0 | PARTIAL | `simulation.risk_max_cons_loss_days` · исторический порог принимает только целые значения |
-| `strategy.risk.max_drawdown` | 0 | PARTIAL | `simulation.risk_max_drawdown` · полный контракт не подтверждён |
-| `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · исторический порог принимает только целые значения |
-| `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · полный контракт не подтверждён |
-| `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · полный контракт не подтверждён |
+| `strategy` | 0 | PARTIAL | `simulation.strategy_cycle` · нет проверки очереди лимитных заявок backtest_fill_limits_assumption и настройки max_bars_back, расчёт маржи margin_long и margin_short не реализован · [Проверка](TRADING_BATCH.md) |
+| `strategy.cancel` | 0 | FULL | `simulation.cancel` · [Проверка](TRADING_BATCH.md) |
+| `strategy.cancel_all` | 0 | FULL | `simulation.cancel_all` · [Проверка](TRADING_BATCH.md) |
+| `strategy.close` | 0 | PARTIAL | `simulation.close_partial` · alert_message при исполнении ограничен чистыми выражениями над полями бара, input и глобальными переменными · [Проверка](TRADING_BATCH.md) |
+| `strategy.close_all` | 0 | PARTIAL | `simulation.close_all` · alert_message при исполнении ограничен чистыми выражениями над полями бара, input и глобальными переменными · [Проверка](TRADING_BATCH.md) |
+| `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · на одном баре внутри диапазона OHLC исполняется только одна заявка входа после открытия · [Проверка](TRADING_BATCH.md) |
+| `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · обязателен from_entry, нет выхода по всем текущим и будущим входам без привязки к ID · [Проверка](TRADING_BATCH.md) |
+| `strategy.order` | 0 | PARTIAL | `simulation.order` · на одном баре внутри диапазона OHLC исполняется только одна заявка входа после открытия · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.allow_entry_in` | 0 | PARTIAL | `simulation.risk_allow_entry_in` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_cons_loss_days` | 0 | PARTIAL | `simulation.risk_max_cons_loss_days` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_drawdown` | 0 | PARTIAL | `simulation.risk_max_drawdown` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
 | `string` | 0 | PARTIAL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) · архив не задаёт точный тип аргументов x · [Проверка](ENVIRONMENT_BATCH.md) |
-| `study` | 0 | PARTIAL | `harness.indicator` · только автоматическая глубина истории (max_bars_back=0) · resolution и resolution_gaps только по умолчанию · нет linktoseries · [Проверка](ENVIRONMENT_BATCH.md) |
+| `study` | 0 | PARTIAL | `harness.indicator` · [Проверка](ENVIRONMENT_BATCH.md) · только автоматическая глубина истории (max_bars_back=0) · resolution и resolution_gaps только по умолчанию · нет linktoseries · [Проверка](TRADING_BATCH.md) |
 | `sum` | 0 | FULL | `signals.sum` · [Профиль](NUMERIC_BATCH.md) |
 | `supertrend` | 0 | PARTIAL | `supertrend` · базовый тип в архиве указан неполно (аргументы factor) · [Профиль](NUMERIC_BATCH.md) |
 | `swma` | 0 | PARTIAL | `swma` · базовый тип в архиве указан неполно (аргументы x) · [Профиль](NUMERIC_BATCH.md) |
@@ -654,22 +654,22 @@
 | `array.abs` | 0 | FULL | [array.abs](ARRAY_SCALARS.md) |
 | `array.abs` | 1 | FULL | [array.abs](ARRAY_SCALARS.md) |
 | `array.avg` | 0 | FULL | [array.avg](ARRAY_SCALARS.md) |
-| `array.avg` | 1 | PARTIAL | `array.avg` · источники не задают округление дробного результата для int · [Профиль](NUMERIC_BATCH.md) |
-| `array.binary_search` | 0 | PARTIAL | `array.binary_search` · источники не определяют поиск по na и в выборке с ключами na · [Профиль](NUMERIC_BATCH.md) |
-| `array.binary_search_leftmost` | 0 | PARTIAL | `array.binary_search_leftmost` · архив v5 не определяет поиск при na и крайние позиции на промахе · [Профиль](NUMERIC_BATCH.md) |
-| `array.binary_search_rightmost` | 0 | PARTIAL | `array.binary_search_rightmost` · архив v5 не определяет поиск при na и крайние позиции на промахе · [Профиль](NUMERIC_BATCH.md) |
+| `array.avg` | 1 | PARTIAL | `array.avg` · [Профиль](NUMERIC_BATCH.md) · источники не задают округление дробного результата для int · [Проверка](TRADING_BATCH.md) |
+| `array.binary_search` | 0 | FULL | `array.binary_search` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `array.binary_search_leftmost` | 0 | PARTIAL | `array.binary_search_leftmost` · [Профиль](NUMERIC_BATCH.md) · в v5 не заданы крайние позиции при промахе за пределами массива · [Проверка](TRADING_BATCH.md) |
+| `array.binary_search_rightmost` | 0 | PARTIAL | `array.binary_search_rightmost` · [Профиль](NUMERIC_BATCH.md) · в v5 не заданы крайние позиции при промахе за пределами массива · [Проверка](TRADING_BATCH.md) |
 | `array.clear` | 0 | FULL | [array.clear](ARRAYS.md) |
 | `array.concat` | 0 | FULL | [array.concat](ARRAYS.md) |
 | `array.copy` | 0 | FULL | [array.copy](ARRAYS.md) |
-| `array.covariance` | 0 | PARTIAL | `array.covariance` · источники не определяют обработку пар с na и разной длины · [Профиль](NUMERIC_BATCH.md) |
+| `array.covariance` | 0 | PARTIAL | `array.covariance` · [Профиль](NUMERIC_BATCH.md) · источники не определяют обработку пар с na и разной длины · [Проверка](TRADING_BATCH.md) |
 | `array.every` | 0 | FULL | `array.every` · [Профиль](NUMERIC_BATCH.md) |
 | `array.fill` | 0 | FULL | [array.fill](ARRAYS.md) |
 | `array.first` | 0 | FULL | [array.first](ARRAYS.md) |
-| `array.from` | 0 | PARTIAL | `array.from` · границы открытого набора типов и вывод типа при отсутствии определённого аргумента · [Профиль](NUMERIC_BATCH.md) |
+| `array.from` | 0 | PARTIAL | `array.from` · [Профиль](NUMERIC_BATCH.md) · границы открытого набора типов и вывод типа при отсутствии определённого аргумента · [Проверка](TRADING_BATCH.md) |
 | `array.from` | 1 | FULL | [array.from](ARRAYS.md) |
 | `array.from` | 10 | FULL | [array.from](ARRAYS.md) |
 | `array.from` | 11 | FULL | [array.from](ARRAYS.md) |
-| `array.from` | 2 | PARTIAL | `array.from` · архив пересекает формы с int на входе и разными типами результата · [Профиль](NUMERIC_BATCH.md) |
+| `array.from` | 2 | PARTIAL | `array.from` · [Профиль](NUMERIC_BATCH.md) · архив пересекает формы с int на входе и разными типами результата · [Проверка](TRADING_BATCH.md) |
 | `array.from` | 3 | FULL | [array.from](ARRAYS.md) |
 | `array.from` | 4 | FULL | [array.from](ARRAYS.md) |
 | `array.from` | 5 | FULL | [array.from](ARRAYS.md) |
@@ -678,25 +678,25 @@
 | `array.from` | 8 | FULL | [array.from](ARRAYS.md) |
 | `array.from` | 9 | FULL | [array.from](ARRAYS.md) |
 | `array.get` | 0 | FULL | [array.get](ARRAYS.md) |
-| `array.includes` | 0 | PARTIAL | `array.includes` · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Профиль](NUMERIC_BATCH.md) |
-| `array.indexof` | 0 | PARTIAL | `array.indexof` · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Профиль](NUMERIC_BATCH.md) |
+| `array.includes` | 0 | PARTIAL | `array.includes` · [Профиль](NUMERIC_BATCH.md) · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Проверка](TRADING_BATCH.md) |
+| `array.indexof` | 0 | PARTIAL | `array.indexof` · [Профиль](NUMERIC_BATCH.md) · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Проверка](TRADING_BATCH.md) |
 | `array.insert` | 0 | FULL | [array.insert](ARRAYS.md) |
-| `array.join` | 0 | PARTIAL | `array.join` · строковый предел 4096 символов, формат чисел и обработка na требуют сверки · [Профиль](NUMERIC_BATCH.md) |
+| `array.join` | 0 | PARTIAL | `array.join` · [Профиль](NUMERIC_BATCH.md) · архив не уточняет строковое представление дробных чисел и пропусков · [Проверка](TRADING_BATCH.md) |
 | `array.last` | 0 | FULL | [array.last](ARRAYS.md) |
-| `array.lastindexof` | 0 | PARTIAL | `array.lastindexof` · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Профиль](NUMERIC_BATCH.md) |
+| `array.lastindexof` | 0 | PARTIAL | `array.lastindexof` · [Профиль](NUMERIC_BATCH.md) · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Проверка](TRADING_BATCH.md) |
 | `array.max` | 0 | FULL | [array.max](ARRAY_SCALARS.md) |
 | `array.max` | 1 | FULL | [array.max](ARRAY_SCALARS.md) |
-| `array.max` | 2 | PARTIAL | `array.max` · источники не определяют результат для недоступного ранга nth · [Профиль](NUMERIC_BATCH.md) |
-| `array.max` | 3 | PARTIAL | `array.max` · источники не определяют результат для недоступного ранга nth · [Профиль](NUMERIC_BATCH.md) |
+| `array.max` | 2 | FULL | `array.max` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `array.max` | 3 | FULL | `array.max` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) |
 | `array.median` | 0 | FULL | [array.median](ARRAY_SCALARS.md) |
-| `array.median` | 1 | PARTIAL | `array.median` · источники не задают округление дробного результата для int · [Профиль](NUMERIC_BATCH.md) |
+| `array.median` | 1 | PARTIAL | `array.median` · [Профиль](NUMERIC_BATCH.md) · источники не задают округление дробного результата для int · [Проверка](TRADING_BATCH.md) |
 | `array.min` | 0 | FULL | [array.min](ARRAY_SCALARS.md) |
 | `array.min` | 1 | FULL | [array.min](ARRAY_SCALARS.md) |
-| `array.min` | 2 | PARTIAL | `array.min` · источники не определяют результат для недоступного ранга nth · [Профиль](NUMERIC_BATCH.md) |
-| `array.min` | 3 | PARTIAL | `array.min` · источники не определяют результат для недоступного ранга nth · [Профиль](NUMERIC_BATCH.md) |
-| `array.mode` | 0 | PARTIAL | `array.mode` · руководство и справочник по-разному описывают случай без повторов · [Профиль](NUMERIC_BATCH.md) |
-| `array.mode` | 1 | PARTIAL | `array.mode` · руководство и справочник по-разному описывают случай без повторов · [Профиль](NUMERIC_BATCH.md) |
-| `array.new<type>` | 0 | PARTIAL | `array.new<type>` · открытый набор типов, включая ограничения графических массивов в UDF · [Профиль](NUMERIC_BATCH.md) |
+| `array.min` | 2 | FULL | `array.min` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `array.min` | 3 | FULL | `array.min` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `array.mode` | 0 | PARTIAL | `array.mode` · [Профиль](NUMERIC_BATCH.md) · руководство и справочник по-разному описывают случай без повторов · [Проверка](TRADING_BATCH.md) |
+| `array.mode` | 1 | PARTIAL | `array.mode` · [Профиль](NUMERIC_BATCH.md) · руководство и справочник по-разному описывают случай без повторов · [Проверка](TRADING_BATCH.md) |
+| `array.new<type>` | 0 | PARTIAL | `array.new<type>` · [Профиль](NUMERIC_BATCH.md) · открытый набор типов, включая ограничения графических массивов в UDF · [Проверка](TRADING_BATCH.md) |
 | `array.new_bool` | 0 | FULL | [array.new_bool](ARRAYS.md) |
 | `array.new_box` | 0 | FULL | [array.new_box](ARRAYS.md) |
 | `array.new_color` | 0 | FULL | [array.new_color](ARRAYS.md) |
@@ -704,15 +704,15 @@
 | `array.new_int` | 0 | FULL | [array.new_int](ARRAYS.md) |
 | `array.new_label` | 0 | FULL | [array.new_label](ARRAYS.md) |
 | `array.new_line` | 0 | FULL | [array.new_line](ARRAYS.md) |
-| `array.new_linefill` | 0 | PARTIAL | `array.new_linefill` · архив не задаёт значения по умолчанию для size и initial_value · [Профиль](NUMERIC_BATCH.md) |
+| `array.new_linefill` | 0 | PARTIAL | `array.new_linefill` · [Профиль](NUMERIC_BATCH.md) · архив не задаёт значения по умолчанию для size и initial_value · [Проверка](TRADING_BATCH.md) |
 | `array.new_string` | 0 | FULL | [array.new_string](ARRAYS.md) |
 | `array.new_table` | 0 | FULL | [array.new_table](ARRAYS.md) |
-| `array.percentile_linear_interpolation` | 0 | PARTIAL | `array.percentile_linear_interpolation` · источники не задают точное соответствие процента соседним рангам · [Профиль](NUMERIC_BATCH.md) |
-| `array.percentile_linear_interpolation` | 1 | PARTIAL | `array.percentile_linear_interpolation` · источники не задают точное соответствие процента соседним рангам · [Профиль](NUMERIC_BATCH.md) |
+| `array.percentile_linear_interpolation` | 0 | PARTIAL | `array.percentile_linear_interpolation` · [Профиль](NUMERIC_BATCH.md) · источники не задают точное соответствие процента соседним рангам · [Проверка](TRADING_BATCH.md) |
+| `array.percentile_linear_interpolation` | 1 | PARTIAL | `array.percentile_linear_interpolation` · [Профиль](NUMERIC_BATCH.md) · источники не задают точное соответствие процента соседним рангам · [Проверка](TRADING_BATCH.md) |
 | `array.percentile_nearest_rank` | 0 | FULL | [array.percentile_nearest_rank](ARRAY_SCALARS.md) |
 | `array.percentile_nearest_rank` | 1 | FULL | [array.percentile_nearest_rank](ARRAY_SCALARS.md) |
 | `array.percentrank` | 0 | FULL | [array.percentrank](ARRAY_SCALARS.md) |
-| `array.percentrank` | 1 | PARTIAL | `array.percentrank` · источники не задают округление дробного результата для int · [Профиль](NUMERIC_BATCH.md) |
+| `array.percentrank` | 1 | PARTIAL | `array.percentrank` · [Профиль](NUMERIC_BATCH.md) · источники не задают округление дробного результата для int · [Проверка](TRADING_BATCH.md) |
 | `array.pop` | 0 | FULL | [array.pop](ARRAYS.md) |
 | `array.push` | 0 | FULL | [array.push](ARRAYS.md) |
 | `array.range` | 0 | FULL | [array.range](ARRAY_SCALARS.md) |
@@ -722,21 +722,21 @@
 | `array.set` | 0 | FULL | [array.set](ARRAYS.md) |
 | `array.shift` | 0 | FULL | [array.shift](ARRAYS.md) |
 | `array.size` | 0 | FULL | [array.size](ARRAYS.md) |
-| `array.slice` | 0 | PARTIAL | `array.slice` · граничные случаи вложенных окон и сокращения родителя требуют сверки · [Профиль](NUMERIC_BATCH.md) |
+| `array.slice` | 0 | PARTIAL | `array.slice` · [Профиль](NUMERIC_BATCH.md) · граничные случаи вложенных окон и сокращения родителя требуют сверки · [Проверка](TRADING_BATCH.md) |
 | `array.some` | 0 | FULL | `array.some` · [Профиль](NUMERIC_BATCH.md) |
-| `array.sort` | 0 | PARTIAL | `array.sort` · архив v5 не определяет порядок na и пустых строк · [Профиль](NUMERIC_BATCH.md) |
-| `array.sort_indices` | 0 | PARTIAL | `array.sort_indices` · архив v5 не определяет порядок na и пустых строк · [Профиль](NUMERIC_BATCH.md) |
-| `array.standardize` | 0 | PARTIAL | `array.standardize` · источники не определяют результат при нулевом разбросе и округление int · [Профиль](NUMERIC_BATCH.md) |
-| `array.standardize` | 1 | PARTIAL | `array.standardize` · источники не определяют результат при нулевом разбросе и округление int · [Профиль](NUMERIC_BATCH.md) |
+| `array.sort` | 0 | PARTIAL | `array.sort` · [Профиль](NUMERIC_BATCH.md) · архив v5 не определяет порядок na и пустых строк · [Проверка](TRADING_BATCH.md) |
+| `array.sort_indices` | 0 | PARTIAL | `array.sort_indices` · [Профиль](NUMERIC_BATCH.md) · архив v5 не определяет порядок na и пустых строк · [Проверка](TRADING_BATCH.md) |
+| `array.standardize` | 0 | PARTIAL | `array.standardize` · [Профиль](NUMERIC_BATCH.md) · источники не определяют результат при нулевом разбросе и округление int · [Проверка](TRADING_BATCH.md) |
+| `array.standardize` | 1 | PARTIAL | `array.standardize` · [Профиль](NUMERIC_BATCH.md) · источники не определяют результат при нулевом разбросе и округление int · [Проверка](TRADING_BATCH.md) |
 | `array.stdev` | 0 | FULL | [array.stdev](ARRAY_SCALARS.md) |
-| `array.stdev` | 1 | PARTIAL | `array.stdev` · источники не задают округление дробного результата для int · [Профиль](NUMERIC_BATCH.md) |
+| `array.stdev` | 1 | PARTIAL | `array.stdev` · [Профиль](NUMERIC_BATCH.md) · источники не задают округление дробного результата для int · [Проверка](TRADING_BATCH.md) |
 | `array.sum` | 0 | FULL | [array.sum](ARRAY_SCALARS.md) |
 | `array.sum` | 1 | FULL | [array.sum](ARRAY_SCALARS.md) |
 | `array.unshift` | 0 | FULL | [array.unshift](ARRAYS.md) |
 | `array.variance` | 0 | FULL | [array.variance](ARRAY_SCALARS.md) |
-| `array.variance` | 1 | PARTIAL | `array.variance` · источники не задают округление дробного результата для int · [Профиль](NUMERIC_BATCH.md) |
-| `barcolor` | 0 | PARTIAL | `markers.barcolor` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `array.variance` | 1 | PARTIAL | `array.variance` · [Профиль](NUMERIC_BATCH.md) · источники не задают округление дробного результата для int · [Проверка](TRADING_BATCH.md) |
+| `barcolor` | 0 | PARTIAL | `markers.barcolor` · [Проверка](ENVIRONMENT_BATCH.md) · смещение фиксируется на весь запуск, переменный series int не поддержан · [Проверка](TRADING_BATCH.md) |
+| `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · [Проверка](ENVIRONMENT_BATCH.md) · смещение фиксируется на весь запуск, переменный series int не поддержан · [Проверка](TRADING_BATCH.md) |
 | `bool` | 0 | PARTIAL | [Профиль](SCALAR_COLORS.md) · архив включает input и simple числа в const-форму, движок сохраняет квалификатор · [Проверка](ENVIRONMENT_BATCH.md) |
 | `bool` | 1 | FULL | [bool](SCALAR_COLORS.md) |
 | `bool` | 2 | FULL | [bool](SCALAR_COLORS.md) |
@@ -783,23 +783,23 @@
 | `color.b` | 1 | FULL | [color.b](SCALAR_COLORS.md) |
 | `color.b` | 2 | FULL | [color.b](SCALAR_COLORS.md) |
 | `color.b` | 3 | FULL | [color.b](SCALAR_COLORS.md) |
-| `color.from_gradient` | 0 | PARTIAL | [Профиль](SCALAR_COLORS.md) · требуются возрастающие границы, равные и обратные границы отклоняются · [Проверка](ENVIRONMENT_BATCH.md) |
+| `color.from_gradient` | 0 | PARTIAL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) · требуются возрастающие границы, равные и обратные границы отклоняются · [Проверка](TRADING_BATCH.md) |
 | `color.g` | 0 | FULL | [color.g](SCALAR_COLORS.md) |
 | `color.g` | 1 | FULL | [color.g](SCALAR_COLORS.md) |
 | `color.g` | 2 | FULL | [color.g](SCALAR_COLORS.md) |
 | `color.g` | 3 | FULL | [color.g](SCALAR_COLORS.md) |
-| `color.new` | 0 | PARTIAL | [Профиль](SCALAR_COLORS.md) · за пределами прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](ENVIRONMENT_BATCH.md) |
-| `color.new` | 1 | PARTIAL | [Профиль](SCALAR_COLORS.md) · за пределами прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](ENVIRONMENT_BATCH.md) |
-| `color.new` | 2 | PARTIAL | [Профиль](SCALAR_COLORS.md) · за пределами прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](ENVIRONMENT_BATCH.md) |
-| `color.new` | 3 | PARTIAL | [Профиль](SCALAR_COLORS.md) · за пределами прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](ENVIRONMENT_BATCH.md) |
+| `color.new` | 0 | PARTIAL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) · за пределами прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](TRADING_BATCH.md) |
+| `color.new` | 1 | PARTIAL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) · за пределами прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](TRADING_BATCH.md) |
+| `color.new` | 2 | PARTIAL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) · за пределами прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](TRADING_BATCH.md) |
+| `color.new` | 3 | PARTIAL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) · за пределами прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](TRADING_BATCH.md) |
 | `color.r` | 0 | FULL | [color.r](SCALAR_COLORS.md) |
 | `color.r` | 1 | FULL | [color.r](SCALAR_COLORS.md) |
 | `color.r` | 2 | FULL | [color.r](SCALAR_COLORS.md) |
 | `color.r` | 3 | FULL | [color.r](SCALAR_COLORS.md) |
-| `color.rgb` | 0 | PARTIAL | [Профиль](SCALAR_COLORS.md) · вне диапазонов RGB 0–255 и прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](ENVIRONMENT_BATCH.md) |
-| `color.rgb` | 1 | PARTIAL | [Профиль](SCALAR_COLORS.md) · вне диапазонов RGB 0–255 и прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](ENVIRONMENT_BATCH.md) |
-| `color.rgb` | 2 | PARTIAL | [Профиль](SCALAR_COLORS.md) · вне диапазонов RGB 0–255 и прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](ENVIRONMENT_BATCH.md) |
-| `color.rgb` | 3 | PARTIAL | [Профиль](SCALAR_COLORS.md) · вне диапазонов RGB 0–255 и прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](ENVIRONMENT_BATCH.md) |
+| `color.rgb` | 0 | PARTIAL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) · вне диапазонов RGB 0–255 и прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](TRADING_BATCH.md) |
+| `color.rgb` | 1 | PARTIAL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) · вне диапазонов RGB 0–255 и прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](TRADING_BATCH.md) |
+| `color.rgb` | 2 | PARTIAL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) · вне диапазонов RGB 0–255 и прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](TRADING_BATCH.md) |
+| `color.rgb` | 3 | PARTIAL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) · вне диапазонов RGB 0–255 и прозрачности 0–100 возникает ошибка, архив не задаёт результат · [Проверка](TRADING_BATCH.md) |
 | `color.t` | 0 | FULL | [color.t](SCALAR_COLORS.md) |
 | `color.t` | 1 | FULL | [color.t](SCALAR_COLORS.md) |
 | `color.t` | 2 | FULL | [color.t](SCALAR_COLORS.md) |
@@ -808,9 +808,9 @@
 | `dayofmonth` | 1 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `dayofweek` | 0 | FULL | `environment.dayofweek` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `dayofweek` | 1 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
-| `fill` | 0 | PARTIAL | `bands.gradient_plot` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `fill` | 1 | PARTIAL | `bands.fill_hline` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `fill` | 2 | PARTIAL | `bands.fill_plot` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `fill` | 0 | FULL | `bands.gradient_plot` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `fill` | 1 | FULL | `bands.fill_hline` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `fill` | 2 | FULL | `bands.fill_plot` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
 | `fixnan` | 0 | FULL | [fixnan](SCALAR_COLORS.md) |
 | `fixnan` | 1 | FULL | [fixnan](SCALAR_COLORS.md) |
 | `fixnan` | 2 | FULL | [fixnan](SCALAR_COLORS.md) |
@@ -819,31 +819,31 @@
 | `float` | 1 | FULL | [float](SCALAR_COLORS.md) |
 | `float` | 2 | FULL | [float](SCALAR_COLORS.md) |
 | `float` | 3 | FULL | [float](SCALAR_COLORS.md) |
-| `hline` | 0 | PARTIAL | `bands.hline` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `hline` | 0 | PARTIAL | `bands.hline` · [Проверка](ENVIRONMENT_BATCH.md) · ширина горизонтального уровня ограничена диапазоном 1–64 · [Проверка](TRADING_BATCH.md) |
 | `hour` | 0 | FULL | `environment.hour` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `hour` | 1 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
-| `indicator` | 0 | PARTIAL | `harness.indicator` · [Профиль](DYNAMIC_REQUESTS.md) · только значения по умолчанию для max_bars_back, timeframe, timeframe_gaps и calc_bars_count · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, только прямое глобальное объявление · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 1 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, только прямое глобальное объявление · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 2 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, только прямое глобальное объявление · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 3 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, только прямое глобальное объявление · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 4 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, только прямое глобальное объявление · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 5 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · только OHLCV, без внешнего источника и display · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.bool` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.color` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.enum` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.float` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.float` | 1 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.int` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.int` | 1 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.price` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.session` | 0 | PARTIAL | [глобальный параметр расписания](TRADING_SESSIONS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.source` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · только OHLCV, без внешнего источника и display · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.string` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.symbol` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.text_area` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.time` | 0 | PARTIAL | [константная дата, параметры запуска и поле UTC](DATE_INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.timeframe` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `indicator` | 0 | PARTIAL | `harness.indicator` · [Профиль](DYNAMIC_REQUESTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · только значения по умолчанию для max_bars_back, timeframe, timeframe_gaps и calc_bars_count · [Проверка](TRADING_BATCH.md) |
+| `input` | 0 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · универсальная форма только в прямом глобальном объявлении · [Проверка](TRADING_BATCH.md) |
+| `input` | 1 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · универсальная форма только в прямом глобальном объявлении · [Проверка](TRADING_BATCH.md) |
+| `input` | 2 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · универсальная форма только в прямом глобальном объявлении · [Проверка](TRADING_BATCH.md) |
+| `input` | 3 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · универсальная форма только в прямом глобальном объявлении · [Проверка](TRADING_BATCH.md) |
+| `input` | 4 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · универсальная форма только в прямом глобальном объявлении · [Проверка](TRADING_BATCH.md) |
+| `input` | 5 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · источник только из OHLCV, без подключения выходов другого скрипта · [Проверка](TRADING_BATCH.md) |
+| `input.bool` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.color` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.enum` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.float` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.float` | 1 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.int` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.int` | 1 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.price` | 0 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · подтверждение через форму без выбора точки на графике · [Проверка](TRADING_BATCH.md) |
+| `input.session` | 0 | PARTIAL | [глобальный параметр расписания](TRADING_SESSIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) · ввод расписания ограничен синтаксисом локального календаря · [Проверка](TRADING_BATCH.md) |
+| `input.source` | 0 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · источник только из OHLCV, без подключения выходов другого скрипта · [Проверка](TRADING_BATCH.md) |
+| `input.string` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.symbol` | 0 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · значения ограничены форматом закреплённых инструментов и интервалов · [Проверка](TRADING_BATCH.md) |
+| `input.text_area` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.time` | 0 | PARTIAL | [константная дата, параметры запуска и поле UTC](DATE_INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · подтверждение через форму без выбора точки на графике · [Проверка](TRADING_BATCH.md) |
+| `input.timeframe` | 0 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · значения ограничены форматом закреплённых инструментов и интервалов · [Проверка](TRADING_BATCH.md) |
 | `int` | 0 | FULL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `int` | 1 | FULL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `int` | 2 | FULL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
@@ -906,17 +906,17 @@
 | `log.info` | 1 | PARTIAL | `diagnostic.log_info` · [Профиль](SCRIPT_OPERATIONS.md) · форматирование до 16 скаляров, без аргументов-массивов · [Проверка](ENVIRONMENT_BATCH.md) |
 | `log.warning` | 0 | FULL | `diagnostic.log_warning` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `log.warning` | 1 | PARTIAL | `diagnostic.log_warning` · [Профиль](SCRIPT_OPERATIONS.md) · форматирование до 16 скаляров, без аргументов-массивов · [Проверка](ENVIRONMENT_BATCH.md) |
-| `map.clear` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.contains` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.copy` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.get` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.keys` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.new<type,type>` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.put` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.put_all` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.remove` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.size` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.values` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
+| `map.clear` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.contains` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.copy` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.get` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.keys` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.new<type,type>` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) · карты графических ID ограничены областью вне функций, varip для chart.point не поддержан · [Проверка](TRADING_BATCH.md) |
+| `map.put` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.put_all` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.remove` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.size` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.values` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
 | `math.abs` | 0 | FULL | [numeric.abs](MATH_SCALARS.md) |
 | `math.abs` | 1 | FULL | [numeric.abs](MATH_SCALARS.md) |
 | `math.abs` | 2 | FULL | [numeric.abs](MATH_SCALARS.md) |
@@ -1013,76 +1013,76 @@
 | `math.tan` | 3 | FULL | [numeric.tan](MATH_SCALARS.md) |
 | `math.todegrees` | 0 | FULL | [numeric.todegrees](MATH_SCALARS.md) |
 | `math.toradians` | 0 | FULL | [numeric.toradians](MATH_SCALARS.md) |
-| `matrix.add_col` | 0 | PARTIAL | архив расходится в описании позиции вставки и не определяет форму с нулевым измерением · [Профиль](MATRICES.md) |
-| `matrix.add_col` | 1 | PARTIAL | архив расходится в описании позиции вставки и не определяет форму с нулевым измерением · [Профиль](MATRICES.md) |
-| `matrix.add_row` | 0 | PARTIAL | архив расходится в описании позиции вставки и не определяет форму с нулевым измерением · [Профиль](MATRICES.md) |
-| `matrix.add_row` | 1 | PARTIAL | архив расходится в описании позиции вставки и не определяет форму с нулевым измерением · [Профиль](MATRICES.md) |
-| `matrix.avg` | 0 | PARTIAL | архив не определяет обработку пропусков · [Профиль](MATRICES.md) |
-| `matrix.avg` | 1 | PARTIAL | архив не определяет пропуски и округление дробного среднего · [Профиль](MATRICES.md) |
+| `matrix.add_col` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив расходится в описании позиции вставки и не определяет форму с нулевым измерением · [Проверка](TRADING_BATCH.md) |
+| `matrix.add_col` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив расходится в описании позиции вставки и не определяет форму с нулевым измерением · [Проверка](TRADING_BATCH.md) |
+| `matrix.add_row` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив расходится в описании позиции вставки и не определяет форму с нулевым измерением · [Проверка](TRADING_BATCH.md) |
+| `matrix.add_row` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив расходится в описании позиции вставки и не определяет форму с нулевым измерением · [Проверка](TRADING_BATCH.md) |
+| `matrix.avg` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив не определяет обработку пропусков · [Проверка](TRADING_BATCH.md) |
+| `matrix.avg` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив не определяет пропуски и округление дробного среднего · [Проверка](TRADING_BATCH.md) |
 | `matrix.col` | 0 | FULL | [matrix.col](MATRICES.md) |
 | `matrix.columns` | 0 | FULL | [matrix.columns](MATRICES.md) |
 | `matrix.concat` | 0 | FULL | [matrix.concat](MATRICES.md) |
 | `matrix.copy` | 0 | FULL | [matrix.copy](MATRICES.md) |
-| `matrix.det` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.det` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.diff` | 0 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
-| `matrix.diff` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
-| `matrix.eigenvalues` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.eigenvalues` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.eigenvectors` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.eigenvectors` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.det` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · [Проверка](TRADING_BATCH.md) |
+| `matrix.det` | 1 | FULL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · [Проверка](TRADING_BATCH.md) |
+| `matrix.diff` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив пересекает численные формы с разными типами результата · [Проверка](TRADING_BATCH.md) |
+| `matrix.diff` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив пересекает численные формы с разными типами результата · [Проверка](TRADING_BATCH.md) |
+| `matrix.eigenvalues` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · только действительный спектр, для кратных корней действуют численные пороги · [Проверка](TRADING_BATCH.md) |
+| `matrix.eigenvalues` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · целочисленная форма требует целого спектра и представимого базиса · [Проверка](TRADING_BATCH.md) |
+| `matrix.eigenvectors` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · только действительный спектр, для кратных корней действуют численные пороги · [Проверка](TRADING_BATCH.md) |
+| `matrix.eigenvectors` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · целочисленная форма требует целого спектра и представимого базиса · [Проверка](TRADING_BATCH.md) |
 | `matrix.elements_count` | 0 | FULL | [matrix.elements_count](MATRICES.md) |
 | `matrix.fill` | 0 | FULL | [matrix.fill](MATRICES.md) |
 | `matrix.get` | 0 | FULL | [matrix.get](MATRICES.md) |
-| `matrix.inv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.inv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.inv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · для целочисленного входа с дробным результатом нет автоматического перехода к matrix<float> · [Проверка](TRADING_BATCH.md) |
+| `matrix.inv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · целочисленный результат требует точной представимости всех элементов обратной матрицы · [Проверка](TRADING_BATCH.md) |
 | `matrix.is_antidiagonal` | 0 | FULL | [matrix.is_antidiagonal](MATRICES.md) |
 | `matrix.is_antisymmetric` | 0 | FULL | [matrix.is_antisymmetric](MATRICES.md) |
 | `matrix.is_binary` | 0 | FULL | [matrix.is_binary](MATRICES.md) |
 | `matrix.is_diagonal` | 0 | FULL | [matrix.is_diagonal](MATRICES.md) |
 | `matrix.is_identity` | 0 | FULL | [matrix.is_identity](MATRICES.md) |
 | `matrix.is_square` | 0 | FULL | [matrix.is_square](MATRICES.md) |
-| `matrix.is_stochastic` | 0 | PARTIAL | архив не задаёт направление нормирования и допуск суммы · [Профиль](MATRICES.md) |
+| `matrix.is_stochastic` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив не задаёт направление нормирования и допуск суммы · [Проверка](TRADING_BATCH.md) |
 | `matrix.is_symmetric` | 0 | FULL | [matrix.is_symmetric](MATRICES.md) |
 | `matrix.is_triangular` | 0 | FULL | [matrix.is_triangular](MATRICES.md) |
 | `matrix.is_zero` | 0 | FULL | [matrix.is_zero](MATRICES.md) |
-| `matrix.kron` | 0 | PARTIAL | общая форма пересекается с целочисленной формой с другим типом результата · [Профиль](MATRICES.md) |
+| `matrix.kron` | 0 | FULL | [Профиль](MATRICES.md) · [Проверка](TRADING_BATCH.md) |
 | `matrix.kron` | 1 | FULL | [matrix.kron](MATRICES.md) |
 | `matrix.max` | 0 | FULL | [matrix.max](MATRICES.md) |
 | `matrix.max` | 1 | FULL | [matrix.max](MATRICES.md) |
 | `matrix.median` | 0 | FULL | [matrix.median](MATRICES.md) |
-| `matrix.median` | 1 | PARTIAL | архив не определяет округление дробной медианы · [Профиль](MATRICES.md) |
+| `matrix.median` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив не определяет округление дробной медианы · [Проверка](TRADING_BATCH.md) |
 | `matrix.min` | 0 | FULL | [matrix.min](MATRICES.md) |
 | `matrix.min` | 1 | FULL | [matrix.min](MATRICES.md) |
 | `matrix.mode` | 0 | FULL | [matrix.mode](MATRICES.md) |
 | `matrix.mode` | 1 | FULL | [matrix.mode](MATRICES.md) |
-| `matrix.mult` | 0 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
-| `matrix.mult` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.mult` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив пересекает численные формы с разными типами результата · [Проверка](TRADING_BATCH.md) |
+| `matrix.mult` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив пересекает численные формы с разными типами результата · [Проверка](TRADING_BATCH.md) |
 | `matrix.mult` | 2 | FULL | [matrix.mult](MATRICES.md) |
-| `matrix.mult` | 3 | PARTIAL | общая форма пересекается с целочисленной формой с другим типом результата · [Профиль](MATRICES.md) |
-| `matrix.new<type>` | 0 | PARTIAL | лимит каждого измерения и графические матрицы в UDF · [Профиль](MATRICES.md) |
-| `matrix.pinv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.pinv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.pow` | 0 | PARTIAL | архив не определяет нулевую и отрицательную степени и пересекает типы результата · [Профиль](MATRICES.md) |
-| `matrix.pow` | 1 | PARTIAL | архив не определяет нулевую и отрицательную степени и пересекает типы результата · [Профиль](MATRICES.md) |
-| `matrix.rank` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.remove_col` | 0 | PARTIAL | архивный индекс по умолчанию равен размеру и выходит за границу · [Профиль](MATRICES.md) |
-| `matrix.remove_row` | 0 | PARTIAL | архивный индекс по умолчанию равен размеру и выходит за границу · [Профиль](MATRICES.md) |
+| `matrix.mult` | 3 | FULL | [Профиль](MATRICES.md) · [Проверка](TRADING_BATCH.md) |
+| `matrix.new<type>` | 0 | PARTIAL | [Профиль](MATRICES.md) · лимит каждого измерения и графические матрицы в UDF · [Проверка](TRADING_BATCH.md) |
+| `matrix.pinv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · для целочисленного входа с дробным результатом нет автоматического перехода к matrix<float> · [Проверка](TRADING_BATCH.md) |
+| `matrix.pinv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · целочисленный результат требует точной представимости всех элементов обратной матрицы · [Проверка](TRADING_BATCH.md) |
+| `matrix.pow` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив не задаёт нулевую и отрицательную степени, профиль требует представимой обратной матрицы для отрицательной · [Проверка](TRADING_BATCH.md) |
+| `matrix.pow` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив не задаёт нулевую и отрицательную степени, профиль требует представимой обратной матрицы для отрицательной · [Проверка](TRADING_BATCH.md) |
+| `matrix.rank` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · профиль принимает только числа и применяет масштабный порог для float, архив задаёт matrix<> · [Проверка](TRADING_BATCH.md) |
+| `matrix.remove_col` | 0 | PARTIAL | [Профиль](MATRICES.md) · архивный индекс по умолчанию равен размеру и выходит за границу · [Проверка](TRADING_BATCH.md) |
+| `matrix.remove_row` | 0 | PARTIAL | [Профиль](MATRICES.md) · архивный индекс по умолчанию равен размеру и выходит за границу · [Проверка](TRADING_BATCH.md) |
 | `matrix.reshape` | 0 | FULL | [matrix.reshape](MATRICES.md) |
 | `matrix.reverse` | 0 | FULL | [matrix.reverse](MATRICES.md) |
 | `matrix.row` | 0 | FULL | [matrix.row](MATRICES.md) |
 | `matrix.rows` | 0 | FULL | [matrix.rows](MATRICES.md) |
 | `matrix.set` | 0 | FULL | [matrix.set](MATRICES.md) |
-| `matrix.sort` | 0 | PARTIAL | архив не определяет порядок равных ключей и пропусков · [Профиль](MATRICES.md) |
+| `matrix.sort` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив не определяет порядок равных ключей и пропусков · [Проверка](TRADING_BATCH.md) |
 | `matrix.submatrix` | 0 | FULL | [matrix.submatrix](MATRICES.md) |
-| `matrix.sum` | 0 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
-| `matrix.sum` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.sum` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив пересекает численные формы с разными типами результата · [Проверка](TRADING_BATCH.md) |
+| `matrix.sum` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив пересекает численные формы с разными типами результата · [Проверка](TRADING_BATCH.md) |
 | `matrix.swap_columns` | 0 | FULL | [matrix.swap_columns](MATRICES.md) |
 | `matrix.swap_rows` | 0 | FULL | [matrix.swap_rows](MATRICES.md) |
 | `matrix.trace` | 0 | FULL | [matrix.trace](MATRICES.md) |
 | `matrix.trace` | 1 | FULL | [matrix.trace](MATRICES.md) |
 | `matrix.transpose` | 0 | FULL | [matrix.transpose](MATRICES.md) |
-| `max_bars_back` | 0 | PARTIAL | `history.reserve` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) · резервирование для label и line не реализовано · [Проверка](ENVIRONMENT_BATCH.md) |
+| `max_bars_back` | 0 | PARTIAL | `history.reserve` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) · резервирование для label и line не реализовано · [Проверка](TRADING_BATCH.md) |
 | `minute` | 0 | FULL | `environment.minute` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `minute` | 1 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `month` | 0 | FULL | `environment.month` · [Проверка](ENVIRONMENT_BATCH.md) |
@@ -1105,24 +1105,24 @@
 | `nz` | 7 | FULL | [nz](SCALAR_COLORS.md) |
 | `nz` | 8 | FULL | [nz](SCALAR_COLORS.md) |
 | `nz` | 9 | FULL | [nz](SCALAR_COLORS.md) |
-| `plot` | 0 | PARTIAL | `colors.plot` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotarrow` | 0 | PARTIAL | `markers.plotarrow` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotbar` | 0 | PARTIAL | `ohlc.plotbar` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotcandle` | 0 | PARTIAL | `ohlc.plotcandle` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotchar` | 0 | PARTIAL | `markers.plotchar` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotshape` | 0 | PARTIAL | `markers.plotshape` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `plot` | 0 | PARTIAL | `colors.plot` · [Проверка](ENVIRONMENT_BATCH.md) · смещение фиксируется на весь запуск, переменный series int не поддержан · [Проверка](TRADING_BATCH.md) |
+| `plotarrow` | 0 | PARTIAL | `markers.plotarrow` · [Проверка](ENVIRONMENT_BATCH.md) · смещение фиксируется на весь запуск, переменный series int не поддержан · [Проверка](TRADING_BATCH.md) |
+| `plotbar` | 0 | FULL | `ohlc.plotbar` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `plotcandle` | 0 | FULL | `ohlc.plotcandle` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `plotchar` | 0 | PARTIAL | `markers.plotchar` · [Проверка](ENVIRONMENT_BATCH.md) · смещение фиксируется на весь запуск, переменный series int не поддержан · [Проверка](TRADING_BATCH.md) |
+| `plotshape` | 0 | PARTIAL | `markers.plotshape` · [Проверка](ENVIRONMENT_BATCH.md) · смещение фиксируется на весь запуск, переменный series int не поддержан · [Проверка](TRADING_BATCH.md) |
 | `polyline.delete` | 0 | FULL | `polyline.delete` · [Проверка](ENVIRONMENT_BATCH.md) · вызов через объект |
 | `polyline.new` | 0 | PARTIAL | `polyline.new_styled` · curved=false · только прямые отрезки, 2–512 вершин, замкнутый контур от трёх вершин · [Проверка](ENVIRONMENT_BATCH.md) |
-| `request.currency_rate` | 0 | PARTIAL | фиксированная пара · [дневные курсы](CURRENCY_RATES.md) |
-| `request.dividends` | 0 | PARTIAL | фиксированный рынок, пересчёт по закреплённой паре · [дневные курсы](CURRENCY_RATES.md) |
-| `request.earnings` | 0 | PARTIAL | фиксированный рынок, пересчёт по закреплённой паре · [дневные курсы](CURRENCY_RATES.md) |
-| `request.economic` | 0 | PARTIAL | US/GDP и US/GDPQQ по публикациям · [макроданные](ECONOMIC_DATA.md) |
-| `request.financial` | 0 | PARTIAL | четыре показателя отчётности · [периоды и публикации](FINANCIAL.md) |
-| `request.quandl` | 0 | PARTIAL | дневные закреплённые снимки · [Профиль](LIBRARY_ARCHIVES.md) |
-| `request.security` | 0 | PARTIAL | `context.request` · часть типов expression вне профиля · gaps ограничен const · lookahead ограничен const · ignore_invalid_symbol ограничен const · currency ограничен const · calc_bars_count ограничен const · calc_bars_count по фактическим свечам, пересчёт цен по закреплённой валютной паре · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · локальные массивы и плоский UDT внутри скалярной функции · [Примеры](CONTEXT_GRAPH.md) |
-| `request.security_lower_tf` | 0 | PARTIAL | `context.lower_tf` · часть типов expression вне профиля · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · calc_bars_count ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) |
-| `request.seed` | 0 | PARTIAL | дневные закреплённые снимки · [Профиль](LIBRARY_ARCHIVES.md) |
-| `request.splits` | 0 | PARTIAL | фиксированный рынок · [корпоративные события](CORPORATE_ACTIONS.md) |
+| `request.currency_rate` | 0 | PARTIAL | [дневные курсы](CURRENCY_RATES.md) · закреплённая валютная пара, без смены валют на каждом баре · [Проверка](TRADING_BATCH.md) |
+| `request.dividends` | 0 | PARTIAL | [дневные курсы](CURRENCY_RATES.md) · фиксированный рынок и поле, флаги слияния не могут меняться в ходе исполнения · [Проверка](TRADING_BATCH.md) |
+| `request.earnings` | 0 | PARTIAL | [дневные курсы](CURRENCY_RATES.md) · фиксированный рынок и поле, флаги слияния не могут меняться в ходе исполнения · [Проверка](TRADING_BATCH.md) |
+| `request.economic` | 0 | PARTIAL | [макроданные](ECONOMIC_DATA.md) · только US и пять полей GDP, GDPQQ, GDPYY, UR и INTR · [Проверка](TRADING_BATCH.md) |
+| `request.financial` | 0 | PARTIAL | [периоды и публикации](FINANCIAL.md) · девять показателей, идентификатор и период фиксированы при компиляции · [Проверка](TRADING_BATCH.md) |
+| `request.quandl` | 0 | PARTIAL | [Профиль](LIBRARY_ARCHIVES.md) · дневные закреплённые снимки, источник и идентификатор ряда фиксированы · [Проверка](TRADING_BATCH.md) |
+| `request.security` | 0 | PARTIAL | `context.request` · часть типов expression вне профиля · gaps ограничен const · lookahead ограничен const · ignore_invalid_symbol ограничен const · currency ограничен const · calc_bars_count ограничен const · calc_bars_count по фактическим свечам, пересчёт цен по закреплённой валютной паре · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · локальные массивы и плоский UDT внутри скалярной функции · [Примеры](CONTEXT_GRAPH.md) · параметр calc_bars_count фиксируется при компиляции, снимки рынков выбираются до исполнения · [Проверка](TRADING_BATCH.md) |
+| `request.security_lower_tf` | 0 | PARTIAL | `context.lower_tf` · часть типов expression вне профиля · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · calc_bars_count ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · параметр calc_bars_count фиксируется при компиляции, снимки рынков выбираются до исполнения · [Проверка](TRADING_BATCH.md) |
+| `request.seed` | 0 | PARTIAL | [Профиль](LIBRARY_ARCHIVES.md) · дневные закреплённые снимки, источник и идентификатор ряда фиксированы · [Проверка](TRADING_BATCH.md) |
+| `request.splits` | 0 | PARTIAL | [корпоративные события](CORPORATE_ACTIONS.md) · фиксированный рынок и поле, флаги слияния не могут меняться в ходе исполнения · [Проверка](TRADING_BATCH.md) |
 | `runtime.error` | 0 | FULL | `diagnostic.error` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `second` | 0 | FULL | `environment.second` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `second` | 1 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
@@ -1180,55 +1180,55 @@
 | `str.upper` | 0 | FULL | [scalar.upper](STRING_SCALARS.md) |
 | `str.upper` | 1 | FULL | [scalar.upper](STRING_SCALARS.md) |
 | `str.upper` | 2 | FULL | [scalar.upper](STRING_SCALARS.md) |
-| `strategy` | 0 | PARTIAL | `simulation.strategy_magnifier` · dynamic_requests по имени и позиции, const bool · [Профиль](DYNAMIC_REQUESTS.md) · параметры вне профиля shorttitle, max_bars_back, backtest_fill_limits_assumption, currency, margin_long, margin_short, calc_bars_count, risk_free_rate, fill_orders_on_standard_ohlc · scale.left/right/none, scale.none только с overlay |
-| `strategy.cancel` | 0 | PARTIAL | `simulation.cancel` · id ограничен const |
-| `strategy.cancel_all` | 0 | PARTIAL | `simulation.cancel_all` · полный контракт не подтверждён |
-| `strategy.close` | 0 | PARTIAL | `simulation.close_partial` · параметры вне профиля comment, immediately · id ограничен const |
-| `strategy.close_all` | 0 | PARTIAL | `simulation.close_all` · параметры вне профиля comment |
-| `strategy.close_all` | 1 | PARTIAL | `simulation.close_all` · параметры вне профиля comment, immediately |
-| `strategy.closedtrades.commission` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.entry_bar_index` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.entry_comment` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.entry_id` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.entry_price` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.entry_time` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.exit_bar_index` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.exit_comment` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.exit_id` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.exit_price` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.exit_time` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.max_drawdown` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.closedtrades.max_drawdown_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.closedtrades.max_runup` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.closedtrades.max_runup_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.closedtrades.profit` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.profit_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.closedtrades.size` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.convert_to_account` | 0 | PARTIAL | `trade.convert_to_account` · [Количество и валютные курсы](PERFORMANCE.md) |
-| `strategy.convert_to_symbol` | 0 | PARTIAL | `trade.convert_to_symbol` · [Количество и валютные курсы](PERFORMANCE.md) |
-| `strategy.default_entry_qty` | 0 | PARTIAL | `trade.default_entry_qty` · [Количество и валютные курсы](PERFORMANCE.md) |
-| `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · параметры вне профиля comment · id ограничен const · direction ограничен const · oca_name ограничен const · oca_type ограничен const |
-| `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · параметры вне профиля comment, comment_profit, comment_loss, comment_trailing · id ограничен const · from_entry ограничен const · oca_name ограничен const |
-| `strategy.opentrades.commission` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.entry_bar_index` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.entry_comment` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.entry_id` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.entry_price` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.entry_time` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.max_drawdown` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.opentrades.max_drawdown_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.opentrades.max_runup` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.opentrades.max_runup_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.opentrades.profit` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.profit_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.opentrades.size` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.order` | 0 | PARTIAL | `simulation.order` · параметры вне профиля comment · id ограничен const · direction ограничен const · oca_name ограничен const · oca_type ограничен const |
-| `strategy.risk.allow_entry_in` | 0 | PARTIAL | `simulation.risk_allow_entry_in` · value ограничен const |
-| `strategy.risk.max_cons_loss_days` | 0 | PARTIAL | `simulation.risk_max_cons_loss_days` · count ограничен const · alert_message ограничен const |
-| `strategy.risk.max_drawdown` | 0 | PARTIAL | `simulation.risk_max_drawdown` · value ограничен const · type ограничен const · alert_message ограничен const |
-| `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · count ограничен const · alert_message ограничен const |
-| `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · value ограничен const · type ограничен const · alert_message ограничен const |
-| `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · contracts ограничен const |
+| `strategy` | 0 | PARTIAL | `simulation.strategy_magnifier` · [Профиль](DYNAMIC_REQUESTS.md) · нет проверки очереди лимитных заявок backtest_fill_limits_assumption и настройки max_bars_back, расчёт маржи margin_long и margin_short не реализован · [Проверка](TRADING_BATCH.md) |
+| `strategy.cancel` | 0 | FULL | `simulation.cancel` · [Проверка](TRADING_BATCH.md) |
+| `strategy.cancel_all` | 0 | FULL | `simulation.cancel_all` · [Проверка](TRADING_BATCH.md) |
+| `strategy.close` | 0 | PARTIAL | `simulation.close_partial` · alert_message при исполнении ограничен чистыми выражениями над полями бара, input и глобальными переменными · [Проверка](TRADING_BATCH.md) |
+| `strategy.close_all` | 0 | PARTIAL | `simulation.close_all` · alert_message при исполнении ограничен чистыми выражениями над полями бара, input и глобальными переменными · [Проверка](TRADING_BATCH.md) |
+| `strategy.close_all` | 1 | PARTIAL | `simulation.close_all` · alert_message при исполнении ограничен чистыми выражениями над полями бара, input и глобальными переменными · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.commission` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.entry_bar_index` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.entry_comment` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.entry_id` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.entry_price` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.entry_time` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.exit_bar_index` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.exit_comment` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.exit_id` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.exit_price` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.exit_time` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.max_drawdown` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.max_drawdown_percent` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.max_runup` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.max_runup_percent` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.profit` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.profit_percent` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.size` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.convert_to_account` | 0 | FULL | `trade.convert_to_account` · [Количество и валютные курсы](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.convert_to_symbol` | 0 | FULL | `trade.convert_to_symbol` · [Количество и валютные курсы](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.default_entry_qty` | 0 | PARTIAL | `trade.default_entry_qty` · [Количество и валютные курсы](PERFORMANCE.md) · расчёт количества ограничен инструментами с pointvalue=1 · [Проверка](TRADING_BATCH.md) |
+| `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · на одном баре внутри диапазона OHLC исполняется только одна заявка входа после открытия, направление допускает константы и тернарный выбор между ними · [Проверка](TRADING_BATCH.md) |
+| `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · обязателен from_entry, нет выхода по всем текущим и будущим входам без привязки к ID · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.commission` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.entry_bar_index` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.entry_comment` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.entry_id` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.entry_price` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.entry_time` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.max_drawdown` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.max_drawdown_percent` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.max_runup` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.max_runup_percent` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.profit` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.profit_percent` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.size` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.order` | 0 | PARTIAL | `simulation.order` · на одном баре внутри диапазона OHLC исполняется только одна заявка входа после открытия, направление допускает константы и тернарный выбор между ними · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.allow_entry_in` | 0 | PARTIAL | `simulation.risk_allow_entry_in` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_cons_loss_days` | 0 | PARTIAL | `simulation.risk_max_cons_loss_days` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_drawdown` | 0 | PARTIAL | `simulation.risk_max_drawdown` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
 | `string` | 0 | FULL | [string](SCALAR_COLORS.md) |
 | `string` | 1 | FULL | [string](SCALAR_COLORS.md) |
 | `string` | 2 | FULL | [string](SCALAR_COLORS.md) |
@@ -1378,25 +1378,25 @@
 | `array.abs` | 0 | FULL | [array.abs](ARRAY_SCALARS.md) |
 | `array.abs` | 1 | FULL | [array.abs](ARRAY_SCALARS.md) |
 | `array.avg` | 0 | FULL | [array.avg](ARRAY_SCALARS.md) |
-| `array.avg` | 1 | PARTIAL | `array.avg` · источники не задают округление дробного результата для int · [Профиль](NUMERIC_BATCH.md) |
-| `array.binary_search` | 0 | PARTIAL | `array.binary_search` · источники не определяют поиск по na и в выборке с ключами na · [Профиль](NUMERIC_BATCH.md) |
-| `array.binary_search` | 1 | PARTIAL | `array.binary_search` · текст описывает числовое поле, сигнатура включает строку, const-селекторы ограничены · [Профиль](NUMERIC_BATCH.md) |
-| `array.binary_search_leftmost` | 0 | PARTIAL | `array.binary_search_leftmost` · источники не определяют поиск по na и в выборке с ключами na · [Профиль](NUMERIC_BATCH.md) |
-| `array.binary_search_leftmost` | 1 | PARTIAL | `array.binary_search_leftmost` · текст описывает числовое поле, сигнатура включает строку, const-селекторы ограничены · [Профиль](NUMERIC_BATCH.md) |
-| `array.binary_search_rightmost` | 0 | PARTIAL | `array.binary_search_rightmost` · источники не определяют поиск по na и в выборке с ключами na · [Профиль](NUMERIC_BATCH.md) |
-| `array.binary_search_rightmost` | 1 | PARTIAL | `array.binary_search_rightmost` · текст описывает числовое поле, сигнатура включает строку, const-селекторы ограничены · [Профиль](NUMERIC_BATCH.md) |
+| `array.avg` | 1 | PARTIAL | `array.avg` · [Профиль](NUMERIC_BATCH.md) · источники не задают округление дробного результата для int · [Проверка](TRADING_BATCH.md) |
+| `array.binary_search` | 0 | FULL | `array.binary_search` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `array.binary_search` | 1 | PARTIAL | `array.binary_search` · [Профиль](NUMERIC_BATCH.md) · текст описывает числовое поле, сигнатура включает строку, const-селекторы ограничены · [Проверка](TRADING_BATCH.md) |
+| `array.binary_search_leftmost` | 0 | FULL | `array.binary_search_leftmost` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `array.binary_search_leftmost` | 1 | PARTIAL | `array.binary_search_leftmost` · [Профиль](NUMERIC_BATCH.md) · текст описывает числовое поле, сигнатура включает строку, const-селекторы ограничены · [Проверка](TRADING_BATCH.md) |
+| `array.binary_search_rightmost` | 0 | FULL | `array.binary_search_rightmost` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `array.binary_search_rightmost` | 1 | PARTIAL | `array.binary_search_rightmost` · [Профиль](NUMERIC_BATCH.md) · текст описывает числовое поле, сигнатура включает строку, const-селекторы ограничены · [Проверка](TRADING_BATCH.md) |
 | `array.clear` | 0 | FULL | [array.clear](ARRAYS.md) |
 | `array.concat` | 0 | FULL | [array.concat](ARRAYS.md) |
 | `array.copy` | 0 | FULL | [array.copy](ARRAYS.md) |
-| `array.covariance` | 0 | PARTIAL | `array.covariance` · источники не определяют обработку пар с na и разной длины · [Профиль](NUMERIC_BATCH.md) |
+| `array.covariance` | 0 | PARTIAL | `array.covariance` · [Профиль](NUMERIC_BATCH.md) · источники не определяют обработку пар с na и разной длины · [Проверка](TRADING_BATCH.md) |
 | `array.every` | 0 | FULL | `array.every` · [Профиль](NUMERIC_BATCH.md) |
 | `array.fill` | 0 | FULL | [array.fill](ARRAYS.md) |
 | `array.first` | 0 | FULL | [array.first](ARRAYS.md) |
-| `array.from` | 0 | PARTIAL | `array.from` · границы открытого набора типов и вывод типа при отсутствии определённого аргумента · [Профиль](NUMERIC_BATCH.md) |
+| `array.from` | 0 | PARTIAL | `array.from` · [Профиль](NUMERIC_BATCH.md) · границы открытого набора типов и вывод типа при отсутствии определённого аргумента · [Проверка](TRADING_BATCH.md) |
 | `array.from` | 1 | FULL | [array.from](ARRAYS.md) |
 | `array.from` | 10 | FULL | [array.from](ARRAYS.md) |
 | `array.from` | 11 | FULL | [array.from](ARRAYS.md) |
-| `array.from` | 2 | PARTIAL | `array.from` · архив пересекает формы с int на входе и разными типами результата · [Профиль](NUMERIC_BATCH.md) |
+| `array.from` | 2 | PARTIAL | `array.from` · [Профиль](NUMERIC_BATCH.md) · архив пересекает формы с int на входе и разными типами результата · [Проверка](TRADING_BATCH.md) |
 | `array.from` | 3 | FULL | [array.from](ARRAYS.md) |
 | `array.from` | 4 | FULL | [array.from](ARRAYS.md) |
 | `array.from` | 5 | FULL | [array.from](ARRAYS.md) |
@@ -1405,21 +1405,21 @@
 | `array.from` | 8 | FULL | [array.from](ARRAYS.md) |
 | `array.from` | 9 | FULL | [array.from](ARRAYS.md) |
 | `array.get` | 0 | FULL | [array.get](ARRAYS.md) |
-| `array.includes` | 0 | PARTIAL | `array.includes` · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Профиль](NUMERIC_BATCH.md) |
-| `array.indexof` | 0 | PARTIAL | `array.indexof` · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Профиль](NUMERIC_BATCH.md) |
+| `array.includes` | 0 | PARTIAL | `array.includes` · [Профиль](NUMERIC_BATCH.md) · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Проверка](TRADING_BATCH.md) |
+| `array.indexof` | 0 | PARTIAL | `array.indexof` · [Профиль](NUMERIC_BATCH.md) · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Проверка](TRADING_BATCH.md) |
 | `array.insert` | 0 | FULL | [array.insert](ARRAYS.md) |
-| `array.join` | 0 | PARTIAL | `array.join` · строковый предел 4096 символов, формат чисел и обработка na требуют сверки · [Профиль](NUMERIC_BATCH.md) |
+| `array.join` | 0 | PARTIAL | `array.join` · [Профиль](NUMERIC_BATCH.md) · архив не уточняет строковое представление дробных чисел и пропусков · [Проверка](TRADING_BATCH.md) |
 | `array.last` | 0 | FULL | [array.last](ARRAYS.md) |
-| `array.lastindexof` | 0 | PARTIAL | `array.lastindexof` · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Профиль](NUMERIC_BATCH.md) |
-| `array.max` | 0 | PARTIAL | `array.max` · источники не определяют результат для недоступного ранга nth · [Профиль](NUMERIC_BATCH.md) |
-| `array.max` | 1 | PARTIAL | `array.max` · источники не определяют результат для недоступного ранга nth · [Профиль](NUMERIC_BATCH.md) |
+| `array.lastindexof` | 0 | PARTIAL | `array.lastindexof` · [Профиль](NUMERIC_BATCH.md) · архив не определяет совпадение пропусков и равенство ссылочных элементов · [Проверка](TRADING_BATCH.md) |
+| `array.max` | 0 | FULL | `array.max` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `array.max` | 1 | FULL | `array.max` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) |
 | `array.median` | 0 | FULL | [array.median](ARRAY_SCALARS.md) |
-| `array.median` | 1 | PARTIAL | `array.median` · источники не задают округление дробного результата для int · [Профиль](NUMERIC_BATCH.md) |
-| `array.min` | 0 | PARTIAL | `array.min` · источники не определяют результат для недоступного ранга nth · [Профиль](NUMERIC_BATCH.md) |
-| `array.min` | 1 | PARTIAL | `array.min` · источники не определяют результат для недоступного ранга nth · [Профиль](NUMERIC_BATCH.md) |
-| `array.mode` | 0 | PARTIAL | `array.mode` · руководство и справочник по-разному описывают случай без повторов · [Профиль](NUMERIC_BATCH.md) |
-| `array.mode` | 1 | PARTIAL | `array.mode` · руководство и справочник по-разному описывают случай без повторов · [Профиль](NUMERIC_BATCH.md) |
-| `array.new<type>` | 0 | PARTIAL | `array.new<type>` · открытый набор типов, включая ограничения графических массивов в UDF, footprint и varip для chart.point · [Профиль](NUMERIC_BATCH.md) |
+| `array.median` | 1 | PARTIAL | `array.median` · [Профиль](NUMERIC_BATCH.md) · источники не задают округление дробного результата для int · [Проверка](TRADING_BATCH.md) |
+| `array.min` | 0 | FULL | `array.min` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `array.min` | 1 | FULL | `array.min` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `array.mode` | 0 | PARTIAL | `array.mode` · [Профиль](NUMERIC_BATCH.md) · руководство и справочник по-разному описывают случай без повторов · [Проверка](TRADING_BATCH.md) |
+| `array.mode` | 1 | PARTIAL | `array.mode` · [Профиль](NUMERIC_BATCH.md) · руководство и справочник по-разному описывают случай без повторов · [Проверка](TRADING_BATCH.md) |
+| `array.new<type>` | 0 | PARTIAL | `array.new<type>` · [Профиль](NUMERIC_BATCH.md) · графические коллекции в функциях и varip для chart.point не поддержаны · [Проверка](TRADING_BATCH.md) |
 | `array.new_bool` | 0 | FULL | [array.new_bool](ARRAYS.md) |
 | `array.new_box` | 0 | FULL | [array.new_box](ARRAYS.md) |
 | `array.new_color` | 0 | FULL | [array.new_color](ARRAYS.md) |
@@ -1427,15 +1427,15 @@
 | `array.new_int` | 0 | FULL | [array.new_int](ARRAYS.md) |
 | `array.new_label` | 0 | FULL | [array.new_label](ARRAYS.md) |
 | `array.new_line` | 0 | FULL | [array.new_line](ARRAYS.md) |
-| `array.new_linefill` | 0 | PARTIAL | `array.new_linefill` · архив не задаёт значения по умолчанию для size и initial_value · [Профиль](NUMERIC_BATCH.md) |
+| `array.new_linefill` | 0 | PARTIAL | `array.new_linefill` · [Профиль](NUMERIC_BATCH.md) · архив не задаёт значения по умолчанию для size и initial_value · [Проверка](TRADING_BATCH.md) |
 | `array.new_string` | 0 | FULL | [array.new_string](ARRAYS.md) |
 | `array.new_table` | 0 | FULL | [array.new_table](ARRAYS.md) |
-| `array.percentile_linear_interpolation` | 0 | PARTIAL | `array.percentile_linear_interpolation` · источники не задают точное соответствие процента соседним рангам · [Профиль](NUMERIC_BATCH.md) |
-| `array.percentile_linear_interpolation` | 1 | PARTIAL | `array.percentile_linear_interpolation` · источники не задают точное соответствие процента соседним рангам · [Профиль](NUMERIC_BATCH.md) |
+| `array.percentile_linear_interpolation` | 0 | PARTIAL | `array.percentile_linear_interpolation` · [Профиль](NUMERIC_BATCH.md) · источники не задают точное соответствие процента соседним рангам · [Проверка](TRADING_BATCH.md) |
+| `array.percentile_linear_interpolation` | 1 | PARTIAL | `array.percentile_linear_interpolation` · [Профиль](NUMERIC_BATCH.md) · источники не задают точное соответствие процента соседним рангам · [Проверка](TRADING_BATCH.md) |
 | `array.percentile_nearest_rank` | 0 | FULL | [array.percentile_nearest_rank](ARRAY_SCALARS.md) |
 | `array.percentile_nearest_rank` | 1 | FULL | [array.percentile_nearest_rank](ARRAY_SCALARS.md) |
 | `array.percentrank` | 0 | FULL | [array.percentrank](ARRAY_SCALARS.md) |
-| `array.percentrank` | 1 | PARTIAL | `array.percentrank` · источники не задают округление дробного результата для int · [Профиль](NUMERIC_BATCH.md) |
+| `array.percentrank` | 1 | PARTIAL | `array.percentrank` · [Профиль](NUMERIC_BATCH.md) · источники не задают округление дробного результата для int · [Проверка](TRADING_BATCH.md) |
 | `array.pop` | 0 | FULL | [array.pop](ARRAYS.md) |
 | `array.push` | 0 | FULL | [array.push](ARRAYS.md) |
 | `array.range` | 0 | FULL | [array.range](ARRAY_SCALARS.md) |
@@ -1445,23 +1445,23 @@
 | `array.set` | 0 | FULL | [array.set](ARRAYS.md) |
 | `array.shift` | 0 | FULL | [array.shift](ARRAYS.md) |
 | `array.size` | 0 | FULL | [array.size](ARRAYS.md) |
-| `array.slice` | 0 | PARTIAL | `array.slice` · архив расходится в правилах сокращения родителя и ограничивает запись через исторический срез · [Профиль](NUMERIC_BATCH.md) |
+| `array.slice` | 0 | PARTIAL | `array.slice` · [Профиль](NUMERIC_BATCH.md) · архив расходится в правилах сокращения родителя и ограничивает запись через исторический срез · [Проверка](TRADING_BATCH.md) |
 | `array.some` | 0 | FULL | `array.some` · [Профиль](NUMERIC_BATCH.md) |
 | `array.sort` | 0 | FULL | [array.sort](ARRAY_SCALARS.md) |
-| `array.sort` | 1 | PARTIAL | `array.sort` · свертка const-селекторов допускает ограниченный набор выражений · [Профиль](NUMERIC_BATCH.md) |
+| `array.sort` | 1 | PARTIAL | `array.sort` · [Профиль](NUMERIC_BATCH.md) · свертка const-селекторов допускает ограниченный набор выражений · [Проверка](TRADING_BATCH.md) |
 | `array.sort_indices` | 0 | FULL | [array.sort_indices](ARRAY_SCALARS.md) |
-| `array.sort_indices` | 1 | PARTIAL | `array.sort_indices` · свертка const-селекторов допускает ограниченный набор выражений · [Профиль](NUMERIC_BATCH.md) |
-| `array.standardize` | 0 | PARTIAL | `array.standardize` · источники не определяют результат при нулевом разбросе и округление int · [Профиль](NUMERIC_BATCH.md) |
-| `array.standardize` | 1 | PARTIAL | `array.standardize` · источники не определяют результат при нулевом разбросе и округление int · [Профиль](NUMERIC_BATCH.md) |
+| `array.sort_indices` | 1 | PARTIAL | `array.sort_indices` · [Профиль](NUMERIC_BATCH.md) · свертка const-селекторов допускает ограниченный набор выражений · [Проверка](TRADING_BATCH.md) |
+| `array.standardize` | 0 | PARTIAL | `array.standardize` · [Профиль](NUMERIC_BATCH.md) · источники не определяют результат при нулевом разбросе и округление int · [Проверка](TRADING_BATCH.md) |
+| `array.standardize` | 1 | PARTIAL | `array.standardize` · [Профиль](NUMERIC_BATCH.md) · источники не определяют результат при нулевом разбросе и округление int · [Проверка](TRADING_BATCH.md) |
 | `array.stdev` | 0 | FULL | [array.stdev](ARRAY_SCALARS.md) |
-| `array.stdev` | 1 | PARTIAL | `array.stdev` · источники не задают округление дробного результата для int · [Профиль](NUMERIC_BATCH.md) |
+| `array.stdev` | 1 | PARTIAL | `array.stdev` · [Профиль](NUMERIC_BATCH.md) · источники не задают округление дробного результата для int · [Проверка](TRADING_BATCH.md) |
 | `array.sum` | 0 | FULL | [array.sum](ARRAY_SCALARS.md) |
 | `array.sum` | 1 | FULL | [array.sum](ARRAY_SCALARS.md) |
 | `array.unshift` | 0 | FULL | [array.unshift](ARRAYS.md) |
 | `array.variance` | 0 | FULL | [array.variance](ARRAY_SCALARS.md) |
-| `array.variance` | 1 | PARTIAL | `array.variance` · источники не задают округление дробного результата для int · [Профиль](NUMERIC_BATCH.md) |
-| `barcolor` | 0 | PARTIAL | `markers.barcolor` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `array.variance` | 1 | PARTIAL | `array.variance` · [Профиль](NUMERIC_BATCH.md) · источники не задают округление дробного результата для int · [Проверка](TRADING_BATCH.md) |
+| `barcolor` | 0 | PARTIAL | `markers.barcolor` · [Проверка](ENVIRONMENT_BATCH.md) · смещение принимает const и input int, без вычисляемого simple int · [Проверка](TRADING_BATCH.md) |
+| `bgcolor` | 0 | PARTIAL | `markers.bgcolor` · [Проверка](ENVIRONMENT_BATCH.md) · смещение принимает const и input int, без вычисляемого simple int · [Проверка](TRADING_BATCH.md) |
 | `bool` | 0 | PARTIAL | [Профиль](SCALAR_COLORS.md) · архив включает input и simple числа в const-форму, движок сохраняет квалификатор · [Проверка](ENVIRONMENT_BATCH.md) |
 | `bool` | 1 | FULL | [bool](SCALAR_COLORS.md) |
 | `bool` | 2 | FULL | [bool](SCALAR_COLORS.md) |
@@ -1510,7 +1510,7 @@
 | `color.b` | 1 | FULL | [color.b](SCALAR_COLORS.md) |
 | `color.b` | 2 | FULL | [color.b](SCALAR_COLORS.md) |
 | `color.b` | 3 | FULL | [color.b](SCALAR_COLORS.md) |
-| `color.from_gradient` | 0 | PARTIAL | [Профиль](SCALAR_COLORS.md) · требуются возрастающие границы, равные и обратные границы отклоняются · [Проверка](ENVIRONMENT_BATCH.md) |
+| `color.from_gradient` | 0 | PARTIAL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) · требуются возрастающие границы, равные и обратные границы отклоняются · [Проверка](TRADING_BATCH.md) |
 | `color.g` | 0 | FULL | [color.g](SCALAR_COLORS.md) |
 | `color.g` | 1 | FULL | [color.g](SCALAR_COLORS.md) |
 | `color.g` | 2 | FULL | [color.g](SCALAR_COLORS.md) |
@@ -1533,9 +1533,9 @@
 | `color.t` | 3 | FULL | [color.t](SCALAR_COLORS.md) |
 | `dayofmonth` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `dayofweek` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
-| `fill` | 0 | PARTIAL | `bands.gradient_plot` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `fill` | 1 | PARTIAL | `bands.fill_hline` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `fill` | 2 | PARTIAL | `bands.fill_plot` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `fill` | 0 | FULL | `bands.gradient_plot` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `fill` | 1 | FULL | `bands.fill_hline` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `fill` | 2 | FULL | `bands.fill_plot` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
 | `fixnan` | 0 | FULL | [fixnan](SCALAR_COLORS.md) |
 | `fixnan` | 1 | FULL | [fixnan](SCALAR_COLORS.md) |
 | `fixnan` | 2 | FULL | [fixnan](SCALAR_COLORS.md) |
@@ -1543,39 +1543,39 @@
 | `float` | 1 | FULL | [float](SCALAR_COLORS.md) |
 | `float` | 2 | FULL | [float](SCALAR_COLORS.md) |
 | `float` | 3 | FULL | [float](SCALAR_COLORS.md) |
-| `footprint.buy_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `footprint.delta` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `footprint.get_row_by_price` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `footprint.poc` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `footprint.rows` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `footprint.sell_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `footprint.total_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `footprint.vah` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `footprint.val` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `hline` | 0 | PARTIAL | `bands.hline` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `footprint.buy_volume` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `footprint.delta` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `footprint.get_row_by_price` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `footprint.poc` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `footprint.rows` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `footprint.sell_volume` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `footprint.total_volume` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `footprint.vah` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `footprint.val` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `hline` | 0 | PARTIAL | `bands.hline` · [Проверка](ENVIRONMENT_BATCH.md) · ширина горизонтального уровня ограничена диапазоном 1–64 · [Проверка](TRADING_BATCH.md) |
 | `hour` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
-| `indicator` | 0 | PARTIAL | `harness.indicator` · [Профиль](DYNAMIC_REQUESTS.md) · только значения по умолчанию для max_bars_back, timeframe, timeframe_gaps и calc_bars_count · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, только прямое глобальное объявление · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 1 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, только прямое глобальное объявление · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 2 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, только прямое глобальное объявление · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 3 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, только прямое глобальное объявление · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 4 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, только прямое глобальное объявление · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input` | 5 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · только OHLCV, без внешнего источника и display · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.bool` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.color` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.enum` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.float` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.float` | 1 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.int` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.int` | 1 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.price` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.session` | 0 | PARTIAL | [глобальный параметр расписания](TRADING_SESSIONS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.source` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · только OHLCV, без внешнего источника и display · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.string` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.symbol` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.text_area` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.time` | 0 | PARTIAL | [константная дата, параметры запуска и поле UTC](DATE_INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `input.timeframe` | 0 | PARTIAL | [прямое глобальное объявление, ограниченные defaults и метаданные](INPUTS.md) · нет display, active только литерал, confirm=true не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `indicator` | 0 | PARTIAL | `harness.indicator` · [Профиль](DYNAMIC_REQUESTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · только значения по умолчанию для max_bars_back, timeframe, timeframe_gaps и calc_bars_count · [Проверка](TRADING_BATCH.md) |
+| `input` | 0 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · универсальная форма только в прямом глобальном объявлении · [Проверка](TRADING_BATCH.md) |
+| `input` | 1 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · универсальная форма только в прямом глобальном объявлении · [Проверка](TRADING_BATCH.md) |
+| `input` | 2 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · универсальная форма только в прямом глобальном объявлении · [Проверка](TRADING_BATCH.md) |
+| `input` | 3 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · универсальная форма только в прямом глобальном объявлении · [Проверка](TRADING_BATCH.md) |
+| `input` | 4 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · универсальная форма только в прямом глобальном объявлении · [Проверка](TRADING_BATCH.md) |
+| `input` | 5 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · источник только из OHLCV, без подключения выходов другого скрипта · [Проверка](TRADING_BATCH.md) |
+| `input.bool` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.color` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.enum` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.float` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.float` | 1 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.int` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.int` | 1 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.price` | 0 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · подтверждение через форму без выбора точки на графике · [Проверка](TRADING_BATCH.md) |
+| `input.session` | 0 | PARTIAL | [глобальный параметр расписания](TRADING_SESSIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) · ввод расписания ограничен синтаксисом локального календаря · [Проверка](TRADING_BATCH.md) |
+| `input.source` | 0 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · источник только из OHLCV, без подключения выходов другого скрипта · [Проверка](TRADING_BATCH.md) |
+| `input.string` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.symbol` | 0 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · значения ограничены форматом закреплённых инструментов и интервалов · [Проверка](TRADING_BATCH.md) |
+| `input.text_area` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `input.time` | 0 | PARTIAL | [константная дата, параметры запуска и поле UTC](DATE_INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · подтверждение через форму без выбора точки на графике · [Проверка](TRADING_BATCH.md) |
+| `input.timeframe` | 0 | PARTIAL | [Настройки](INPUTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · значения ограничены форматом закреплённых инструментов и интервалов · [Проверка](TRADING_BATCH.md) |
 | `int` | 0 | FULL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `int` | 1 | FULL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `int` | 2 | FULL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
@@ -1639,17 +1639,17 @@
 | `log.info` | 1 | PARTIAL | `diagnostic.log_info` · [Профиль](SCRIPT_OPERATIONS.md) · форматирование до 16 скаляров, без аргументов-массивов · [Проверка](ENVIRONMENT_BATCH.md) |
 | `log.warning` | 0 | FULL | `diagnostic.log_warning` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `log.warning` | 1 | PARTIAL | `diagnostic.log_warning` · [Профиль](SCRIPT_OPERATIONS.md) · форматирование до 16 скаляров, без аргументов-массивов · [Проверка](ENVIRONMENT_BATCH.md) |
-| `map.clear` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.contains` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.copy` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.get` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.keys` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.new<type,type>` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.put` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.put_all` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.remove` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.size` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
-| `map.values` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) |
+| `map.clear` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.contains` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.copy` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.get` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.keys` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.new<type,type>` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MAPS.md) · карты графических ID ограничены областью вне функций, varip для chart.point не поддержан · [Проверка](TRADING_BATCH.md) |
+| `map.put` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.put_all` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.remove` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.size` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
+| `map.values` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MAPS.md) · [Проверка](TRADING_BATCH.md) |
 | `math.abs` | 0 | FULL | [numeric.abs](MATH_SCALARS.md) |
 | `math.abs` | 1 | FULL | [numeric.abs](MATH_SCALARS.md) |
 | `math.abs` | 2 | FULL | [numeric.abs](MATH_SCALARS.md) |
@@ -1746,75 +1746,75 @@
 | `math.tan` | 3 | FULL | [numeric.tan](MATH_SCALARS.md) |
 | `math.todegrees` | 0 | FULL | [numeric.todegrees](MATH_SCALARS.md) |
 | `math.toradians` | 0 | FULL | [numeric.toradians](MATH_SCALARS.md) |
-| `matrix.add_col` | 0 | PARTIAL | архив не поясняет, считается ли пустой форма 0×N или N×0 · [Профиль](MATRICES.md) |
-| `matrix.add_row` | 0 | PARTIAL | архив не поясняет, считается ли пустой форма 0×N или N×0 · [Профиль](MATRICES.md) |
-| `matrix.avg` | 0 | PARTIAL | архив не определяет обработку пропусков · [Профиль](MATRICES.md) |
-| `matrix.avg` | 1 | PARTIAL | архив не определяет пропуски и округление дробного среднего · [Профиль](MATRICES.md) |
+| `matrix.add_col` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив не поясняет, считается ли пустой форма 0×N или N×0 · [Проверка](TRADING_BATCH.md) |
+| `matrix.add_row` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив не поясняет, считается ли пустой форма 0×N или N×0 · [Проверка](TRADING_BATCH.md) |
+| `matrix.avg` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив не определяет обработку пропусков · [Проверка](TRADING_BATCH.md) |
+| `matrix.avg` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив не определяет пропуски и округление дробного среднего · [Проверка](TRADING_BATCH.md) |
 | `matrix.col` | 0 | FULL | [matrix.col](MATRICES.md) |
 | `matrix.columns` | 0 | FULL | [matrix.columns](MATRICES.md) |
 | `matrix.concat` | 0 | FULL | [matrix.concat](MATRICES.md) |
 | `matrix.copy` | 0 | FULL | [matrix.copy](MATRICES.md) |
-| `matrix.det` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.det` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.diff` | 0 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
-| `matrix.diff` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
-| `matrix.eigenvalues` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.eigenvalues` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.eigenvectors` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.eigenvectors` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.det` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · [Проверка](TRADING_BATCH.md) |
+| `matrix.det` | 1 | FULL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · [Проверка](TRADING_BATCH.md) |
+| `matrix.diff` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив пересекает численные формы с разными типами результата · [Проверка](TRADING_BATCH.md) |
+| `matrix.diff` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив пересекает численные формы с разными типами результата · [Проверка](TRADING_BATCH.md) |
+| `matrix.eigenvalues` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · только действительный спектр, для кратных корней действуют численные пороги · [Проверка](TRADING_BATCH.md) |
+| `matrix.eigenvalues` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · целочисленная форма требует целого спектра и представимого базиса · [Проверка](TRADING_BATCH.md) |
+| `matrix.eigenvectors` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · только действительный спектр, для кратных корней действуют численные пороги · [Проверка](TRADING_BATCH.md) |
+| `matrix.eigenvectors` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · целочисленная форма требует целого спектра и представимого базиса · [Проверка](TRADING_BATCH.md) |
 | `matrix.elements_count` | 0 | FULL | [matrix.elements_count](MATRICES.md) |
 | `matrix.fill` | 0 | FULL | [matrix.fill](MATRICES.md) |
 | `matrix.get` | 0 | FULL | [matrix.get](MATRICES.md) |
-| `matrix.inv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.inv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
+| `matrix.inv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · для целочисленного входа с дробным результатом нет автоматического перехода к matrix<float> · [Проверка](TRADING_BATCH.md) |
+| `matrix.inv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · целочисленный результат требует точной представимости всех элементов обратной матрицы · [Проверка](TRADING_BATCH.md) |
 | `matrix.is_antidiagonal` | 0 | FULL | [matrix.is_antidiagonal](MATRICES.md) |
 | `matrix.is_antisymmetric` | 0 | FULL | [matrix.is_antisymmetric](MATRICES.md) |
 | `matrix.is_binary` | 0 | FULL | [matrix.is_binary](MATRICES.md) |
 | `matrix.is_diagonal` | 0 | FULL | [matrix.is_diagonal](MATRICES.md) |
 | `matrix.is_identity` | 0 | FULL | [matrix.is_identity](MATRICES.md) |
 | `matrix.is_square` | 0 | FULL | [matrix.is_square](MATRICES.md) |
-| `matrix.is_stochastic` | 0 | PARTIAL | архив не задаёт направление нормирования и допуск суммы · [Профиль](MATRICES.md) |
+| `matrix.is_stochastic` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив не задаёт направление нормирования и допуск суммы · [Проверка](TRADING_BATCH.md) |
 | `matrix.is_symmetric` | 0 | FULL | [matrix.is_symmetric](MATRICES.md) |
 | `matrix.is_triangular` | 0 | FULL | [matrix.is_triangular](MATRICES.md) |
 | `matrix.is_zero` | 0 | FULL | [matrix.is_zero](MATRICES.md) |
-| `matrix.kron` | 0 | PARTIAL | общая форма пересекается с целочисленной формой с другим типом результата · [Профиль](MATRICES.md) |
+| `matrix.kron` | 0 | FULL | [Профиль](MATRICES.md) · [Проверка](TRADING_BATCH.md) |
 | `matrix.kron` | 1 | FULL | [matrix.kron](MATRICES.md) |
 | `matrix.max` | 0 | FULL | [matrix.max](MATRICES.md) |
 | `matrix.max` | 1 | FULL | [matrix.max](MATRICES.md) |
 | `matrix.median` | 0 | FULL | [matrix.median](MATRICES.md) |
-| `matrix.median` | 1 | PARTIAL | архив не определяет округление дробной медианы · [Профиль](MATRICES.md) |
+| `matrix.median` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив не определяет округление дробной медианы · [Проверка](TRADING_BATCH.md) |
 | `matrix.min` | 0 | FULL | [matrix.min](MATRICES.md) |
 | `matrix.min` | 1 | FULL | [matrix.min](MATRICES.md) |
 | `matrix.mode` | 0 | FULL | [matrix.mode](MATRICES.md) |
 | `matrix.mode` | 1 | FULL | [matrix.mode](MATRICES.md) |
-| `matrix.mult` | 0 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
-| `matrix.mult` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.mult` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив пересекает численные формы с разными типами результата · [Проверка](TRADING_BATCH.md) |
+| `matrix.mult` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив пересекает численные формы с разными типами результата · [Проверка](TRADING_BATCH.md) |
 | `matrix.mult` | 2 | FULL | [matrix.mult](MATRICES.md) |
-| `matrix.mult` | 3 | PARTIAL | общая форма пересекается с целочисленной формой с другим типом результата · [Профиль](MATRICES.md) |
-| `matrix.new<type>` | 0 | PARTIAL | лимит каждого измерения, графические матрицы в UDF, типы footprint и volume_row, varip для chart.point · [Профиль](MATRICES.md) |
-| `matrix.pinv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.pinv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.pow` | 0 | PARTIAL | архив не определяет нулевую и отрицательную степени и пересекает типы результата · [Профиль](MATRICES.md) |
-| `matrix.pow` | 1 | PARTIAL | архив не определяет нулевую и отрицательную степени и пересекает типы результата · [Профиль](MATRICES.md) |
-| `matrix.rank` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) |
-| `matrix.remove_col` | 0 | PARTIAL | архивный индекс по умолчанию равен размеру и выходит за границу · [Профиль](MATRICES.md) |
-| `matrix.remove_row` | 0 | PARTIAL | архивный индекс по умолчанию равен размеру и выходит за границу · [Профиль](MATRICES.md) |
+| `matrix.mult` | 3 | FULL | [Профиль](MATRICES.md) · [Проверка](TRADING_BATCH.md) |
+| `matrix.new<type>` | 0 | PARTIAL | [Профиль](MATRICES.md) · графические коллекции в функциях и varip для chart.point не поддержаны, каждое измерение ограничено 100 000 · [Проверка](TRADING_BATCH.md) |
+| `matrix.pinv` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · для целочисленного входа с дробным результатом нет автоматического перехода к matrix<float> · [Проверка](TRADING_BATCH.md) |
+| `matrix.pinv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · целочисленный результат требует точной представимости всех элементов обратной матрицы · [Проверка](TRADING_BATCH.md) |
+| `matrix.pow` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив не задаёт нулевую и отрицательную степени, профиль требует представимой обратной матрицы для отрицательной · [Проверка](TRADING_BATCH.md) |
+| `matrix.pow` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив не задаёт нулевую и отрицательную степени, профиль требует представимой обратной матрицы для отрицательной · [Проверка](TRADING_BATCH.md) |
+| `matrix.rank` | 0 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · профиль принимает только числа и применяет масштабный порог для float, архив задаёт matrix<> · [Проверка](TRADING_BATCH.md) |
+| `matrix.remove_col` | 0 | PARTIAL | [Профиль](MATRICES.md) · архивный индекс по умолчанию равен размеру и выходит за границу · [Проверка](TRADING_BATCH.md) |
+| `matrix.remove_row` | 0 | PARTIAL | [Профиль](MATRICES.md) · архивный индекс по умолчанию равен размеру и выходит за границу · [Проверка](TRADING_BATCH.md) |
 | `matrix.reshape` | 0 | FULL | [matrix.reshape](MATRICES.md) |
 | `matrix.reverse` | 0 | FULL | [matrix.reverse](MATRICES.md) |
 | `matrix.row` | 0 | FULL | [matrix.row](MATRICES.md) |
 | `matrix.rows` | 0 | FULL | [matrix.rows](MATRICES.md) |
 | `matrix.set` | 0 | FULL | [matrix.set](MATRICES.md) |
-| `matrix.sort` | 0 | PARTIAL | архив не определяет порядок равных ключей и пропусков · [Профиль](MATRICES.md) |
-| `matrix.sort` | 1 | PARTIAL | архив не определяет порядок равных ключей и пропусков · [Профиль](MATRICES.md) |
+| `matrix.sort` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив не определяет порядок равных ключей и пропусков · [Проверка](TRADING_BATCH.md) |
+| `matrix.sort` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив не определяет порядок равных ключей и пропусков · [Проверка](TRADING_BATCH.md) |
 | `matrix.submatrix` | 0 | FULL | [matrix.submatrix](MATRICES.md) |
-| `matrix.sum` | 0 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
-| `matrix.sum` | 1 | PARTIAL | архив пересекает численные формы с разными типами результата · [Профиль](MATRICES.md) |
+| `matrix.sum` | 0 | PARTIAL | [Профиль](MATRICES.md) · архив пересекает численные формы с разными типами результата · [Проверка](TRADING_BATCH.md) |
+| `matrix.sum` | 1 | PARTIAL | [Профиль](MATRICES.md) · архив пересекает численные формы с разными типами результата · [Проверка](TRADING_BATCH.md) |
 | `matrix.swap_columns` | 0 | FULL | [matrix.swap_columns](MATRICES.md) |
 | `matrix.swap_rows` | 0 | FULL | [matrix.swap_rows](MATRICES.md) |
 | `matrix.trace` | 0 | FULL | [matrix.trace](MATRICES.md) |
 | `matrix.trace` | 1 | FULL | [matrix.trace](MATRICES.md) |
 | `matrix.transpose` | 0 | FULL | [matrix.transpose](MATRICES.md) |
-| `max_bars_back` | 0 | PARTIAL | `history.reserve` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) · только именованные числовые, логические и цветовые ряды, без ссылочных типов · [Проверка](ENVIRONMENT_BATCH.md) |
+| `max_bars_back` | 0 | PARTIAL | `history.reserve` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) · только именованные числовые, логические и цветовые ряды, без ссылочных типов · [Проверка](TRADING_BATCH.md) |
 | `minute` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `month` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `na` | 0 | FULL | [na](SCALAR_COLORS.md) |
@@ -1825,25 +1825,25 @@
 | `nz` | 3 | FULL | [nz](SCALAR_COLORS.md) |
 | `nz` | 4 | FULL | [nz](SCALAR_COLORS.md) |
 | `nz` | 5 | FULL | [nz](SCALAR_COLORS.md) |
-| `plot` | 0 | PARTIAL | `colors.plot` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotarrow` | 0 | PARTIAL | `markers.plotarrow` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotbar` | 0 | PARTIAL | `ohlc.plotbar` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotcandle` | 0 | PARTIAL | `ohlc.plotcandle` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotchar` | 0 | PARTIAL | `markers.plotchar` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
-| `plotshape` | 0 | PARTIAL | `markers.plotshape` · параметр editable для управления редактированием на графике не поддержан · [Проверка](ENVIRONMENT_BATCH.md) |
+| `plot` | 0 | PARTIAL | `colors.plot` · [Проверка](ENVIRONMENT_BATCH.md) · смещение принимает const и input int, без вычисляемого simple int · [Проверка](TRADING_BATCH.md) |
+| `plotarrow` | 0 | PARTIAL | `markers.plotarrow` · [Проверка](ENVIRONMENT_BATCH.md) · смещение принимает const и input int, без вычисляемого simple int · [Проверка](TRADING_BATCH.md) |
+| `plotbar` | 0 | FULL | `ohlc.plotbar` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `plotcandle` | 0 | FULL | `ohlc.plotcandle` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
+| `plotchar` | 0 | PARTIAL | `markers.plotchar` · [Проверка](ENVIRONMENT_BATCH.md) · смещение принимает const и input int, без вычисляемого simple int · [Проверка](TRADING_BATCH.md) |
+| `plotshape` | 0 | PARTIAL | `markers.plotshape` · [Проверка](ENVIRONMENT_BATCH.md) · смещение принимает const и input int, без вычисляемого simple int · [Проверка](TRADING_BATCH.md) |
 | `polyline.delete` | 0 | FULL | `polyline.delete` · [Проверка](ENVIRONMENT_BATCH.md) · вызов через объект |
 | `polyline.new` | 0 | PARTIAL | `polyline.new_styled` · curved=false · только прямые отрезки, 2–512 вершин, замкнутый контур от трёх вершин · [Проверка](ENVIRONMENT_BATCH.md) |
-| `request.currency_rate` | 0 | PARTIAL | фиксированная пара · [дневные курсы](CURRENCY_RATES.md) |
-| `request.dividends` | 0 | PARTIAL | фиксированный рынок, пересчёт по закреплённой паре · [дневные курсы](CURRENCY_RATES.md) |
-| `request.earnings` | 0 | PARTIAL | фиксированный рынок, пересчёт по закреплённой паре · [дневные курсы](CURRENCY_RATES.md) |
-| `request.economic` | 0 | PARTIAL | US/GDP и US/GDPQQ по публикациям · [макроданные](ECONOMIC_DATA.md) |
-| `request.financial` | 0 | PARTIAL | четыре показателя отчётности · [периоды и публикации](FINANCIAL.md) |
-| `request.footprint` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `request.quandl` | 0 | PARTIAL | дневные закреплённые снимки · [Профиль](LIBRARY_ARCHIVES.md) |
-| `request.security` | 0 | PARTIAL | `context.request` · часть типов expression вне профиля · gaps ограничен const · lookahead ограничен const · ignore_invalid_symbol ограничен const · currency ограничен const · calc_bars_count ограничен const · calc_bars_count по фактическим свечам, пересчёт цен по закреплённой валютной паре · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · локальные массивы и плоский UDT внутри скалярной функции · [Примеры](CONTEXT_GRAPH.md) |
-| `request.security_lower_tf` | 0 | PARTIAL | `context.lower_tf` · часть типов expression вне профиля · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · calc_bars_count ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) |
-| `request.seed` | 0 | PARTIAL | дневные закреплённые снимки · [Профиль](LIBRARY_ARCHIVES.md) |
-| `request.splits` | 0 | PARTIAL | фиксированный рынок · [корпоративные события](CORPORATE_ACTIONS.md) |
+| `request.currency_rate` | 0 | PARTIAL | [дневные курсы](CURRENCY_RATES.md) · закреплённая валютная пара, без смены валют на каждом баре · [Проверка](TRADING_BATCH.md) |
+| `request.dividends` | 0 | PARTIAL | [дневные курсы](CURRENCY_RATES.md) · фиксированный рынок и поле, флаги слияния не могут меняться в ходе исполнения · [Проверка](TRADING_BATCH.md) |
+| `request.earnings` | 0 | PARTIAL | [дневные курсы](CURRENCY_RATES.md) · фиксированный рынок и поле, флаги слияния не могут меняться в ходе исполнения · [Проверка](TRADING_BATCH.md) |
+| `request.economic` | 0 | PARTIAL | [макроданные](ECONOMIC_DATA.md) · только US и пять полей GDP, GDPQQ, GDPYY, UR и INTR · [Проверка](TRADING_BATCH.md) |
+| `request.financial` | 0 | PARTIAL | [периоды и публикации](FINANCIAL.md) · девять показателей, идентификатор и период фиксированы при компиляции · [Проверка](TRADING_BATCH.md) |
+| `request.footprint` | 0 | PARTIAL | [Профиль](FOOTPRINT.md) · один запрос по закрытым минутам, до 4096 уровней, объём агрегируется по цене закрытия · [Проверка](TRADING_BATCH.md) |
+| `request.quandl` | 0 | PARTIAL | [Профиль](LIBRARY_ARCHIVES.md) · дневные закреплённые снимки, источник и идентификатор ряда фиксированы · [Проверка](TRADING_BATCH.md) |
+| `request.security` | 0 | PARTIAL | `context.request` · часть типов expression вне профиля · gaps ограничен const · lookahead ограничен const · ignore_invalid_symbol ограничен const · currency ограничен const · calc_bars_count ограничен const · calc_bars_count по фактическим свечам, пересчёт цен по закреплённой валютной паре · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · локальные массивы и плоский UDT внутри скалярной функции · [Примеры](CONTEXT_GRAPH.md) · параметр calc_bars_count фиксируется при компиляции, снимки рынков выбираются до исполнения · [Проверка](TRADING_BATCH.md) |
+| `request.security_lower_tf` | 0 | PARTIAL | `context.lower_tf` · часть типов expression вне профиля · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · calc_bars_count ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · параметр calc_bars_count фиксируется при компиляции, снимки рынков выбираются до исполнения · [Проверка](TRADING_BATCH.md) |
+| `request.seed` | 0 | PARTIAL | [Профиль](LIBRARY_ARCHIVES.md) · дневные закреплённые снимки, источник и идентификатор ряда фиксированы · [Проверка](TRADING_BATCH.md) |
+| `request.splits` | 0 | PARTIAL | [корпоративные события](CORPORATE_ACTIONS.md) · фиксированный рынок и поле, флаги слияния не могут меняться в ходе исполнения · [Проверка](TRADING_BATCH.md) |
 | `runtime.error` | 0 | FULL | `diagnostic.error` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `second` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `str.contains` | 0 | FULL | [scalar.contains](STRING_SCALARS.md) |
@@ -1898,54 +1898,54 @@
 | `str.upper` | 0 | FULL | [scalar.upper](STRING_SCALARS.md) |
 | `str.upper` | 1 | FULL | [scalar.upper](STRING_SCALARS.md) |
 | `str.upper` | 2 | FULL | [scalar.upper](STRING_SCALARS.md) |
-| `strategy` | 0 | PARTIAL | `simulation.strategy_magnifier` · dynamic_requests по имени и позиции, const bool · [Профиль](DYNAMIC_REQUESTS.md) · параметры вне профиля shorttitle, max_bars_back, backtest_fill_limits_assumption, currency, margin_long, margin_short, calc_bars_count, risk_free_rate, fill_orders_on_standard_ohlc, calc_on_every_history_tick · scale.left/right/none, scale.none только с overlay |
-| `strategy.cancel` | 0 | PARTIAL | `simulation.cancel` · id ограничен const |
-| `strategy.cancel_all` | 0 | PARTIAL | `simulation.cancel_all` · полный контракт не подтверждён |
-| `strategy.close` | 0 | PARTIAL | `simulation.close_partial` · параметры вне профиля comment, immediately · id ограничен const |
-| `strategy.close_all` | 0 | PARTIAL | `simulation.close_all` · параметры вне профиля comment, immediately |
-| `strategy.closedtrades.commission` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.entry_bar_index` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.entry_comment` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.entry_id` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.entry_price` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.entry_time` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.exit_bar_index` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.exit_comment` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.exit_id` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.exit_price` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.exit_time` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.max_drawdown` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.closedtrades.max_drawdown_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.closedtrades.max_runup` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.closedtrades.max_runup_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.closedtrades.profit` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.closedtrades.profit_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.closedtrades.size` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.convert_to_account` | 0 | PARTIAL | `trade.convert_to_account` · [Количество и валютные курсы](PERFORMANCE.md) |
-| `strategy.convert_to_symbol` | 0 | PARTIAL | `trade.convert_to_symbol` · [Количество и валютные курсы](PERFORMANCE.md) |
-| `strategy.default_entry_qty` | 0 | PARTIAL | `trade.default_entry_qty` · [Количество и валютные курсы](PERFORMANCE.md) |
-| `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · параметры вне профиля comment · id ограничен const · direction ограничен const · oca_name ограничен const · oca_type ограничен const |
-| `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · параметры вне профиля comment, comment_profit, comment_loss, comment_trailing · id ограничен const · from_entry ограничен const · oca_name ограничен const |
-| `strategy.opentrades.commission` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.entry_bar_index` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.entry_comment` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.entry_id` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.entry_price` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.entry_time` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.max_drawdown` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.opentrades.max_drawdown_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.opentrades.max_runup` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.opentrades.max_runup_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.opentrades.profit` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.opentrades.profit_percent` | 0 | PARTIAL | `trade.read` · исторические лоты, распределённые комиссии и границы OHLC · [Профиль](PERFORMANCE.md) |
-| `strategy.opentrades.size` | 0 | PARTIAL | `trade.read` · полный контракт не подтверждён |
-| `strategy.order` | 0 | PARTIAL | `simulation.order` · параметры вне профиля comment · id ограничен const · direction ограничен const · oca_name ограничен const · oca_type ограничен const |
-| `strategy.risk.allow_entry_in` | 0 | PARTIAL | `simulation.risk_allow_entry_in` · value ограничен const |
-| `strategy.risk.max_cons_loss_days` | 0 | PARTIAL | `simulation.risk_max_cons_loss_days` · count ограничен const · alert_message ограничен const |
-| `strategy.risk.max_drawdown` | 0 | PARTIAL | `simulation.risk_max_drawdown` · value ограничен const · type ограничен const · alert_message ограничен const |
-| `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · count ограничен const · alert_message ограничен const |
-| `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · value ограничен const · type ограничен const · alert_message ограничен const |
-| `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · contracts ограничен const |
+| `strategy` | 0 | PARTIAL | `simulation.strategy_magnifier` · [Профиль](DYNAMIC_REQUESTS.md) · нет проверки очереди лимитных заявок backtest_fill_limits_assumption и настройки max_bars_back, расчёт маржи margin_long и margin_short не реализован · [Проверка](TRADING_BATCH.md) |
+| `strategy.cancel` | 0 | FULL | `simulation.cancel` · [Проверка](TRADING_BATCH.md) |
+| `strategy.cancel_all` | 0 | FULL | `simulation.cancel_all` · [Проверка](TRADING_BATCH.md) |
+| `strategy.close` | 0 | PARTIAL | `simulation.close_partial` · alert_message при исполнении ограничен чистыми выражениями над полями бара, input и глобальными переменными · [Проверка](TRADING_BATCH.md) |
+| `strategy.close_all` | 0 | PARTIAL | `simulation.close_all` · alert_message при исполнении ограничен чистыми выражениями над полями бара, input и глобальными переменными · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.commission` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.entry_bar_index` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.entry_comment` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.entry_id` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.entry_price` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.entry_time` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.exit_bar_index` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.exit_comment` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.exit_id` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.exit_price` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.exit_time` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.max_drawdown` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.max_drawdown_percent` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.max_runup` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.max_runup_percent` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.profit` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.profit_percent` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.closedtrades.size` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.convert_to_account` | 0 | FULL | `trade.convert_to_account` · [Количество и валютные курсы](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.convert_to_symbol` | 0 | FULL | `trade.convert_to_symbol` · [Количество и валютные курсы](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.default_entry_qty` | 0 | PARTIAL | `trade.default_entry_qty` · [Количество и валютные курсы](PERFORMANCE.md) · расчёт количества ограничен инструментами с pointvalue=1 · [Проверка](TRADING_BATCH.md) |
+| `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · на одном баре внутри диапазона OHLC исполняется только одна заявка входа после открытия, направление допускает константы и тернарный выбор между ними · [Проверка](TRADING_BATCH.md) |
+| `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · обязателен from_entry, нет выхода по всем текущим и будущим входам без привязки к ID · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.commission` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.entry_bar_index` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.entry_comment` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.entry_id` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.entry_price` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.entry_time` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.max_drawdown` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.max_drawdown_percent` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.max_runup` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.max_runup_percent` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.profit` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.profit_percent` | 0 | FULL | `trade.read` · [Профиль](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
+| `strategy.opentrades.size` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
+| `strategy.order` | 0 | PARTIAL | `simulation.order` · на одном баре внутри диапазона OHLC исполняется только одна заявка входа после открытия, направление допускает константы и тернарный выбор между ними · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.allow_entry_in` | 0 | PARTIAL | `simulation.risk_allow_entry_in` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_cons_loss_days` | 0 | PARTIAL | `simulation.risk_max_cons_loss_days` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_drawdown` | 0 | PARTIAL | `simulation.risk_max_drawdown` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_intraday_filled_orders` | 0 | PARTIAL | `simulation.risk_max_intraday_filled_orders` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_intraday_loss` | 0 | PARTIAL | `simulation.risk_max_intraday_loss` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
+| `strategy.risk.max_position_size` | 0 | PARTIAL | `simulation.risk_max_position_size` · только глобальное объявление с литералами, значения из input и вычисляемые параметры недоступны · [Проверка](TRADING_BATCH.md) |
 | `string` | 0 | FULL | [string](SCALAR_COLORS.md) |
 | `string` | 1 | FULL | [string](SCALAR_COLORS.md) |
 | `string` | 2 | FULL | [string](SCALAR_COLORS.md) |
@@ -2082,14 +2082,14 @@
 | `timestamp` | 3 | PARTIAL | `environment.timestamp6` · переполненные календарные поля отклоняются без переноса в соседний месяц или день · [Проверка](ENVIRONMENT_BATCH.md) |
 | `timestamp` | 4 | PARTIAL | [Профиль](CALENDAR_ZONES.md) · повторяющийся или пропущенный час DST отклоняется, перенос переполненных полей отсутствует · [Проверка](ENVIRONMENT_BATCH.md) |
 | `timestamp` | 5 | PARTIAL | [Профиль](CALENDAR_ZONES.md) · повторяющийся или пропущенный час DST отклоняется, перенос переполненных полей отсутствует · [Проверка](ENVIRONMENT_BATCH.md) |
-| `volume_row.buy_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `volume_row.delta` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `volume_row.down_price` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `volume_row.has_buy_imbalance` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `volume_row.has_sell_imbalance` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `volume_row.sell_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `volume_row.total_volume` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
-| `volume_row.up_price` | 0 | PARTIAL | подтверждённый объём по минутным свечам · [Профиль](FOOTPRINT.md) |
+| `volume_row.buy_volume` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `volume_row.delta` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `volume_row.down_price` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `volume_row.has_buy_imbalance` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `volume_row.has_sell_imbalance` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `volume_row.sell_volume` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `volume_row.total_volume` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
+| `volume_row.up_price` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
 | `weekofyear` | 0 | PARTIAL | [Профиль](CALENDAR_ZONES.md) · только нумерация ISO 8601, правило недель на стыке лет в архиве не уточнено · [Проверка](ENVIRONMENT_BATCH.md) |
 | `year` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 
@@ -2797,9 +2797,9 @@
 | [objects](../conformance/objects/cases.json) | 36 | 30 |
 | [optional-lower-symbols](../conformance/optional-lower-symbols/cases.json) | 6 | 14 |
 | [optional-symbols](../conformance/optional-symbols/cases.json) | 11 | 16 |
-| [order-groups](../conformance/order-groups/cases.json) | 132 | 54 |
+| [order-groups](../conformance/order-groups/cases.json) | 134 | 52 |
 | [partial-exits](../conformance/partial-exits/cases.json) | 60 | 24 |
-| [pending-entries](../conformance/pending-entries/cases.json) | 92 | 28 |
+| [pending-entries](../conformance/pending-entries/cases.json) | 94 | 26 |
 | [performance](../conformance/performance/cases.json) | 50 | 14 |
 | [pivot-levels](../conformance/pivot-levels/cases.json) | 6 | 14 |
 | [pivots](../conformance/pivots/cases.json) | 12 | 10 |
@@ -2829,13 +2829,13 @@
 | [time-format](../conformance/time-format/cases.json) | 10 | 18 |
 | [time-offsets](../conformance/time-offsets/cases.json) | 5 | 9 |
 | [trading-sessions](../conformance/trading-sessions/cases.json) | 33 | 12 |
-| [trailing](../conformance/trailing/cases.json) | 109 | 53 |
+| [trailing](../conformance/trailing/cases.json) | 111 | 51 |
 | [trend-indicators](../conformance/trend-indicators/cases.json) | 12 | 9 |
 | [trigonometry](../conformance/trigonometry/cases.json) | 22 | 19 |
 | [versions](../conformance/versions/cases.json) | 36 | 26 |
 | [visible-range](../conformance/visible-range/cases.json) | 8 | 10 |
 | [visual-bands](../conformance/visual-bands/cases.json) | 64 | 90 |
-| [visual-ohlc](../conformance/visual-ohlc/cases.json) | 23 | 28 |
+| [visual-ohlc](../conformance/visual-ohlc/cases.json) | 27 | 24 |
 | [visual-signals](../conformance/visual-signals/cases.json) | 44 | 73 |
 | [volume-indicators](../conformance/volume-indicators/cases.json) | 17 | 7 |
 | [weighted-indicators](../conformance/weighted-indicators/cases.json) | 19 | 17 |

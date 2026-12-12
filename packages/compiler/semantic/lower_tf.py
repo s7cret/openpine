@@ -37,11 +37,17 @@ def install(catalog):
 
 def normalize_call(binder,call):
     from dataclasses import replace
-    from .requests import normalize_currency
-    for i,arg in enumerate(call.arguments):
-        if arg.name=="currency" or arg.name is None and i==4:
-            currency=normalize_currency(binder,arg.expression,arg.span)
-            arguments=list(call.arguments)
-            arguments[i]=replace(arg,expression=currency)
-            return replace(call,arguments=tuple(arguments)),bool(currency.value)
-    return call,False
+    from .requests import fixed_option, normalize_currency
+
+    arguments = []
+    converted = False
+    for i, arg in enumerate(call.arguments):
+        name = arg.name or (PARAMETERS[i] if i < len(PARAMETERS) else None)
+        if name in PARAMETERS[3:]:
+            expression = fixed_option(binder, arg.expression)
+            if name == 'currency':
+                expression = normalize_currency(binder, expression, arg.span)
+                converted = bool(expression.value)
+            arg = replace(arg, expression=expression)
+        arguments.append(arg)
+    return replace(call, arguments=tuple(arguments)), converted

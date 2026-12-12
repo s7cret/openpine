@@ -295,11 +295,13 @@ def _restore_state(evaluation,state,budget,heap=None):
     if heap is not None:
         from .arrays import ArrayObject, RecordObject
         from .matrices import MatrixObject
+        from .maps import MapObject, MapValues
         for obj in heap.objects.values():
-            if type(obj) in (ArrayObject, MatrixObject) and obj.element in DRAWING_BASES:
+            if type(obj) in (ArrayObject, MatrixObject, MapObject) and obj.element in DRAWING_BASES:
+                values = MapValues(obj.items) if type(obj) is MapObject else obj.items
                 store = drawing_stores.get('lines' if obj.element == 'linefill' else PLURALS[obj.element])
                 limit = getattr(store, 'next_fill_id' if obj.element == 'linefill' else 'next_id', None)
-                require(limit is not None and all(item is None or item < limit for item in obj.items),
+                require(limit is not None and all(item is None or item < limit for item in values),
                         f'Invalid persisted {obj.element} collection reference.')
         require(all(not obj.initial_items for obj in heap.objects.values() if type(obj) is RecordObject),'Confirmed heap retains transient constructor baselines.')
         require(not heap.origins,'Confirmed heap retains constructor collection buffers.')
