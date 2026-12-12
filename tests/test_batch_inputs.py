@@ -222,6 +222,11 @@ plot(na(x=live) ? 1 : 0)
 plot(na(x=line.all) ? 1 : 0)
 """
         program = self.saved(6, body)
+        from packages.contracts.context_ir import ir_nodes
+        from packages.contracts.model import CallIR
+        calls = [node.operation for node in ir_nodes(program.statements) if isinstance(node, CallIR)]
+        self.assertEqual(calls.count('script.drawing_na'), 7)
+        self.assertNotIn('numeric.na', calls)
         result = self.session.execute(program, data=self.data)
         self.assertEqual([o.values for o in result.outputs], [(1,)*4,(0,)*4,(0,)*4])
         with self.assertRaises(OpenPineError):

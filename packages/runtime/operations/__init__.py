@@ -22,7 +22,7 @@ from packages.contracts.weighted_indicators import EFFECTS as WEIGHTED_EFFECTS, 
 from packages.runtime.series.weighted_indicators import kernel as weighted_kernel
 from packages.contracts.extrema import CUMULATIVE as CUMULATIVE_EXTREMA, EFFECTS as EXTREMA_EFFECTS, SPREAD
 from packages.runtime.series.technical import rsi_ratio
-from packages.contracts.script_operations import DATE_STRING,HISTORY_RESERVE,LOG_ARITY,LOG_OPERATIONS,RANDOM,RUNTIME_ERROR,SYMBOL_PARTS
+from packages.contracts.script_operations import DATE_STRING,DRAWING_NA,HISTORY_RESERVE,LOG_ARITY,LOG_OPERATIONS,RANDOM,RUNTIME_ERROR,SYMBOL_PARTS
 from packages.runtime.script_operations import date_value,random_value,symbol_part
 from packages.runtime.series.extrema import fixnan, kernel as extrema_kernel
 from packages.contracts.window_statistics import FIRST_VERSION as STATISTICS_FIRST, EFFECTS as STATISTICS_EFFECTS, parameters as statistics_parameters
@@ -363,6 +363,7 @@ KERNELS = MappingProxyType({
     "series.ema": Kernel(("source", "length"), ("reads_history", "updates_state"), ema),
     "series.ema.sma_seed": Kernel(("source", "length"), ("reads_history", "updates_state"), legacy_ema, (("x", "y"),)),
     "numeric.na": Kernel(("x",), (), missing),
+    DRAWING_NA: Kernel(("x",), (), missing),
     'series.fixnan': Kernel(('source',), ('reads_history','updates_state'), fixnan, (('x',),)),
     'cast.bool': Kernel(('x',), (), lambda values, ctx: None if values[0] is None and ctx.language_version < 6 else bool(values[0])),
     'cast.string': Kernel(('x',), (), lambda values, ctx: values[0]),

@@ -1,7 +1,7 @@
 """Bind script operations against the corresponding pinned reference rows."""
 from packages.contracts import CallContract, ValueType
 from packages.contracts.script_operations import (
-    DATE_STRING, DRAWING_CASTS, HISTORY_RESERVE, LOG_ARITY, LOG_OPERATIONS,
+    DATE_STRING, DRAWING_CASTS, DRAWING_NA, HISTORY_RESERVE, LOG_ARITY, LOG_OPERATIONS,
     RANDOM, RUNTIME_ERROR, SYMBOL_PARTS,
 )
 from packages.contracts.string_format import SCALARS, parameter_names
@@ -38,7 +38,7 @@ def install(catalog):
         'float','series',effects=('updates_state',))
     if version == 6:
         from packages.contracts.drawings import BASES
-        register('na','numeric.na',(('x',BASES,'series',None),),'bool','series',suffix='.drawing')
+        register('na', DRAWING_NA, (('x', BASES, 'series', None),), 'bool', 'series')
     register('max_bars_back',HISTORY_RESERVE,
         (('var',('int','float','bool','color'),'series',None),('num',('int',),'const',None)),'void','const')
     if version >= 5:
@@ -63,7 +63,7 @@ def select(call, arguments, candidates):
     if call.name == 'na' and len(arguments) == 1:
         from packages.contracts.drawings import BASES
         drawing = arguments[0].value_type.base in BASES
-        return [pair for pair in candidates if pair[1].overload_id.endswith('.drawing') == drawing] or candidates
+        return [pair for pair in candidates if (pair[1].operation == DRAWING_NA) == drawing] or candidates
     if call.name.startswith('log.'):
         return [pair for pair in candidates if len(pair[0]['parameters'])==len(arguments)] or candidates
     if call.name in ('syminfo.prefix','syminfo.ticker') and len(arguments)==1:

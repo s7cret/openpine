@@ -7,6 +7,7 @@ LOG_OPERATIONS = tuple('diagnostic.log_'+level for level in LOG_LEVELS)
 RUNTIME_ERROR = 'diagnostic.error'
 HISTORY_RESERVE = 'history.reserve'
 RANDOM = 'script.random'
+DRAWING_NA = 'script.drawing_na'
 SYMBOL_PARTS = ('ticker.prefix','ticker.ticker')
 DATE_STRING = 'environment.date_string'
 LOG_ARITY = 16
