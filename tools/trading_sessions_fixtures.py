@@ -106,8 +106,6 @@ def fixtures():
     for name, call, code in (
         ('bad-clock', 'time("", "0960-1130")', 'SESSION_STRING'),
         ('overlap', 'time("", "0900-1100,1000-1130")', 'SESSION_STRING'),
-        ('misaligned', 'time_close("", "0930-1130")', 'SESSION_ALIGNMENT'),
-        ('different-timeframe', 'time("120", "0900-1130")', 'SESSION_TIMEFRAME'),
         ('bad-zone', 'time("", "0900-1130", "Everywhere/Nowhere")', 'SESSION_ZONE'),
         ('missing-dst-boundary', 'time_close("", "0100-0230:1", "America/New_York")', 'SESSION_DST_BOUNDARY'),
         ('ambiguous-dst-boundary', 'time_close("", "0030-0130:1", "America/New_York")', 'SESSION_DST_BOUNDARY'),
@@ -123,7 +121,11 @@ def fixtures():
     add(5, 'bars-back', 'plot(time("", bars_back=1))', previous)
     add(6, 'timeframe-bars-back', 'plot(time("", timeframe_bars_back=1))', previous)
     add(6, 'dynamic-session', 'plot(time("", time > 0 ? "0900-1100" : "1200-1400"))',
-        rejected('ARGUMENT_QUALIFIER', 'LANGUAGE_INVALID'))
+        executed(offsets(MONDAY, None, 9, 10, None, None)))
+    add(6, 'misaligned', 'plot(time_close("", "0930-1130"))',
+        executed(offsets(MONDAY, None, None, 10.5, 11.5, None)))
+    add(6, 'different-timeframe', 'plot(time("120", "0900-1130"))',
+        executed(offsets(MONDAY, None, 9, 9, 11, None)))
     files['cases.json'] = canonical(dict(schema_version='openpine.conformance.cases.1',
         implementation_profile_id='openpine.historical-bars.1', rule_refs=[], assertion_refs=[], cases=cases,
         oracle=dict(kind='independent_manual_expectations', external_pine_execution=False,

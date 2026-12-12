@@ -5,7 +5,7 @@ from dataclasses import replace
 from packages.contracts.drawings import contracts
 from packages.contracts.trading_sessions import (
     CALENDAR_ABI, DEFAULT_ZONE, MARKET_PARAMETERS, OFFSET_OPERATIONS, OFFSET_PARAMETERS,
-    OPERATIONS, offset_parameters, public_parameters,
+    OPERATIONS, SERIES_CALENDAR_ABI, offset_parameters, public_parameters,
 )
 from packages.contracts.wire import digest
 
@@ -41,6 +41,17 @@ def install(catalog):
         catalog.contracts[legacy.overload_id] = legacy
         identifier += CALENDAR_ABI
         api.update(id=identifier, policy='utc_calendar_or_current_minute_session.1')
+        if version >= 5:
+            # Keep admitted historical IR intact. The new string limits apply to
+            # the public arguments only, never to the implicit market clock.
+            previous = contracts((api,))[identifier]
+            catalog.contracts[previous.overload_id] = previous
+            install_offsets(catalog, entries, name, api, parameters, clock)
+            if any('series string' not in p['type_spellings'] for row in rows for p in row['parameters'][:3]):
+                raise SpecError('SPEC_EVIDENCE', 'Unverified series session strings.')
+            identifier = identifier.removesuffix(CALENDAR_ABI) + SERIES_CALENDAR_ABI
+            parameters = [dict(p, qualifier='series') for p in parameters]
+            api.update(id=identifier, parameters=clock + parameters, policy='session_minute_buckets.1')
         intrinsic = contracts((api,))[identifier]
         public_api = dict(api, id=identifier + '.public', parameters=parameters)
         public = contracts((public_api,))[public_api['id']]

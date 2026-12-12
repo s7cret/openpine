@@ -1,11 +1,12 @@
 """String/array conversions on the existing per-bar scalar and array budgets."""
 from packages.contracts.scalar_functions import MAX_STRING, ScalarError, invoke
+from packages.contracts.script_strings import length_limit
 
 
 def split(heap, evaluation, node, source, separator):
     if source is None or separator is None:
         return None
-    if max(len(source),len(separator))>MAX_STRING:
+    if max(len(source), len(separator)) > length_limit(heap.version):
         heap.error('SCALAR_LIMIT','Split input exceeds the scalar string limit.',node)
     try:
         evaluation.scalar_budget.charge(1+len(source)+len(separator))

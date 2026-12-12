@@ -171,7 +171,7 @@ plot(x,color=c)'''
     def test_later_positional_arguments_cannot_change_pine_meaning(self):
         for v in (3,4,5,6):
             c='red' if v<4 else 'color.red';style='line' if v<4 else 'plot.style_line'
-            self.reject(f'plot(close,"",{c},1,{style},50)',v,'PLOT_POSITIONAL_PROFILE')
+            self.reject(f'plot(close,"",{c},1,{style},50)',v,'ARGUMENT_TYPE')
 
     def test_color_overloads_defaults_and_primitive_receiver(self):
         for v in (5,6):

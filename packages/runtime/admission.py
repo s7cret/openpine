@@ -821,8 +821,13 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
                     time_format_defaults(node)
                 except ValueError as error:
                     fail('IR_TIME_FORMAT_DEFAULT', str(error), node)
-            from packages.contracts.calendar_zones import TIMESTAMP as ZONED_TIMESTAMP, ZONED_PARTS, validate_arguments as validate_calendar_arguments
-            if node.operation in (*ZONED_PARTS.values(), ZONED_TIMESTAMP):
+            if node.operation == 'ticker.standard' and node.arguments[0].origin == 'default':
+                symbol = node.arguments[0].expression
+                if (not isinstance(symbol, ReferenceIR) or symbol.contract.slot != 'environment.syminfo.tickerid'
+                        or node.value_type != ValueType('string', 'simple')):
+                    fail('IR_TICKER_DEFAULT', 'Expected the chart symbol as the default ticker.', node)
+            from packages.contracts.calendar_zones import TIMESTAMP as ZONED_TIMESTAMP, UTC_TIMESTAMP, ZONED_PARTS, validate_arguments as validate_calendar_arguments
+            if node.operation in (*ZONED_PARTS.values(), ZONED_TIMESTAMP, UTC_TIMESTAMP):
                 try:
                     validate_calendar_arguments(node, runtime.identity.language_version)
                 except ValueError as error:

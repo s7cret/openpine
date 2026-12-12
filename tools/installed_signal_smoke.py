@@ -39,11 +39,62 @@ def verify_vwma_resume(cli,work):
     return {'ta_vwma_worker_resume':True}
 
 
-def verify_numeric_pipeline(http, cli, work):
-    """Resume saved IR across v1–v6 and roll back the third bar before confirming it."""
+def _verify_resume_and_replay(http, cli, work, path, bars, expected, wanted):
     from dataclasses import asdict
     from packages.contracts.contexts import MarketContext
     from tools.installed_lines_smoke import market_events
+
+    artifact = work / (path.stem + '.ir.json')
+    store = work / ('job-' + path.stem)
+    cli('compile', '--profile', 'historical', '--source', path, '--output', artifact)
+    first = cli('job', '--artifact', artifact, '--bars', bars, '--state-dir', store, '--pause-after', 2)
+    assert first['job']['status'] == 'paused' and first['job']['completed'] == 2
+    resumed = cli('job', '--resume', first['job']['job_id'], '--state-dir', store)
+    assert resumed['job']['status'] == 'succeeded' and resumed['job']['resumed_from_bar'] == 2
+    outputs = resumed['response']['result']['outputs']
+    assert [dict(title=o['title'], type=o['value_type']['base'], values=o['values'])
+            for o in outputs] == expected, path.name
+
+    if wanted is None:
+        return
+    compiled = http('/api/compile', {'source': path.read_text('utf8'), 'source_name': path.name})
+    context = MarketContext('primary', 'TEST:MIXED', '1', 'recorded.1')
+    replay = http('/api/replays', {'input_ref': compiled['input_ref'], 'contexts': [asdict(context)],
+        'primary_id': context.context_id, 'broker_settings': None, 'timeout_seconds': 120})
+    route = '/api/replays/' + replay['replay_id']
+    http(route + '/events', {'events': market_events(bars, context)})
+    prefix = http(route + '/advance', {'max_events': 5, 'checkpoint_every': 1})
+    preview = prefix['preview']['outputs']
+    assert {o['title']: o['value'] for o in preview} == wanted, prefix
+    final = http(route + '/advance', {'max_events': 3, 'checkpoint_every': 1})
+    assert final['preview'] is None and final['confirmed_bars'] == 4
+    rows = http(route + '/chart?start=0&limit=4')['rows']
+    sites = {o['title']: o['output_id'] for o in preview}
+    assert len(rows) == 4 * len(expected)
+    assert {(i, t, site): value for i, t, site, value in rows} == {
+        (i, i * 60000, sites[o['title']]): value for o in expected for i, value in enumerate(o['values'])}
+
+
+def verify_environment_batch(http, cli, work):
+    bars = ROOT / 'conformance/ta-windows/mixed-bars.json'
+    for version in (5, 6):
+        path = work / f'v{version}-environment.pine'
+        path.write_text(f"""//@version={version}
+indicator("Environment replay")
+delta = input.int(2, "Delta")
+clock = minute(time, "UTC")
+value = str.tonumber(str.tostring(close + delta))
+plot(value, title="adjusted", color=color.rgb(20,40,60))
+plot(clock, title="minute")
+""", encoding='utf8')
+        expected = [dict(title='adjusted', type='float', values=[4., 6., 8., 10.]),
+                    dict(title='minute', type='int', values=[0, 1, 2, 3])]
+        _verify_resume_and_replay(http, cli, work, path, bars, expected, {'minute': 2, 'adjusted': 6.5})
+    return {'environment_batch_resume_and_rollback': True}
+
+
+def verify_numeric_pipeline(http, cli, work):
+    """Resume saved IR across v1–v6 and roll back the third bar before confirming it."""
     from tools.ta_window_fixtures import CASES, DIRECTORY
 
     cases = json.loads((ROOT / CASES).read_bytes())['cases']
@@ -53,39 +104,11 @@ def verify_numeric_pipeline(http, cli, work):
         version = case['language_version']
         directory = ROOT / DIRECTORY
         path, bars = directory / case['source'], directory / case['bars']
-        artifact = work / (path.stem + '.ir.json')
-        store = work / ('job-' + path.stem)
-        cli('compile', '--profile', 'historical', '--source', path, '--output', artifact)
-        first = cli('job', '--artifact', artifact, '--bars', bars, '--state-dir', store, '--pause-after', 2)
-        assert first['job']['status'] == 'paused' and first['job']['completed'] == 2
-        resumed = cli('job', '--resume', first['job']['job_id'], '--state-dir', store)
-        assert resumed['job']['status'] == 'succeeded' and resumed['job']['resumed_from_bar'] == 2
-        outputs = resumed['response']['result']['outputs']
-        expected = case['expected']['outputs']
-        assert [dict(title=o['title'], type=o['value_type']['base'], values=o['values'])
-                for o in outputs] == expected, case['case_id']
-
-        if version not in (1, 4, 6):
-            continue
-        compiled = http('/api/compile', {'source': path.read_text('utf8'), 'source_name': path.name})
-        context = MarketContext('primary', 'TEST:MIXED', '1', 'recorded.1')
-        replay = http('/api/replays', {'input_ref': compiled['input_ref'], 'contexts': [asdict(context)],
-            'primary_id': context.context_id, 'broker_settings': None, 'timeout_seconds': 120})
-        route = '/api/replays/' + replay['replay_id']
-        http(route + '/events', {'events': market_events(bars, context)})
-        prefix = http(route + '/advance', {'max_events': 5, 'checkpoint_every': 1})
-        preview = prefix['preview']['outputs']
         wanted = {'sum': 8.5, 'up': 0, 'total': 11.5}
         if version >= 4:
             wanted.update(mean=4.25, index=0)
-        assert {o['title']: o['value'] for o in preview} == wanted, prefix
-        final = http(route + '/advance', {'max_events': 3, 'checkpoint_every': 1})
-        assert final['preview'] is None and final['confirmed_bars'] == 4
-        rows = http(route + '/chart?start=0&limit=4')['rows']
-        sites = {o['title']: o['output_id'] for o in preview}
-        assert len(rows) == 4 * len(expected)
-        assert {(i, t, site): value for i, t, site, value in rows} == {
-            (i, i * 60000, sites[o['title']]): value for o in expected for i, value in enumerate(o['values'])}
+        _verify_resume_and_replay(http, cli, work, path, bars, case['expected']['outputs'],
+                                  wanted if version in (1, 4, 6) else None)
     return {'numeric_pipeline_resume_and_rollback': True}
 
 
@@ -134,7 +157,7 @@ def verify(http,cli,work):
         state=work/f'signal-replay-{v}';made=cli('replay','create','--source',path,'--contexts',phases/'replay-contexts.json','--state-dir',state,'--timeout','120')['replay_id']
         cli('replay','append','--id',made,'--events',phases/'events.ndjson','--state-dir',state);cli('replay','advance','--id',made,'--max-events','3','--checkpoint-every','1','--state-dir',state);cli('replay','advance','--id',made,'--state-dir',state)
         if cli('replay','chart','--id',made,'--state-dir',state)['rows']!=expected:raise AssertionError('Signal recorded CLI/HTTP differs.')
-    return {'signal_cli_http_versions':list(range(1,7)),'signal_saved_ir':True,'signal_prepared_jobs':jobs,'signal_context_predicates':True,'signal_joint_resume':True,'signal_bounded_chart':True,'signal_frozen_settings':True,'signal_experiment':True,'signal_search_holdout':True,'signal_walkforward':True,'signal_replay_cli_http_versions':[1,6],**verify_vwma_resume(cli,work),**verify_numeric_pipeline(http,cli,work)}
+    return {'signal_cli_http_versions':list(range(1,7)),'signal_saved_ir':True,'signal_prepared_jobs':jobs,'signal_context_predicates':True,'signal_joint_resume':True,'signal_bounded_chart':True,'signal_frozen_settings':True,'signal_experiment':True,'signal_search_holdout':True,'signal_walkforward':True,'signal_replay_cli_http_versions':[1,6],**verify_vwma_resume(cli,work),**verify_numeric_pipeline(http,cli,work),**verify_environment_batch(http,cli,work)}
 
 
 def main():

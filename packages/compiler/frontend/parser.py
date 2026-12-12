@@ -557,6 +557,11 @@ class Parser:
             return self.mark(ValueIf(node.condition, node.body, node.otherwise, node.span), node.condition)
         if token.text in ("+", "-", "not"):
             self.take()
+            # The magnitude of INT64_MIN cannot be represented before negation.
+            if (token.text == "-" and self.current.kind == "NUMBER" and len(self.current.text) <= 256
+                    and self.current.text.lstrip("0") == "9223372036854775808"):
+                number = self.take()
+                return self.mark(Literal(-(2**63), self.source.span(token.start, number.end)))
             operand = self.expression(70, depth + 1)
             return self.mark(Unary(token.text, operand, self.source.span(token.start, operand.span.end)), operand)
         if token.kind == 'COLOR':
@@ -612,7 +617,7 @@ class Parser:
                 if self.current.kind == "NAME" and self.tokens[self.position + 1].text == "=":
                     name = self.take().text
                     self.take()
-                if (token.text=='input' or token.text.startswith('input.')) and name=='options' and self.current.text=='[':
+                if (token.text=='input' or token.text.startswith('input.')) and (name == 'options' or name is None and len(arguments) >= 2) and self.current.text=='[':
                     opening=self.take();values=[]
                     while self.current.text!=']':
                         values.append(self.expression(0,depth+1))

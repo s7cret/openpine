@@ -12,6 +12,7 @@ from packages.contracts.numeric_functions import ANGLE_OPERATIONS
 from tools.math_scalar_contracts import checked_entries
 from tools import batch_math, batch_ta, batch_array
 from tools.numeric_batch import family as numeric_family
+from tools.environment_batch import family as environment_family
 from packages.contracts.tick_price import ROUND as TICK_ROUNDING
 from packages.contracts.scopes import QUALIFIERS
 from packages.contracts.visual_ohlc import KINDS as OHLC_KINDS
@@ -510,6 +511,31 @@ def classify(reference, calls, version, allow_widening):
     return 'MISSING', 'нет совпадающего допуска для перегрузки'
 
 
+def _environment_contract(group, version, entry, scope):
+    from tools import batch_calendar, batch_inputs, batch_visual
+
+    if group in ('ticker', 'calendar'):
+        reviewer = batch_calendar
+    elif group in ('visual', 'objects'):
+        reviewer = batch_visual
+    else:
+        reviewer = batch_inputs
+    gap = reviewer.gap(version, entry)
+    if gap is not None and (not isinstance(gap, str) or not gap.strip()):
+        raise ValueError(entry['entry_id'])
+    # Keep ABI names and cross-references, replace the earlier generic limitations.
+    parts = [piece for piece in scope.split(' · ')
+             if piece.startswith('`') or '](' in piece or 'реконструирована' in piece]
+    if entry['name'] == 'table.new':
+        parts.append('frame_color, frame_width, border_color, border_width')
+    elif entry['name'] == 'polyline.new':
+        parts.append('curved=false')
+    if gap is not None:
+        parts.append(gap)
+    parts.append('[Проверка](ENVIRONMENT_BATCH.md)')
+    return ('FULL' if gap is None else 'PARTIAL'), ' · '.join(parts)
+
+
 def matrix():
     session = Session(profile_id=HISTORICAL_PROFILE_ID)
     rows, availability = {}, defaultdict(set)
@@ -572,6 +598,9 @@ def matrix():
                     'FULL', f'[{entry["name"]}](MATRICES.md)')
             else:
                 status, scope = classify(entry, calls, version, allow_widening)
+            group = environment_family(version, entry)
+            if group and status != 'MISSING':
+                status, scope = _environment_contract(group, version, entry, scope)
             receiver, _, member = entry['name'].partition('.')
             if status != 'MISSING' and drawing_method(catalog, receiver, member):
                 scope += ' · вызов через объект'

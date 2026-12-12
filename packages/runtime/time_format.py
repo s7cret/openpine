@@ -58,6 +58,8 @@ def zone_names():
 
 @lru_cache(maxsize=128)
 def load_zone(name):
+    if type(name) is not str or not 1 <= len(name) <= 128:
+        raise TimeFormatError('TIME_FORMAT_ZONE', 'A time zone of 1 to 128 characters is required.')
     try:
         fixed = fixed_timezone(name)
     except ValueError as error:

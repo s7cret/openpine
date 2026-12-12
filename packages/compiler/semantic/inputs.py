@@ -10,6 +10,8 @@ def is_input(name):return name=='input' or name.startswith('input.')
 
 
 def bind(binder,node):
+    from .input_arguments import normalize
+    node = normalize(binder, node)
     if node.expression.name=='input.enum':
         from .enum_inputs import bind as bind_enum
         return bind_enum(binder,node)

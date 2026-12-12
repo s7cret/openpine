@@ -58,7 +58,7 @@ def policy(v):
         'gradient':'clamped_linear_RGBA;exact_ratio_of_int64_or_finite_binary_float_inputs;round_half_up;missing_endpoint_transparent_other_RGB;missing_numeric_missing_color',
         'plot_styles':styles(v), 'linewidth':'0..64_before_v6;1..64_v6;input_or_const',
         'transp_parameter':'v1-v5_input_int_0..100;only_overrides_opaque_color',
-        'plot_positional_parameters':6 if v<3 else 5,
+        'plot_positional_parameters':10 if v<=4 else 9,
         'plot_window':v>=3,
         'plot_appearance':{'legacy_positional':v<3,'histbase':0.0,'trackprice':False,'join':False,
                            'linestyle':list(LINE_STYLES) if v==6 else []},
@@ -154,7 +154,9 @@ def _number(value,lo,hi,*,clamp=False):
 
 def _round(value):
     if isinstance(value,Fraction):return (2*value.numerator+value.denominator)//(2*value.denominator)
-    return math.floor(value+.5)
+    # Adding 0.5 first rounds the double just below 0.5 up to 1.0.
+    whole = math.floor(value)
+    return whole + (value - whole >= .5)
 def components(value):return tuple(int(value[i:i+2],16) for i in (1,3,5,7))
 def rgba(values):return '#'+''.join(f'{_round(x):02X}' for x in values)
 

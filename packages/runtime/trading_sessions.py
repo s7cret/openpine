@@ -4,7 +4,7 @@ from datetime import UTC, datetime, time, timedelta
 from functools import lru_cache
 
 from packages.contracts.calendar import canonical_timeframe, floor_open, next_open, requestable, utc_datetime, utc_milliseconds
-from packages.contracts.trading_sessions import CALENDAR_ABI, DAY, parse_session
+from packages.contracts.trading_sessions import CALENDAR_ABI, DAY, SERIES_CALENDAR_ABI, parse_session
 from packages.runtime.series import KernelError
 from packages.runtime.time_format import TimeFormatError, load_zone, wall_instants
 
@@ -33,6 +33,13 @@ def evaluate(arguments, context, *, closing):
                 raise ValueError('Target is not an aligned equal or higher timeframe.')
         except ValueError as cause:
             raise error('SESSION_TIMEFRAME', 'Use an equal or compatible higher timeframe in minutes or D/W/M.') from cause
+    elif SERIES_CALENDAR_ABI in context.overload_id:
+        try:
+            period = canonical_timeframe(requested or chart_period)
+            if not chart_period.isdigit() or not period.isdigit() or not requestable(chart_period, period):
+                raise ValueError
+        except ValueError as cause:
+            raise error('SESSION_TIMEFRAME', 'Session windows require a multiple of the minute chart interval.') from cause
     elif not chart_period.isdigit() or requested not in ('', chart_period):
         raise error('SESSION_TIMEFRAME', 'Session calls require the current minute chart timeframe.')
     name = timezone[0] if timezone else 'UTC'
@@ -66,6 +73,12 @@ def evaluate(arguments, context, *, closing):
         anchor = day - timedelta(days=after_midnight)
         first = local_boundary(anchor, start, zone)
         last = local_boundary(anchor, end, zone)
+        if SERIES_CALENDAR_ABI in context.overload_id:
+            # Use elapsed absolute time across DST folds, including the second
+            # occurrence of a local hour. Clip the last bucket to the window.
+            width = int(period) * 60_000
+            opening = first + (stamp - first) // width * width
+            return min(opening + width, last) if closing else opening
         if (stamp - first) % duration:
             raise error('SESSION_ALIGNMENT', 'Session opening must align with the current chart bar.')
         return min(stamp + duration, last) if closing else stamp

@@ -153,7 +153,7 @@ def _intervals():
         rows.extend((n*base,str(n)+unit,rank) for n in range(1,maximum+1))
     return tuple(rows)
 _INTERVALS=_intervals()
-_SECONDS=MappingProxyType({text:seconds for seconds,text,_ in _INTERVALS}|{'D':86400,'W':604800,'M':2628003})
+_SECONDS=MappingProxyType({text:seconds for seconds,text,_ in _INTERVALS}|{'S':1,'D':86400,'W':604800,'M':2628003})
 
 def invoke(operation,arguments,budget=None,version=6,*,script=False):
     budget=ScalarBudget() if budget is None else budget

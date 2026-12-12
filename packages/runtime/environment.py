@@ -34,14 +34,22 @@ def timestamp(arguments, context):
     if any(v is None for v in arguments):return None
     try:
         value=utc_milliseconds(datetime(*arguments,tzinfo=UTC))
-        if not 0<=value<MAX_TIME:raise ValueError('out of range')
+        if not 0 <= value < MAX_TIME and not context.overload_id.startswith('overload.openpine.calendar-zones.'):
+            raise ValueError('out of range')
         return value
     except (ValueError,OverflowError,TypeError) as error:
         raise KernelError('ENVIRONMENT_DATE','Invalid UTC calendar date/time.','rule.environment') from error
 
 
 def calendar_kernel(name):
-    return lambda arguments,context:calendar_value(name,arguments[0])
+    signed = zoned_calendar_kernel(name)
+
+    def evaluate(arguments, context):
+        if context.overload_id.startswith('overload.openpine.calendar-zones.'):
+            return signed(arguments, context)
+        return calendar_value(name, arguments[0])
+
+    return evaluate
 
 
 def calendar_zone(name):

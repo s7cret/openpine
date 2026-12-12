@@ -2,7 +2,7 @@
 
 | Возможность | Версии Pine | Форма вызова |
 | --- | --- | --- |
-| `histbase`, `trackprice`, `join` | v1–v6 | Позиционная в v1–v2, именованная в v3–v6 |
+| `histbase`, `trackprice`, `join` | v1–v6 | Позиционная в v1–v6, именованная в v3–v6 |
 | `areabr` | v1–v6 | Bare-имя до v4, `plot.style_areabr` с v4 |
 | `plot.style_steplinebr`, `plot.style_stepline_diamond` | v5–v6 | Аргумент `style` |
 | `plot.linestyle_solid`, `plot.linestyle_dashed`, `plot.linestyle_dotted` | v6 | Именованный аргумент `linestyle` |

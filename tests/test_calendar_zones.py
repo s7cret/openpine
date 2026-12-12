@@ -34,7 +34,9 @@ class CalendarZoneTests(unittest.TestCase):
             expected = fields if version >= 4 else {'weekofyear'}
             if version >= 3:
                 expected = expected | {'timestamp'}
-            self.assertEqual(selected, dict.fromkeys(expected, 'PARTIAL'))
+            verdicts = {name: 'FULL' if version >= 4 and name not in ('timestamp', 'weekofyear')
+                        else 'PARTIAL' for name in expected}
+            self.assertEqual(selected, verdicts)
 
     def test_round_trip_ir_and_checkpoint_between_folds(self):
         text = (ROOT / fixtures.EXAMPLE).read_text(encoding='utf-8')
@@ -71,7 +73,7 @@ class CalendarZoneTests(unittest.TestCase):
         outputs = self.session.execute(import_program(export_program(program)), data=self.data).outputs
         self.assertEqual(outputs[0].values, outputs[1].values)
         self.assertEqual([out.values for out in outputs[2:]], [(fixtures.BOUNDARY,) * 4] * 3)
-        self.assertEqual([out.value_type.qualifier for out in outputs[2:]], ['const', 'simple', 'const'])
+        self.assertEqual([out.value_type.qualifier for out in outputs[2:]], ['simple', 'simple', 'const'])
 
     def test_saved_ir_rejects_altered_timestamp_default(self):
         program = self.session.compile(fixtures.source(6, 'plot(timestamp("UTC",2024,11,3))'))

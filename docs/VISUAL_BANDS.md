@@ -15,6 +15,9 @@
 | Именованный `force_overlay` для `plot` | Недоступен | Недоступен | const bool, default false |
 | Именованный `transp` | Да начиная с v3 | Да | v5 да, v6 недоступен |
 
+После двух ссылок и цвета обычная заливка допускает позиционные
+`transp` и `title` в v1–v4, а в v5–v6 четвёртым идёт `title`.
+
 Ранние версии используют уже зафиксированную цветовую палитру/reconstruction.
 Доступность color input проверена отдельно: TradingView объявил её для v4
 [17 сентября 2020](https://www.tradingview.com/blog/en/create-color-inputs-in-pine-20751/);

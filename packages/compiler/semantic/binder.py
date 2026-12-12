@@ -33,7 +33,7 @@ from packages.contracts.tables import (
     MERGE as TABLE_MERGE,
 )
 from packages.contracts.linefills import OPERATIONS as LINEFILL_OPERATIONS, uses_linefills
-from packages.contracts.drawing_xloc import POSITIONAL as XLOC_POSITIONAL, TOKENS as XLOC_TOKENS, allows_dynamic_xloc
+from packages.contracts.drawing_xloc import OPERATIONS as XLOC_OPERATIONS, TOKENS as XLOC_TOKENS, allows_dynamic_xloc
 from packages.contracts.drawing_xloc_mutations import OPERATIONS as XLOC_ACCESS, SETTERS as XLOC_SETTERS
 from packages.contracts.drawings import BASES as DRAWING_BASES
 from packages.contracts.drawing_objects import ALL_KINDS, COPY_KINDS, MUTABLE_TYPES, is_drawing_array
@@ -738,7 +738,7 @@ class Binder:
         if isinstance(expression, parser.ValueLoop):
             return self.loop(expression.loop, value=True)
         self.limit(expression.span)
-        if isinstance(expression, parser.Call) and expression.name in ('indicator', 'strategy'):
+        if isinstance(expression, parser.Call) and expression.name in ('study', 'indicator', 'strategy'):
             from .dynamic_requests import normalize_declaration
             expression = normalize_declaration(self, expression)
         if isinstance(expression,parser.Call) and expression.name=='timestamp' and self.catalog.language_version==1:
@@ -1038,7 +1038,7 @@ class Binder:
                     operation = overlay_constructor
                 elif positional > (4 if with_points else 6) or any(a.name in LINE_STYLE_FIELDS for a in expression.arguments):
                     operation = STYLED_POINT_LINE if with_points else STYLED_COORDINATE_LINE
-                elif self.catalog.language_version >= 5 and not with_points and positional >= 5:
+                elif not with_points and positional >= 5:
                     operation = 'line.new_xloc'
             if expression.name == 'box.new':
                 with_points = operation == point_variant
@@ -1093,14 +1093,16 @@ class Binder:
                 overlay = 'force_overlay' in names or (modern and positional >= len(TABLE_OPERATIONS[STYLED_OVERLAY_TABLE]))
                 if overlay and self.catalog.language_version < 5:
                     self.fail('LANGUAGE_INVALID', 'TABLE_OVERLAY_VERSION', 'force_overlay requires Pine v5 or later.', expression.span)
-                if names & TABLE_STYLE_DEFAULTS.keys() or (modern and positional > len(TABLE_OPERATIONS[TABLE_NEW])):
+                if names & TABLE_STYLE_DEFAULTS.keys() or positional > len(TABLE_OPERATIONS[TABLE_NEW]):
                     operation = STYLED_OVERLAY_TABLE if overlay else STYLED_TABLE
                 elif overlay:
                     operation = OVERLAY_TABLE
             elif 'force_overlay' in names:
                 operation = OVERLAY_POLYLINE
             candidates = [(signature, contract) for signature, contract in candidates if contract and contract.operation == operation]
-        from .colors import styled,plot_signature
+        from .colors import styled,plot_signature,positional_plot
+        if expression.name == 'plot':
+            expression = positional_plot(expression, self.catalog.language_version)
         from packages.contracts.visual_panes import FLAG, SOURCE_NAMES, WINDOW, WINDOW_SUFFIX
         from packages.contracts.visual_ohlc import KINDS as OHLC_KINDS
         from packages.contracts.markers import WINDOW_KINDS
@@ -1255,23 +1257,10 @@ class Binder:
         signature, contract = select_drawing_limits(self, call, signature, contract)
         formatting = number_format_fields(contract.overload_id)
         limits = drawing_limit_fields(contract.overload_id)
-        if (contract.operation in XLOC_POSITIONAL
-                and not allows_dynamic_xloc(contract.operation, self.catalog.language_version)
-                and sum(a.name is None for a in call.arguments) > XLOC_POSITIONAL[contract.operation]):
-            self.fail('PROFILE_UNCOVERED', 'XLOC_POSITIONAL_PROFILE', 'Drawing coordinate mode and styles require named arguments.', call.span)
-        if self.catalog.language_version < 5 and contract.operation == 'box.new' and sum(a.name is None for a in call.arguments) > 4:
-            self.fail('PROFILE_UNCOVERED', 'BOX_POSITIONAL_PROFILE', 'Box colors must be supplied by name in this profile.', call.span)
-        if (contract.operation in POINT_DRAWINGS
-                and not allows_dynamic_xloc(contract.operation, self.catalog.language_version)
-                and sum(a.name is None for a in call.arguments) > 2):
-            self.fail('PROFILE_UNCOVERED', 'POINT_POSITIONAL_PROFILE', 'Drawing coordinate mode and styles require named arguments.', call.span)
         if (contract.operation in TABLE_CELL_LAYOUT.values() and len(expressions) > 4
                 and call.arguments[4].name is None and expressions[4].value_type.base == 'color'):
             self.fail('PROFILE_UNCOVERED', 'TABLE_POSITIONAL_PROFILE',
                       'Table cell position 5 is width. Supply text_color by name or at position 7.', call.span)
-        if (self.catalog.language_version < 5 and contract.operation in (OVERLAY_TABLE, STYLED_TABLE, STYLED_OVERLAY_TABLE)
-                and sum(a.name is None for a in call.arguments) > len(TABLE_OPERATIONS[TABLE_NEW])):
-            self.fail('PROFILE_UNCOVERED', 'TABLE_POSITIONAL_PROFILE', 'Table frame, border and overlay options require named arguments.', call.span)
         if contract.operation.startswith('ohlc.'):
             limit = 7 if contract.operation == 'ohlc.plotcandle' and self.catalog.language_version >= 3 else 6
             if sum(a.name is None for a in call.arguments) > limit:
@@ -1282,12 +1271,12 @@ class Binder:
             if contract.operation=='markers.plotarrow':
                 limit=8 if v<=4 else 7
             if sum(a.name is None for a in call.arguments)>limit:self.fail('PROFILE_UNCOVERED','SIGNAL_POSITIONAL_PROFILE','Extra signal parameters must be named in this profile.',call.span)
-        if contract.operation.startswith('bands.fill_') and sum(a.name is None for a in call.arguments)>3:
-            self.fail('PROFILE_UNCOVERED','FILL_ARGUMENTS','Only the first three fill arguments are positional in this profile.',call.span)
-        if contract.operation.startswith('bands.gradient_') and sum(a.name is None for a in call.arguments)>6:
-            self.fail('PROFILE_UNCOVERED','GRADIENT_FILL_ARGUMENTS','Gradient fill options after the first six arguments must be named.',call.span)
-        if contract.operation in ('colors.plot','bands.plot') and self.catalog.language_version>=3 and sum(a.name is None for a in call.arguments)>5:
-            self.fail('PROFILE_UNCOVERED','PLOT_POSITIONAL_PROFILE','Only the first five Pine plot parameters are positional in this profile; use named transp before v6.',call.span)
+        if contract.operation.startswith('bands.fill_'):
+            limit = 5 if self.catalog.language_version <= 4 else 4
+            if sum(a.name is None for a in call.arguments) > limit:
+                self.fail('PROFILE_UNCOVERED','FILL_ARGUMENTS','Positional fill options stop at title.',call.span)
+        if contract.operation.startswith('bands.gradient_') and sum(a.name is None for a in call.arguments)>7:
+            self.fail('PROFILE_UNCOVERED','GRADIENT_FILL_ARGUMENTS','Gradient fill options after title must be named.',call.span)
         if contract.operation in ('context.request','context.lower_tf'):
             from .requests import validate_object_arguments
             validate_object_arguments(self,call,expressions)
@@ -1313,6 +1302,9 @@ class Binder:
                 if named_seen:
                     self.fail("LANGUAGE_INVALID", "POSITIONAL_AFTER_NAMED", "Positional arguments must precede named arguments.", argument.span)
                 position = positional
+                if (contract.operation.startswith('bands.fill_') and self.catalog.language_version <= 4
+                        and positional in (3, 4)):
+                    position = positions['transp' if positional == 3 else 'title']
                 positional += 1
             if position >= len(parameters):
                 self.fail("LANGUAGE_INVALID", "TOO_MANY_ARGUMENTS", "Too many arguments.", argument.span)
@@ -1367,7 +1359,7 @@ class Binder:
                     valid_mode = allows_dynamic_xloc(contract.operation, self.catalog.language_version)
                 if not valid_mode:
                     self.fail('LANGUAGE_INVALID', 'DRAWING_XLOC', 'Expected xloc.bar_index or xloc.bar_time.', mode.span)
-            if (contract.operation in (*XLOC_POSITIONAL, *POINT_DRAWINGS, *STYLED_LINE_CONSTRUCTORS,
+            if (contract.operation in (*XLOC_OPERATIONS, *POINT_DRAWINGS, *STYLED_LINE_CONSTRUCTORS,
                                       *STYLED_BOX_CONSTRUCTORS, *STYLED_LABEL_CONSTRUCTORS,
                                       *VERTICAL_LABEL_CONSTRUCTORS, *label_text.CONSTRUCTORS, *box_text.CONSTRUCTORS, *POLYLINE_CONSTRUCTORS)
                     and parameter['name'] == 'xloc'):

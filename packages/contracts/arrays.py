@@ -151,7 +151,7 @@ def validate_operation(node, version, object_types=(), layouts=()):
     array_type = array_base(element)
     inventory = drawing and args and is_drawing_array(args[0].expression.value_type.base)
     if inventory:
-        if version < 5 or op not in READ_OPERATIONS:
+        if version < 5 or op not in READ_OPERATIONS and not (version == 6 and op == 'is_na'):
             raise ValueError('Drawing inventories allow only element reads and search in Pine v5/v6.')
         array_type = 'array.' + element
     elif drawing and (array_type not in MUTABLE_TYPES or version < drawing_array_version(element) or op not in MUTABLE_OPERATIONS):

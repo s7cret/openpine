@@ -33,7 +33,7 @@ def prepare():
         case(v,'session','plot(syminfo.session=="24x7" ? 1:0)',[[1]*4],qualifiers=['simple'])
         case(v,'missing-instrument','plot(syminfo.mintick)',code='ENVIRONMENT_METADATA',category='INPUT_UNAVAILABLE')
         if v>=2:
-            case(v,'timestamp','plot(timestamp(2024,2,29,0,0))\nplot(timestamp(2024,2,29,0,0,1))',[[1709164800000]*4,[1709164801000]*4],qualifiers=['const']*2)
+            case(v,'timestamp','plot(timestamp(2024,2,29,0,0))\nplot(timestamp(2024,2,29,0,0,1))',[[1709164800000]*4,[1709164801000]*4],qualifiers=['const' if v == 2 else 'simple']*2)
             case(v,'invalid-date','plot(timestamp(2023,2,29,0,0))',code='ENVIRONMENT_DATE',category='RUNTIME_ERROR')
             case(v,'last','plot(barstate.islast ? 1:0)\nplot(barstate.isrealtime ? 1:0)',[[0,0,0,1],[0]*4])
         else:

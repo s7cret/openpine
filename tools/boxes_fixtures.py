@@ -80,7 +80,7 @@ box.delete(na)
                dict(id=2, left=None, top=None, right=0, bottom=5., border_color='#2196F3FF', bgcolor='#2196F3FF')]))
         add(version, 'wrong-kind', 'box.delete(line.new(0, 10, 1, 5))\n', rejected('ARGUMENT_TYPE'))
         add(version, 'color-position', 'box.new(0, 10, 1, 5, color.blue)\n',
-            rejected('BOX_POSITIONAL_PROFILE', 'PROFILE_UNCOVERED') if version == 4 else executed([
+            executed([
                 dict(id=i, left=0, top=10., right=1, bottom=5., border_color='#2196F3FF', bgcolor='#2196F3FF')
                 for i in range(1, 5)]))
         add(version, 'time-coordinate', 'box.new(0, 10, 1, 5, xloc="bar_time")\n', rejected('DRAWING_XLOC'))

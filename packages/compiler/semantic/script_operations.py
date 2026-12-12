@@ -36,6 +36,9 @@ def install(catalog):
     register('random' if version==4 else 'math.random',RANDOM,
         (('min',numeric,'series',0.0),('max',numeric,'series',1.0),('seed',('int',),'input' if version == 4 else 'series',0)),
         'float','series',effects=('updates_state',))
+    if version == 6:
+        from packages.contracts.drawings import BASES
+        register('na','numeric.na',(('x',BASES,'series',None),),'bool','series',suffix='.drawing')
     register('max_bars_back',HISTORY_RESERVE,
         (('var',('int','float','bool','color'),'series',None),('num',('int',),'const',None)),'void','const')
     if version >= 5:
@@ -57,6 +60,10 @@ def install(catalog):
 
 
 def select(call, arguments, candidates):
+    if call.name == 'na' and len(arguments) == 1:
+        from packages.contracts.drawings import BASES
+        drawing = arguments[0].value_type.base in BASES
+        return [pair for pair in candidates if pair[1].overload_id.endswith('.drawing') == drawing] or candidates
     if call.name.startswith('log.'):
         return [pair for pair in candidates if len(pair[0]['parameters'])==len(arguments)] or candidates
     if call.name in ('syminfo.prefix','syminfo.ticker') and len(arguments)==1:
@@ -80,11 +87,13 @@ def bind_offset(binder,call):
     slots = ('x','y') if early else ('source','offset')
     arguments = {}
     for i,arg in enumerate(call.arguments):
+        if i and arg.name is None and call.arguments[i-1].name is not None:
+            binder.fail('LANGUAGE_INVALID','POSITIONAL_AFTER_NAMED','Positional arguments must precede named arguments.',arg.span)
         name = slots[i] if arg.name is None and i<2 else arg.name
         if name not in slots or name in arguments or early and arg.name is not None:
             binder.fail('LANGUAGE_INVALID','OFFSET_ARGUMENT','Expected a series and a history index.',arg.span)
         arguments[name] = arg.expression
-    if tuple(arguments)!=slots:
+    if set(arguments)!=set(slots):
         binder.fail('LANGUAGE_INVALID','OFFSET_ARGUMENT','Expected a series and a history index.',call.span)
     return binder.expression(parser.History(arguments[slots[0]],arguments[slots[1]],call.span))
 

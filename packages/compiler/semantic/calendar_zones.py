@@ -3,7 +3,7 @@
 from packages.contracts import CallContract, ReferenceContract, ValueType
 from packages.contracts.calendar_zones import (
     CALENDAR_PARAMETERS, PARTS, TIMESTAMP, TIMESTAMP_PARAMETERS, WEEK, WEEK_SLOT, ZONED_PARTS,
-    optional_fields,
+    UTC_TIMESTAMP, optional_fields,
 )
 from packages.contracts.wire import digest
 
@@ -54,6 +54,16 @@ def install(catalog, rows):
     week_rows = [row for row in rows if row['name'] == WEEK and row['category'] == 'functions'
                  and tuple(p['name'] for p in row['parameters'][:1]) == week_parameters]
     register(catalog, WEEK, WEEK_SLOT, week_parameters, week_rows)
+    # Keep the original derived contracts in the registry for persisted programs.
+    # Calendar extraction always yields a series, including literal timestamps.
+    if version >= 3:
+        for name in PARTS:
+            if name == WEEK:
+                continue
+            matches = [row for row in rows if row['name'] == name and row['category'] == 'functions'
+                       and row['parameters'][0]['name'] == 'time']
+            catalog.signatures[name] = []
+            register(catalog, name, 'environment.' + name, ('time',), matches)
     if version >= 4:
         for name in PARTS:
             matches = [row for row in rows if row['name'] == name and row['category'] == 'functions'
@@ -61,12 +71,15 @@ def install(catalog, rows):
                        and ('series[integer]' if version == 4 else 'series int') in row['result_type_spellings']]
             register(catalog, name, ZONED_PARTS[name], CALENDAR_PARAMETERS, matches)
     if version >= 3:
-        matches = function_source(rows, 'timestamp', TIMESTAMP_PARAMETERS)
-        if any(any(next(p for p in row['parameters'] if p['name'] == field)['default_claim']['spellings'] != ['0']
-                   for field in optional_fields(version)) for row in matches):
-            raise SpecError('SPEC_EVIDENCE', f'Unexpected timestamp defaults in Pine v{version}.')
-        register(catalog, 'timestamp', TIMESTAMP, TIMESTAMP_PARAMETERS, matches,
-                 optional=optional_fields(version), result_rule='scalar_simple')
+        catalog.signatures['timestamp'] = []
+        optional = optional_fields(version)
+        for operation, fields in ((UTC_TIMESTAMP, TIMESTAMP_PARAMETERS[1:]), (TIMESTAMP, TIMESTAMP_PARAMETERS)):
+            matches = function_source(rows, 'timestamp', fields)
+            for row in matches:
+                defaults = {p['name']: p['default_claim']['spellings'] for p in row['parameters']}
+                if any(defaults.get(field) != ['0'] for field in optional):
+                    raise SpecError('SPEC_EVIDENCE', f'Unexpected timestamp defaults in Pine v{version}.')
+            register(catalog, 'timestamp', operation, fields, matches, optional=optional, result_rule='scalar_simple')
 
 
 def select(binder, call, arguments, candidates):

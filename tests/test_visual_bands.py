@@ -88,7 +88,13 @@ class VisualBandTests(unittest.TestCase):
             self.assertEqual((r.outputs[0].kind,r.outputs[0].style,r.outputs[0].linewidth),('hline','dashed',2))
             self.reject('h=hline(close)',v)
             self.reject('h=hline(10,color=close>20 ? #123456 : #FFFFFF)',v)
-        self.reject('a=plot(close)\nb=plot(close+1)\nfill(a,b,#123456,"wrong fourth positional")')
+        prefix='a=plot(close)\nb=plot(close+1)\n'
+        for v in (1,2,3,4):
+            self.reject(prefix+'fill(a,b,#123456,"wrong fourth positional")',v)
+        for v in (5,6):
+            _,result=self.run_body(prefix+'fill(a,b,#123456,"title")',v)
+            self.assertEqual(result.outputs[-1].title,'title')
+            self.reject(prefix+'fill(a,b,#123456,50)',v)
 
     def frames(self):return [BarFrame(self.data.context_id,i,b.time,b.close,b.open,b.high,b.low,b.volume) for i,b in enumerate(self.data.bars)]
 

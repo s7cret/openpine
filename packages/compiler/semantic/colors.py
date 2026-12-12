@@ -76,3 +76,17 @@ def plot_signature(binder,call,arguments,*,reference=False):
 
 def na_call(binder,call,argument):
     return binder.call(call,(argument,),*binder.catalog.color_na,False)
+
+
+def positional_plot(call, version):
+    """Use archive order for the source while retaining the saved appearance ABI."""
+    if version < 3 or len(call.arguments) <= 5 or any(a.name is not None for a in call.arguments[:5]):
+        return call
+    from dataclasses import replace
+    tail = ('trackprice',) + (('transp',) if version <= 4 else ()) + ('histbase', 'offset', 'join')
+    args = list(call.arguments)
+    for i, name in enumerate(tail, 5):
+        if i >= len(args) or args[i].name is not None:
+            break
+        args[i] = replace(args[i], name=name)
+    return replace(call, arguments=tuple(args))

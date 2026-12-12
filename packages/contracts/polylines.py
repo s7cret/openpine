@@ -2,7 +2,7 @@
 from . import drawings
 from .chart_points import POINT_ARRAY, POINT_ARRAY_OPS
 from .colors import constants, valid as valid_color
-from .drawing_xloc import MODES, TOKENS
+from .drawing_xloc import MODES, TOKENS, valid_xloc_argument
 from .line_styles import DEFAULT_STYLE, DEFAULT_WIDTH, STYLES, STYLE_PREFIX, valid_width
 from .model import LiteralIR, NAIR, ValueType
 from .wire import digest, read_json
@@ -34,7 +34,7 @@ def apis(version):
                            [False, False, TOKENS[0], constants(version)['color.blue'][0], None])
     constructor = result[0]
     for param in constructor['parameters']:
-        if param['name'] in ('curved', 'xloc'):
+        if param['name'] == 'curved':
             param['qualifier'] = 'const'
     for operation, extra, defaults in (
             (OVERLAY_CONSTRUCTOR, (), ()),
@@ -78,7 +78,7 @@ def validate_call(node, version):
         value = arg.expression
         if param['name'] == 'curved' and (type(value) is not LiteralIR or value.value is not False):
             raise ValueError('Polyline segments require curved=false.')
-        if param['name'] == 'xloc' and (type(value) is not LiteralIR or value.value not in TOKENS):
+        if param['name'] == 'xloc' and not valid_xloc_argument(value, node.operation, version):
             raise ValueError('Expected xloc.bar_index or xloc.bar_time.')
         if arg.origin != 'default':
             continue

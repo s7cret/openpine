@@ -1,7 +1,7 @@
 """Bind direct-global visual declarations and the additive nz(color) overload."""
 from packages.contracts.bands import apis,contracts,constants,admit
 from packages.contracts.visual_panes import WINDOW_SUFFIX
-from .colors import signature,plot_variant,plot_signature
+from .colors import signature,plot_variant,plot_signature,positional_plot
 from .specification import ROOT,SpecError
 from .visual_display import register_variant, check_version, check_arguments
 
@@ -22,6 +22,8 @@ def install(catalog):
         if a['name'] in ('fill','hline'):catalog.signatures.setdefault(a['name'],[]).append(pair)
 
 def handle_call(binder,call):
+    if call.name == 'plot':
+        call = positional_plot(call, binder.catalog.language_version)
     check_version(binder,call)
     expressions=tuple(binder.expression(a.expression) for a in call.arguments)
     check_arguments(binder,call,expressions)

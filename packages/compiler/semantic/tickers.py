@@ -1,5 +1,5 @@
 from packages.contracts import CallContract, ValueType
-from packages.contracts.tickers import PARAMETERS, names
+from packages.contracts.tickers import PARAMETERS, STANDARD, names
 from .specification import SpecError, value_sha
 
 
@@ -15,6 +15,11 @@ def install(catalog):
         parameters = [{'name': param, 'parameter_id': f'parameter.{oid}.{param}',
                        'requiredness': {'state': 'required'}, 'default': {'kind': 'none'}}
                       for param in PARAMETERS[operation]]
+        if operation == STANDARD:
+            if rows[0]['parameters'][0]['default_claim']['spellings'] != ['syminfo.tickerid']:
+                raise SpecError('SPEC_EVIDENCE', 'Unexpected ticker.standard symbol default.')
+            parameters[0].update(requiredness={'state': 'optional'},
+                                 default={'kind': 'reference', 'name': 'syminfo.tickerid'})
         signature = {'parameters': parameters, 'binding': {'named': version >= 3}, 'effects': []}
         contract = CallContract('symbol.' + oid, oid, 'assertion.' + oid, value_sha(rows[0]), operation,
                                 tuple(p['parameter_id'] for p in parameters), (('string',),) * len(parameters),

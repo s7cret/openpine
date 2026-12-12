@@ -10,6 +10,27 @@ class SemanticMatrixTests(unittest.TestCase):
     def setUpClass(cls):
         cls.rows, cls.availability = matrix()
 
+    def test_environment_reviews_are_exact_and_explain_partial_verdicts(self):
+        from tools.environment_batch import family
+        snapshot = load_snapshot()
+        for version, rows in self.rows.items():
+            expected = set()
+            for entry in snapshot.references[version]['entries']:
+                if family(version, entry):
+                    suffix = entry['entry_id'].partition(':overload:')[2]
+                    expected.add((entry['name'], suffix or '—'))
+            reviewed = {(name, overload) for name, overload, _, detail in rows
+                        if 'ENVIRONMENT_BATCH.md' in detail}
+            self.assertEqual(reviewed, expected)
+            for name, overload, status, detail in rows:
+                if (name, overload) not in reviewed:
+                    continue
+                self.assertIn(status, ('FULL', 'PARTIAL'))
+                if status == 'PARTIAL':
+                    reason, link, _ = detail.partition(' · [Проверка](ENVIRONMENT_BATCH.md)')
+                    self.assertTrue(link and reason.strip(), (version, name, overload, detail))
+                    self.assertNotIn('полный контракт не подтверждён', reason)
+
     def test_security_profile_does_not_admit_neighboring_requests(self):
         for version in (5,6):
             rows = {(name, overload):(status,detail) for name,overload,status,detail in self.rows[version]}

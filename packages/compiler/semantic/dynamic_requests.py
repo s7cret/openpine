@@ -9,22 +9,35 @@ from packages.contracts.model import default_dynamic_requests
 def normalize_declaration(binder, call):
     """Bind positional and named mode declarations to the same pinned fields."""
     version = binder.catalog.language_version
-    if version < 5:
+    if version < 5 and call.name != 'study' or version >= 5 and call.name == 'study':
         return call
-    mode_index = 15 if call.name == 'indicator' else 31
-    positional = len(call.arguments) > mode_index and call.arguments[mode_index].name is None
-    if not positional and not any(arg.name == 'dynamic_requests' for arg in call.arguments):
+    indicator = call.name in ('study', 'indicator')
+    first = (5 if version < 4 else 6) if indicator else 31
+    positional = len(call.arguments) > first and call.arguments[first].name is None
+    options = {'dynamic_requests'}
+    if indicator:
+        options.add('max_bars_back')
+        if version == 4:
+            options.update(('resolution', 'resolution_gaps'))
+        if version >= 5:
+            options.update(('timeframe', 'timeframe_gaps', 'calc_bars_count'))
+    if not positional and not any(arg.name in options for arg in call.arguments):
         return call
     row, = (r for r in binder.catalog.snapshot.references[version]['entries']
             if r['category'] == 'functions' and r['name'] == call.name)
     parameters = row['parameters']
-    if parameters[mode_index]['name'] != 'dynamic_requests':
+    if version >= 5 and parameters[15 if indicator else 31]['name'] != 'dynamic_requests':
         binder.fail('SPEC_UNRESOLVED', 'DYNAMIC_REQUESTS_SIGNATURE', 'Unexpected declaration layout.', call.span)
     # These options currently have only their omitted behavior in the engine.
     # Project a literal default only; a non-default must reach a diagnostic.
-    defaults = {'max_bars_back': 0, 'calc_bars_count': 0}
-    if call.name == 'indicator':
-        defaults.update(timeframe='', timeframe_gaps=True)
+    defaults = {'max_bars_back': 0}
+    if version >= 5:
+        defaults['calc_bars_count'] = 0
+    if indicator:
+        if version == 4:
+            defaults.update(resolution='', resolution_gaps=True)
+        if version >= 5:
+            defaults.update(timeframe='', timeframe_gaps=True)
     else:
         defaults.update(shorttitle='', backtest_fill_limits_assumption=0, risk_free_rate=2,
                         fill_orders_on_standard_ohlc=False, margin_long=100 if version == 6 else 0,

@@ -12,7 +12,7 @@ ELEMENTS = (*ELEMENTS, 'color')
 
 
 def bind_is_na(binder, call, expression):
-    if is_drawing_array(expression.value_type.base):
+    if is_drawing_array(expression.value_type.base) and binder.catalog.language_version < 6:
         binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_READ_ONLY', 'Drawing inventories support element reads, search and iteration.', call.span)
     if call.arguments[0].name not in (None, 'x'):
         binder.fail('LANGUAGE_INVALID', 'UNKNOWN_ARGUMENT', 'Expected na(x).', call.span)
