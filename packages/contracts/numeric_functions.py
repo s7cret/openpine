@@ -1,7 +1,7 @@
 """Versioned finite numeric ABI and one implementation for runtime and targets."""
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_DOWN, ROUND_HALF_UP, localcontext
-from functools import cache
+from functools import cache, lru_cache
 from pathlib import Path
 from types import MappingProxyType
 import math
@@ -138,8 +138,33 @@ def result_type(contract,types):
     if contract.result_rule=='fixed':return types[contract.result_parameter] if contract.result_parameter is not None else contract.result_type
     raise NumericError('NUMERIC_ABI','Unreviewed numeric result rule.')
 
+@lru_cache(maxsize=8)
+def wide_aggregate(version, operation, arity):
+    """Materialize only the requested variadic tail within the global IR node budget."""
+    if version not in (4, 5, 6) or operation not in (AVERAGE, 'numeric.min', 'numeric.max') or not 32 < arity <= 8192:
+        return None
+    kind = operation.removeprefix('numeric.')
+    identifier = f'openpine.numeric.v{version}.{kind}.{arity}'
+    parameters = (tuple(f'x{i + 1}' for i in range(arity)) if version == 4 else
+                  tuple(f'number{i}' for i in range(arity)))
+    rule = ('common' if operation != AVERAGE else 'fixed_series' if version == 4 else 'scalar_simple')
+    signature = dict(id=identifier, operation=operation, parameters=parameters, types=['int', 'float'],
+                     result_rule=rule, result='float', named=False, effects=[])
+    return CallContract('symbol.' + identifier, 'overload.' + identifier, 'assertion.' + identifier,
+                        digest(signature), operation, tuple(f'parameter.{identifier}.{p}' for p in parameters),
+                        (('int', 'float'),) * arity, ('series',) * arity, None, (), ValueType('float'), rule)
+
+
+def recover_aggregate(node, version):
+    contract = wide_aggregate(version, node.operation, len(node.arguments))
+    if (contract and node.overload_id == contract.overload_id
+            and all(a.origin == 'source' and a.source_index == i for i, a in enumerate(node.arguments))):
+        return contract
+    return None
+
+
 def validate_call(node,version):
-    c=contracts(version).get(node.overload_id)
+    c=contracts(version).get(node.overload_id) or recover_aggregate(node, version)
     if c is None or c.operation not in OPERATIONS or any(getattr(node,k)!=getattr(c,k) for k in ('symbol_id','assertion_id','signature_sha256','operation','effects')):
         raise NumericError('NUMERIC_ABI','Numeric call differs from its closed version-specific ABI.')
     if tuple(a.parameter_id for a in node.arguments)!=c.parameter_ids:raise NumericError('NUMERIC_ABI','Numeric parameter identities differ.')
@@ -191,7 +216,7 @@ def invoke(operation,arguments,budget=None,version=6):
     if kind=='nz':return arguments[1] if arguments[0] is None else arguments[0]
     if kind=='round':
         source=arguments[0];precision=arguments[1] if len(arguments)==2 else 0
-        if version >= 5:
+        if version >= 4:
             if type(precision) is not int or not -(2**63) <= precision < 2**63:
                 raise NumericError('ROUND_PRECISION','Round precision must be a defined int64.')
             if source is None:

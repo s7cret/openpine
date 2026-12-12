@@ -6,6 +6,7 @@ BASE_OPERATIONS=frozenset('signals.'+n for n in NAMES)
 OPERATIONS=frozenset('swindow.'+n for n in NAMES)
 PROFILE='openpine.dynamic-signals.1'
 SUFFIX='.dynamic-signals'
+INTEGER_SOURCE_SUFFIX='.int-source'
 HORIZON=100000
 
 def policy(v):

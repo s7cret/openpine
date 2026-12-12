@@ -7,7 +7,7 @@ runtime и heap. Исходные bundles, прежние profiles и форма
 
 | Возможность | v1–v3 | v4 | v5 | v6 |
 | --- | --- | --- | --- | --- |
-| `array.sort(id, order)` | отказ | int/float | int/float/string | int/float/string, плоские UDT |
+| `array.sort(id, order)` | отказ | int/float/string | int/float/string | int/float/string, плоские UDT |
 | `array.sort_indices(id, order)` | отказ | отказ | int/float/string | int/float/string, плоские UDT |
 | Три `array.binary_search*` | отказ | отказ | int/float | int/float, поля плоских UDT |
 | `array.min/max(id, nth)` | отказ | отказ | int/float | int/float |
@@ -75,8 +75,8 @@ missing или недоступный ранг даёт `ARRAY_RANK`. После
 атомарным отказом. Durable restore проверяется для 100 тысяч ссылок на одну UDT
 запись на границе и внутри бара. После restore runtime не удерживает checkpoint IO.
 
-Корпус `conformance/array-order` содержит 138 ручных случаев: 68 исполнений и
-70 отказов. В owned corpus добавлены routing v1–v6 и стратегии v5/v6. Старые
+Корпус `conformance/array-order` содержит 138 ручных случаев: 69 исполнений и
+69 отказов. В owned corpus добавлены routing v1–v6 и стратегии v5/v6. Старые
 112 записей и все test ID сохраняются. Три прежних случая v4/v5/v6-uncovered-sort
 сохраняют ID и источники; ожидаемый отказ явно заменён исполнением.
 

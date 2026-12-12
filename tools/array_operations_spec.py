@@ -6,10 +6,10 @@ from packages.contracts.wire import canonical,digest,read_json
 
 def profile():
     lock=read_json(ROOT/'spec/lock.json');refs={v:read_json(ROOT/lock['snapshot']/f'reference/v{v}.json') for v in range(1,7)}
-    return {'schema_version':'openpine.array-operations-spec.1','release':'pine-array-operations-20261211.1',
+    return {'schema_version':'openpine.array-operations-spec.1','release':'pine-array-operations-20261212.1',
         'source_lock_sha256':digest(lock),'versions':{str(v):{'policy':policy(v),'reference_sha256':digest(refs[v])} for v in refs},
         'evidence':{str(v):[{k:e[k] for k in ('entry_id','source_record_sha256','sources','parameters','result_type_spellings')}
-            for e in refs[v]['entries'] if e['name'] in {'array.'+op for op in OPERATIONS} | ({'array.from'} if v>=5 else set())] for v in refs},
+            for e in refs[v]['entries'] if e['name'] in {'array.'+op for op in OPERATIONS} | ({'array.from'} if v>=4 else set()) or (v==4 and e['name'].startswith('array.new_'))] for v in refs},
         'review':{'external_execution_verified':False,'primary_sources':[
             'https://www.tradingview.com/pine-script-docs/v4/essential/arrays/',
             'https://www.tradingview.com/pine-script-docs/v5/language/arrays/',
@@ -21,7 +21,7 @@ def profile():
                 'Insert accepts 0..size, including empty append. V6 insert/remove also normalize negative indices by current size; fill bounds remain nonnegative.',
                 'Fill defaults are 0 and na. Omitted or explicit na index_to means the current size after explicit arguments execute. Equal half-open bounds are an explicit OpenPine no-op interpretation.',
                 'Search matches defined scalar values, nominal enum members, object identities and drawing IDs. Missing matches missing as an explicit bounded interpretation.',
-                'V5/v6 array.from uses the archived element-specific limits of 4000 or 999, with the original v4 limit of 32.',
+                'V4-v6 array.from uses archived limits of 4000 or 999. Nine typed constructors in v4 accept size=0 and missing initial values. Drawing handles in v4 include line, label, box and table.',
                 'Concat appends to and returns the first ID; the second array is unchanged unless it aliases the first. Self-concat appends the original buffer once.',
                 'Bulk changes preflight indices, work, storage and scratch memory before replacing one buffer. Existing array-to-record reference counts, COW, varip and checkpoint graph remain authoritative.',
                 'No new heap kind or persisted state format. Drawing inventories allow reads and search. Views use the shared slice profile.'],

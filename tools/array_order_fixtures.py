@@ -101,7 +101,9 @@ def fixtures():
         if v==4:
             for op in ('sort_indices(a)','binary_search(a,1)','binary_search_leftmost(a,1)','binary_search_rightmost(a,1)','min(a,1)','max(a,1)'):
                 add(v,'reject-'+op.split('(')[0],'a=array.from(1)\narray.'+op+'\nplot(1)',code='ARRAY_ORDER_VERSION')
-            add(v,'reject-string','a=array.from("b","a")\narray.sort(a)\nplot(1)',code='ARRAY_ORDER_TYPE')
+            # Preserve this historical ID and source across the v4 support transition.
+            add(v,'reject-string','a=array.from("b","a")\narray.sort(a)\nplot(1)',[[1]*4])
+            cases[-1]['expected']['qualifiers'] = ['const']
             continue
         positives=[
             ('methods','a=array.from(3,1,2)\na.sort(order.descending)\nplot(a.get(0))',[[3]*4]),

@@ -101,19 +101,18 @@ values = array.from(1, 2)
     def test_array_from_archived_count_limits(self):
         from packages.execution.artifacts import export_program,import_program
 
-        for version in (5,6):
+        for version in (4,5,6):
             for literal, limit in (('1',4000),('1.5',4000),('true',4000),('#112233',4000),('"a"',999)):
                 with self.subTest(version=version, literal=literal):
                     arguments = ','.join([literal]*limit)
-                    body = f'a=array.from({arguments})\nplot(a.size())'
+                    size = 'array.size(a)' if version == 4 else 'a.size()'
+                    body = f'a=array.from({arguments})\nplot({size})'
                     p = self.session.compile(self.source(body,version),'array-from-limit.pine')
                     saved = import_program(export_program(p))
                     self.assertEqual(self.session.execute(saved,data=self.data).outputs[0].values,(limit,)*4)
                     with self.assertRaises(OpenPineError) as error:
-                        self.session.compile(self.source(f'a=array.from({arguments},{literal})\nplot(a.size())',version))
+                        self.session.compile(self.source(f'a=array.from({arguments},{literal})\nplot({size})',version))
                     self.assertEqual(error.exception.diagnostic.code,'ARRAY_ARITY')
-        over_v4 = ','.join(['1']*33)
-        self.reject(f'a=array.from({over_v4})\nplot(array.size(a))','ARRAY_ARITY',4)
 
     def test_reference_windows_resume_with_mutated_roots(self):
         from tools.array_operations_fixtures import (DRAWING_WINDOW_BODY, DRAWING_WINDOW_VALUES,
@@ -516,7 +515,7 @@ values = array.from(1, 2)
     def test_conformance_and_all_eight_owned_programs_compile_as_pinned(self):
         from tools.conformance import run_cases
         from apps.openpine.corpus import Corpus,compile_batch
-        report=run_cases(cases_path='conformance/array-operations/cases.json');self.assertEqual((report['executed_programs'],report['expected_rejections']),(83,72))
+        report=run_cases(cases_path='conformance/array-operations/cases.json');self.assertEqual((report['executed_programs'],report['expected_rejections']),(84,72))
         corpus=Corpus();ids=[key for key in corpus.cases if key.startswith('array-ops-')];self.assertEqual(len(ids),8)
         self.assertEqual(compile_batch(corpus,ids)['status'],'passed')
 

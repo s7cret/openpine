@@ -43,7 +43,9 @@ class ExtremaTests(unittest.TestCase):
         for version in range(1, 5):
             legacy = {name: status for name, _, status, _ in rows[version]
                       if name in ('highest', 'lowest', 'max', 'min')}
-            self.assertEqual(legacy, dict.fromkeys(('highest', 'lowest', 'max', 'min'), 'PARTIAL'))
+            window_status = 'FULL' if version == 4 else 'PARTIAL'
+            self.assertEqual(legacy, dict(highest=window_status, lowest=window_status,
+                                          max='PARTIAL', min='PARTIAL'))
         self.assertEqual((versions['range'], versions['ta.range'], versions['ta.max'], versions['ta.min']),
                          ({4}, {5, 6}, {5, 6}, {5, 6}))
 

@@ -10,6 +10,8 @@ from packages.contracts.inputs import input_policy
 from packages.contracts.markers import MARKER_KINDS
 from packages.contracts.numeric_functions import ANGLE_OPERATIONS
 from tools.math_scalar_contracts import checked_entries
+from tools import batch_math, batch_ta, batch_array
+from tools.numeric_batch import family as numeric_family
 from packages.contracts.tick_price import ROUND as TICK_ROUNDING
 from packages.contracts.scopes import QUALIFIERS
 from packages.contracts.visual_ohlc import KINDS as OHLC_KINDS
@@ -511,6 +513,7 @@ def classify(reference, calls, version, allow_widening):
 def matrix():
     session = Session(profile_id=HISTORICAL_PROFILE_ID)
     rows, availability = {}, defaultdict(set)
+    reviews = {'math': batch_math, 'ta': batch_ta, 'array': batch_array}
     for version, reference in sorted(session.snapshot.references.items()):
         catalog = session.catalog_for(version)
         calls = catalog_calls(catalog)
@@ -528,7 +531,16 @@ def matrix():
             if entry['category'] != 'functions':
                 continue
             availability[entry['name']].add(version)
-            if operation := numeric_full.get(entry['entry_id']):
+            if group := numeric_family(version, entry):
+                # Array operations bind as ArrayIR outside the scalar call catalog.
+                review = reviews[group]
+                if group != 'array' and not any(contract for _, contract in calls.get(entry['name'], ())):
+                    raise ValueError(f"Missing numeric signature for {entry['entry_id']}")
+                gap = review.gap(version, entry)
+                label = batch_math.operation(entry) if group == 'math' else entry['name']
+                scope = f'`{label}` · ' + (f'{gap} · ' if gap else '') + '[Профиль](NUMERIC_BATCH.md)'
+                status = 'FULL' if gap is None else 'PARTIAL'
+            elif operation := numeric_full.get(entry['entry_id']):
                 status, scope = 'FULL', f'[{operation}](MATH_SCALARS.md)'
             elif operation := string_contracts.get(entry['entry_id']):
                 gap = V5_GAPS.get(entry['name']) if version == 5 else None

@@ -21,6 +21,8 @@ def verify_collection_resume(cli, work):
 
     suites = (
         (ROOT / DIRECTORY, ROOT / CASES, '-persistent-order', 1, 'array_scalar_worker_resume'),
+        (ROOT / 'conformance/array-operations', ROOT / 'conformance/array-operations/cases.json',
+         '-legacy-slots', 2, 'array_legacy_slots_worker_resume'),
         (ROOT / 'conformance/matrices', ROOT / 'conformance/matrices/cases.json',
          '-drawing-references', 2, 'matrix_drawing_worker_resume'),
         (ROOT / 'conformance/array-operations', ROOT / 'conformance/array-operations/cases.json',
@@ -32,7 +34,8 @@ def verify_collection_resume(cli, work):
     for directory, cases_path, suffix, cut, marker in suites:
         cases = [case for case in json.loads(cases_path.read_bytes())['cases']
                  if case['case_id'].endswith(suffix)]
-        assert {case['language_version'] for case in cases} == {5, 6}, cases_path
+        versions = {4} if suffix == '-legacy-slots' else {5, 6}
+        assert {case['language_version'] for case in cases} == versions, cases_path
         for case in cases:
             source = directory/case['source']
             artifact = work/(source.stem+'.ir.json')

@@ -77,7 +77,7 @@ class TAWindowTests(unittest.TestCase):
 
     def test_manual_series_and_rejections(self):
         outcome = run_cases(self.session,cases_path=CASES)
-        self.assertEqual((outcome['executed_programs'],outcome['expected_rejections']),(6,4))
+        self.assertEqual((outcome['executed_programs'],outcome['expected_rejections']),(12,4))
 
     def test_omitted_parameters_and_true_range_seed(self):
         pairs = (

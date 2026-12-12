@@ -39,7 +39,8 @@ class TrigonometryTests(unittest.TestCase):
                 expected = (4 if version >= 5 else 1) if name in names else int(version >= 4)
                 self.assertEqual(len(selected), expected, (version, name))
                 for state, detail in selected:
-                    self.assertEqual(state, 'FULL' if version >= 5 else 'PARTIAL')
+                    incomplete = version in (3, 4) and name in ('acos', 'asin', 'atan')
+                    self.assertEqual(state, 'PARTIAL' if incomplete else 'FULL')
                     self.assertIn(f'numeric.{name}', detail)
 
     def test_domains_tangent_poles_and_extreme_conversions(self):

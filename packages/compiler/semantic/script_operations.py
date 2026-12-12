@@ -34,7 +34,7 @@ def install(catalog):
 
     numeric = ('int','float')
     register('random' if version==4 else 'math.random',RANDOM,
-        (('min',numeric,'series',0.0),('max',numeric,'series',1.0),('seed',('int',),'series',0)),
+        (('min',numeric,'series',0.0),('max',numeric,'series',1.0),('seed',('int',),'input' if version == 4 else 'series',0)),
         'float','series',effects=('updates_state',))
     register('max_bars_back',HISTORY_RESERVE,
         (('var',('int','float','bool','color'),'series',None),('num',('int',),'const',None)),'void','const')

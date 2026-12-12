@@ -1,0 +1,13 @@
+//@version=6
+indicator("TA window contracts")
+bounded = math.max(close, 3.0)
+plot(math.sum(bounded, 2), "sum")
+plot(ta.crossover(bounded, 5.0) ? 1 : 0, "up")
+plot(ta.cum(bounded), "total")
+var queue = array.new_float(0)
+alias = queue
+array.push(alias, bounded)
+if array.size(queue) > 2
+    array.shift(queue)
+plot(array.avg(queue), "mean")
+plot(array.indexof(alias, 4.0), "index")

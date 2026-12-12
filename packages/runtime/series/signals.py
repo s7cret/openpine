@@ -142,12 +142,12 @@ def export_signal(state):
     return state.kind,common
 
 
-def restore_signal(kind,value,budget,updates,base,version):
+def restore_signal(kind,value,budget,updates,base,version,*,integer_source=False):
     require(kind in SIGNAL_KINDS and type(value) is dict)
     special={'total'} if kind=='cum' else {'elapsed'} if kind=='barssince' else {'length','slots'}
     require(value.keys()=={'calls','count'}|special)
     calls,count=value['calls'],value['count'];require(type(calls) is int and 1<=calls<=updates and type(count) is int and 0<=count<=calls)
-    def number(x):require(type(x) is float and math.isfinite(x))
+    def number(x):require((type(x) is int and -(2**63)<=x<2**63) if integer_source else type(x) is float and math.isfinite(x))
     if kind in ('cum','barssince','valuewhen'):
         state=EventState(budget,kind,base,version)
         if kind=='cum':

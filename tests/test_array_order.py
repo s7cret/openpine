@@ -59,7 +59,8 @@ class ArrayOrderTests(unittest.TestCase):
     def test_string_unicode_empty_and_missing_sort_bucket(self):
         for v in (5,6):
             self.assertEqual(self.values('a=array.from("ёж","A","","猫")\narray.push(a,na)\np=a.sort_indices()\nplot(p.get(0)*10000+p.get(1)*1000+p.get(2)*100+p.get(3)*10+p.get(4))\na.sort(order.descending)\nplot(na(a.get(1)) ? 1 : 0)\nplot(a.get(2)=="猫" ? 1 : 0)',v),[(10324,)*4,(1,)*4,(1,)*4])
-        self.reject('a=array.from("b","a")\narray.sort(a)\nplot(1)','ARRAY_ORDER_TYPE',4)
+        self.assertEqual(self.values('a=array.from("b","a")\narray.sort(a)\nplot(array.get(a,0)=="a" ? 1 : 0)\n'
+                                     'array.sort(a,order.descending)\nplot(array.get(a,0)=="b" ? 1 : 0)',4),[(1,)*4,(1,)*4])
 
     def test_numeric_missing_order_and_sort_indices_empty(self):
         self.assertEqual(self.values('a=array.from(2.,na,1.,na)\np=a.sort_indices()\nplot(p.get(0)*1000+p.get(1)*100+p.get(2)*10+p.get(3))\na.sort(order.descending)\nplot(na(a.get(0)) and na(a.get(1)) ? 1 : 0)\nplot(a.get(2))'),[(2013,)*4,(1,)*4,(2.,)*4])
@@ -256,7 +257,7 @@ class ArrayOrderTests(unittest.TestCase):
     def test_new_conformance_and_all_eight_programs_compile_as_pinned(self):
         from tools.conformance import run_cases
         from apps.openpine.corpus import Corpus,compile_batch
-        r=run_cases(cases_path='conformance/array-order/cases.json');self.assertEqual((r['executed_programs'],r['expected_rejections']),(68,70))
+        r=run_cases(cases_path='conformance/array-order/cases.json');self.assertEqual((r['executed_programs'],r['expected_rejections']),(69,69))
         corpus=Corpus();ids=[key for key in corpus.cases if key.startswith('array-order-')];self.assertEqual(len(ids),8);self.assertEqual(compile_batch(corpus,ids)['status'],'passed')
 
 if __name__=='__main__':unittest.main()

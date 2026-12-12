@@ -3,8 +3,8 @@
 Профиль `openpine.array-slice.1` реализует `array.slice(id, index_from, index_to)`
 для v4–v6 и instance-вызов `id.slice(...)` для v5/v6. V1–v3 отвергают array API;
 целые контрольные программы используют scalar-аналоги. Поддержаны существующие
-int/float/bool/string. С v5 доступны color, enum, UDT, chart.point и изменяемые
-массивы графических ID. Детали generic-примитивов v4
+int/float/bool/string/color и изменяемые массивы графических ID.
+С v5 доступны enum, UDT и chart.point. Детали generic-примитивов v4
 сохраняют прежнюю историческую реконструкцию. Внешнее исполнение TradingView
 не проверено.
 

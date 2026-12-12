@@ -165,6 +165,33 @@ def fixtures():
             for op in ('insert','remove','reverse','fill','includes','indexof','lastindexof','concat'):
                 add(v,'reject-'+op,'array.'+op+'(na)\nplot(1)',code='ARRAY_VERSION')
             continue
+        if v == 4:
+            add(v, 'legacy-slots', """var line lowLine = line.new(0, 10., 3, 10.)
+var line highLine = line.new(0, 20., 3, 20.)
+var slots = array.new_line()
+var prices = array.new_float(initial_value=99.)
+array.push(prices,close)
+if bar_index == 0
+    array.concat(slots,array.from(lowLine,highLine))
+if bar_index == 1
+    array.insert(slots,0,highLine)
+    array.reverse(slots)
+if bar_index == 2
+    window = array.slice(slots,0,2)
+    array.fill(window,lowLine)
+if bar_index == 3
+    array.remove(slots,1)
+names=array.from("z","a")
+array.sort(names)
+plot(array.size(slots))
+plot(array.indexof(slots,highLine))
+plot(array.lastindexof(slots,lowLine))
+plot(array.includes(slots,lowLine) ? 1 : 0)
+plot(array.get(names,0)=="a" ? 1 : 0)
+plot(array.sum(prices))""",[[2,3,3,2],[1,0,2,1],[0,1,1,0],[1]*4,[1]*4,[10.,30.,60.,100.]],
+                types=['int']*5+['float'])
+            cases[-1]['expected'].update(labels=[],lines=[
+                dict(id=1,x1=0,y1=10.,x2=3,y2=10.),dict(id=2,x1=0,y1=20.,x2=3,y2=20.)])
         body = TABLE_IDS if v == 4 else TABLE_IDS + '\n' + FILL_IDS
         add(v,'drawing-references',body,[[2]*4] if v == 4 else [[2]*4,[1]*4])
         cell = dict(column=0,row=0,text='high',text_color='#363A45FF',bgcolor=None)

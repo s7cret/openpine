@@ -28,8 +28,9 @@ def policy(v):
     from .drawings import BASES as DRAWING_BASES
     return {'profile_id':PROFILE if v>=4 else None,'language_version':v,'available':v>=4,
         'operations':list(OPERATIONS) if v>=4 else [],'methods':v>=5,
-        'elements':['int','float','bool','string']+(['color','enum','udt','chart.point',*DRAWING_BASES] if v>=5 else []),
-        'from_limits':{'int_float_bool_color':4000,'other_admitted_types':999} if v>=5 else None,
+        'elements':['int','float','bool','string']+(['color','enum','udt','chart.point',*DRAWING_BASES] if v>=5 else (['color','label','line','box','table'] if v==4 else [])),
+        'from_limits':{'int_float_bool_color':4000,'other_admitted_types':999} if v>=4 else None,
+        'legacy_size_default':0 if v==4 else None,
         'indices':'insert_positive_0_through_size;remove_0_through_size_minus_one',
         'negative_indices':['insert','remove'] if v==6 else [],
         'fill':'nonnegative_half_open_range;0<=from<=to<=size;equal_range_noop',

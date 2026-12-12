@@ -613,6 +613,10 @@ class Catalog:
                     value_sha(reference), reference_slots[name], ValueType(reference["base"], "series"))
         replaced = set()
         for api in row["apis"]:
+            # Wider numeric operands are a local extension to the immutable
+            # series release. CrossState must see int64 values before rounding.
+            if api["operation"] in ("series.cross", "series.crossover", "series.crossunder"):
+                api = dict(api, parameters=[dict(p, types=["int", "float"]) for p in api["parameters"]])
             name = api["name"]
             if name not in replaced:
                 self.signatures[name] = []
@@ -1137,6 +1141,9 @@ class Binder:
         if not implemented:
             self.fail("IMPLEMENTATION_MISSING", "OPERATION_UNAVAILABLE",
                       f"{expression.name} is outside this implementation profile's runtime capabilities.", expression.span)
+        if len(expression.arguments) > 32 and expression.name in ('avg', 'min', 'max', 'math.avg', 'math.min', 'math.max'):
+            from .numerics import select_aggregate
+            implemented = select_aggregate(self.catalog, expression, implemented)
         if expression.name == 'str.format':
             from .string_format import select as select_string_format
             implemented = select_string_format(self, expression, implemented)

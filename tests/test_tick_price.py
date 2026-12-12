@@ -32,7 +32,7 @@ class TickPriceTests(unittest.TestCase):
         for version, entries in rows.items():
             rounding = [status for name, _, status, detail in entries
                         if name.rsplit('.', 1)[-1] == 'round_to_mintick' and ROUND in detail]
-            self.assertEqual(rounding, ['PARTIAL'] * (0 if version < 4 else 1 if version == 4 else 2))
+            self.assertEqual(rounding, ['FULL'] * (0 if version < 4 else 1 if version == 4 else 2))
 
     def test_exact_half_ticks_and_large_decimal_in_small_decimal_context(self):
         samples = ((100.125, '0.25', '100.25'), (-100.125, '0.25', '-100.00'),

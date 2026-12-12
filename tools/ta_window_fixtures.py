@@ -1,4 +1,4 @@
-"""Independent v5/v6 TA conformance witnesses on four small OHLCV bars."""
+"""Independent v1–v6 TA conformance witnesses on four small OHLCV bars."""
 
 import argparse
 
@@ -36,7 +36,8 @@ VALUES = {
 
 
 def pine(version,body,setup=''):
-    return f'//@version={version}\nindicator("{TITLE}")\n'+setup+body
+    declaration = 'indicator' if version >= 5 else 'study'
+    return f'//@version={version}\n{declaration}("{TITLE}")\n'+setup+body
 
 
 def output(title,base,values):
@@ -130,6 +131,34 @@ def fixtures():
         add(version,name,body,dict(status='executed',title=TITLE,shorttitle='',overlay=False,
             observation_count=4,qualifiers=['series']*len(outputs),outputs=outputs),dataset,setup,
             numeric_tolerance={'absolute':1e-14,'relative':1e-14})
+
+    # Third bar opens below the threshold and closes above it. A committed
+    # preview would alter both the rolling sum and the persistent array.
+    mixed = write('mixed-bars.json', dict(schema_version='openpine.historical-bars.2',
+        context_id='mixed', symbol='TEST:MIXED', timeframe='1', bars=[
+            dict(time=i*60000, open=x, high=max(x,y)+1., low=min(x,y)-1., close=y, volume=10.)
+            for i,(x,y) in enumerate(((2.,2.),(4.,4.),(4.5,6.),(8.,8.)))]))
+    for version in range(1,7):
+        math = 'math.' if version >= 5 else ''
+        ta = 'ta.' if version >= 5 else ''
+        body = f"""bounded = {math}max(close, 3.0)
+plot({math}sum(bounded, 2), "sum")
+plot({ta}crossover(bounded, 5.0) ? 1 : 0, "up")
+plot({ta}cum(bounded), "total")
+"""
+        outputs = [output('sum','float',[None,7.,10.,14.]), output('up','int',[0,0,1,0]),
+                   output('total','float',[3.,7.,13.,21.])]
+        if version >= 4:
+            body += """var queue = array.new_float(0)
+alias = queue
+array.push(alias, bounded)
+if array.size(queue) > 2
+    array.shift(queue)
+plot(array.avg(queue), "mean")
+plot(array.indexof(alias, 4.0), "index")
+"""
+            outputs += [output('mean','float',[3.,3.5,5.,7.]), output('index','int',[-1,1,0,-1])]
+        execution(version,'numeric-pipeline',body,outputs,dataset=mixed)
 
     snapshot = ROOT/read_json(ROOT/'spec/lock.json')['snapshot']
     for version in (5,6):

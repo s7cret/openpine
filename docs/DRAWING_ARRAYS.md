@@ -3,7 +3,7 @@
 В Pine v4–v6 индикаторы и стратегии могут хранить ID линий, меток и боксов
 в изменяемых массивах. В v4 используются `line[]`, `label[]`, `box[]`
 и конструкторы `array.new_line`, `array.new_label`, `array.new_box`
-с обязательным размером. В v5–v6 доступны `array<T>`, `array.new<T>()`
+с размером 0 по умолчанию. В v5–v6 доступны `array<T>`, `array.new<T>()`
 и массивы полилиний. Для v1–v3 действует граница массивов `ARRAY_VERSION`.
 [Массивы Pine v4](https://www.tradingview.com/pine-script-docs/v4/essential/arrays/) ·
 [Примеры Pine v5](https://www.tradingview.com/pine-script-docs/v5/concepts/lines-and-boxes/)
@@ -18,9 +18,9 @@ if levels.size() > 3
 ```
 
 Доступны `size`, `get`, `set`, `push`, `pop`, `unshift`, `shift`,
-`clear`, `copy` и `na`. С v5 доступны `array.from`, `first`, `last`,
+`clear`, `copy` и `na`. С v4 доступны `array.from`,
 вставка, удаление, перестановка, заполнение, конкатенация, срезы и линейный
-поиск. Доступны методы массива и `for…in`. В v6 отрицательные индексы
+поиск. С v5 доступны `first`, `last`, методы массива и `for…in`. В v6 отрицательные индексы
 поддерживают `get`, `set`, `insert` и `remove`. Пустой массив
 при чтении или извлечении крайнего элемента выдаёт `ARRAY_EMPTY`.
 [Семантика массивов Pine](https://www.tradingview.com/pine-script-docs/language/arrays/)

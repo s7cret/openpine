@@ -1,0 +1,6 @@
+//@version=3
+study("TA window contracts")
+bounded = max(close, 3.0)
+plot(sum(bounded, 2), "sum")
+plot(crossover(bounded, 5.0) ? 1 : 0, "up")
+plot(cum(bounded), "total")

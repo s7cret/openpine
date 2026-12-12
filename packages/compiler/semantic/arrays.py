@@ -6,7 +6,7 @@ from packages.contracts.objects import is_object
 from packages.contracts.enums import is_enum
 from packages.contracts.chart_points import BASE as POINT, POINT_ARRAY, POINT_ARRAY_OPS
 from packages.contracts.drawings import BASES as DRAWING_BASES
-from packages.contracts.drawing_objects import MUTABLE_OPERATIONS, V5_MUTABLE_OPERATIONS, MUTABLE_TYPES, READ_OPERATIONS, is_drawing_array
+from packages.contracts.drawing_objects import MUTABLE_OPERATIONS, MUTABLE_TYPES, READ_OPERATIONS, is_drawing_array
 from .binder import BoundArgument, BoundArray, BoundNA, BoundLiteral
 ELEMENTS = (*ELEMENTS, 'color')
 
@@ -49,7 +49,7 @@ def bind(binder, call, *, prepared=None):
         if element == 'polyline' and name.startswith('new_'):
             binder.fail('PROFILE_UNCOVERED', 'ARRAY_OPERATION', 'Use array.new<polyline>().', call.span)
     from packages.contracts.array_operations import OPERATIONS as ADDITIONAL,admit
-    if op in ADDITIONAL or op == 'from' and version >= 5:
+    if op in ADDITIONAL or op == 'from' or op == 'new' and version == 4:
         from .specification import ROOT
         try:admit(ROOT,binder.catalog.snapshot,version)
         except ValueError as e:binder.fail('SPEC_UNRESOLVED','ARRAY_OPERATIONS_PROFILE',str(e),call.span)
@@ -63,8 +63,7 @@ def bind(binder, call, *, prepared=None):
         binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_READ_ONLY', 'Drawing inventories are read-only.', call.span)
     if op not in POINT_ARRAY_OPS and any(e.value_type.base == POINT_ARRAY for e in expressions):
         binder.fail('PROFILE_UNCOVERED', 'POINT_ARRAY_OPERATION', 'Operation is outside the chart.point array profile.', call.span)
-    drawing_operations = V5_MUTABLE_OPERATIONS if version >= 5 else MUTABLE_OPERATIONS
-    if op not in drawing_operations and any(e.value_type.base in MUTABLE_TYPES for e in expressions):
+    if op not in MUTABLE_OPERATIONS and any(e.value_type.base in MUTABLE_TYPES for e in expressions):
         binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_OPERATION', 'Operation is outside the drawing array profile.', call.span)
     from packages.contracts.array_order import OPERATIONS as ORDER
     if op in ORDER or op in ('min','max') and len(expressions)>1:
@@ -74,14 +73,12 @@ def bind(binder, call, *, prepared=None):
         if not expressions:fail('ARRAY_ARITY', 'array.from requires at least one argument.')
         if any(a.name is not None for a in call.arguments):fail('UNKNOWN_ARGUMENT', 'array.from accepts positional values.')
         bases = {e.value_type.base for e in expressions}
-        if version >= 5 or bases <= {'int', 'float', 'na'}:
-            bases.discard('na')
+        bases.discard('na')
         if bases and bases <= {'int', 'float'}:
             element = 'float' if 'float' in bases else 'int'
         elif len(bases) == 1:
             (element,) = bases
             if element in DRAWING_BASES:
-                if version < 5:fail('ARRAY_VERSION', 'Drawing array.from requires Pine v5 or later.')
                 binder.check_drawing_type(element, call.span)
                 if binder.namespace:
                     binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays are local to the script calculation.', call.span)
@@ -111,7 +108,7 @@ def bind(binder, call, *, prepared=None):
             if op=='fill' and position in (2,3):
                 expression=BoundLiteral(0,ValueType('int'),call.span) if position==2 else BoundNA(ValueType('int'),call.span)
                 bound[position]=BoundArgument(name,expression,'default',None);continue
-            if op != 'new' or position == 0 and version == 4 and element != 'table':fail('MISSING_ARGUMENT', 'Missing array argument: ' + name)
+            if op != 'new':fail('MISSING_ARGUMENT', 'Missing array argument: ' + name)
             if position == 0:expression = BoundLiteral(0, ValueType('int'), call.span)
             elif element == 'bool' and version == 6:expression = BoundLiteral(False, ValueType('bool'), call.span)
             else:expression = BoundNA(ValueType(element,'series' if is_object(element) or element in DRAWING_BASES else 'const'), call.span)

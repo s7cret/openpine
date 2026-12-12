@@ -127,7 +127,7 @@ def export_window(s):
   retained=min(s.count,s.horizon);value.update(anchors=[r.ago(retained) for r in s.prefix],totals=[r.ago(0) for r in s.prefix])
  return s.kind,value
 
-def restore_window(kind,v,budget,updates,version,horizon=HORIZON):
+def restore_window(kind,v,budget,updates,version,horizon=HORIZON,*,integer_source=False):
  require(kind in KINDS and type(v) is dict)
  paired=kind=='swindow.vwma';lag=kind in ('swindow.mom','swindow.roc')
  require(v.keys()==({'calls','count','length','values','anchors','totals','retention'} if paired else {'calls','count','length','values','retention'}))
@@ -137,7 +137,7 @@ def restore_window(kind,v,budget,updates,version,horizon=HORIZON):
  if lag or kind in ('swindow.highestbars','swindow.lowestbars'):require(count==calls)
  values=v['values'];cap=horizon+1 if lag else horizon
  require(type(values) is list and len(values)==min(count,cap))
- def number(x):return type(x) is float and math.isfinite(x)
+ def number(x):return (type(x) is int and -(2**63)<=x<2**63) if integer_source else type(x) is float and math.isfinite(x)
  require(all(type(x) in (list,tuple) and len(x)==2 and all(number(y) for y in x) and x[1]>=0 for x in values) if paired else all(x is None and lag or x is None and kind in ('swindow.highestbars','swindow.lowestbars') or number(x) for x in values))
  s=SignalWindow(budget,kind,version,horizon);s.calls=calls;s.length=n
  if paired:

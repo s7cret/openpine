@@ -2,7 +2,7 @@
 
 from dataclasses import fields, is_dataclass
 from .model import ValueType, ArrayIR, ForInIR, NAIR, LiteralIR
-from .drawing_objects import (MUTABLE_OPERATIONS, V5_MUTABLE_OPERATIONS, MUTABLE_TYPES, READ_OPERATIONS,
+from .drawing_objects import (MUTABLE_OPERATIONS, MUTABLE_TYPES, READ_OPERATIONS,
                               drawing_array_version, is_drawing_array)
 from .drawings import BASES as DRAWING_BASES, MUTABLE_ARRAY_PREFIX
 
@@ -18,8 +18,8 @@ def array_base(element):
 
 
 def array_from_max_arity(version, element):
-    if version < 5:
-        return 32
+    if version < 4:
+        return 0
     return ARRAY_FROM_WIDE_ARITY if element in ('int', 'float', 'bool', 'color') else 999
 
 
@@ -149,13 +149,12 @@ def validate_operation(node, version, object_types=(), layouts=()):
     drawing = node.element in DRAWING_BASES
     op, element, args = node.operation, node.element, node.arguments
     array_type = array_base(element)
-    drawing_operations = V5_MUTABLE_OPERATIONS if version >= 5 else MUTABLE_OPERATIONS
     inventory = drawing and args and is_drawing_array(args[0].expression.value_type.base)
     if inventory:
         if version < 5 or op not in READ_OPERATIONS:
             raise ValueError('Drawing inventories allow only element reads and search in Pine v5/v6.')
         array_type = 'array.' + element
-    elif drawing and (array_type not in MUTABLE_TYPES or version < drawing_array_version(element) or op not in drawing_operations):
+    elif drawing and (array_type not in MUTABLE_TYPES or version < drawing_array_version(element) or op not in MUTABLE_OPERATIONS):
         raise ValueError('Operation or version is outside the mutable drawing array profile.')
     if op in ('first', 'last') and version < 5:
         raise ValueError('First/last require Pine v5 or v6.')
@@ -199,7 +198,7 @@ def validate_operation(node, version, object_types=(), layouts=()):
     if op == 'new':
         for index, arg in enumerate(args):
             if arg.origin != 'default':continue
-            expected = (isinstance(arg.expression, LiteralIR) and arg.expression.value_type == ValueType('int') and type(arg.expression.value) is int and arg.expression.value == 0 and (version >= 5 or element == 'table')) if index == 0 else (
+            expected = (isinstance(arg.expression, LiteralIR) and arg.expression.value_type == ValueType('int') and type(arg.expression.value) is int and arg.expression.value == 0) if index == 0 else (
                 isinstance(arg.expression, LiteralIR) and arg.expression.value_type == ValueType('bool') and arg.expression.value is False if element == 'bool' and version == 6 else
                 isinstance(arg.expression, NAIR) and arg.expression.value_type == ValueType(element,'series' if nominal or drawing else 'const'))
             if not expected:raise ValueError('Array constructor default differs from its versioned signature.')

@@ -92,8 +92,13 @@ def fixtures():
                      output('int', 'const', (None,) * 4)))
         arity = 7 if version < 4 else 33
         add(version, 'average-arity', f'plot({avg}({",".join(["1"] * arity)}))',
-            rejected('NO_MATCHING_OVERLOAD'))
+            rejected('NO_MATCHING_OVERLOAD') if version < 4 else executed(output('float', scalar_avg, (1.,) * 4)))
         if version >= 4:
+            tail = ','.join(['1'] * 64 + ['close'])
+            add(version, 'wide-tail',
+                f'plot({avg}({tail}))\nplot({min_}({tail}))\nplot({max_}({tail}))',
+                executed(output('float', 'series', (70 / 65, 72 / 65, 74 / 65, 76 / 65)),
+                         output('float', 'series', (1.,) * 4), output('float', 'series', CLOSES)))
             numbers = ','.join(map(str, range(1, 33)))
             add(version, 'wide-average', f'plot({avg}({numbers}))',
                 executed(output('float', scalar_avg, (16.5,) * 4)))

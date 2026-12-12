@@ -74,7 +74,9 @@ class MathScalarTests(unittest.TestCase):
                 with self.assertRaisesRegex(NumericError,'int64'):
                     invoke('numeric.abs',(-2**63,),version=version)
         with self.assertRaisesRegex(NumericError,'-15..15'):
-            invoke('numeric.round',(1.25,16),version=4)
+            invoke('numeric.round',(1.25,16),version=3)
+        self.assertEqual(invoke('numeric.round',(1.25,16),version=4), 1.25)
+        self.assertEqual(invoke('numeric.round',(1.25,2**63-1),version=4), 1.25)
 
 
 if __name__ == '__main__':

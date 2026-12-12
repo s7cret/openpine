@@ -17,7 +17,7 @@ def available(op,v,element,arity=0):
     if v<4 or op!='sort' and v<5:return False
     if op in RANK:return element in ('int','float')
     if is_object(element):return v==6
-    return element in (('int','float','string') if v>=5 and op in SORT else ('int','float'))
+    return element in (('int','float','string') if op in SORT else ('int','float'))
 
 def parameters(op,v,element,arity=0):
     if op in RANK:return ('id','nth') if arity==2 else ('id',)
@@ -74,7 +74,7 @@ def validate(node,v,object_types=()):
 def policy(v):
     return {'profile_id':PROFILE if v>=4 else None,'language_version':v,'sort':v>=4,'sort_indices':v>=5,'binary_search':v>=5,'rank_argument':v>=5,
         'order_type':order_type(v) if v>=4 else None,'udt_sort_field':v==6,'methods':v>=5,
-        'primitive_sort_elements':['int','float']+(['string'] if v>=5 else []),'binary_primitive_elements':['int','float'],
+        'primitive_sort_elements':['int','float']+(['string'] if v>=4 else []),'binary_primitive_elements':['int','float'],
         'udt_field_types':['int','float','string'] if v==6 else [],'selector':'closed_const_int_index_or_string_name;default_0',
         'sorting':'stable;ascending_default;missing_and_empty_strings_last_ascending_first_descending;udt_missing_ids_error',
         'search_precondition':'ascending_defined_keys;caller_responsibility;no_implicit_sort_or_linear_validation;missing_probe_error',

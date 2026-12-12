@@ -402,7 +402,7 @@ def tokenize(source: Source, pattern: str, *, version=1) -> tuple[Token, ...]:
             line_start = False
             if text in ("(", "["):
                 depth += 1
-                if version >= 5 and text == "(" and tokens and tokens[-1].text == "array.from":
+                if version >= 4 and text == "(" and tokens and tokens[-1].text == "array.from":
                     array_from_depths.add(depth)
             elif text in (")", "]"):
                 array_from_depths.discard(depth)

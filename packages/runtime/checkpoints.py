@@ -5,6 +5,7 @@ from dataclasses import asdict,fields,is_dataclass
 
 from packages.contracts import CallIR,StoreIR,UserCallIR,HISTORICAL_PROFILE_ID
 from packages.runtime.history import Ring,ArrayRing,StorageBudget,LIMIT,CELL_LIMIT
+from packages.contracts.dynamic_signals import INTEGER_SOURCE_SUFFIX
 from packages.contracts.arrays import ARRAY_BASES, MAX_OBJECTS
 from packages.contracts.objects import is_reference
 from packages.runtime.array_checkpoints import encode_reference, export_heap, restore_heap, decode_reference, root_heap
@@ -446,13 +447,15 @@ def _restore_state(evaluation,state,budget,heap=None):
         elif kind==VWMA_KIND:
             result=restore_vwma(value,budget,updates,evaluation.history_capacities[key[0]])
         elif kind in SW_KINDS:
-            result=restore_sw(kind,value,budget,updates,evaluation.program.identity.language_version,evaluation.history_capacities[key[0]])
+            result=restore_sw(kind,value,budget,updates,evaluation.program.identity.language_version,
+                              evaluation.history_capacities[key[0]],integer_source=calls[key[0]].overload_id.endswith(INTEGER_SOURCE_SUFFIX))
         elif kind in WINDOW_KINDS:
             result=restore_window(kind,value,budget,updates,evaluation.history_capacities[key[0]])
         elif kind in INDICATOR_KINDS:
             result=restore_indicator(kind,value,budget,updates,evaluation.history_capacities[key[0]])
         elif kind in SIGNAL_KINDS:
-            result=restore_signal(kind,value,budget,updates,calls[key[0]].value_type.base,evaluation.program.identity.language_version)
+            result=restore_signal(kind,value,budget,updates,calls[key[0]].value_type.base,
+                                  evaluation.program.identity.language_version,integer_source=calls[key[0]].overload_id.endswith(INTEGER_SOURCE_SUFFIX))
         elif kind in COMPOSITE_KINDS:
             result=restore_composite(kind,value,budget,updates,evaluation.program.identity.language_version)
         elif kind in TECHNICAL_KINDS:

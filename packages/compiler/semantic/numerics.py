@@ -3,6 +3,18 @@ from packages.contracts.numeric_functions import LEGACY_OPERATIONS, MATH_CONSTAN
 from packages.contracts.numeric_targets import admit_profile
 from .specification import ROOT,SpecError
 
+def select_aggregate(catalog, expression, implemented):
+    from packages.contracts.numeric_functions import wide_aggregate
+    if 'close' not in catalog.references:
+        return implemented
+    contract = wide_aggregate(catalog.language_version, implemented[0][1].operation, len(expression.arguments))
+    if contract is None:
+        return implemented
+    parameters = [dict(name=pid.rsplit('.', 1)[-1], parameter_id=pid, requiredness={'state': 'required'},
+                       default={'kind': 'none'}) for pid in contract.parameter_ids]
+    return [({'parameters': parameters, 'binding': {'named': False}, 'effects': []}, contract)]
+
+
 def install(catalog):
     if 'close' not in catalog.references:return
     version=catalog.language_version

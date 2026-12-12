@@ -31,7 +31,7 @@ class NumericAggregateTests(unittest.TestCase):
 
     def test_pinned_variadic_overloads_have_an_explicit_slice(self):
         report = run_cases(self.session, cases_path=fixtures.CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (15, 6))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (21, 3))
         rows, _ = matrix()
         for version, entries in rows.items():
             prefix = 'math.' if version >= 5 else ''
@@ -40,7 +40,8 @@ class NumericAggregateTests(unittest.TestCase):
                 expected_count = (2 if operation == 'avg' else 8) if version >= 5 else 1
                 self.assertEqual(len(selected), expected_count, (version, operation))
                 for status, detail in selected:
-                    self.assertEqual(status, 'PARTIAL')
+                    complete = version >= 5 or version <= 2 and operation == 'avg'
+                    self.assertEqual(status, 'FULL' if complete else 'PARTIAL')
                     self.assertIn('numeric.' + operation, detail)
 
     def test_average_stays_finite_with_large_terms_and_preserves_tiny_values(self):
