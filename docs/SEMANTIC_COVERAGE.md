@@ -1,3 +1,5 @@
+[Приёмка стратегий, коллекций, графики, настроек и запросов данных](../qualification/TRADING_BATCH_ACCEPTANCE.md). SHA b4b7374f, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
+
 [Приёмка времени, тикеров, графики, строк и настроек](../qualification/ENVIRONMENT_BATCH_ACCEPTANCE.md). SHA 13b9373c, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
 
 [Приёмка математики, индикаторов и массивов](../qualification/NUMERIC_BATCH_ACCEPTANCE.md). SHA e428d36a, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
