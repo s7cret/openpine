@@ -44,8 +44,12 @@ class RuntimeCheckpointTests(unittest.TestCase):
     def setUpClass(cls):cls.session=Session(profile_id=HISTORICAL_PROFILE_ID)
 
     def test_every_executable_historical_case_resumes_at_every_bar_v1_to_v6(self):
-        cases=cuts=0;versions=set()
-        for corpus in ("historical-bars","versions","language","series","functions"):
+        versions=set()
+        # Keep coverage per corpus so an addition cannot hide a lost case elsewhere.
+        inventory = {'historical-bars': (6, 26), 'versions': (36, 222), 'language': (50, 200),
+                     'series': (57, 291), 'functions': (60, 240)}
+        for corpus, counts in inventory.items():
+            cases=cuts=0
             directory=ROOT/"conformance"/corpus
             for case in read_json(directory/"cases.json")["cases"]:
                 if case["expected"]["status"]!="executed":continue
@@ -64,9 +68,8 @@ class RuntimeCheckpointTests(unittest.TestCase):
                         resumed.restore(saved[-1]);self.assertTrue(resumed.run())
                         self.assertEqual(resumed.evaluation.finish(data_identity(data)),expected)
                         cuts+=1
+            self.assertEqual((cases, cuts), counts, corpus)
         self.assertEqual(versions,set(range(1,7)))
-        self.assertEqual(cases,208)
-        self.assertGreaterEqual(cuts,800)
 
     def test_failed_bar_emits_nothing_and_cannot_be_checkpointed(self):
         program=self.session.compile('//@version=6\nindicator("failure")\nplot(close)\nplot(ta.ema(close,0))')
