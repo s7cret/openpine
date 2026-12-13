@@ -236,6 +236,8 @@ class ReplayEngine:
         self.evaluation = self.runtime.prepare(program, output_sink=sink,settings=settings)
         from .corporate import attach
         instrument = self.environments[primary_id].instrument
+        if self.condition_templates:
+            self.condition_templates.bind_instrument(instrument)
         rates=attach(self.evaluation,corporate_actions,self.contexts[primary_id].symbol,self.contexts[primary_id].timeframe,
                instrument.currency if instrument else None,fx_rates,replay=True)
         if self.has_environment or self.dynamic_sites:self.evaluation.environment=self.environments[primary_id]

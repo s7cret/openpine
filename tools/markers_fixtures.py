@@ -63,7 +63,12 @@ def fixtures():
                  dict(signal('bgcolor',[None]*4,c,offset=-1),show_last=0,**({'force_overlay':True} if force else {}))])
         if v==3:
             add(v,'bar-window-input','n=input(2)\nbarcolor(#123456,show_last=n)',code='ARGUMENT_QUALIFIER')
-        add(v,'void-assignment','p=plotshape(close>20)\nplot(close)',code='NESTED_EFFECT',category='PROFILE_UNCOVERED')
+        if v < 3:
+            add(v,'void-assignment','p=plotshape(close>20)\nplot(close)',[
+                signal('plotshape',[None,None,1.,1.],['#2196F3FF']*4,style='xcross',location='abovebar',
+                       textcolor=['#2196F3FF']*4), plot([10.,20.,30.,40.])])
+        else:
+            add(v,'void-assignment','p=plotshape(close>20)\nplot(close)',code='NESTED_EFFECT',category='PROFILE_UNCOVERED')
         if v>=3:
             add(v,'dynamic-text','plotshape(close>20,text=close>20 ? "A" : "B")',code='ARGUMENT_QUALIFIER')
             add(v,'input-size','s=input("small")\nplotshape(close>20,size=s)',code='ARGUMENT_QUALIFIER')

@@ -31,6 +31,8 @@ def install(catalog):
         for api in profile.apis(version):
             contract = registered[api['id']]
             catalog.contracts[contract.overload_id] = contract
+            if profile is polylines and api['operation'] in polylines.CONSTRUCTORS and not api['id'].endswith('.curve'):
+                continue
             entry = (signature(api, contract), contract)
             if (api['operation'] == 'line.new_extended' or api['operation'] in drawing_xloc.OPERATIONS
                     or api['operation'] in chart_points.DRAWING_CONSTRUCTORS

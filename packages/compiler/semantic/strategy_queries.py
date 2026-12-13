@@ -49,6 +49,20 @@ def install_queue(catalog):
             parameter_types=(*base.parameter_types,('int',)),qualifier_limits=(*base.qualifier_limits,'const'))
 
 
+    from packages.contracts.strategy_queries import MARGIN_SUFFIX, MARGIN
+    from packages.contracts.economics import OPERATION
+    if catalog.language_version >= 4:
+        for base in tuple(catalog.contracts.values()):
+            if base.operation not in (OPERATION,'simulation.strategy_cycle','simulation.strategy_magnifier','simulation.strategy_intrabar'):
+                continue
+            oid = base.overload_id + MARGIN_SUFFIX
+            catalog.contracts[oid] = replace(base, overload_id=oid, assertion_id=base.assertion_id+MARGIN_SUFFIX,
+                signature_sha256=digest({'base':base.signature_sha256,'margin':'percent.1'}),
+                parameter_ids=(*base.parameter_ids, *(f'parameter.{oid}.{n}' for n in MARGIN)),
+                parameter_types=(*base.parameter_types,('float',),('float',)),
+                qualifier_limits=(*base.qualifier_limits,'const','const'))
+
+
 def required(name, identity):
     return {'name':name,'parameter_id':identity,'requiredness':{'state':'required'},'default':{'kind':'none'}}
 
@@ -60,6 +74,14 @@ def select(binder, call, signature, contract):
             and any(a.name==QUEUE for a in call.arguments)):
         contract=binder.catalog.contracts[contract.overload_id+QUEUE_SUFFIX]
         signature={**signature,'parameters':[*signature['parameters'],required(QUEUE,contract.parameter_ids[-1])]}
+    from packages.contracts.strategy_queries import MARGIN_SUFFIX, MARGIN
+    if call.name=='strategy' and binder.catalog.language_version>=4 and any(a.name in MARGIN for a in call.arguments):
+        contract=binder.catalog.contracts[contract.overload_id+MARGIN_SUFFIX]
+        default = 100.0 if binder.catalog.language_version==6 else 0.0
+        params = [{**required(name, pid),'requiredness':{'state':'optional'},
+                   'default':{'kind':'literal','value':default}}
+                  for name,pid in zip(MARGIN,contract.parameter_ids[-2:],strict=True)]
+        signature={**signature,'parameters':[*signature['parameters'],*params]}
     return call, signature, contract
 
 

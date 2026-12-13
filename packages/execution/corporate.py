@@ -62,11 +62,15 @@ def admit_snapshot(program, request, manifest, objects):
         if chart is None:fail('STRATEGY_CURRENCY', 'Select a snapshot with pinned instrument currency.')
         if account != chart and rates is None:fail('FX_SNAPSHOT', 'Select a pinned FX snapshot for the strategy account.')
     for row in fx:
+        if row.get('evaluated'):
+            continue
         rates.bind(row['base'],row['quote'],row['ignore_invalid_currency'],
                    (identity['first_ms'],next_open(identity['last_ms'],identity['timeframe'])))
     index = ActionIndex(objects.get(ref)) if ref else None
     primary = MarketContext('primary',identity['symbol'],identity['timeframe'],'corporate-plan')
     for req in requirements(program,request.get('settings'),primary):
+        if req.get('evaluated'):
+            continue
         instrument = manifest['provenance'].get('environment',{}).get('instrument',{})
         currency = req['currency'] or (instrument.get('currency') if req['default_chart_currency'] else '')
         stream = index.select_request(req, currency, rates)
@@ -83,7 +87,7 @@ def planned_rates(program, settings, primary, actions, chart_currency, snapshot_
                      ignore_invalid_currency=False) for s in sites if s.fx_snapshot_id)
     if actions is not None:
         for req in requirements(program, settings, primary):
-            if req['family'] == 'economic':
+            if req.get('evaluated') or req['family'] == 'economic':
                 continue
             stream = actions.streams.get(stream_key(req))
             target = req['currency'] or (chart_currency if req['default_chart_currency'] else None)

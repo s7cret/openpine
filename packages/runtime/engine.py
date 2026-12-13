@@ -646,10 +646,8 @@ class Evaluation:
             for i in node.evaluation_order:
                 arguments[i]=self.evaluate(node.arguments[i].expression)
             if '.array.' in node.overload_id:
-                from .collection_text import snapshot
-                for i, arg in enumerate(node.arguments):
-                    if arg.expression.value_type.base.startswith('array.'):
-                        arguments[i] = snapshot(self, node, arguments[i])
+                from .string_format import prepare_arrays
+                prepare_arrays(self, node, arguments)
             diagnostic(self,node,arguments)
             return None
         if isinstance(node, HistoryIR):
@@ -683,6 +681,9 @@ class Evaluation:
             for position in node.evaluation_order:
                 if position < len(arguments):
                     arguments[position] = self.evaluate(node.arguments[position].expression)
+            if node.operation == 'strings.format' and '.array.' in node.overload_id:
+                from .string_format import prepare_arrays
+                prepare_arrays(self, node, arguments)
             display = self.visual_displays.get(node.call_site_id)
             overload_id = format_core_id(node.overload_id)
             if display is not None:
@@ -705,7 +706,8 @@ class Evaluation:
                                             if node.operation == PIVOT_LEVELS else None,
                                             instrument=self.environment.instrument if self.environment is not None else None,
                                             time_offsets=self.time_offsets, corporate=self.corporate, frame=self.frame,
-                                            previous_time=self.previous_time)
+                                            previous_time=self.previous_time,
+                                            market_schedule=getattr(self.environment,'market_schedule',None))
                     self.budget.label=f'{self.storage_owner} / {context.call_site_id} / {context.context_id}'
                     value = KERNELS[node.operation].function(tuple(arguments), context)
             except KernelError as error:
@@ -762,6 +764,11 @@ class Evaluation:
                         or self.environment.mode=='historical' and frame.bar_index>=self.environment.count
                         and not self.confirmed_synthetic_frames):
                     fail('ENVIRONMENT_FRAME','Frame differs from the pinned environment/calendar.',category='INPUT_INVALID')
+                if self.environment.market_schedule is not None:
+                    try:
+                        self.environment.market_schedule.require_open(frame.time)
+                    except ValueError as cause:
+                        fail('ENVIRONMENT_FRAME',str(cause),category='INPUT_INVALID')
             if not value_matches(frame.close, ValueType("float", "series")) or type(frame.context_id) is not str or not frame.context_id or (self.context_id is not None and frame.context_id != self.context_id):
                 fail("BAR_CONTEXT", "A run requires finite close values and one fixed context.")
             if any(not value_matches(getattr(frame, slot), ValueType("float", "series")) for slot in ("open", "high", "low", "volume")) or (frame.volume is not None and frame.volume < 0):
@@ -816,7 +823,7 @@ class Evaluation:
         self.history.commit(frame, self.values,self.strategy_values,self.evaluate)
         if self.time_offsets is not None:
             from .time_offsets import commit
-            commit(self.time_offsets, frame.time)
+            commit(self.time_offsets, frame.time, self.environment.market_schedule)
         if self.heap:
             if self.heap.allow_graphs and not self.is_preview:self.heap.confirm_records()
             self.heap.collect(self.persistent, self, self.program.statements[-1])

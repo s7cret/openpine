@@ -135,7 +135,8 @@ def binds_environment(evaluation):
             or environment is not None and (environment.dataset_last_ms is not None
                                             or environment.history_last_index is not None
                                             or environment.execution_time_ms is not None
-                                            or environment.visible_range is not None))
+                                            or environment.visible_range is not None
+                                            or environment.market_schedule is not None))
 
 
 def export_state(evaluation,*,streaming=False):
@@ -361,7 +362,7 @@ def _restore_state(evaluation,state,budget,heap=None):
     time_offsets = None
     if clock_fields:
         from packages.contracts.calendar import MAX_TIME, floor_open
-        from .time_offsets import CHART, plan
+        from .time_offsets import CHART, plan, bucket_open
         chart = evaluation.environment.timeframe
         capacities = plan(evaluation.program, evaluation.input_settings, evaluation.environment)
         shape(state['time_offsets'], capacities)
@@ -371,7 +372,11 @@ def _restore_state(evaluation,state,budget,heap=None):
             budget.label = f'{evaluation.storage_owner} / time offsets / {key}'
             restored = ring(state['time_offsets'][key], 'int', capacity=capacity)
             period = chart if key == CHART else key
-            earliest, latest = floor_open(first, period), floor_open(last, period)
+            def opened(stamp):
+                if key == CHART:
+                    return floor_open(stamp, chart)
+                return bucket_open(stamp, period, evaluation.environment.market_schedule)
+            earliest, latest = opened(first), opened(last)
             require(1 <= restored.count <= count and (key != CHART or restored.count == count),
                     'Checkpoint time offset history count differs from the confirmed prefix.')
             ordered = [restored.ago(i) for i in reversed(range(min(restored.count, capacity)))]
@@ -379,7 +384,7 @@ def _restore_state(evaluation,state,budget,heap=None):
                     and ordered[-1] == latest and ordered[0] >= earliest
                     and (restored.count > capacity or ordered[0] == earliest)
                     and all(a < b for a, b in zip(ordered, ordered[1:]))
-                    and all(floor_open(max(0, t), period) == t for t in ordered),
+                    and all(opened(max(0, t)) == t for t in ordered),
                     'Checkpoint time offset history is inconsistent with its calendar.')
             time_offsets[key] = restored
     require(isinstance(state["states"],(list,RecordSequence)) and len(state["states"])<=len(calls))
@@ -467,7 +472,8 @@ def _restore_state(evaluation,state,budget,heap=None):
         elif kind in COMPOSITE_KINDS:
             result=restore_composite(kind,value,budget,updates,evaluation.program.identity.language_version)
         elif kind in TECHNICAL_KINDS:
-            result=restore_technical(kind,value,budget,updates)
+            result=restore_technical(kind, value, budget, updates,
+                integer_source=calls[key[0]].overload_id.endswith(INTEGER_SOURCE_SUFFIX))
         elif kind in ("ema","ema_seed"):
             shape(value,("previous","pending") if kind=="ema_seed" else ("previous",))
             previous=scalar(value["previous"],"float")

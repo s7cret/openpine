@@ -91,7 +91,7 @@ def evaluate(heap,evaluation,node,items,biased):
     scatter=count*squares-total*total
     integer=node.element=='int'
     if op=='standardize':
-        length = 0 if heap.version>=5 and not count else size
+        length = size if count else 0
         heap.capacity(len(heap.objects)+1,heap.cells+length,length,heap.bytes,node)
         if not length:
             return heap.create(node.element,[],0,evaluation,node)

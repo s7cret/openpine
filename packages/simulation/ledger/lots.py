@@ -14,6 +14,7 @@ def exact(method):
 
 
 class LotLedger:
+    pointvalue = Decimal(1)
     def __init__(self,settings):
         self.settings=settings;self.lots={};self.entry_count=0;self.exit_count=0;self.closed_lots=0
         self.entry_fees=Decimal(0);self.exit_fees=Decimal(0);self.allocated_entry_fees=Decimal(0)
@@ -73,7 +74,7 @@ class LotLedger:
             entry_fee=entry_allocated-Decimal(p['allocated_commission'])
             cumulative+=qty;exit_allocated=Decimal(fill.commission) if cumulative==total else self.money(Decimal(fill.commission)*cumulative/total)
             exit_fee=exit_allocated-allocated_exit;allocated_exit=exit_allocated
-            gross=(Decimal(fill.price)-Decimal(p['price']))*qty*p['direction']
+            gross=(Decimal(fill.price)-Decimal(p['price']))*qty*p['direction']*self.pointvalue
             slices.append({'lot_id':p['fill_id'],'entry_fill_id':p['fill_id'],'exit_fill_id':fill.fill_id,'entry_id':p['entry_id'],
                 'direction':p['direction'],'quantity':self.text(qty),'entry_price':p['price'],'exit_price':fill.price,
                 'gross_profit':self.text(gross),'entry_commission':self.text(entry_fee),'exit_commission':self.text(exit_fee),
@@ -93,8 +94,9 @@ class LotLedger:
 
     @classmethod
     @exact
-    def restore(cls,value,policy,*,count,last_time,fill_count,order_count,trade_count,identifier,observations=None):
+    def restore(cls,value,policy,*,count,last_time,fill_count,order_count,trade_count,identifier,observations=None,pointvalue=Decimal(1)):
         new=cls(policy.settings)
+        new.pointvalue=pointvalue
         def require(ok):
             if not ok:raise ValueError('Invalid active-lot ledger checkpoint.')
         require(type(value) is dict and value.keys()==new.checkpoint().keys())
@@ -125,7 +127,7 @@ class LotLedger:
             fee=new.money(original*Decimal(p['price'])*Decimal(policy.commission_percent)/100)
             if policy.profile_id in ('openpine.economics-broker.1','openpine.risk-broker.1','openpine.performance-broker.1'):
                 commission=policy.commission;value=Decimal(commission.value)
-                fee=new.money(original*Decimal(p['price'])*value/100 if commission.kind=='percent' else original*value if commission.kind=='cash_per_contract' else value)
+                fee=new.money(original*Decimal(p['price'])*pointvalue*value/100 if commission.kind=='percent' else original*value if commission.kind=='cash_per_contract' else value)
                 if commission.kind=='cash_per_order' and Decimal(p['original_commission'])==0 and p['entry_sequence']>0:fee=Decimal(0)
             allocated=new.money(fee*closed/original)
             require(Decimal(p['original_commission'])==fee and Decimal(p['allocated_commission'])==allocated and Decimal(p['commission'])==fee-allocated)

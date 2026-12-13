@@ -538,6 +538,26 @@ def _environment_contract(group, version, entry, scope):
     return ('FULL' if gap is None else 'PARTIAL'), ' · '.join(parts)
 
 
+def _all_contract(group, version, entry, scope):
+    from tools import all_coll, all_num, all_trading, all_ui
+    reviewer = {'coll': all_coll, 'str': all_coll, 'num': all_num, 'strategy': all_trading,
+                'data': all_trading, 'ui': all_ui, 'time': all_ui}[group]
+    gap = reviewer.gap(version, entry)
+    if gap is not None and (not isinstance(gap, str) or not gap.strip()):
+        raise ValueError(entry['entry_id'])
+    pieces = scope.split(' · ')
+    security = entry['name'] in ('security', 'request.security', 'request.security_lower_tf')
+    parts = [s for s in pieces if not s.startswith('[Проверка]') and s != gap
+             and (security or s.startswith('`') or '](' in s)]
+    if gap:
+        parts.append(gap)
+    if entry['name'] == 'table.new' and version == 4:
+        parts = [s for s in parts if not s.startswith('`table.new_styled_overlay`')]
+    parts.extend(sorted((s for s in pieces if s.startswith('[Проверка]')), key=lambda s: 'TRADING_BATCH.md' not in s))
+    parts.append('[Проверка](ALL_BATCH.md)')
+    return ('FULL' if gap is None else 'PARTIAL'), ' · '.join(parts)
+
+
 def _depth_contract(group, version, entry, scope):
     from tools import depth_coll, depth_num, depth_trading, depth_ui
     reviewer = {'coll': depth_coll, 'time': depth_num, 'num': depth_num,
@@ -657,6 +677,10 @@ def matrix():
             group = depth_family(version, entry)
             if group and status != 'MISSING':
                 status, scope = _depth_contract(group, version, entry, scope)
+            from tools.all_batch import family as all_family
+            group = all_family(version, entry)
+            if group and status != 'MISSING':
+                status, scope = _all_contract(group, version, entry, scope)
             receiver, _, member = entry['name'].partition('.')
             if status != 'MISSING' and drawing_method(catalog, receiver, member):
                 scope += ' · вызов через объект'

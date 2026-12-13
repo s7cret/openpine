@@ -94,7 +94,7 @@ def floating(e, node, matrix):
     return result
 
 
-def pseudoinverse(e, node, matrix):
+def pseudoinverse(e, node, matrix, *, fractional=False):
     m, n = matrix.rows, matrix.columns
     def build():
         if not m or not n:
@@ -107,10 +107,21 @@ def pseudoinverse(e, node, matrix):
             if scratch:
                 scratch.reserve(3*m*n+4*(m+n),label,'array_cell')
                 scratch.reserve(3*min(m,n)+8,label,'array_object')
-            if matrix.element=='int':
-                return integral(e,node,matrix,scratch,label)
+            if matrix.element == 'int':
+                if not fractional:
+                    return integral(e,node,matrix,scratch,label)
+                if m == n:
+                    # Binary64 conversion before rank detection can collapse
+                    # distinct integer rows beyond 2**53. Try exact pivots first.
+                    try:
+                        rows = [matrix.items[i:i+n] for i in range(0,m*n,n)]
+                        return integer_inverse(e,node,rows,scratch,label,fractional=True)
+                    except OpenPineError as error:
+                        if error.diagnostic.code != 'MATRIX_SINGULAR':
+                            raise
+                        del rows
             return floating(e,node,matrix)
         finally:
             if scratch:
                 scratch.close()
-    return publish(e,node,None,n,m,0,build)
+    return publish(e,node,None,n,m,0,build,result_element='float' if fractional else matrix.element)

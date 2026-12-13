@@ -88,7 +88,8 @@ def admit(root,snapshot,v):
         raise ValueError('Visual bands profile differs from pinned evidence.')
 
 def validate_call(node,v):
-    a=next((a for a in apis(v) if 'overload.'+a['id']==node.overload_id),None)
+    from .legacy_colors import find
+    a=find(apis(v),node,v)
     if a is None:raise ValueError('Unknown visual layer ABI.')
     start=len(a['parameters'])-len(a['defaults'])
     for i,arg in enumerate(node.arguments):
@@ -136,6 +137,7 @@ def output_type(call):
 def graph(program):
     """Resolve only prior global declarations. Runtime strings never choose outputs."""
     from .model import CallIR,StoreIR,LoadIR,ValueType,UserCallIR
+    from .markers import reference_call
     aliases={};result={};allowed=set()
     for binding in program.bindings:
         if binding.value_type.base==STYLE and (binding.mode!='bar' or binding.namespace or binding.scope_id!='scope:root'):
@@ -148,7 +150,7 @@ def graph(program):
                 raise ValueError('Visual references require immutable global declarations.')
             if isinstance(node,LoadIR) and node.binding_id in aliases:
                 aliases[b.binding_id]=aliases[node.binding_id];allowed.add(id(node))
-            elif isinstance(node,CallIR) and node.operation in ('bands.plot','bands.hline'):
+            elif isinstance(node,CallIR) and (node.operation in ('bands.plot','bands.hline') or reference_call(node)):
                 aliases[b.binding_id]=(node.value_type.base,node.call_site_id);allowed.add(id(node))
             else:raise ValueError('Visual reference requires a declared plot/hline or prior alias.')
         if isinstance(node,CallIR) and node.operation in BAND_OUTPUTS:

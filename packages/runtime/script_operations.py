@@ -62,7 +62,8 @@ def diagnostic(evaluation,node,arguments):
     if len(arguments)>1:
         from types import SimpleNamespace
         try:
-            message = format_message(arguments,SimpleNamespace(scalar_budget=evaluation.scalar_budget))
+            message = format_message(arguments,SimpleNamespace(scalar_budget=evaluation.scalar_budget,
+                                     language_version=evaluation.program.identity.language_version))
         except KernelError as error:
             raise OpenPineError(Diagnostic(error.category,error.code,str(error),node.span,error.rule_id,
                 evaluation.program.identity.language_version)) from error

@@ -10,6 +10,21 @@ OPERATIONS = (QUANTITY, TO_ACCOUNT, TO_SYMBOL)
 CURRENCY_SUFFIX = '+account-currency'
 QUEUE_SUFFIX = '+limit-queue'
 QUEUE = 'backtest_fill_limits_assumption'
+MARGIN_SUFFIX = '+margin'
+MARGIN = ('margin_long','margin_short')
+
+
+def margins(header):
+    if MARGIN_SUFFIX not in header.overload_id:
+        return None
+    from .number_format import core_arguments
+    from .strategy_ir import literal, invalid
+    from math import isfinite
+    start = len(core_arguments(header)) + (CURRENCY_SUFFIX in header.overload_id) + (QUEUE_SUFFIX in header.overload_id)
+    values = tuple(literal(a.expression) for a in header.arguments[start:start+2])
+    if len(values)!=2 or any(type(v) not in (int,float) or not isfinite(v) or v<0 for v in values):
+        invalid('Margins must be nonnegative percentages.', header, 'STRATEGY_MARGIN')
+    return values
 
 
 def queue_ticks(header):

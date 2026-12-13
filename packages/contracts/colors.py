@@ -167,8 +167,10 @@ def invoke(operation,args,*,language_version=5):
     if kind=='gradient':
         x,lo,hi,a,b=args
         if any(n is None for n in (x,lo,hi)) or a is None and b is None:return None
-        if not all(type(n) in (int,float) and math.isfinite(n) for n in (x,lo,hi)) or lo>=hi:
-            raise ValueError('Color gradient requires finite increasing bounds.')
+        if not all(type(n) in (int,float) and math.isfinite(n) for n in (x,lo,hi)) or lo == hi:
+            raise ValueError('Color gradient requires distinct finite bounds.')
+        if lo > hi:
+            lo,hi,a,b = hi,lo,b,a
         if x<=lo:t=0
         elif x>=hi:t=1
         else:

@@ -119,7 +119,17 @@ def kernel(operation):
         if operation in (DAILY, TYPICAL):
             time, volume, *prices = arguments
             try:
-                day = floor_open(time, 'D')
+                schedule = getattr(context, 'market_schedule', None)
+                if schedule is None:
+                    day = floor_open(time, 'D')
+                else:
+                    from packages.runtime.trading_sessions import scheduled_bounds
+                    bounds = scheduled_bounds(time, 'D', schedule)
+                    if bounds is None:
+                        raise KernelError('VWAP_TIME', 'VWAP bar is outside the supplied market schedule.',
+                                          'rule.environment')
+                    # Preserve the UTC day key on disk even for overnight sessions.
+                    day = floor_open(bounds[1] - 1, 'D')
             except ValueError as error:
                 raise KernelError('VWAP_TIME', 'VWAP bar time is outside the UTC calendar.', 'rule.environment') from error
             source = prices[0] if operation == DAILY else (

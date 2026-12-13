@@ -39,42 +39,12 @@ def install(catalog):
 
 
 def constant_text(binder, node):
-    from .binder import BoundBinary, BoundLiteral, BoundLoad, BoundConditional, BoundUnary
-
-    bindings = binder.shared.get('constant_bindings', {})
-    resolved = {}
-
-    def condition(value, depth):
-        if depth < 32 and value.value_type.qualifier == 'const':
-            if isinstance(value, BoundLiteral) and type(value.value) is bool:
-                return value.value
-            if isinstance(value, BoundLoad) and value.binding.binding_id in bindings:
-                return condition(bindings[value.binding.binding_id], depth+1)
-            if isinstance(value, BoundUnary) and value.operator == 'not':
-                return not condition(value.operand, depth+1)
-            if isinstance(value, BoundBinary) and value.operator in ('and','or'):
-                left = condition(value.left,depth+1)
-                return (left and condition(value.right,depth+1) if value.operator=='and'
-                        else left or condition(value.right,depth+1))
-        binder.fail('PROFILE_UNCOVERED','ALERT_TEXT','Expected a constant alert choice.',value.span)
-
-    def resolve(value, depth):
-        if depth < 32 and value.value_type.base == 'string' and value.value_type.qualifier == 'const':
-            if isinstance(value, BoundLiteral) and valid_message(value.value):
-                return value.value
-            if isinstance(value, BoundLoad):
-                key = value.binding.binding_id
-                if key in bindings:
-                    if key not in resolved:
-                        resolved[key] = resolve(bindings[key], depth + 1)
-                    return resolved[key]
-            if isinstance(value, BoundConditional):
-                return resolve(value.when_true if condition(value.condition, depth+1) else value.when_false, depth+1)
-            if isinstance(value, BoundBinary) and value.operator == '+':
-                text = resolve(value.left, depth + 1) + resolve(value.right, depth + 1)
-                if valid_message(text):
-                    return text
+    from .constant_values import constant
+    try:
+        text = constant(binder, node, script=True)
+    except (ValueError, TypeError, ArithmeticError):
+        text = None
+    if not valid_message(text):
         binder.fail('PROFILE_UNCOVERED', 'ALERT_TEXT',
-                    'Alert titles and templates require bounded compile-time strings.', value.span)
-
-    return resolve(node, 0)
+                    'Alert titles and templates require bounded compile-time strings.', node.span)
+    return text

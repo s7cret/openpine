@@ -152,6 +152,9 @@ def restore_signal(kind,value,budget,updates,base,version,*,integer_source=False
         state=EventState(budget,kind,base,version)
         if kind=='cum':
             total=value['total'];require(type(total) is int and total.bit_length()<=2115 and abs(total)<=count*units(float.fromhex('0x1.fffffffffffffp+1023')))
+            if integer_source:
+                amount, remainder = divmod(total, 1 << 1074)
+                require(not remainder and -(1 << 63)*count <= amount <= ((1 << 63)-1)*count)
             state.total=total
         elif kind=='barssince':
             elapsed=value['elapsed'];require(count==0 and (elapsed is None or type(elapsed) is int and 0<=elapsed<calls));state.elapsed=elapsed

@@ -14,6 +14,16 @@ MODERN = {
     'TOTAL_OPER_EXPENSE': 'money',
     'EARNINGS_PER_SHARE_DILUTED': 'money_per_share',
 }
+# Stocks are measured at period end. TTM is only meaningful for flows.
+BALANCE = frozenset("""
+    BOOK_VALUE_PER_SHARE CASH_N_EQUIVALENTS NET_DEBT TOTAL_ASSETS TOTAL_CURRENT_ASSETS
+    TOTAL_CURRENT_LIABILITIES TOTAL_DEBT TOTAL_EQUITY TOTAL_LIABILITIES
+    TOTAL_LIABILITIES_SHRHLDRS_EQUITY TOTAL_NON_CURRENT_ASSETS TOTAL_NON_CURRENT_LIABILITIES
+""".split())
+MODERN.update(dict.fromkeys((*BALANCE, 'OPER_INCOME', 'CAPITAL_EXPENDITURES',
+    'CAPITAL_EXPENDITURES_FIXED_ASSETS','CAPITAL_EXPENDITURES_OTHER_ASSETS',
+    'CASH_F_OPERATING_ACTIVITIES','FREE_CASH_FLOW'), 'money'))
+MODERN['BOOK_VALUE_PER_SHARE']='money_per_share'
 UNITS.update(MODERN)
 PARAMETERS = ('symbol', 'financial_id', 'period', 'gaps', 'ignore_invalid_symbol')
 
@@ -24,7 +34,7 @@ def supported(metric, period, version):
     if version < 5 and metric in MODERN:
         return False
     return (period in ('FQ', 'FY') or period == 'FH' and version >= 5
-            or period == 'TTM' and UNITS[metric] != 'shares')
+            or period == 'TTM' and metric not in BALANCE and UNITS[metric] != 'shares')
 
 
 def stream_key(record):

@@ -51,7 +51,10 @@ def aggregate(children, tick, row_ticks, va_percent, imbalance_percent):
             raise ValueError('Footprint exceeds the per-bar limit of 4096 price rows.')
         zero = Decimal(0)
         volumes = [[zero,zero] for _ in range(count)]
-        for _,_,close,volume,side in children:
+        for low,high,close,volume,side in children:
+            if (not low <= close <= high or not isfinite(volume) or volume < 0
+                    or side not in (0,1)):
+                raise ValueError('Invalid footprint observation.')
             volumes[bin_index(close,width)-first][side] += Decimal(str(volume))
         buy_total,sell_total = (sum(values,zero) for values in zip(*volumes,strict=True))
         if not buy_total and not sell_total:
@@ -78,6 +81,10 @@ def aggregate(children, tick, row_ticks, va_percent, imbalance_percent):
             rows.append([*sums(buy,sell),lower,upper,
                          imbalance(buy,volumes[i-1][1] if i else None,factor),
                          imbalance(sell,volumes[i+1][0] if i+1 < count else None,factor)])
+        # A binary64 grid may lose a boundary even when its decimal step is positive.
+        # Every returned lower edge must be addressable by get_row_by_price.
+        if any(bin_index(row[4],width) != first+i for i,row in enumerate(rows)):
+            raise ValueError('Footprint row boundaries cannot be addressed uniquely.')
         return sums(buy_total,sell_total), rows, center, right, left, first
 
 

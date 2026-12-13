@@ -20,6 +20,9 @@ _PLAIN_DECIMAL = r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)'
 _DECIMAL_TEXT = re.compile(_PLAIN_DECIMAL + r'(?:[eE][+-]?[0-9]+)?')
 _V6_DECIMAL_TEXT = re.compile(_PLAIN_DECIMAL)
 _ASCII_WHITESPACE = ' \t\n\r\v\f'
+# v5 mentions whitespace and control characters without narrowing to ASCII.
+_V5_TRIM = (''.join(map(chr, (*range(33), *range(127,160), *range(0x2000,0x200b))))
+            + '\u00a0\u1680\u2028\u2029\u202f\u205f\u3000')
 
 class ScalarError(ValueError):
     code='SCALAR_LIMIT'
@@ -161,7 +164,7 @@ def format_decimal(value, places, required, budget, *, percent=False):
     # Finite doubles have at most 309 integer digits; bound before Decimal/format.
     budget.output(312+places+2*percent)
     with localcontext() as ctx:
-        ctx.prec=340
+        ctx.prec=max(340, 313 + places)
         decimal=Decimal(str(value))
         if percent:
             decimal=decimal.scaleb(2)
@@ -184,7 +187,7 @@ def invoke(operation,arguments,budget=None,version=6,*,script=False):
     budget=ScalarBudget() if budget is None else budget
     if operation not in OPERATIONS:raise ScalarError('Unregistered scalar kernel.')
     kind=operation.removeprefix('scalar.')
-    modern = script and version >= 5 and (kind in SCALAR_NAMES or kind == 'substring.end')
+    modern = script and version >= 5 and (kind in SCALAR_NAMES or kind in ('substring.end', 'match'))
     documented_v6 = modern and version == 6
     limit = length_limit(version) if modern else MAX_STRING
 
@@ -207,7 +210,8 @@ def invoke(operation,arguments,budget=None,version=6,*,script=False):
         arguments = source,start,end
     if kind=='trim':
         source=arguments[0]
-        return '' if source is None else source.strip(_ASCII_WHITESPACE if documented_v6 else None)
+        chars = _ASCII_WHITESPACE if documented_v6 else _V5_TRIM if modern else None
+        return '' if source is None else source.strip(chars)
     if kind.startswith('tostring'):
         value=arguments[0]
         if kind=='tostring.format':return (display_number if script else _number)(value,arguments[1],budget)
@@ -218,7 +222,7 @@ def invoke(operation,arguments,budget=None,version=6,*,script=False):
     if any(v is None for v in arguments):return False if kind in ('contains','startswith','endswith') and version==6 else None
     if kind=='match':
         from .string_match import search
-        return search(*arguments,budget)
+        return search(*arguments,budget,limit=limit)
     if kind=='tonumber':
         source=arguments[0]
         grammar = _V6_DECIMAL_TEXT if documented_v6 else _DECIMAL_TEXT

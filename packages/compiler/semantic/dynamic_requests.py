@@ -17,6 +17,8 @@ def normalize_declaration(binder, call):
     options = {'dynamic_requests'}
     if indicator:
         options.add('max_bars_back')
+        if version in (3,4):
+            options.add('linktoseries')
         if version == 4:
             options.update(('resolution', 'resolution_gaps'))
         if version >= 5:
@@ -45,6 +47,7 @@ def normalize_declaration(binder, call):
     args = []
     seen = set()
     named = False
+    linked = None
     for index, arg in enumerate(call.arguments):
         name = arg.name
         if name is None:
@@ -59,8 +62,18 @@ def normalize_declaration(binder, call):
             binder.fail('LANGUAGE_INVALID', 'DUPLICATE_ARGUMENT', 'Argument supplied more than once.', arg.span)
         seen.add(name)
         node = arg.expression
+        if name == 'linktoseries' and name in options:
+            if not isinstance(node,parser.Literal) or type(node.value) is not bool:
+                binder.fail('LANGUAGE_INVALID','CHART_LINK_VALUE','linktoseries requires a literal bool.',arg.span)
+            if node.value:
+                linked = arg
+            continue
         if name in defaults:
             default = defaults[name]
+            if (indicator and name == 'max_bars_back' and isinstance(node, parser.Literal)
+                    and type(node.value) is int and 1 <= node.value <= 100000):
+                args.append(replace(arg, name=name))
+                continue
             if name == 'timeframe' and isinstance(node, parser.Reference) and node.name == 'timeframe.period':
                 continue
             if (isinstance(node, parser.Literal) and node.value == default
@@ -72,6 +85,13 @@ def normalize_declaration(binder, call):
                 and node.name == ('syminfo.currency' if version == 6 else 'currency.NONE')):
             continue
         args.append(replace(arg, name=name) if arg.name is None else arg)
+    if linked is not None:
+        # In this renderer scale.none shares the chart price domain and requires overlay.
+        scale = next((arg for arg in args if arg.name == 'scale'), None)
+        if scale is None:
+            args.append(replace(linked, name='scale', expression=parser.Reference('scale.none', linked.span)))
+        elif not isinstance(scale.expression,parser.Reference) or scale.expression.name != 'scale.none':
+            binder.fail('LANGUAGE_INVALID','CHART_LINK_SCALE','linktoseries cannot use an independent scale.',scale.span)
     return replace(call, arguments=tuple(args))
 
 

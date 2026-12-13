@@ -46,6 +46,11 @@ def install(catalog):
         register('max_bars_back',HISTORY_RESERVE,
             (('var',('label','line') if version == 5 else BASES,'series',None),('num',('int',),'const',None)),
             'void','const',suffix='.drawing')
+    if version == 6:
+        from packages.contracts.script_operations import HISTORY_REFERENCE
+        register('max_bars_back',HISTORY_RESERVE,
+            (('var',(HISTORY_REFERENCE,),'series',None),('num',('int',),'const',None)),
+            'void','const',suffix='.reference')
     if version == 4:
         arrays = tuple('array.' + t for t in SCALARS)
         register('tostring','strings.collection',(('x',arrays,'series',None),),
@@ -84,8 +89,8 @@ def select(call, arguments, candidates):
         from packages.contracts.drawings import BASES
         drawing = arguments[0].value_type.base in BASES
         return [pair for pair in candidates if (pair[1].operation == DRAWING_NA) == drawing] or candidates
-    if call.name.startswith('log.'):
-        arrays = any(arg.value_type.base.startswith('array.') for arg in arguments)
+    if call.name.startswith('log.') or call.name == 'str.format':
+        arrays = any(getattr(arg.value_type,'base','').startswith('array.') for arg in arguments[1:])
         return [pair for pair in candidates if len(pair[0]['parameters'])==len(arguments)
                 and ('.array.' in pair[1].overload_id) == arrays] or candidates
     if call.name in ('syminfo.prefix','syminfo.ticker') and len(arguments)==1:
@@ -127,7 +132,8 @@ def bind_history(binder,call,arguments,signature,contract,top_level):
         binder.fail('PROFILE_UNCOVERED','HISTORY_RESERVE_SCOPE','max_bars_back requires a global statement.',call.span)
     bound = binder.call(call,arguments,signature,contract,top_level)
     src,num = (argument.expression for argument in bound.arguments)
-    if not isinstance(src,(BoundLoad,BoundReference)) or src.value_type.qualifier!='series':
+    if not isinstance(src,(BoundLoad,BoundReference)) or (src.value_type.qualifier!='series' and
+            (binder.catalog.language_version < 5 or not isinstance(src,BoundLoad))):
         binder.fail('LANGUAGE_INVALID','HISTORY_RESERVE_SOURCE','max_bars_back requires a named series.',src.span)
     def fail(message,span):
         binder.fail('LANGUAGE_INVALID','HISTORY_RESERVE_SIZE',message,span)

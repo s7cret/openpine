@@ -229,4 +229,7 @@ def validate_operation(node, version, object_types=(), layouts=()):
         raise ValueError('Array element/argument types differ.')
     if op in ('sum', 'avg', 'min', 'max', 'abs', 'covariance',*DISPERSION,*RANKED_STATISTICS) and element not in ('int', 'float'):
         raise ValueError('Array statistics require numeric elements.')
-    if node.value_type != result_type(op, element, version=version): raise ValueError('Array result type differs.')
+    if (node.value_type != result_type(op, element, version=version)
+            and not (op == 'avg' and version == 4 and element == 'int'
+                     and node.value_type == ValueType('int', 'series'))):
+        raise ValueError('Array result type differs.')

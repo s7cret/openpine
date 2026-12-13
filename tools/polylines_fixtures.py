@@ -125,7 +125,9 @@ def fixtures():
         add(v, 'missing-time', f'polyline.new({pair}, xloc=xloc.bar_time)\n', rejected('POLYLINE_VALUE', 'RUNTIME_ERROR'))
         add(v, 'missing-point', 'polyline.new(array.new<chart.point>(2))\n', rejected('POLYLINE_VALUE', 'RUNTIME_ERROR'))
         add(v, 'vertex-limit', 'polyline.new(array.new<chart.point>(513, chart.point.now()))\n',
-            rejected('POLYLINE_VERTICES', 'RUNTIME_ERROR'))
+            executed([], labels=[], lines=[], boxes=[], tables=[], linefills=[],
+                     polylines=[dict(stroke, id=i+1, vertices=[[i, float(10*(i+1))]] * 513)
+                                for i in range(4)]))
         add(v, 'wrong-array', 'polyline.new(array.from(1, 2))\n', rejected('ARGUMENT_TYPE'))
         add(v, 'wrong-mode', f'polyline.new({pair}, xloc="bar_time")\n', rejected('DRAWING_XLOC'))
         add(v, 'force-overlay-series', f'polyline.new({pair}, force_overlay=close > 0)\n', rejected('ARGUMENT_QUALIFIER'))

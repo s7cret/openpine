@@ -14,7 +14,7 @@ _TOKEN = re.compile(r'\{\{(plot\("([^"\r\n]*)"\)|[^{}\r\n]+)\}\}')
 _PLOTS = ('visual.plot', 'colors.plot', 'bands.plot')
 _INDEXED_PLOTS = (*_PLOTS, *OHLC_OPERATIONS, *(f'markers.{name}' for name in MARKER_KINDS))
 _CANDLE_FIELDS = ('open', 'high', 'low', 'close', 'volume')
-_FIELDS = (*_CANDLE_FIELDS, 'time', 'timenow', 'exchange', 'ticker', 'interval')
+_FIELDS = (*_CANDLE_FIELDS, 'time', 'timenow', 'exchange', 'ticker', 'interval', 'syminfo.currency', 'syminfo.basecurrency')
 
 
 def _number(value):
@@ -32,6 +32,7 @@ class ConditionTemplates:
         self.version = program.identity.language_version
         exchange, ticker = context.symbol.split(':', 1)
         self.context = {'exchange': exchange, 'ticker': ticker, 'interval': context.timeframe}
+        self.bind_instrument(None)
         calls = [statement.expression if isinstance(statement, StoreIR) else statement
                  for statement in program.statements]
         outputs = [node for node in calls if isinstance(node, CallIR) and node.operation in _INDEXED_PLOTS]
@@ -44,6 +45,11 @@ class ConditionTemplates:
                 pieces = self._parse(node, indexed_sites)
                 if pieces:
                     self.templates[node.call_site_id] = (node, pieces)
+
+    def bind_instrument(self, instrument):
+        self.context['syminfo.currency'] = instrument.currency if instrument else 'na'
+        self.context['syminfo.basecurrency'] = (
+            instrument.basecurrency if instrument and instrument.type in ('forex','crypto') else 'na')
 
     def _fail(self, node, code, message, *, category='RUNTIME_ERROR'):
         raise OpenPineError(Diagnostic(category, code, message, node.span, language_version=self.version))

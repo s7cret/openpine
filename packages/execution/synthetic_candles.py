@@ -35,6 +35,8 @@ def samples(source, opening, high, low, close, direction):
 
 class SyntheticCandles:
     def __init__(self, view):
+        self.ha = getattr(view, 'ha', None)
+        self.ha_pair = None
         self.view = view
         self.size = Decimal(str(view.size))
         self.previous_close = None
@@ -141,6 +143,9 @@ class SyntheticCandles:
         # Local precision keeps box arithmetic independent of process context.
         with localcontext() as context:
             context.prec = 50
+            if self.ha == 'before':
+                from .heikin_ashi import candle
+                frame, self.ha_pair = candle(frame, self.ha_pair)
             opening, high, low, close = prices(frame)
             distance = self.distance(high, low, close)
             points = samples(self.view.source, opening, high, low, close, self.direction)
@@ -173,13 +178,17 @@ class SyntheticCandles:
                 result.append(replace(frame, bar_index=self.count, open=float(left), high=float(ceiling),
                                       low=float(floor), close=float(right), volume=None,
                                       observation_time_ms=visible_at))
+                if self.ha == 'after':
+                    from .heikin_ashi import candle
+                    result[-1], self.ha_pair = candle(result[-1], self.ha_pair)
                 self.count += 1
                 self.last_time = frame.time
             return result
 
     def state(self):
         numeric = ('previous_close', 'atr', 'origin', 'tip', 'wick_high', 'wick_low')
-        return {**{key: str(value) if (value := getattr(self, key)) is not None else None for key in numeric},
+        return {**({'ha_pair': self.ha_pair} if self.ha else {}),
+                **{key: str(value) if (value := getattr(self, key)) is not None else None for key in numeric},
                 'atr_count': self.atr_count, 'direction': self.direction, 'count': self.count,
                 'last_time': self.last_time, 'recent': [[str(l), str(h)] for l, h in self.recent]}
 
@@ -194,6 +203,10 @@ class SyntheticCandles:
                                                         or not 0 <= payload['last_time'] <= source_time)
                 or type(payload['recent']) is not list or len(payload['recent']) > self.recent.maxlen):
             raise ValueError('Invalid synthetic candle checkpoint coordinates.')
+
+        if self.ha:
+            from .heikin_ashi import restore_pair
+            self.ha_pair = restore_pair(payload['ha_pair'], cursor if self.ha == 'before' else payload['count'])
 
         def number(text):
             if not isinstance(text, str) or len(text) > 90:

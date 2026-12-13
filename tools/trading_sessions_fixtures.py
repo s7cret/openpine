@@ -107,11 +107,12 @@ def fixtures():
         ('bad-clock', 'time("", "0960-1130")', 'SESSION_STRING'),
         ('overlap', 'time("", "0900-1100,1000-1130")', 'SESSION_STRING'),
         ('bad-zone', 'time("", "0900-1130", "Everywhere/Nowhere")', 'SESSION_ZONE'),
-        ('missing-dst-boundary', 'time_close("", "0100-0230:1", "America/New_York")', 'SESSION_DST_BOUNDARY'),
-        ('ambiguous-dst-boundary', 'time_close("", "0030-0130:1", "America/New_York")', 'SESSION_DST_BOUNDARY'),
     ):
-        add(6, name, f'plot({call})', rejected(code, 'RUNTIME_ERROR'),
-            {'missing-dst-boundary': 'spring', 'ambiguous-dst-boundary': 'fall'}.get(name, 'weekday'))
+        add(6, name, f'plot({call})', rejected(code, 'RUNTIME_ERROR'))
+    add(6, 'missing-dst-boundary', 'plot(time_close("", "0100-0230:1", "America/New_York"))',
+        executed(offsets(SPRING,7,7.5,None,None)), 'spring')
+    add(6, 'ambiguous-dst-boundary', 'plot(time_close("", "0030-0130:1", "America/New_York"))',
+        executed(offsets(SUNDAY,None,5.5,6.5,None,None)), 'fall')
     for version, name, call, code, category in (
         (1, 'legacy-named', 'time(x=period)', 'NAMED_ARGUMENT_UNVERIFIED', 'PROFILE_UNCOVERED'),
         (3, 'zone-unavailable', 'time(resolution=period, timezone="UTC")', 'UNKNOWN_ARGUMENT', 'LANGUAGE_INVALID'),

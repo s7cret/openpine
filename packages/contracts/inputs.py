@@ -16,8 +16,7 @@ DERIVED_SOURCES = {'hl2': ('high', 'low'), 'hlc3': ('high', 'low', 'close'),
 
 
 def source_slots(version):
-    # The immutable historical input profile keeps its original five fields.
-    return (*SOURCES, *DERIVED_SOURCES) if version >= 5 else SOURCES
+    return (*SOURCES, *DERIVED_SOURCES) if version >= 5 else (*SOURCES, 'hl2', 'hlc3', 'ohlc4')
 
 
 def source_value(frame, name):
@@ -78,6 +77,14 @@ def scalar(kind,value,*,relative=False,version=4):
         try:parse_session(value)
         except ValueError as error:invalid(str(error))
     if kind in ('symbol','timeframe'):
+        # Setting a display value does not admit it as an executable data request.
+        from .scalar_functions import _SECONDS
+        if version >= 5 and kind == 'timeframe' and (value in _SECONDS or
+                version == 6 and value in ('1T', '10T', '100T', '1000T')):
+            return value
+        if version >= 5 and kind == 'symbol' and re.fullmatch(
+                r'(?:[A-Za-z0-9._-]{1,32}:)?[A-Za-z0-9_][A-Za-z0-9_./!+-]{0,62}', value) and '..' not in value:
+            return value
         from .calendar import PINE_CALENDAR_ALIASES
         from .computed_targets import validate_text
         if relative and value=='':return value
@@ -218,7 +225,7 @@ def input_schema(program):
     for row in rows:
         row['default_text']=str(row['default'])
         row['options_text']=[str(value) for value in row['options']]
-        if row['input_type'] == 'source' and program.identity.language_version >= 5:
+        if row['input_type'] == 'source':
             row['source_slots'] = list(source_slots(program.identity.language_version))
         from .enums import is_enum,index
         if is_enum(row['input_type']):

@@ -26,7 +26,19 @@ class TradingExecution:
         self.evaluation=evaluation;self.broker=(LotBroker if policy.profile_id in (LOT_PROFILE,'openpine.order-group-broker.1','openpine.trailing-broker.1','openpine.economics-broker.1','openpine.risk-broker.1','openpine.performance-broker.1') else PendingEntryBroker if policy.profile_id==PENDING_PROFILE else PartialBroker if policy.profile_id==PARTIAL_PROFILE else ProtectiveBroker if policy.profile_id==PROFILE else Broker)(policy,program_hash(evaluation.program))
         from packages.contracts.strategy_queries import queue_ticks
         from decimal import Decimal
-        ticks = queue_ticks(evaluation.program.statements[0])
+        from packages.contracts.strategy_queries import margins
+        header=evaluation.program.statements[0]
+        if getattr(self.broker,'economics',None):
+            instrument=getattr(getattr(evaluation,'environment',None),'instrument',None)
+            if instrument and instrument.pointvalue!='1':
+                self.broker.pointvalue=self.broker.ledger.pointvalue=Decimal(instrument.pointvalue)
+                from packages.contracts.wire import digest
+                self.broker.identity=digest({'program':self.broker.identity,'pointvalue':instrument.pointvalue})
+            rates=margins(header)
+            if rates is not None:
+                from packages.simulation.broker.margin import Margin
+                self.broker.margin=Margin(self.broker,rates,header.call_site_id)
+        ticks = queue_ticks(header)
         if ticks:
             self.broker.limit_verification = Decimal(policy.settings.tick_size) * ticks
         self.orders_start_ms=orders_start_ms
@@ -87,7 +99,7 @@ class TradingExecution:
         mark = broker.mark
         position = broker.position
         held = Decimal(position['quantity'])*position['direction'] if position else Decimal(0)
-        equity = broker.cash + held*mark if mark is not None else broker.cash
+        equity = broker.cash + held*mark*broker.pointvalue if mark is not None else broker.cash
         cash_rate = self.cash_rate(time) if broker.policy.quantity_mode == 'cash' else 1.0
         if cash_rate is None:
             return None
@@ -192,6 +204,10 @@ class TradingExecution:
         if getattr(self.broker,'performance',None):
             from packages.contracts.performance import policy
             value['execution_model']={'performance':policy(self.evaluation.program.identity.language_version),'broker':value['execution_model']}
+        if self.broker.pointvalue!=1:
+            value['execution_model']['pointvalue']=self.broker.text(self.broker.pointvalue)
+        if getattr(self.broker,'margin',None):
+            value['execution_model']['margin']=self.broker.margin.description()
         if self.broker.limit_verification:
             value['execution_model']['limit_verification']={
                 'price_distance':str(self.broker.limit_verification),

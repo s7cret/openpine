@@ -161,6 +161,19 @@ def fixed_option(binder, expression):
     """Fold only immutable aliases to scalar literals. Preserve the argument span."""
     from .binder import BoundLiteral, BoundLoad
 
+    # Keep launch inputs and historical expressions intact. Only fold operations
+    # with identical results in every supported Pine integer profile.
+    if isinstance(expression, parser.Binary) and expression.operator in ('+', '-', '*'):
+        left = fixed_option(binder, expression.left)
+        right = fixed_option(binder, expression.right)
+        if isinstance(left, parser.Literal) and isinstance(right, parser.Literal):
+            a, b = left.value, right.value
+            if type(a) is type(b) is int and max(a.bit_length(), b.bit_length()) < 64:
+                result = a+b if expression.operator == '+' else a-b if expression.operator == '-' else a*b
+                if -(2**63) <= result < 2**63:
+                    return parser.Literal(result, expression.span)
+            if type(a) is type(b) is str and expression.operator == '+' and len(a)+len(b) <= 256:
+                return parser.Literal(a+b, expression.span)
     if not isinstance(expression, parser.Reference):
         return expression
     info = binder.resolver.references.get(id(expression))

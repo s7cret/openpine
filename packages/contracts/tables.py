@@ -12,9 +12,9 @@ from .wire import digest, read_json
 
 IR_SCHEMA = 'openpine.typed-ir.27'
 STATE_SCHEMA = 'openpine.runtime-state.19'
-CELL_LIMIT = 256
+CELL_LIMIT = 10000
 TEXT_LIMIT = MODERN_LENGTH
-LIVE_TEXT_BUDGET = CELL_LIMIT * (512 + LEGACY_LENGTH)
+LIVE_TEXT_BUDGET = 256 * (512 + LEGACY_LENGTH)
 MAX_BORDER_WIDTH = 2**63 - 1
 MAX_CELL_POINTS = 2**63 - 1
 DEFAULT_TEXT_COLOR = color_constants(4)['color.black'][0]

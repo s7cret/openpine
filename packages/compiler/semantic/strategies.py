@@ -104,7 +104,8 @@ def bind(binder,call,signature,contract,top_level):
         for argument in call.arguments:
             expression=argument.expression
             value=expression.name.rsplit('.',1)[-1] if isinstance(expression,parser.Reference) else expression.value if isinstance(expression,parser.Literal) else None
-            if argument.name=='default_qty_type' and value in ('cash','percent_of_equity') or argument.name=='commission_type' and value in ('cash_per_contract','cash_per_order'):
+            if (argument.name in ('margin_long','margin_short') and version>=4
+                    or argument.name=='default_qty_type' and value in ('cash','percent_of_equity') or argument.name=='commission_type' and value in ('cash_per_contract','cash_per_order')):
                 signature,contract=binder.catalog.economics_header;break
     if call.name=='strategy' and any(a.name=='calc_on_every_tick' for a in call.arguments):
         from .intrabar import header

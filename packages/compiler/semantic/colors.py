@@ -27,6 +27,10 @@ def install(catalog):
     except ValueError as e:raise SpecError('SPEC_EVIDENCE',str(e)) from e
     registered=contracts(v)
     catalog.color_constants=constants(v) | display_constants(v)
+    if v>=3:
+        from packages.contracts.tickers import MODIFIERS, OPTIONS
+        for key,options in zip(MODIFIERS[:4 if v>=5 else 2],OPTIONS):
+            catalog.color_constants.update((key+'.'+value,(value,'string')) for value in options)
     for a in apis(v):
         c=registered[a['id']];catalog.contracts[c.overload_id]=c
         pair=(signature(a,c),c)

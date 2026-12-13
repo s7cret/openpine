@@ -84,7 +84,11 @@ class HistoricalDriver:
         from packages.contracts.environment import uses_environment,source_environment
         from packages.contracts.visible_range import uses_visible_range
         from packages.contracts.dynamic_requests import has_dynamic_targets
-        has_environment = uses_environment(evaluation.program)
+        from packages.contracts.economics import EconomicsPolicy
+        from packages.contracts.risk import RiskPolicy
+        from packages.contracts.performance import PerformancePolicy
+        has_environment = uses_environment(evaluation.program) or (
+            isinstance(simulation_policy, (EconomicsPolicy,RiskPolicy,PerformancePolicy)) and bool(getattr(source,'manifest',{}).get('provenance',{}).get('environment')))
         if visible_range is not None or has_environment and uses_visible_range(evaluation.program):
             visible_range = pin_visible_range(source, visible_range,
                                               language_version=evaluation.program.identity.language_version)

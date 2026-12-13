@@ -36,7 +36,7 @@ class CommissionCalculator:
     def __init__(self,broker):self.broker=broker;self.paid=set();self.charged_count=0;self.retired_count=0
     def fee(self,order,quantity,price):
         p=self.broker.policy.commission;value=Decimal(p.value)
-        if p.kind=='percent':raw=abs(quantity*price)*value/100
+        if p.kind=='percent':raw=abs(quantity*price)*self.broker.pointvalue*value/100
         elif p.kind=='cash_per_contract':raw=abs(quantity)*value
         else:
             if order.order_id in self.paid:return Decimal(0)
@@ -66,13 +66,15 @@ class Economics:
         b=self.broker;q=Decimal(b.position['quantity'])*b.position['direction'] if b.position else Decimal(0)
         rate = self.cash_rate(time) if self.cash_rate and intent.quantity is None and b.policy.quantity_mode=='cash' else 1.0
         if rate is None:raise ValueError('Cash sizing requires an available completed daily rate.')
-        value=self.quantities.resolve(intent.quantity,b.mark,b.cash+q*b.mark,cash_rate=rate)
+        value=self.quantities.resolve(intent.quantity,b.mark*b.pointvalue,b.cash+q*b.mark*b.pointvalue,cash_rate=rate)
         b.event('quantity_resolved',{'entry_id':intent.entry_id,'command':intent.kind,'call_site_id':intent.call_site_id,**value},index,time)
         return None if value['status']=='skipped' else replace(intent,quantity=value['quantity'])
     def before_entry(self,order,index,time,price,limit):
         b=self.broker;direction=order.intent.direction
         actual=Decimal(price) if limit else b.price(b.text(Decimal(price)),direction)
-        reason=self.quantities.minimum(Decimal(order.intent.quantity),actual)
+        if b.margin and not b.margin.admit(order,actual,index,time):
+            return False
+        reason=self.quantities.minimum(Decimal(order.intent.quantity),actual*b.pointvalue)
         if reason:
             b.cancel_entry(order.intent.entry_id,index,time,reason)
             b.event('ignored',{'order_id':order.order_id,'entry_id':order.intent.entry_id,'reason':reason,'basis':'actual_fill_price','reference_price':b.text(actual),'quantity':order.intent.quantity},index,time)

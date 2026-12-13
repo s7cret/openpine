@@ -54,7 +54,13 @@ def evaluate(heap,evaluation,node,args,reference,obj):
         for i in (range(n-1,-1,-1) if op=='lastindexof' else range(n)):
             heap.charge(1,evaluation,node)
             value=obj.items[i]
-            if (value is needle if value is None or needle is None else value==needle):found=i;break
+            if type(needle) is str and type(value) is str:
+                heap.charge(min(len(value), len(needle)),evaluation,node)
+            # Missing slots match only missing needles. UDT records carry
+            # identity, never compare the current mutable field contents.
+            if value is needle or value is not None and needle is not None and value == needle:
+                found=i
+                break
         return found>=0 if op=='includes' else found
     if op=='remove':
         i=position(heap,args[1],n,node);result=obj.items[i];size=n-1

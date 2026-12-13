@@ -764,6 +764,14 @@ def main(argv=None):
         if cases_path in (VERSION_CASES, LANGUAGE_CASES, SERIES_CASES, FUNCTION_CASES,CONTEXT_CASES,STRATEGY_CASES,INPUT_CASES,EXIT_CASES,TECHNICAL_CASES,COMPOSITE_CASES):
             matrix = {key: {"series.ema" if op == "series.ema.sma_seed" else op.removesuffix('.population') for op in values}
                       for key, values in report["operations_by_version"].items()}
+            if cases_path == TECHNICAL_CASES:
+                # The two-series RSI contract was removed in v5. Prove the exact
+                # version split before comparing operations common to all versions.
+                for version in range(1,7):
+                    values = matrix[str(version)]
+                    if ('legacy.rsi_ratio' in values) != (version <= 4):
+                        raise SystemExit('RSI ratio overload expected exactly in v1-v4.')
+                    values.discard('legacy.rsi_ratio')
             # Numeric condition conversion intentionally differs in v6.
             for values in matrix.values():
                 values.difference_update({"conversion.int.bool", "conversion.float.bool"})

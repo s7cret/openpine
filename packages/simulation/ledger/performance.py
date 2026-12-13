@@ -18,6 +18,7 @@ class TradePerformance:
   bounds=self.extremes.get(lot['fill_id'])
   if bounds is None:return {}
   entry=Decimal(lot['price']);low,high=bounds
+  quantity*=self.broker.pointvalue
   up,down=(high-entry,entry-low) if lot['direction']==1 else (entry-low,high-entry)
   return {'max_runup':LotLedger.text(up*quantity),'max_drawdown':LotLedger.text(down*quantity)}
  def restore_extremes(self,payload,ledger):
@@ -50,7 +51,7 @@ class TradePerformance:
  def values(self):
   b=self.broker;p=b.ledger.position();q=Decimal(p['quantity'])*p['direction'] if p else Decimal(0)
   remaining=sum((Decimal(l['commission']) for l in b.ledger.ordered()),Decimal(0))
-  unrealized=q*(b.mark or Decimal(0))-Decimal(p['cost_basis'])*p['direction'] if p else Decimal(0)
+  unrealized=(q*(b.mark or Decimal(0))-Decimal(p['cost_basis'])*p['direction'])*b.pointvalue if p else Decimal(0)
   return {'netprofit':float(self.net),'openprofit':float(unrealized-remaining),'grossprofit':float(self.positive),'grossloss':float(self.negative),
    'wintrades':self.wins,'losstrades':self.losses,'opentrades':len(b.ledger.lots),'closedtrades':self.history.count}
  def read(self,group,field,number):
@@ -70,13 +71,13 @@ class TradePerformance:
    if field=='entry_id':return p['entry_id']
    if field=='entry_comment':return self.comments.get(p['order_id'],{}).get('comment')
    q=Decimal(p['quantity'])*p['direction'];fee=Decimal(p['commission'])
-   value={'size':q,'profit':q*((self.broker.mark or Decimal(0))-Decimal(p['price']))-fee,'commission':fee,'entry_price':p['price'],'entry_bar':p['bar_index'],'entry_time':p['time']}
-  if field=='profit_percent':return float(100*value['profit']/(abs(value['size'])*Decimal(value['entry_price'])))
+   value={'size':q,'profit':q*((self.broker.mark or Decimal(0))-Decimal(p['price']))*self.broker.pointvalue-fee,'commission':fee,'entry_price':p['price'],'entry_bar':p['bar_index'],'entry_time':p['time']}
+  if field=='profit_percent':return float(100*value['profit']/(self.broker.pointvalue*abs(value['size'])*Decimal(value['entry_price'])))
   if field.startswith(('max_runup','max_drawdown')):
    amounts=row if group=='closedtrades' else self.excursion_amounts(p,abs(q))
    amount=amounts.get(field.removesuffix('_percent'))
    if amount is None:return None
-   if field.endswith('_percent'):return float(100*Decimal(amount)/(abs(value['size'])*Decimal(value['entry_price'])))
+   if field.endswith('_percent'):return float(100*Decimal(amount)/(self.broker.pointvalue*abs(value['size'])*Decimal(value['entry_price'])))
    return float(amount)
   if field.endswith('_bar_index'):return int(value[field.removesuffix('_index')])
   if field.endswith('_time'):return int(value[field])

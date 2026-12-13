@@ -17,7 +17,7 @@ DEFAULT_ZONE = 'syminfo.timezone'
 MARKET_PARAMETERS = ('market_time', 'market_period')
 CALENDAR_ABI = '.calendar'
 SERIES_CALENDAR_ABI = '.series' + CALENDAR_ABI
-MAX_WINDOWS = 8
+MAX_WINDOWS = 64
 DAY = 1440
 WEEK = 7 * DAY
 WINDOW = r'(?:[01][0-9]|2[0-3])[0-5][0-9]'
@@ -54,8 +54,8 @@ def parse_session(value, *, weekdays_only=False):
     """Return wall-clock windows with their Pine trading-day labels."""
     if value == '24x7':
         return ((0, DAY),), frozenset(range(1, 8))
-    if type(value) is not str or len(value) > 87 or not SESSION.fullmatch(value):
-        raise ValueError('Use HHmm-HHmm, up to eight windows, and optional days :1234567, or 24x7.')
+    if type(value) is not str or len(value) > 10 * MAX_WINDOWS + 7 or not SESSION.fullmatch(value):
+        raise ValueError(f'Use HHmm-HHmm, up to {MAX_WINDOWS} windows, and optional days :1234567, or 24x7.')
     raw_windows, _, raw_days = value.partition(':')
     days = frozenset(map(int, raw_days or ('23456' if weekdays_only else '1234567')))
     windows = []

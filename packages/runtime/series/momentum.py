@@ -13,7 +13,9 @@ SUM = 'window.sum'
 
 
 def deviation(window, source, length, operation, charge_work):
-    source = numeric(source)
+    # Keep adjacent int64 samples distinct through the absolute differences.
+    if source is not None:
+        finite(source)
     incoming = int(source is not None)
     result = None
     if window.count + incoming >= length and (incoming or operation == DEV):

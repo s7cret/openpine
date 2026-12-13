@@ -9,9 +9,9 @@ from .wire import digest, read_json
 
 IR_SCHEMA = 'openpine.typed-ir.31'
 STATE_SCHEMA = 'openpine.runtime-state.23'
-MAX_VERTICES = 512
-MAX_LIVE_VERTICES = 8192
-MAX_BAR_VERTICES = 8192
+MAX_VERTICES = 10000
+MAX_LIVE_VERTICES = 20000
+MAX_BAR_VERTICES = 20000
 EVENT_PAGE = 100
 CONSTRUCTOR = 'polyline.new'
 OVERLAY_CONSTRUCTOR = 'polyline.new_overlay'
@@ -44,6 +44,11 @@ def apis(version):
                                *(dict(name=name, types=[base], qualifier='series') for name, base in extra),
                                dict(name='force_overlay', types=['bool'], qualifier='const')],
                            defaults=[*constructor['defaults'], *defaults, False]))
+    # Retain const contracts for admission of saved programs.
+    for api in tuple(result):
+        if api['operation'] in CONSTRUCTORS:
+            params = [dict(p, qualifier='series') if p['name']=='curved' else p for p in api['parameters']]
+            result.append(dict(api, id=api['id']+'.curve', parameters=params))
     return result
 
 
@@ -72,11 +77,11 @@ def admit(root, snapshot, version):
 
 
 def validate_call(node, version):
-    api = next(api for api in apis(version) if api['operation'] == node.operation)
+    api = next(api for api in apis(version) if 'overload.' + api['id'] == node.overload_id)
     optional = len(api['parameters']) - len(api['defaults'])
     for i, (arg, param) in enumerate(zip(node.arguments, api['parameters'], strict=True)):
         value = arg.expression
-        if param['name'] == 'curved' and value.value_type != ValueType('bool'):
+        if param['name'] == 'curved' and param['qualifier']=='const' and value.value_type != ValueType('bool'):
             raise ValueError('Polyline curve selection requires a constant bool.')
         if param['name'] == 'xloc' and not valid_xloc_argument(value, node.operation, version):
             raise ValueError('Expected xloc.bar_index or xloc.bar_time.')

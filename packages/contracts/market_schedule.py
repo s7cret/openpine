@@ -40,6 +40,11 @@ class MarketSchedule:
                 edges.extend((a, b))
         return cls(start, end, int(timeframe)*60000, tuple(edges))
 
+    def payload(self):
+        return {'schema_version': 'openpine.market-schedule.1', 'start_ms': self.start_ms,
+                'end_ms': self.end_ms, 'open_intervals': [[a,b] for a,b in
+                    zip(self.boundaries[::2], self.boundaries[1::2], strict=True)]}
+
     def require_open(self, timestamp):
         if type(timestamp) is not int or timestamp % self.period_ms:
             raise ValueError('Candle opening time outside scheduled candle grid.')

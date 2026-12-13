@@ -115,18 +115,19 @@ class TradingDataTests(unittest.TestCase):
             header = f'//@version={v}\nindicator("Options")\nlimit=4\nsize=limit\nskip=false\n'
             lower = ROOT/'conformance/lower-tf'
             script = header + ('a=request.security_lower_tf("TEST:LOWER","1",close,'
-                               'ignore_invalid_timeframe=skip,calc_bars_count=size)\nplot(array.sum(a))')
+                               'ignore_invalid_timeframe=skip,calc_bars_count=size*2-4)\nplot(array.sum(a))')
             case = next(row for row in read_json(lower/'cases.json')['cases'] if row['case_id'] == f'v{v}-sum')
             result = self.session.execute(self.session.compile(script), data=read_bars(lower/case['bars']),
                                           **context_inputs(lower/case['context_inputs']))
             self.assertEqual(result.outputs[0].values[-1], 58.)
-            for expr in ('request.security("TEST:A","60",close,ignore_invalid_symbol=skip,calc_bars_count=size)',
-                         'request.seed("seed_demo","FEED",close,calc_bars_count=size)',
-                         'request.quandl("ARCHIVE/TEST",index=limit)',
+            for expr in ('request.security("TEST:A","60",close,ignore_invalid_symbol=skip,calc_bars_count=size+1)',
+                         'request.seed("seed_"+"demo","FEED",close,calc_bars_count=size*2)',
+                         'request.quandl("ARCHIVE/"+"TEST",index=limit-1)',
                          'request.dividends("TEST:A",ignore_invalid_symbol=skip)',
                          'request.currency_rate("USD","EUR",ignore_invalid_currency=skip)'):
                 with self.subTest(version=v, expression=expr):
                     self.session.validate_program(self.session.compile(header + f'plot({expr})'))
+            self.session.validate_program(self.session.compile(header+'dynamic=close>0 ? "NET_INCOME" : "EBIT"\n'
+                                     'plot(request.financial("TEST:B", dynamic, "FQ"))'))
             with self.assertRaises(OpenPineError):
-                self.session.compile(header+'dynamic=close>0 ? "NET_INCOME" : "EBIT"\n'
-                                     'plot(request.financial("TEST:B", dynamic, "FQ"))')
+                self.session.compile(header+'plot(request.financial("TEST:B",close,"FQ"))')

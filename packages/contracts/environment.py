@@ -130,6 +130,7 @@ class Environment:
     history_last_index: int | None = None
     execution_time_ms: int | None = None
     visible_range: dict | None = None
+    market_schedule: object = None
 
     def __post_init__(self):
         timeframe(self.timeframe)
@@ -154,6 +155,14 @@ class Environment:
                 raise ValueError('Visible candle boundaries require a historical environment.')
             validate_visible_range(self.visible_range)
             object.__setattr__(self, 'visible_range', dict(self.visible_range))
+        if self.market_schedule is not None:
+            from .market_schedule import MarketSchedule
+            if self.mode != 'historical':
+                raise ValueError('A scheduled market requires a pinned historical snapshot.')
+            schedule = self.market_schedule
+            if type(schedule) is MarketSchedule:
+                schedule = schedule.payload()
+            object.__setattr__(self, 'market_schedule', MarketSchedule.from_payload(schedule, self.timeframe))
         if self.instrument is not None:
             selected=InstrumentValues.from_payload(self.instrument) if type(self.instrument) is dict else self.instrument
             if type(selected) is not InstrumentValues:raise ValueError('Invalid instrument environment.')
@@ -161,7 +170,9 @@ class Environment:
 
     def payload(self):
         value = asdict(self)
-        for name in ('dataset_last_ms', 'history_last_index', 'execution_time_ms', 'visible_range'):
+        if self.market_schedule is not None:
+            value['market_schedule'] = self.market_schedule.payload()
+        for name in ('market_schedule', 'dataset_last_ms', 'history_last_index', 'execution_time_ms', 'visible_range'):
             if value[name] is None:
                 del value[name]
         return value
@@ -171,7 +182,7 @@ class Environment:
 
     @classmethod
     def from_payload(cls,value):
-        optional = {'dataset_last_ms', 'history_last_index', 'execution_time_ms', 'visible_range'}
+        optional = {'market_schedule', 'dataset_last_ms', 'history_last_index', 'execution_time_ms', 'visible_range'}
         names = {f.name for f in fields(cls)}
         if (type(value) is not dict or not names - optional <= value.keys() <= names
                 or any(value.get(name, 0) is None for name in optional)):
@@ -189,7 +200,8 @@ def source_environment(source, *, instrument=None, include_dataset_end=False, ex
         instrument=saved['instrument']
     return Environment(identity.context_id,identity.symbol,identity.timeframe,identity.count,instrument,
                        dataset_last_ms=identity.last_ms if include_dataset_end else None,
-                       execution_time_ms=execution_time_ms, visible_range=visible_range)
+                       execution_time_ms=execution_time_ms, visible_range=visible_range,
+                       market_schedule=getattr(source,'manifest',{}).get('provenance',{}).get('market_schedule'))
 
 
 def validate_instrument_envelope(value):

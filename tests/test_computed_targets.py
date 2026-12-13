@@ -54,14 +54,19 @@ class ComputedTargetTests(unittest.TestCase):
             self.assertEqual([d.input_type for d in definitions(p)],['symbol','timeframe'])
             self.assertTrue(all(d.profile_id==f'openpine.primary-inputs.v{v}.1' for d in definitions(p)))
             self.assertEqual(graph(p,settings_for(p,{'sym':'TEST:B','tf':'1'}))['requests'][0]['timeframe'],'1')
-            for values in ({'sym':'unqualified'},{'sym':'TEST: B'},{'tf':''},{'tf':'01'},{'tf':'3'}):
+            short=settings_for(p,{'sym':'unqualified'})
+            with self.assertRaisesRegex(ValueError,'qualified symbol'):
+                graph(p,short)
+            for values in ({'sym':'BAD:SY M'},{'sym':'TEST: B'},{'tf':''},{'tf':'01'},{'tf':'3'}):
                 with self.assertRaises(OpenPineError):settings_for(p,values)
             from packages.contracts.primary_targets import PrimaryRequired
             with self.assertRaises(PrimaryRequired):graph(p,settings_for(p,{'sym':''}))
         for v in range(1,5):
             with self.assertRaises(OpenPineError):self.session.compile(code(v,'sym=input.symbol("TEST:A")\nplot(1)'))
     def test_specialized_metadata_defaults_options_and_forged_types(self):
-        for expr in ('input.symbol("unqualified")','input.symbol("TEST:A",options=["TEST:A"])','input.timeframe("2",options=["1"])',
+        short=self.session.compile(code(6,'a=input.symbol("unqualified")\nplot(a=="unqualified"?1:0)'))
+        self.assertEqual(definitions(short)[0].input_type,'symbol')
+        for expr in ('input.symbol("bad symbol")','input.symbol("TEST:A",options=["TEST:A"])','input.timeframe("2",options=["1"])',
                 'input.timeframe("01")','input.timeframe("1",confirm=1)'):
             with self.assertRaises(OpenPineError):self.session.compile(code(6,'a='+expr+'\nplot(1)'))
         p=self.session.compile(source(6,specialized=True));n=p.statements[1];bad=replace(n,expression=replace(n.expression,value_type=replace(n.expression.value_type,base='symbol')))

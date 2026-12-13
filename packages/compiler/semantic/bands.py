@@ -14,6 +14,10 @@ def install(catalog):
     catalog.color_constants.update(constants(catalog.language_version))
     for a in apis(catalog.language_version):
         c=registered[a['id']];catalog.contracts[c.overload_id]=c
+        if catalog.language_version <= 2 and a['name']=='fill':
+            from packages.contracts.legacy_colors import bind
+            a,c = bind(a,c,catalog.language_version)
+            catalog.contracts[c.overload_id] = c
         pair=(signature(a,c),c)
         if register_variant(catalog,c,pair):continue
         if a['operation']=='bands.plot' and (variant:=plot_variant(a['id'])):
@@ -30,7 +34,10 @@ def handle_call(binder,call):
     check_version(binder,call)
     expressions=tuple(binder.expression(a.expression) for a in call.arguments)
     check_arguments(binder,call,expressions)
-    pair=plot_signature(binder,call,expressions,reference=True) if call.name=='plot' else binder.catalog.band_calls['bands.'+call.name]
+    if call.name in binder.catalog.marker_handles:
+        pair = binder.catalog.marker_handles[call.name]
+    else:
+        pair=plot_signature(binder,call,expressions,reference=True) if call.name=='plot' else binder.catalog.band_calls['bands.'+call.name]
     return replace(binder.call(call,expressions,*pair,True), editable=editable)
 
 def nz_call(binder,call,arguments):

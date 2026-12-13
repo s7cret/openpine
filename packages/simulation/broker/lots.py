@@ -15,6 +15,7 @@ from .order_helpers import units,quantity,selected,validate_partial_intent,entry
 
 
 class LotBroker(Broker):
+    margin = None
     PROFILE_ID=PROFILE
     STATE_SCHEMA='openpine.broker-state.5'
     units=units;quantity=quantity;selected=selected;crossing=entry_crossing
@@ -212,8 +213,17 @@ class LotBroker(Broker):
                         old=self.exits.records[p.order_id]
                         self.exits.attach(updated,old['configuration'],old)
                 continue
-            if not any(t.kind=='pending' and t.target_id==order.order_id for t in p.targets):continue
-            wanted=sum(self.units(t.quantity) for t in p.targets);self.protections.pop(name)
+            pending_all = (not p.intent.entry_id and p.direction == order.intent.direction
+                           and all(t.kind=='pending' for t in p.targets))
+            if pending_all:
+                # The first order submitted may still be waiting at a distant price.
+                # A position-wide exit belongs to the first actual same-side fill.
+                wanted=self.selected(p.intent,self.text(self.ledger.quantity()))
+            elif any(t.kind=='pending' and t.target_id==order.order_id for t in p.targets):
+                wanted=sum(self.units(t.quantity) for t in p.targets)
+            else:
+                continue
+            self.protections.pop(name)
             targets=self.bind_lots(p.intent.entry_id,wanted,reserve=True)
             if not targets:
                 self.event('cancelled',{'order_id':p.order_id,'exit_id':name,'reason':'no_unreserved_quantity'},index,time)
@@ -221,6 +231,10 @@ class LotBroker(Broker):
                 if self.exits:self.exits.removed(p)
                 continue
             self.protections[name]=replace(p,targets=targets,eligible_bar=index if basis=='open_crossing' else index+1)
+            if pending_all and self.groups:
+                record=self.groups.records[p.order_id]
+                record['original_quantity']=self.text(max(Decimal(record['original_quantity']),
+                                                          self.groups.available(self.protections[name])))
             if self.exits:self.exits.bound(p,self.protections[name])
             self.event('protection_activated',{'order_id':p.order_id,'exit_id':name,'entry_fill_id':fill.fill_id,
                 'targets':[asdict(t) for t in targets],'eligible_bar':self.protections[name].eligible_bar},index,time)
@@ -265,6 +279,7 @@ class LotBroker(Broker):
                     for lot in self.ledger.lots.values():excursions.observe(lot,opening)
                 if self.risk:
                     self.mark=opening;self.risk.start(index,time,opening)
+                if self.margin:self.margin.check(opening,index,time,'open')
                 for order in sorted(self.entries.values(),key=lambda o:o.sequence):
                     match=self.crossing(order,index,time,opening,highest,lowest,at_open=True)
                     if match:actions.append((order.sequence,'entry',self.entries[order.intent.entry_id],match))
@@ -283,12 +298,18 @@ class LotBroker(Broker):
                     held_at_open=set(self.ledger.lots)
                     for lot in self.ledger.lots.values():excursions.observe(lot,opening)
                 self.pending=[];self.shrink(index,time);self.execute_protections(index,time,opening,highest,lowest)
-                # Only a verified queue opts into the price path. Preserve
-                # the original source-order OCA winner for unverified OHLC.
+                # Independent limit/stop levels on one leg are ordered by distance.
+                # Preserve the source-order fallback for unverified OCA and stop-limit orders.
+                orders = tuple(self.entries.values())
+                levels = [Decimal(o.intent.limit or o.intent.stop or opening) for o in orders]
+                one_leg = (self.margin is not None and len(orders)>1 and (min(levels)>=opening or max(levels)<=opening)
+                           and all(o.order_kind in ('stop','limit') and getattr(o.intent,'oca_type','none')=='none'
+                                   for o in orders))
+                ordered = self.limit_verification or one_leg
                 filled=False
                 high_first=highest-opening < opening-lowest
                 def priority(order):
-                    if not self.limit_verification:
+                    if not ordered:
                         return order.sequence
                     item=order.intent
                     level=Decimal(item.stop if order.order_kind=='stop_limit' and order.activated_bar is None
@@ -302,7 +323,7 @@ class LotBroker(Broker):
                     if self.risk and self.risk.blocked:break
                     match=self.crossing(order,index,time,opening,highest,lowest,at_open=False)
                     if match:
-                        if filled and not self.limit_verification:
+                        if filled and not ordered:
                             self.event('entry_deferred',{'order_id':order.order_id,'entry_id':order.intent.entry_id,
                                        'reason':'unknown_intrabar_entry_order'},index,time)
                         else:
@@ -312,6 +333,7 @@ class LotBroker(Broker):
                     for key,lot in self.ledger.lots.items():
                         if key in held_at_open:excursions.observe(lot,highest,lowest)
                         else:excursions.observe(lot,closing)
+                if self.margin:self.margin.check(closing,index,time,'close')
                 if self.risk:
                     self.mark=closing;self.risk.observe(closing,'close',index,time);self.risk.drain(closing,index,time,basis='close',defer=True)
                 return self.views()
@@ -427,12 +449,12 @@ class LotBroker(Broker):
     def views(self):
         with localcontext() as c:
             c.prec=80;p=self.ledger.position();q=Decimal(p['quantity'])*p['direction'] if p else Decimal(0)
-            return {'position_size':float(q),'position_avg_price':float(p['price']) if p else None,'equity':float(self.money(self.cash+q*(self.mark or Decimal(0)))),**(self.performance.values() if self.performance else {})}
+            return {'position_size':float(q),'position_avg_price':float(p['price']) if p else None,'equity':float(self.money(self.cash+q*(self.mark or Decimal(0))*self.pointvalue)),**(self.performance.values() if self.performance else {})}
 
     def statistics(self):
         with localcontext() as c:
-            c.prec=80;p=self.ledger.position();q=Decimal(p['quantity'])*p['direction'] if p else Decimal(0);equity=self.cash+q*(self.mark or Decimal(0))
-            principal=Decimal(p['cost_basis'])*p['direction'] if p else Decimal(0);unrealized=equity-self.cash-principal
+            c.prec=80;p=self.ledger.position();q=Decimal(p['quantity'])*p['direction'] if p else Decimal(0);equity=self.cash+q*(self.mark or Decimal(0))*self.pointvalue
+            principal=Decimal(p['cost_basis'])*p['direction']*self.pointvalue if p else Decimal(0);unrealized=equity-self.cash-principal
             value={'cash':self.text(self.money(self.cash)),'equity':self.text(self.money(equity)),'position_size':self.text(q),'position_avg_price':p['price'] if p else None,
                 'gross_realized':self.text(self.money(self.realized)),'unrealized':self.text(self.money(unrealized)),'commission':self.text(self.fees),
                 'orders':self.order_count,'fills':self.fill_count,'trades':self.trade_count,'cash_exact':self.text(self.cash),'equity_exact':self.text(equity),

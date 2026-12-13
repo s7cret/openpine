@@ -48,16 +48,28 @@ def eliminate(e, node, matrix):
             # Equilibrate independent rows and columns before comparing
             # pivots. A single global scale can erase a small unit axis.
             charge(4*count)
-            for row in a:
-                scale = max(map(abs, row))
-                if scale:
-                    for j in range(cols):
-                        row[j] /= scale
+            if scratch:
+                scratch.reserve(rows, label, 'array_cell')
+            scales = [max(map(abs, row)) for row in a]
             for j in range(cols):
-                scale = max(abs(row[j]) for row in a)
-                if scale:
-                    for row in a:
-                        row[j] /= scale
+                # The smaller column of [[1e200,1e-200],[1e200,0]]
+                # disappears if divided by the row maximum in binary64.
+                # Compare exponents first and apply a shared column shift.
+                shift = None
+                for row, scale in zip(a, scales):
+                    if row[j]:
+                        exp = frexp(row[j])[1] - frexp(scale)[1]
+                        shift = exp if shift is None else max(exp, shift)
+                if shift is None:
+                    continue
+                for row, scale in zip(a, scales):
+                    if row[j]:
+                        x, exp = frexp(row[j])
+                        y, base = frexp(scale)
+                        row[j] = ldexp(x/y, exp-base-shift)
+                maximum = max(abs(row[j]) for row in a)
+                for row in a:
+                    row[j] /= maximum
             threshold = max(rows,cols) * float_info.epsilon
 
         rank, sign, previous = 0, 1, 1

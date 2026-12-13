@@ -29,15 +29,16 @@ class TradingSessionsTests(unittest.TestCase):
 
     def test_versioned_corpus_and_matrix(self):
         report = run_cases(self.session, cases_path=fixtures.CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (33, 12))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (35, 10))
         rows, _ = matrix()
         for version, entries in rows.items():
             selected = {name: status for name, _, status, detail in entries if 'TRADING_SESSIONS.md' in detail}
-            expected = {'time': 'PARTIAL'}
+            status = 'FULL' if version < 6 else 'PARTIAL'
+            expected = {'time': status}
             if version >= 4:
-                expected['time_close'] = 'PARTIAL'
+                expected['time_close'] = status
             if version >= 3:
-                expected['input' if version < 5 else 'input.session'] = 'PARTIAL'
+                expected['input' if version < 5 else 'input.session'] = 'PARTIAL' if version < 5 else 'FULL'
             self.assertEqual(selected, expected)
 
     def test_session_inputs_use_one_closed_validation_contract(self):

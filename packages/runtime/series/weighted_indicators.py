@@ -68,7 +68,9 @@ def gaussian_mean(values, source, length, offset, sigma, floor, charge_work):
 
 
 def center_of_gravity(window, source, length):
-    window.push(numeric(source), length)
+    # The prefix window can accumulate integer sources exactly, even beyond
+    # binary64's consecutive integer range.
+    window.push(source, length)
     if window.count < length:
         return None
     total, weighted = window.linear_totals(length)
@@ -85,7 +87,7 @@ class HullWindow:
     def update(self, source, length):
         if self.source.length is not None and self.source.length != length:
             raise KernelError('TECHNICAL_LENGTH_CHANGED', 'HMA length must remain constant.', 'rule.history')
-        source = numeric(source)
+        # Convert only the final weighted combination to binary64.
         smooth_length = math.isqrt(length)
         raw = None
         if source is not None:

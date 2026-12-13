@@ -86,7 +86,7 @@ def primary_target(program, node, index, settings=None, *, primary=None, shape_o
     if shape_only:
         return shape(program, expression, **options)
     from .tickers import SUFFIX as fixed_suffix
-    options['fixed_ticker'] = index == 0 and node.overload_id.endswith(fixed_suffix)
+    options['fixed_ticker'] = index == 0 and (node.overload_id.endswith(fixed_suffix) or transforms(node))
     return resolve(program, expression, ('symbol', 'timeframe')[index], settings, primary=primary, **options)
 
 
@@ -105,6 +105,9 @@ def resolve_prepared(program,node,settings,primary):
                     resolved_id = node.overload_id.removesuffix(fixed_suffix) + ha_suffix
                 if i == 0 and raw.startswith(SYNTHETIC_PREFIX):
                     _, view = split_ticker(raw)
+                    if transforms(node):
+                        from .tickers import invoke, HA
+                        _, view = split_ticker(invoke(HA, (raw,)))
             except PrimaryRequired as error:missing.update(error.fields);continue
         else:value=target(program,args[i].expression,settings,resolve=True,computed=node.overload_id.endswith('.computed.prepared'))[0]
         args[i]=replace(args[i],expression=LiteralIR(value,ValueType('string'),args[i].expression.span))

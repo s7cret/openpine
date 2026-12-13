@@ -84,26 +84,26 @@ class SemanticMatrixTests(unittest.TestCase):
                 self.assertEqual(rows['line.new', overload][0], 'FULL')
                 self.assertIn('DEPTH_BATCH.md', rows['line.new', overload][1])
             status, detail = rows['polyline.new', '0']
-            self.assertEqual(status, 'PARTIAL')
+            self.assertEqual(status, 'FULL')
             self.assertIn('polyline.new_styled', detail)
-            self.assertIn('curved задаётся константой', detail)
+            self.assertIn('ALL_BATCH.md', detail)
             for name in ('plot', 'bgcolor', 'plotshape', 'plotchar'):
                 self.assertTrue(any(status == 'FULL' and 'force_overlay' not in detail
                     for (source, _), (status, detail) in rows.items() if source == name), name)
             self.assertEqual(rows['array.push', '0'][0], 'FULL')
             self.assertEqual(rows['array.from', '6'][0], 'FULL')  # Drawing IDs.
-            self.assertEqual(rows['array.slice', '0'][0], 'PARTIAL')
+            self.assertEqual(rows['array.slice', '0'][0], 'FULL')
             self.assertEqual(rows['timestamp', '0'][0], 'PARTIAL')  # Constant string overload.
             self.assertEqual(rows['input.price', '0'][0], 'FULL')
             self.assertEqual(rows['input.text_area', '0'][0], 'FULL')
             self.assertEqual(rows['library', '0'][0], 'PARTIAL')
-            self.assertIn('локальный импорт', rows['library', '0'][1])
+            self.assertIn('нет экспорта типов', rows['library', '0'][1])
 
     def test_arrows_are_admitted_across_versions_and_window_is_in_covered_slice(self):
         for version, rows in self.rows.items():
             for name in ('plotarrow','plotshape','plotchar'):
                 (status, detail), = ((status, detail) for source,_,status,detail in rows if source==name)
-                self.assertEqual(status,'FULL' if version >= 4 else 'PARTIAL')
+                self.assertEqual(status,'FULL')
                 self.assertIn(f'markers.{name}',detail)
                 if version>=3:
                     self.assertNotIn('show_last',detail)
@@ -141,14 +141,13 @@ class SemanticMatrixTests(unittest.TestCase):
             rows = [row for row in self.rows[version] if row[0] in targets]
             self.assertEqual({row[0] for row in rows},targets)
             for name,_,status,detail in rows:
-                covered = name != 'plot' or version >= 4
-                self.assertEqual(status,'FULL' if covered else 'PARTIAL', name)
+                self.assertEqual(status,'FULL', name)
                 self.assertNotIn('show_last',detail,name)
 
     def test_plot_appearance_is_reflected_in_every_pinned_version(self):
         for version,rows in self.rows.items():
             (status,detail),=((status,detail) for name,_,status,detail in rows if name=='plot')
-            self.assertEqual(status,'FULL' if version >= 4 else 'PARTIAL',version)
+            self.assertEqual(status,'FULL' if version >= 3 else 'PARTIAL',version)
             for parameter in ('histbase','trackprice','join','linestyle'):
                 self.assertNotIn(parameter,detail,version)
 
@@ -156,10 +155,11 @@ class SemanticMatrixTests(unittest.TestCase):
         self.assertEqual(self.availability['table.new'], {4, 5, 6})
         for version in (4, 5, 6):
             (status, detail), = ((status, detail) for name, _, status, detail in self.rows[version] if name == 'table.new')
-            self.assertEqual(status, 'PARTIAL')
+            self.assertEqual(status, 'FULL')
             constructor = 'table.new_styled_overlay' if version >= 5 else 'table.new_styled'
             self.assertIn(f'`{constructor}`', detail)
-            self.assertIn('frame_color, frame_width, border_color, border_width', detail)
+            self.assertEqual('table.new_styled_overlay' in detail, version >= 5)
+            self.assertIn('ALL_BATCH.md', detail)
 
     def test_close_all_and_exit_alert_arguments_match_pinned_overloads(self):
         for version in (4, 5, 6):

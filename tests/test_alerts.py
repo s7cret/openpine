@@ -333,7 +333,7 @@ plot(strategy.equity)
 strategy("Phase fills", default_qty_type=strategy.fixed, process_orders_on_close=true, calc_on_order_fills=true)
 if bar_index == 0 and strategy.position_size == 0
     alert("Submit", alert.freq_all)
-    strategy.entry("L", strategy.long, alert_message="Fill " + str.tostring(close))
+    strategy.entry("L", strategy.long, alert_message="Fill " + str.tostring(math.abs(-close)))
 if strategy.position_size > 0
     alert("Held", alert.freq_all)
 plot(strategy.equity)

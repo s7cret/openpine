@@ -1,11 +1,7 @@
-"""Observed candle timestamps and deterministic UTC projections for time calls."""
+"""Observed timestamps and bounded schedule or continuous projections for time calls."""
 
 from dataclasses import replace
-from datetime import UTC
-
-from packages.contracts.calendar import (
-    canonical_timeframe, floor_open, next_open, requestable, shift_open, utc_datetime,
-)
+from packages.contracts.calendar import canonical_timeframe, utc_datetime
 from packages.contracts.computed_targets import evaluate as frozen_target
 from packages.contracts.context_ir import ir_nodes
 from packages.contracts.model import CallIR
@@ -13,8 +9,8 @@ from packages.contracts.trading_sessions import (
     CALENDAR_ABI, FUTURE_LIMIT, OFFSET_OPERATIONS, PAST_LIMIT, period_target,
 )
 from packages.runtime.history import Ring
-from packages.runtime.time_format import TimeFormatError, load_zone
-from packages.runtime.trading_sessions import error, evaluate as evaluate_session
+from packages.runtime.pine_period import period_unit
+from packages.runtime.trading_sessions import error, evaluate as evaluate_session, forecast, scheduled_bounds
 
 
 CHART = '@chart'
@@ -39,12 +35,11 @@ def plan(program, settings, environment):
 
 def interval(chart, requested):
     try:
-        period = canonical_timeframe(requested) if requested else chart
-        if requestable(chart, period):
-            return period
+        period = requested or chart
+        period_unit(period)
+        return period[1:] if period in ('1D','1W','1M') else period
     except ValueError as cause:
-        raise error('SESSION_TIMEFRAME', 'Use an equal or compatible higher timeframe in minutes or D/W/M.') from cause
-    raise error('SESSION_TIMEFRAME', 'Use an equal or compatible higher timeframe in minutes or D/W/M.')
+        raise error('SESSION_TIMEFRAME', 'Use a valid Pine period.') from cause
 
 
 def new_history(program, settings, environment, budget, owner):
@@ -52,11 +47,18 @@ def new_history(program, settings, environment, budget, owner):
             for key, capacity in plan(program, settings, environment).items()}
 
 
-def commit(rings, stamp):
+def bucket_open(stamp, period, schedule):
+    bounds = scheduled_bounds(stamp, period, schedule)
+    if bounds is None:
+        raise ValueError('Timestamp outside pinned opening intervals.')
+    return bounds[0]
+
+
+def commit(rings, stamp, schedule=None):
     rings[CHART].append(stamp)
     for period, ring in rings.items():
         if period != CHART:
-            opening = floor_open(stamp, period)
+            opening = bucket_open(stamp, period, schedule)
             if opening != ring.ago(0):
                 ring.append(opening)
 
@@ -74,10 +76,11 @@ def past(ring, anchor, distance):
 
 
 def calendar_distance(start, end, period):
-    if period == 'M':
+    unit, width = period_unit(period)
+    if unit == 'M':
         left, right = utc_datetime(start), utc_datetime(end)
-        return (right.year - left.year) * 12 + right.month - left.month
-    return (end - start) // (next_open(max(0, start), period) - start)
+        return ((right.year - left.year) * 12 + right.month - left.month) // int(period[:-1] or '1')
+    return (end - start) // width
 
 
 def evaluate(arguments, context, *, closing):
@@ -95,42 +98,53 @@ def evaluate(arguments, context, *, closing):
         timestamp = context.time_offsets[CHART].ago(chart_offset - 1)
         if timestamp is None:
             return None
-    if target_offset:
-        if session not in ('', '24x7'):
-            raise error('TIME_OFFSET_SESSION', 'Timeframe offsets require a continuous 24x7 session.')
-        try:
-            utc = load_zone(zone) == UTC
-        except TimeFormatError as cause:
-            raise error('SESSION_ZONE', str(cause)) from cause
-        if not utc:
-            raise error('SESSION_ZONE', 'Timeframe offsets use the UTC market calendar.')
+    schedule = context.market_schedule
     if chart_offset < 0:
-        try:
-            timestamp = shift_open(stamp, chart, -chart_offset)
-        except ValueError:
+        timestamp = forecast(stamp, chart, -chart_offset, schedule)
+        if timestamp is None:
             return None
-    if not target_offset:
-        return evaluate_session((timestamp, chart, requested, session, zone),
+
+    def observed(value):
+        return evaluate_session((value, chart, requested, session, zone),
                                 replace(context, overload_id=context.overload_id + CALENDAR_ABI), closing=closing)
 
+    if not target_offset:
+        return observed(timestamp)
+
     period = interval(chart, requested)
-    anchor = floor_open(timestamp, period)
+    anchor = bucket_open(timestamp, period, schedule)
     if target_offset < 0:
-        try:
-            anchor = shift_open(timestamp, period, -target_offset)
-        except ValueError:
+        anchor = forecast(timestamp, period, -target_offset, schedule)
+        if anchor is None:
             return None
     else:
-        current = floor_open(stamp, period)
+        current = bucket_open(stamp, period, schedule)
         if anchor > current:
-            projected = calendar_distance(current, anchor, period)
-            if target_offset <= projected:
-                anchor = current if target_offset == projected else shift_open(timestamp, period, -target_offset)
-                return next_open(max(0, anchor), period) if closing else anchor
+            if schedule is None:
+                projected = calendar_distance(current, anchor, period)
+                if target_offset < projected:
+                    return observed(forecast(current, period, projected-target_offset, schedule))
+            else:
+                # The chart forecast is bounded by 500 bars. Avoid materializing
+                # every second between them; traverse at most the offset count.
+                from bisect import bisect_left
+                edges = schedule.boundaries
+                while anchor > current and target_offset:
+                    edge = bisect_left(edges, anchor)
+                    prior = (edges[edge-1] if edge % 2 == 0 else anchor) - 1
+                    anchor = bucket_open(prior, period, schedule)
+                    target_offset -= 1
+                if not target_offset:
+                    return observed(anchor)
+                projected = 0
+            if target_offset == projected:
+                return observed(current)
             target_offset -= projected
             anchor = current
         key = CHART if period == chart else period
         anchor = past(context.time_offsets[key], anchor, target_offset)
         if anchor is None:
             return None
-    return next_open(max(0, anchor), period) if closing else anchor
+    if anchor < 0:
+        return anchor + period_unit(period)[1] if closing else anchor
+    return observed(anchor)

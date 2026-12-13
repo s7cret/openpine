@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, replace
 from . import chart_scale, drawing_limits, visual_order
+HISTORY_SUFFIX = '.indicator-history'
 
 PLOT_FORMATS = ('price', 'percent', 'volume')
 DECLARATION_FORMATS = ('inherit', *PLOT_FORMATS)
@@ -33,18 +34,19 @@ def fields(overload_id):
 
 
 def core_id(overload_id):
-    return visual_order.base_id(overload_id).removesuffix(chart_scale.SUFFIX).removesuffix(SUFFIX).removesuffix(PRECISION_SUFFIX)
+    return visual_order.base_id(overload_id).removesuffix(chart_scale.SUFFIX).removesuffix(SUFFIX).removesuffix(PRECISION_SUFFIX).removesuffix(HISTORY_SUFFIX)
 
 
 def formatting_arguments(call):
-    from .strategy_queries import CURRENCY_SUFFIX, QUEUE_SUFFIX
-    start = len(core_arguments(call)) + (CURRENCY_SUFFIX in call.overload_id) + (QUEUE_SUFFIX in call.overload_id)
+    from .strategy_queries import CURRENCY_SUFFIX, QUEUE_SUFFIX, MARGIN_SUFFIX
+    start = (len(core_arguments(call)) + (HISTORY_SUFFIX in call.overload_id) + (CURRENCY_SUFFIX in call.overload_id) +
+             (QUEUE_SUFFIX in call.overload_id) + 2*(MARGIN_SUFFIX in call.overload_id))
     return call.arguments[start:start + len(fields(call.overload_id))]
 
 
 def core_arguments(call):
-    from .strategy_queries import CURRENCY_SUFFIX, QUEUE_SUFFIX
-    tail = ((QUEUE_SUFFIX in call.overload_id) + (CURRENCY_SUFFIX in call.overload_id) + len(fields(call.overload_id)) + chart_scale.present(call.overload_id)
+    from .strategy_queries import CURRENCY_SUFFIX, QUEUE_SUFFIX, MARGIN_SUFFIX
+    tail = ((HISTORY_SUFFIX in call.overload_id) + 2*(MARGIN_SUFFIX in call.overload_id) + (QUEUE_SUFFIX in call.overload_id) + (CURRENCY_SUFFIX in call.overload_id) + len(fields(call.overload_id)) + chart_scale.present(call.overload_id)
             + len(visual_order.fields(call.overload_id)) + len(drawing_limits.fields(call.overload_id)))
     return call.arguments[:len(call.arguments) - tail]
 

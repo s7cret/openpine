@@ -49,10 +49,10 @@ def restore(broker,state,*,count,last_time,sites,observation=None):
             # One price can have after-fill, regular and after-close-fill passes.
             # Their command budgets are independent of the market cursor.
             passes=3 if getattr(broker,'sampled_commands',False) else 1
-            require(state['order_count']<=(17 if broker.risk else 16)*passes*(observations or count) and state['event_count']>=count+state['order_count']+state['fill_count']+state['trade_count'])
-            ledger=LotLedger.restore(state['ledger'],broker.policy,count=count,last_time=last_time,fill_count=state['fill_count'],order_count=state['order_count'],trade_count=state['trade_count'],identifier=broker.identifier,observations=observations or None)
+            require(state['order_count']<=(16 + int(bool(broker.risk)) + 2*int(bool(broker.margin)))*passes*(observations or count) and state['event_count']>=count+state['order_count']+state['fill_count']+state['trade_count'])
+            ledger=LotLedger.restore(state['ledger'],broker.policy,count=count,last_time=last_time,fill_count=state['fill_count'],order_count=state['order_count'],trade_count=state['trade_count'],identifier=broker.identifier,observations=observations or None,pointvalue=broker.pointvalue)
             position=ledger.position();require(state['position']==position)
-            principal=Decimal(position['cost_basis'])*position['direction'] if position else Decimal(0)
+            principal=Decimal(position['cost_basis'])*position['direction']*broker.pointvalue if position else Decimal(0)
             require(numbers['cash']==Decimal(broker.policy.initial_capital)+numbers['realized']-numbers['fees']-principal)
             require(numbers['fees']==ledger.entry_fees+ledger.exit_fees)
             require(state['closed_positions']<=ledger.closed_lots and ledger.entry_count<=state['order_count'] and state['fill_count']<=(17 if broker.exits else 2)*state['order_count'])

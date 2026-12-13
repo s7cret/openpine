@@ -272,6 +272,11 @@ def plan(program,settings=None):
             if isinstance(n,StoreIR) and n.declaration and n.binding.binding_id not in mutated:
                 env[n.binding.binding_id]=bounds(n.expression,env)
     statements(program.statements,{},True)
+    from .script_operations import header_history
+    if program.statements and (depth := header_history(program.statements[0])) is not None:
+        for record in histories.values():
+            record.update(retention=depth, proof='explicit_max_bars_back', max_cells=depth,
+                          charged_bytes=charge(record['cell_kind'], depth))
     for key,(source,cap) in explicit.items():
         kind=value_kind(source.value_type.base)
         inferred=histories.get(key)

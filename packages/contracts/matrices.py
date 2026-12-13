@@ -106,6 +106,12 @@ def wider_result(operation, original):
     return None
 
 
+def integer_scalar_result(node):
+    """Only these three matrix<int> signatures admit a float scalar."""
+    return (node.operation in ('sum', 'diff', 'mult') and node.element == 'int'
+            and node.arguments[1].expression.value_type.base == 'float')
+
+
 def validate(node,version,nominal,object_types=()):
     from .model import NAIR,LiteralIR
     from .objects import is_object
@@ -139,7 +145,8 @@ def validate(node,version,nominal,object_types=()):
         else:raise ValueError('Matrix argument provenance differs.')
     if sorted(i for i,_ in source)!=list(range(len(source))) or node.evaluation_order!=tuple(i for _,i in sorted(source))+tuple(defaults):raise ValueError('Matrix argument order differs.')
     original = result_type(node.operation,node.element,operand)
-    if node.value_type != original and node.value_type != wider_result(node.operation, original):
+    if (node.value_type != original and node.value_type != wider_result(node.operation, original)
+            and not (node.value_type == ValueType('matrix.int', 'series') and integer_scalar_result(node))):
         raise ValueError('Matrix result type differs.')
 
 def policy(v):

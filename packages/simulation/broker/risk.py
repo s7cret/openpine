@@ -19,7 +19,7 @@ class RiskController:
  def period_key(self,time):return floor_open(time,self.broker.policy.timeframe if self.broker.policy.timeframe in ('W','M') else 'D')
  def equity(self,price):
   b=self.broker;p=b.ledger.position();q=Decimal(p['quantity'])*p['direction'] if p else Decimal(0)
-  return b.cash+q*Decimal(price)
+  return b.cash+q*Decimal(price)*b.pointvalue
  def start(self,index,time,price):
   if not self.enabled:return
   b=self.broker;period=self.period_key(time);net=b.realized-b.fees
@@ -124,7 +124,7 @@ class RiskController:
   require(value['loss_days']<=count and value['trigger_count']<=count*4)
   seen=value['seen_orders'];require(type(seen) is list and all(type(x) is str for x in seen) and seen==sorted(set(seen)) and set(seen)<={p.order_id for p in protections.values()})
   require(value['filled_orders']==value['retired_orders']+len(seen)<=fills);result['seen_orders']=set(seen)
-  initial=Decimal(b.policy.initial_capital);position=ledger.position();q=Decimal(position['quantity'])*position['direction'] if position else Decimal(0);equity=numbers['cash']+q*numbers['mark']
+  initial=Decimal(b.policy.initial_capital);position=ledger.position();q=Decimal(position['quantity'])*position['direction'] if position else Decimal(0);equity=numbers['cash']+q*numbers['mark']*b.pointvalue
   require(result['peak']>=max(initial,equity) and result['peak']>=result['period_peak']>=equity)
   halt=value['halt']
   if halt is not None:

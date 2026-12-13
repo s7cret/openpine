@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from packages.runtime.pine_period import period_bounds
+from packages.runtime.trading_sessions import scheduled_bounds
 from packages.contracts.pivot_levels import LEVELS, LEVEL_COUNT, METHODS
 from . import KernelError
 from .technical import number, require, shape
@@ -15,8 +15,9 @@ def timeframe_change(arguments, context):
     current, previous, chart_period, requested = arguments
     try:
         period = requested or chart_period
-        opening, _ = period_bounds(current, period)
-        return previous is None or opening != period_bounds(previous, period)[0]
+        schedule = getattr(context, 'market_schedule', None)
+        opening, _ = scheduled_bounds(current, period, schedule)
+        return previous is None or opening != scheduled_bounds(previous, period, schedule)[0]
     except ValueError as error:
         raise KernelError('TIMEFRAME_CHANGE_PERIOD', 'Use a Pine UTC timeframe in seconds, minutes, days, weeks or months.',
                           'rule.environment') from error

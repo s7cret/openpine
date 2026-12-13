@@ -119,8 +119,9 @@ def strategy_nodes(program):
     program_rules(program,validate=True)
     if len(orders)>64:invalid('At most 64 written order sites are admitted.',header)
     if strategy:
-        from .strategy_queries import queue_ticks
+        from .strategy_queries import queue_ticks, margins
         queue_ticks(header)
+        margins(header)
         values=[literal(a.expression) for a in core_arguments(header)]
         _,_,pyramiding,sizing,_,_,slippage,commission,_=values[:9]
         economic=header.operation in (ECONOMIC_OPERATION,'simulation.strategy_intrabar','simulation.strategy_cycle','simulation.strategy_magnifier')

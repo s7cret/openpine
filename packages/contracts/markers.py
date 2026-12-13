@@ -13,6 +13,14 @@ SCHEMA='openpine.signal-layer.1'
 ARROW = 'plotarrow'
 SHAPE_KINDS = ('plotshape', 'plotchar')
 MARKER_KINDS = (*SHAPE_KINDS, ARROW)
+REFERENCE_SUFFIX = '.plot-reference'
+REFERENCE_OPERATIONS = tuple('markers.'+k for k in MARKER_KINDS)
+
+
+def reference_call(node):
+    return (getattr(node,'operation',None) in REFERENCE_OPERATIONS
+            and getattr(node,'overload_id','').endswith(REFERENCE_SUFFIX))
+
 SHAPE_OPERATIONS = tuple('markers.' + name for name in SHAPE_KINDS)
 ARROW_HEIGHTS = ('minheight', 'maxheight')
 KINDS=('bgcolor','barcolor',*MARKER_KINDS)
@@ -122,7 +130,11 @@ def admit(root,snapshot,v):
         raise ValueError('Visual signal profile differs from pinned evidence.')
 
 def validate_call(node,v):
-    a=next((a for a in apis(v) if 'overload.'+a['id']==node.overload_id),None)
+    from .legacy_colors import find
+    if v <= 2 and reference_call(node):
+        from dataclasses import replace
+        node = replace(node, overload_id=node.overload_id.removesuffix(REFERENCE_SUFFIX))
+    a=find(apis(v),node,v)
     if a is None or node.operation!=a['operation']:raise ValueError('Unknown signal ABI.')
     start=len(a['parameters'])-len(a['defaults'])
     for i,arg in enumerate(node.arguments):
@@ -133,8 +145,10 @@ def validate_call(node,v):
         raise ValueError('Signal default differs from its closed signature.')
 
 def graph(program):
-    from .model import CallIR
-    allowed={id(n) for n in program.statements if isinstance(n,CallIR) and n.operation in GLOBAL_OUTPUTS}
+    from .model import CallIR, StoreIR
+    calls = [n.expression if isinstance(n,StoreIR) and reference_call(n.expression) else n
+             for n in program.statements]
+    allowed={id(n) for n in calls if isinstance(n,CallIR) and n.operation in GLOBAL_OUTPUTS}
     def walk(value):
         if getattr(value,'operation','') in GLOBAL_OUTPUTS and id(value) not in allowed:raise ValueError('Signals require direct global calls.')
         if is_dataclass(value):
@@ -142,7 +156,7 @@ def graph(program):
         elif type(value) is tuple:
             for item in value:walk(item)
     walk(program)
-    return {n.call_site_id:n.operation.split('.',1)[1] for n in program.statements if id(n) in allowed}
+    return {n.call_site_id:n.operation.split('.',1)[1] for n in calls if id(n) in allowed}
 
 def presentation(value,v):
     if type(value) is not dict or value.get('kind') not in KINDS:

@@ -9,6 +9,7 @@ from packages.contracts.wire import digest
 
 class Broker:
     limit_verification = 0
+    pointvalue = Decimal(1)
 
     def limit_crossed(self, level, long_position, high, low):
         """Exit sells above a long limit and buys below a short limit."""
@@ -58,7 +59,7 @@ class Broker:
         fill=Fill(self.identifier('fill',self.fill_count),order.order_id,order.intent.entry_id,direction,
             self.text(quantity),self.text(price),self.text(fee),index,time)
         self.fill_count+=1;self.fees+=fee
-        self.cash-=direction*quantity*price+fee
+        self.cash-=direction*quantity*price*self.pointvalue+fee
         if economic:self.event('commission_calculated',{'fill_id':fill.fill_id,'order_id':order.order_id,'kind':self.policy.commission.kind,'policy_value':self.policy.commission.value,'quantity':self.text(quantity),'price':self.text(price),'amount':self.text(fee),'basis':'already_charged_order' if already_paid else 'first_order_fill' if self.policy.commission.kind=='cash_per_order' else 'actual_fill'},index,time)
         self.event('fill',asdict(fill),index,time)
         if self.on_fill is not None:

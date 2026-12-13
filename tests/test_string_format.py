@@ -34,7 +34,7 @@ class StringFormatTests(unittest.TestCase):
         rows, _ = matrix()
         for version, entries in rows.items():
             statuses = [status for name, _, status, detail in entries if name == 'str.format' and OPERATION in detail]
-            self.assertEqual(statuses, ['PARTIAL'] * (0 if version < 4 else 1 if version == 4 else 2))
+            self.assertEqual(statuses, ['FULL'] * (0 if version < 4 else 1 if version == 4 else 2))
 
     def test_saved_ir_types_and_positional_contract(self):
         for version in (4, 5, 6):

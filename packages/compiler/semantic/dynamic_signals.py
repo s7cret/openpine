@@ -30,13 +30,18 @@ def install(catalog):
  if v>=5:
   for candidates in catalog.signatures.values():
    for signature,base in candidates:
+    if base and base.operation == 'series.rsi':
+     _integer_source(catalog, signature, base, technical=True)
+    if base and base.operation == 'signals.cum':
+     _integer_source(catalog, signature, base)
     if base and base.overload_id in catalog.dynamic_signals and base.operation!='signals.vwma' and len(signature['parameters'])==2:
      _integer_source(catalog,signature,base)
      _integer_source(catalog,*catalog.dynamic_signals[base.overload_id])
 
 
-def _integer_source(catalog, signature, public):
-    api, intrinsic = catalog.signals[public.overload_id]
+def _integer_source(catalog, signature, public, *, technical=False):
+    registry = catalog.technical if technical else catalog.signals
+    api, intrinsic = registry[public.overload_id]
 
     def specialized(base):
         suffix = INTEGER_SOURCE_SUFFIX
@@ -51,16 +56,16 @@ def _integer_source(catalog, signature, public):
     for parameter, pid in zip(typed['parameters'], integer.parameter_ids, strict=True):
         parameter['parameter_id'] = pid
     catalog.integer_signals[public.overload_id] = (typed, integer)
-    catalog.signals[integer.overload_id] = (api, lowered)
+    registry[integer.overload_id] = (api, lowered)
     catalog.contracts[lowered.overload_id] = lowered
 
 
 def select(catalog,call,expressions,signature,base):
  candidate=catalog.dynamic_signals.get(base.overload_id)
- if not candidate:return signature,base
+ if not candidate and base.overload_id not in catalog.integer_signals:return signature,base
  position=len(signature['parameters'])-1;name=signature['parameters'][position]['name']
  for i,(a,e) in enumerate(zip(call.arguments,expressions,strict=True)):
-  if (a.name==name or a.name is None and i==position) and e.value_type.qualifier=='series':
+  if candidate and (a.name==name or a.name is None and i==position) and e.value_type.qualifier=='series':
    signature,base=candidate
    break
  integer=catalog.integer_signals.get(base.overload_id)

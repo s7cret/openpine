@@ -71,7 +71,9 @@ def fixtures():
             f'//@version={version}\n{decl}("Session capability")\ntarget = {fn}("TEST","B",session="regular")\nplot(close)\n'
         ).encode()
         cases.append(dict(case_id=name, language_version=version, source=name+'.pine', bars='b1.json',
-                          expected=dict(status='rejected', category='PROFILE_UNCOVERED', code='TICKER_DATA_CAPABILITY')))
+                          expected=dict(status='executed',title='Session capability',shorttitle='',overlay=False,
+                                        observation_count=8,qualifiers=['series'],
+                                        outputs=[dict(title='',type='float',values=[float(i) for i in range(100,108)])])))
     for version in (5, 6):
         name = f'v{version}-child-arrays'
         files[f'{DIRECTORY}/{name}.pine'] = (

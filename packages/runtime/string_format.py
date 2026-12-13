@@ -1,13 +1,14 @@
-"""Pine positional templates and scalar number formats."""
+"""Pine positional templates for scalars and arrays."""
 
 import re
 
-from packages.contracts.scalar_functions import MAX_STRING, ScalarError, format_decimal
+from packages.contracts.scalar_functions import ScalarError, format_decimal
+from packages.contracts.script_strings import length_limit
 from packages.runtime.series import KernelError
 
 
 SPECIAL = re.compile(r"['{}]")
-MASK = re.compile(r"(?P<currency>'\$')?(?P<whole>#?,###|#*0*)(?:\.(?P<fraction>0*#*))?(?P<percent>%)?")
+MASK = re.compile(r"(?P<currency>'\$')?(?P<whole>[#0]+(?:,[#0]{3})*|,[#0]{3})(?:\.(?P<fraction>0*#*))?(?P<percent>%)?")
 DEFAULT = '#,###.###'
 PRESETS = {'integer': '#,###', 'currency': "'$'#,###.00", 'percent': '#,###%'}
 
@@ -19,11 +20,11 @@ class FormatError(ValueError):
 def number(value, pattern, budget):
     pattern = PRESETS.get(pattern, pattern)
     match = MASK.fullmatch(pattern)
-    if match is None or not match['whole'] or len(match['whole']) > 10:
+    if match is None or not match['whole'] or len(match['whole']) > 256:
         raise FormatError('Unsupported str.format number pattern.')
     fraction = match['fraction']
-    if fraction is not None and not 1 <= len(fraction) <= 10:
-        raise FormatError('Numeric masks allow one to ten fractional placeholders.')
+    if fraction is not None and not 1 <= len(fraction) <= 256:
+        raise FormatError('Numeric masks allow one to 256 fractional placeholders.')
     fraction = fraction or ''
     if value is None:
         return 'NaN'
@@ -33,17 +34,30 @@ def number(value, pattern, budget):
     text = format_decimal(value, len(fraction), fraction.count('0'), budget, percent=bool(match['percent']))
     negative = text.startswith('-')
     whole, dot, tail = text.removeprefix('-').partition('.')
+    whole = whole.zfill(match['whole'].count('0'))
     if ',' in match['whole']:
-        whole = format(int(whole), ',')
-    else:
-        whole = whole.zfill(match['whole'].count('0'))
+        whole = ','.join(whole[max(0,i-3):i] for i in reversed(range(len(whole),0,-3)))
     sign = '-' if negative else ''
     prefix = '$' if match['currency'] else ''
     suffix = '%' if match['percent'] else ''
     return sign + prefix + whole + dot + tail + suffix
 
 
-def placeholder(text, values, budget):
+class ArrayItems:
+    """Borrowed read-only view, valid only during the enclosing kernel call."""
+
+    def __init__(self, items):
+        self.items = items
+
+
+def prepare_arrays(evaluation, node, arguments):
+    for i, arg in enumerate(node.arguments):
+        if arg.expression.value_type.base.startswith('array.') and arguments[i] is not None:
+            obj = evaluation.heap.object(arguments[i], node)
+            arguments[i] = ArrayItems(obj.items)
+
+
+def placeholder(text, values, budget, limit):
     index_text, *options = (item.strip() for item in text.split(',', 2))
     if not index_text.isascii() or not index_text.isdecimal():
         raise FormatError('A str.format placeholder requires a nonnegative integer index.')
@@ -51,6 +65,23 @@ def placeholder(text, values, budget):
     if len(index_text) > 2 or int(index_text) >= len(values):
         return '{' + text + '}'
     value = values[int(index_text)]
+    if isinstance(value, ArrayItems):
+        count = len(value.items)
+        size = 2 + 2 * max(0, count - 1)
+        budget.output(size, limit=limit)
+        parts = []
+        for item in value.items:
+            part = scalar(item, options, budget)
+            size += len(part)
+            if size > limit:
+                raise ScalarError('Formatted array exceeds the string budget before allocation.')
+            budget.charge(1 + len(part))
+            parts.append(part)
+        return '[' + ', '.join(parts) + ']'
+    return scalar(value, options, budget)
+
+
+def scalar(value, options, budget):
     if options:
         if options[0] in ('date','time'):
             from .time_format import render as timestamp, TimeFormatError
@@ -76,12 +107,13 @@ def placeholder(text, values, budget):
     return number(value, DEFAULT, budget)
 
 
-def render(template, values, budget):
+def render(template, values, budget, *, version=4):
+    limit = length_limit(version)
     budget.charge(1 + len(values))
     for value in (template, *values):
         if type(value) is str:
-            if len(value) > MAX_STRING:
-                raise ScalarError('Scalar input string exceeds 4096 code points.')
+            if len(value) > limit:
+                raise ScalarError(f'Scalar input string exceeds {limit} code points.')
             budget.charge(len(value))
     if template is None:
         return None
@@ -92,8 +124,8 @@ def render(template, values, budget):
     def append(piece):
         nonlocal size
         size += len(piece)
-        if size > MAX_STRING:
-            raise ScalarError('Scalar string exceeds 4096 code points before allocation.')
+        if size > limit:
+            raise ScalarError(f'Scalar string exceeds {limit} code points before allocation.')
         budget.charge(len(piece))
         parts.append(piece)
 
@@ -113,11 +145,21 @@ def render(template, values, budget):
         elif quoted:
             append(character)
         elif character == '{':
-            end = template.find('}', position)
-            if end < 0 or template.find('{', position, end) >= 0:
+            # A quoted brace inside a number/date pattern is literal.
+            protected = False
+            for end in range(position, len(template)):
+                if template[end] == "'":
+                    protected = not protected
+                if not protected and template[end] in '{}':
+                    break
+            else:
                 raise FormatError('Unbalanced braces in str.format template.')
-            append(placeholder(template[position:end], values, budget))
+            if template[end] == '{':
+                raise FormatError('Unbalanced braces in str.format template.')
+            append(placeholder(template[position:end], values, budget, limit))
             position = end + 1
+        elif version >= 6:
+            append('}')
         else:
             raise FormatError('Unbalanced braces in str.format template.')
     if quoted:
@@ -128,7 +170,8 @@ def render(template, values, budget):
 
 def kernel(arguments, context):
     try:
-        return render(arguments[0], arguments[1:], context.scalar_budget)
+        return render(arguments[0], arguments[1:], context.scalar_budget,
+                      version=getattr(context, 'language_version', 4))
     except ScalarError as error:
         raise KernelError('SCALAR_LIMIT', str(error), 'rule.scalar') from error
     except FormatError as error:

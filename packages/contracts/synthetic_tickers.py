@@ -33,12 +33,26 @@ class CandleView:
         return PREFIX + json.dumps([symbol, *astuple(self)], separators=(',', ':'), ensure_ascii=False)
 
 
+@dataclass(frozen=True)
+class LayeredView(CandleView):
+    ha: str
+
+    def __post_init__(self):
+        super().__post_init__()
+        if self.ha not in ('before', 'after'):
+            raise ValueError('Invalid Heikin Ashi layer.')
+
+
+def decode(settings):
+    return LayeredView(*settings) if len(settings) == 7 else CandleView(*settings)
+
+
 def split_ticker(symbol):
     if not symbol.startswith(PREFIX):
         return symbol, None
     try:
         base, *settings = json.loads(symbol.removeprefix(PREFIX))
-        view = CandleView(*settings)
+        view = decode(settings)
         if type(base) is not str or view.ticker(base) != symbol:
             raise ValueError
     except (TypeError, ValueError, OverflowError) as error:
@@ -54,7 +68,7 @@ def resolved_view(node):
     if not separator:
         return None
     settings = json.loads(bytes.fromhex(payload.split('.', 1)[0]))
-    return 'heikin_ashi' if settings == 'heikin_ashi' else CandleView(*settings)
+    return 'heikin_ashi' if settings == 'heikin_ashi' else decode(settings)
 
 
 def with_view(node, view):
@@ -110,7 +124,11 @@ DEFAULTS = {'request_wicks': False, 'source': 'Close'}
 def invoke(operation, arguments):
     _, kind, mode, index = operation.split('.')
     values = dict(zip(OPERATIONS[operation], arguments, strict=True))
+    from .heikin_ashi import TICKER_PREFIX
     base = values['symbol']
+    layered = isinstance(base, str) and base.startswith(TICKER_PREFIX)
+    if layered:
+        base = base.removeprefix(TICKER_PREFIX)
     if type(base) is not str or not base or len(base) > 256 or '@' in base or any(c.isspace() for c in base):
         raise ValueError('Synthetic tickers require an ordinary, explicit market symbol.')
     if any(value is None for value in values.values()):
@@ -135,4 +153,5 @@ def invoke(operation, arguments):
     reverse = values.get('reversal', 3) if kind == 'pointfigure' else values.get('number_of_lines', 1)
     if style not in ('Traditional', 'ATR', 'PercentageLTP'):
         raise ValueError('Unknown synthetic sizing style.')
-    return CandleView(kind, source, style, float(size), reverse, values.get('request_wicks', False)).ticker(base)
+    view = CandleView(kind, source, style, float(size), reverse, values.get('request_wicks', False))
+    return (LayeredView(*astuple(view), 'before') if layered else view).ticker(base)

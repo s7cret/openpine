@@ -163,7 +163,7 @@ def numeric_result(e, node, obj, args):
         return eigen(e,node,obj)
     if op=='pinv':
         from .matrix_pseudoinverse import pseudoinverse
-        return pseudoinverse(e,node,obj)
+        return pseudoinverse(e,node,obj,fractional=node.value_type.base == 'matrix.float')
     if op=='inv':
         from .matrix_inverse import inverse
         return inverse(e,node,obj,fractional=node.value_type.base == 'matrix.float')
@@ -201,7 +201,7 @@ def evaluate(e,node):
         from .matrix_predicates import evaluate_predicate
         return evaluate_predicate(e,node,obj)
     if (t == 'int' and node.value_type.base in ('matrix.float', 'array.float')
-            and op in ('pinv', 'eigenvalues', 'eigenvectors', 'pow')):
+            and op in ('eigenvalues', 'eigenvectors')):
         return promoted(e, node, obj, args)
     if op in (*ARITHMETIC, 'inv', 'pinv', 'eigenvalues', 'eigenvectors'):
         return numeric_result(e,node,obj,args)

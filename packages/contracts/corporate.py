@@ -171,14 +171,55 @@ class ActionIndex:
             fail('ACTION_CURRENCY', 'Currency conversion requires a pinned FX source.')
         return stream
 
+def resolve_observation(spec, arguments):
+    """Validate evaluated options before looking up an event in the frozen index."""
+    family = spec['family']
+    result = dict(call_site_id=spec['call_site_id'],family=family,currency='',
+                  default_chart_currency=False,lookahead='off')
+    if family=='economic':
+        country,field,gaps,ignore = arguments
+        if type(country) is not str or type(field) is not str:
+            fail('ECONOMIC_ARGUMENT','Undefined country or field.')
+        result.update(country_code=country,field=field)
+    else:
+        symbol,*options = arguments
+        symbol=spec['primary'] if symbol=='' else symbol
+        if type(symbol) is not str or not symbol or len(symbol)>256:
+            fail('ACTION_SYMBOL','Expected a defined symbol.')
+        result.update(symbol=symbol)
+        if family=='financial':
+            metric,period,gaps,ignore,*currencies=options
+            if not financial.supported(metric,period,spec['version']):
+                fail('ACTION_ARGUMENT','Unsupported metric or period.')
+            result.update(financial_id=metric,period=period)
+        else:
+            field,gaps,lookahead,ignore,*currencies=options
+            if field not in tuple(family+'.'+key for key in field_names(family,spec['version'])) or lookahead not in ('on','off'):
+                fail('ACTION_ARGUMENT','Invalid field or lookahead.')
+            result.update(field=field,lookahead=lookahead)
+        if currencies:
+            currency,=currencies
+            if type(currency) is not str or not re.fullmatch('[A-Z]{3,4}|',currency):
+                fail('ACTION_ARGUMENT','Invalid currency.')
+            result.update(currency=currency,default_chart_currency=not currency)
+    if type(ignore) is not bool or gaps not in ('off','on'):
+        fail('ACTION_ARGUMENT','Invalid gap or ignore policy.')
+    return dict(result,gaps=gaps,ignore_invalid_symbol=ignore)
+
+
 class BoundActions:
     def __init__(self, index, timeframe, requirements, chart_currency=None, rates=None, rate_requests=(), *, replay=False):
         self.sha256 = index.sha256 if index is not None else None
         self.fx_sha256 = rates.sha256 if rates is not None else None
-        self.rates = {r['call_site_id']:rates.bind(r['base'],r['quote'],r['ignore_invalid_currency']) for r in rate_requests}
+        self.dynamic = {r['call_site_id']:r for r in (*rate_requests,*requirements) if r.get('evaluated')}
+        self.sources = index, rates, chart_currency, replay
+        self.rates = {r['call_site_id']:rates.bind(r['base'],r['quote'],r['ignore_invalid_currency'])
+                      for r in rate_requests if not r.get('evaluated')}
         self.timeframe = timeframe
         self.sites = {}
         for req in requirements:
+            if req.get('evaluated'):
+                continue
             currency = req['currency'] or (chart_currency if req['default_chart_currency'] else '')
             stream = index.select_request(req, currency, rates, replay=replay)
             field = 'value' if req['family'] in ('economic','financial') else req['field'].split('.')[1]
@@ -190,7 +231,21 @@ class BoundActions:
                 convert = rates.bind(stream[0]['currency'], currency)
             self.sites[req['call_site_id']] = stream, field, req['gaps'], req['lookahead'], convert
 
-    def value(self, site, frame, previous):
+    def value(self, site, frame, previous, arguments=()):
+        if site in self.dynamic:
+            index,rates,currency,replay=self.sources
+            req=self.dynamic[site]
+            if req['family']=='currency_rate':
+                base,quote,ignore=arguments
+                if type(ignore) is not bool:
+                    fail('FX_ARGUMENT','Undefined currency error policy.')
+                cutoff=next_open(frame.time,self.timeframe)-1
+                if frame.observation_time_ms is not None:
+                    cutoff=min(cutoff,frame.observation_time_ms)
+                return rates.bind(base,quote,ignore)(cutoff)
+            active=resolve_observation(req,arguments)
+            bound=BoundActions(index,self.timeframe,(active,),currency,rates,replay=replay)
+            return bound.value(site,frame,previous)
         if site in self.rates:
             cutoff = next_open(frame.time,self.timeframe)-1
             if frame.observation_time_ms is not None:
@@ -235,6 +290,11 @@ def requirements(program, settings, primary):
     from .primary_targets import resolve
     result = []
     for node in requests(program):
+        if node.overload_id.endswith('.evaluated'):
+            result.append(dict(call_site_id=node.call_site_id,family=node.operation.split('.')[1],
+                               evaluated=True,version=program.identity.language_version,primary=primary.symbol if primary else None,
+                               currency='',default_chart_currency=False))
+            continue
         if node.operation == 'corporate.economic':
             country, field, gaps, ignore = (a.expression.value for a in node.arguments)
             result.append(dict(call_site_id=node.call_site_id, family='economic',country_code=country,
@@ -262,6 +322,9 @@ def requirements(program, settings, primary):
 def rate_requirements(program):
     result = []
     for node in requests(program, rates=True):
+        if node.overload_id.endswith('.evaluated'):
+            result.append(dict(call_site_id=node.call_site_id,family='currency_rate',evaluated=True))
+            continue
         a,b,ignore = (arg.expression.value for arg in node.arguments)
         result.append(dict(call_site_id=node.call_site_id, base=a, quote=b, ignore_invalid_currency=ignore))
     return result
@@ -272,6 +335,11 @@ def validate_call(program, node):
     from .model import LiteralIR
     version = program.identity.language_version
     family = node.operation.split('.')[1]
+    if node.overload_id.endswith('.evaluated'):
+        expected={'economic':4,'currency_rate':3,'financial':6,'earnings':6,'dividends':6,'splits':5}
+        if version<5 or expected.get(family)!=len(node.arguments):
+            fail('ACTION_ARGUMENT','Invalid evaluated request shape.')
+        return
     if family == 'economic':
         if (version < 5 or len(node.arguments) != 4
                 or any(not isinstance(a.expression,LiteralIR) for a in node.arguments)):

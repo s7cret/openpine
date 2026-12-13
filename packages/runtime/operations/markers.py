@@ -42,7 +42,9 @@ def kernel(operation, PlotEvent, KernelError):
                 meta[WINDOW] = values[WINDOW]
             if values.get('force_overlay') is True:
                 meta['force_overlay'] = True
-            return PlotEvent(value, values.get('title',''), presentation(meta,version), output_type=ValueType('float','series'))
+            from packages.contracts.markers import REFERENCE_SUFFIX
+            handle = 'plot|'+context.call_site_id if context.overload_id.endswith(REFERENCE_SUFFIX) else None
+            return PlotEvent(value, values.get('title',''), presentation(meta,version), handle, output_type=ValueType('float','series'))
         except (ValueError,TypeError) as error:
             raise KernelError('VISUAL_SIGNAL', str(error), 'rule.visual-signals') from error
 

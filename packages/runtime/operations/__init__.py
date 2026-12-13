@@ -261,7 +261,7 @@ def corporate_kernel(arguments, context):
         raise KernelError('ACTION_SNAPSHOT', 'Select a pinned corporate-action snapshot.', 'rule.context.request')
     from packages.contracts import OpenPineError
     try:
-        return context.corporate.value(context.call_site_id, context.frame, context.previous_time)
+        return context.corporate.value(context.call_site_id, context.frame, context.previous_time, arguments)
     except OpenPineError as error:
         diag = error.diagnostic
         raise KernelError(diag.code, diag.message, 'rule.context.request', category=diag.category) from error
@@ -277,7 +277,9 @@ def ticker_kernel(operation):
 
 
 KERNELS = MappingProxyType({
-    **{op: Kernel(params, (), ticker_kernel(op)) for op, params in TICKERS.items()},
+    **{op: Kernel(params, (), ticker_kernel(op),
+                  ((*params,'session','adjustment'),(*params,'session','adjustment','backadjustment','settlement_as_close'))
+                  if op in ('ticker.new','ticker.modify') else ()) for op, params in TICKERS.items()},
     **{op: Kernel(params, (), ticker_kernel(op)) for op, params in SYNTHETIC_TICKERS.items()},
     **{op: Kernel(('ticker','field','gaps','lookahead','ignore_invalid_symbol','currency'), (), corporate_kernel,
                                  (('ticker','field','gaps','lookahead','ignore_invalid_symbol'),))
@@ -425,7 +427,8 @@ def band_kernel(operation):
             gaps=tail.pop(0) if context.language_version>=4 else False
             if context.language_version<6:
                 t=tail.pop(0)
-                if type(t) is not int or not 0<=t<=100:raise ValueError('Fill transparency requires int 0..100.')
+                if type(t) not in ((int,float) if context.language_version <= 2 else (int,)) or not 0<=t<=100:
+                    raise ValueError('Fill transparency requires a value within 0..100.')
                 if color is not None and color.endswith('FF'):color=invoke('colors.new',(color,t))
             meta=dict(color=color,linewidth=1,style='fill',kind='fill',references=refs,fillgaps=gaps)
             if tail and tail[0] is not None:

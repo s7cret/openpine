@@ -209,7 +209,7 @@ def restore_rma(value, count, cls=RMAState, *, uninitialized=False):
     return result
 
 
-def restore_technical(kind, value, budget, count):
+def restore_technical(kind, value, budget, count, *, integer_source=False):
     """Decode only known kinds, validating all nested data before publication."""
     require(kind in TECHNICAL_KINDS)
     if kind in ("rma", "atr"):
@@ -221,7 +221,11 @@ def restore_technical(kind, value, budget, count):
         shape(value, ("length", "previous_source", "gains", "losses"))
         length = length_value_or_none(value["length"])
         require(length is not None)
-        previous = number(value["previous_source"])
+        previous = value["previous_source"]
+        if integer_source:
+            require(previous is None or type(previous) is int and -(2**63) <= previous < 2**63)
+        else:
+            number(previous)
         gains = restore_rma(value["gains"], max(0, count - 1), uninitialized=True)
         losses = restore_rma(value["losses"], max(0, count - 1), uninitialized=True)
         require(gains.length == losses.length and gains.length in (None, length) and gains.samples == losses.samples)

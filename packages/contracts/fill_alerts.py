@@ -25,7 +25,9 @@ OPERATIONS = ('simulation.entry', 'simulation.entry_pending', 'simulation.entry_
 FRAME_SLOTS = frozenset(('open', 'high', 'low', 'close', 'volume', 'bar_index', 'time'))
 CONVERSIONS = ('scalar.tostring', 'scalar.tostring.format', 'strings.format', 'strings.format_time',
                'scalar.trim', 'scalar.substring', 'scalar.substring.end', 'scalar.replace_all',
-               'scalar.lower', 'scalar.upper', 'scalar.length', 'scalar.tonumber')
+               'scalar.lower', 'scalar.upper', 'scalar.length', 'scalar.tonumber',
+               'numeric.abs', 'numeric.floor', 'numeric.ceil', 'numeric.round', 'numeric.sqrt',
+               'numeric.min', 'numeric.max', 'numeric.pow', 'numeric.sign')
 SCALARS = frozenset(('int', 'float', 'bool', 'string'))
 
 

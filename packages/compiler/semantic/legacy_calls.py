@@ -79,13 +79,47 @@ def bind_iff(binder, call):
     return binder.call(call,tuple(prepared),*binder.catalog.legacy_calls[base],False)
 
 
+# v2 allowed a boolean in a numeric series slot. Only convert sources here,
+# never a length, a polymorphic value or the condition of a call.
+V2_SOURCES = frozenset("""
+    alma cci change cog correlation cross crossover crossunder cum dev ema falling
+    highest highestbars linreg lowest lowestbars macd mom percentile_linear_interpolation
+    percentile_nearest_rank percentrank rising rma roc rsi sma stdev stoch sum swma tsi
+    variance vwap vwma wma
+""".split())
+
+
+def prepare_sources(binder, call, arguments):
+    version = binder.catalog.language_version
+    if version == 2 and call.name in V2_SOURCES:
+        from .binder import BoundConditional, BoundLiteral
+        count = {'correlation': 2, 'cross': 2, 'crossover': 2, 'crossunder': 2, 'stoch': 3}.get(call.name, 1)
+        if call.name in ('highest', 'highestbars', 'lowest', 'lowestbars') and len(arguments) == 1:
+            return arguments
+        values = list(arguments)
+        for i, expr in enumerate(arguments[:count]):
+            if getattr(expr.value_type, 'base', None) == 'bool':
+                values[i] = BoundConditional(expr, BoundLiteral(1., ValueType('float'), expr.span),
+                                             BoundLiteral(0., ValueType('float'), expr.span),
+                                             ValueType('float', expr.value_type.qualifier), expr.span)
+        return tuple(values)
+    if version <= 5 and call.name in ('barssince', 'valuewhen', 'ta.barssince', 'ta.valuewhen'):
+        return tuple(binder.condition(expr)
+                     if (arg.name == 'condition' or (i == 0 and arg.name is None))
+                     and getattr(expr.value_type, 'base', None) in ('int', 'float')
+                     else expr for i, (arg, expr) in enumerate(zip(call.arguments, arguments, strict=True)))
+    return arguments
+
+
 def select_rsi(call, expressions, variants):
     ratio = next((pair for pair in variants if pair[1].operation==RATIO),None)
     if ratio is None:
         return call, variants
     second = next((expr for i,(arg,expr) in enumerate(zip(call.arguments,expressions,strict=True))
                    if arg.name in ('length','y') or (arg.name is None and i==1)),None)
-    if second is None or second.value_type.qualifier != 'series':
+    # A float second argument selects the ratio even for a literal. A
+    # series int is promoted to float, unlike a simple integer period.
+    if second is None or (second.value_type.qualifier != 'series' and second.value_type.base != 'float'):
         return call, [pair for pair in variants if pair != ratio]
     names = {'source':'x','length':'y'}
     return replace(call,arguments=tuple(replace(a,name=names.get(a.name,a.name)) for a in call.arguments)), [ratio]

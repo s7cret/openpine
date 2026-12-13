@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal, localcontext
 from math import isfinite
 from packages.contracts import Diagnostic, OpenPineError
-from packages.contracts.calendar import MAX_TIME, UTC_DAY_MS, UTC_EPOCH, next_open, pine_v6_period, utc_datetime, utc_milliseconds
+from packages.contracts.calendar import UTC_DAY_MS, UTC_EPOCH, next_open, pine_v6_period, utc_milliseconds
 from packages.contracts.calendar_zones import PARTS, WEEK
 from packages.contracts.chart_clock import LAST_INDEX, LAST_TIME, TRADING_DAY
 from packages.contracts.environment import INSTRUMENT_FIELDS
@@ -26,8 +26,12 @@ def date_part(name, date):
 
 def calendar_value(name, timestamp):
     if timestamp is None:return None
-    if type(timestamp) is not int or not 0<=timestamp<MAX_TIME:raise KernelError('ENVIRONMENT_TIME','Timestamp leaves the UTC calendar.','rule.environment')
-    return date_part(name, utc_datetime(timestamp))
+    try:
+        if type(timestamp) is not int:
+            raise ValueError
+        return date_part(name, UTC_EPOCH + timedelta(milliseconds=timestamp))
+    except (ValueError, OverflowError) as error:
+        raise KernelError('ENVIRONMENT_TIME','Timestamp leaves the UTC calendar.','rule.environment') from error
 
 
 def normalized_wall(numbers):
@@ -43,8 +47,6 @@ def timestamp(arguments, context):
     try:
         wall = normalized_wall(arguments) if context.language_version >= 5 else datetime(*arguments)
         value = utc_milliseconds(wall.replace(tzinfo=UTC))
-        if not 0 <= value < MAX_TIME and not context.overload_id.startswith('overload.openpine.calendar-zones.'):
-            raise ValueError('out of range')
         return value
     except (ValueError,OverflowError,TypeError) as error:
         raise KernelError('ENVIRONMENT_DATE','Invalid UTC calendar date/time.','rule.environment') from error
@@ -183,11 +185,23 @@ def reference(evaluation, node):
             return env.history_last_index
         return frame.time if slot == LAST_TIME else frame.bar_index
     if slot == TRADING_DAY:
+        if env.market_schedule is not None:
+            from .trading_sessions import scheduled_bounds
+            bounds = scheduled_bounds(frame.time, 'D', env.market_schedule)
+            return (bounds[1]-1) // UTC_DAY_MS * UTC_DAY_MS if bounds else None
         stamp = next_open(frame.time, env.timeframe) - 1 if env.timeframe in ('W', 'M') else frame.time
         return stamp // UTC_DAY_MS * UTC_DAY_MS
     if slot in MARKET_FLAGS:
         return slot == IS_MARKET
     if slot in BOUNDARY_FLAGS:
+        if env.market_schedule is not None:
+            from .trading_sessions import scheduled_bounds
+            bounds = scheduled_bounds(frame.time, 'D', env.market_schedule)
+            if bounds is None:
+                return False
+            if slot in FIRST_FLAGS:
+                return bounds[0] == frame.time
+            return frame.time + env.market_schedule.period_ms == bounds[1]
         interval = env.timeframe
         if interval != 'D' and (not interval.isdigit() or 1440 % int(interval)):
             fail('SESSION_FLAG_TIMEFRAME', 'Session boundaries require D or a minute interval that divides one UTC day.',

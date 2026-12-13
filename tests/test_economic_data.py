@@ -69,7 +69,7 @@ class EconomicDataTests(unittest.TestCase):
             with self.assertRaises(OpenPineError):
                 normalize(data)
         with self.assertRaises(OpenPineError):
-            self.session.compile('//@version=6'+chr(10)+'indicator("bad")'+chr(10)+'plot(request.economic(syminfo.ticker,"GDP"))')
+            self.session.compile('//@version=6'+chr(10)+'indicator("bad")'+chr(10)+'plot(request.economic(close,"GDP"))')
 
     def test_intrabar_causality_checkpoint_and_orders(self):
         ctx = MarketContext('primary','TEST:B','D','offline')

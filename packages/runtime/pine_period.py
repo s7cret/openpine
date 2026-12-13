@@ -34,3 +34,19 @@ def period_bounds(timestamp, period):
     origin = -3 * UTC_DAY_MS if unit == 'W' else 0
     start = timestamp - (timestamp - origin) % width
     return start, start + width
+
+
+def shift_period(stamp, period, count):
+    """Shift a UTC Pine period by calendar buckets, including multi-month periods."""
+    from packages.contracts.calendar import MAX_TIME
+    unit, width = period_unit(period)
+    start, _ = period_bounds(stamp, period)
+    if unit == 'M':
+        date = utc_datetime(start)
+        months = int(period[:-1] or '1')
+        year, month = divmod(date.year * 12 + date.month-1 + count * months,12)
+        if year not in range(1970,10000):
+            return None
+        return utc_milliseconds(datetime(year,month+1,1,tzinfo=UTC))
+    result = start + count * width
+    return result if 0 <= result < MAX_TIME else None

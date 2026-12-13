@@ -14,8 +14,25 @@ def install(catalog):
         visual_ohlc.admit(ROOT,catalog.snapshot,v)
     except ValueError as e:raise SpecError('SPEC_EVIDENCE',str(e)) from e
     registered=contracts(v);catalog.color_constants.update(constants(v));catalog.signal_overlays={};catalog.signal_windows={}
+    catalog.marker_handles = {}
     for a in apis(v):
         c=registered[a['id']];catalog.contracts[c.overload_id]=c
+        if v <= 2 and a['name']=='bgcolor':
+            from packages.contracts.legacy_colors import bind
+            a,c = bind(a,c,catalog.language_version)
+            catalog.contracts[c.overload_id] = c
+        if v <= 2 and a['name'] in ('plotchar','plotshape','plotarrow'):
+            from dataclasses import replace
+            from packages.contracts.markers import REFERENCE_SUFFIX
+            from packages.contracts.model import ValueType
+            from packages.contracts.wire import digest
+            oid = c.overload_id+REFERENCE_SUFFIX
+            handle = replace(c, overload_id=oid, assertion_id=c.assertion_id+REFERENCE_SUFFIX,
+                             signature_sha256=digest(dict(a,result='plot_id')),
+                             parameter_ids=tuple(f'parameter.{oid}.{p["name"]}' for p in a['parameters']),
+                             result_type=ValueType('plot_id'))
+            catalog.contracts[oid] = handle
+            catalog.marker_handles[a['name']] = (signature(a,handle),handle)
         pair=(signature(a,c),c)
         if register_variant(catalog,c,pair):continue
         if WINDOW_SUFFIX in a['id']:catalog.signal_windows[a['name']]=pair

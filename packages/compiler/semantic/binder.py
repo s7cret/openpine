@@ -589,6 +589,8 @@ class Catalog:
         install_markers(self)
         from .labels import install as install_labels
         install_labels(self)
+        from .indicator_history import install as install_indicator_history
+        install_indicator_history(self)
         from .number_format import install as install_number_format
         install_number_format(self)
         from .chart_scale import install as install_chart_scale
@@ -673,9 +675,14 @@ class Binder:
         target = ValueType(base, expression.value_type.qualifier)
         if isinstance(expression, BoundMatrix):
             from dataclasses import replace
-            from packages.contracts.matrices import wider_result
-            if target == wider_result(expression.operation, expression.value_type):
+            from packages.contracts.matrices import integer_scalar_result, wider_result
+            if (target == wider_result(expression.operation, expression.value_type)
+                    or base == 'matrix.int' and integer_scalar_result(expression)):
                 return replace(expression, value_type=target)
+        if (isinstance(expression, BoundArray) and expression.operation == 'avg'
+                and expression.element == 'int' and base == 'int' and self.catalog.language_version == 4):
+            from dataclasses import replace
+            return replace(expression, value_type=target)
         if isinstance(expression, BoundArray) and expression.operation == 'from' and expression.element == 'int' and base == 'array.float' and self.catalog.language_version >= 5:
             from dataclasses import replace
             args = tuple(replace(a, expression=self.coerce(a.expression, 'float')) for a in expression.arguments)
@@ -835,9 +842,11 @@ class Binder:
             if isinstance(expression.operand, parser.History):
                 self.fail("LANGUAGE_INVALID", "HISTORY_CHAIN", "Repeated history indexing is not allowed.", expression.span, "rule.history")
             operand, offset = self.expression(expression.operand), self.expression(expression.offset)
+            from packages.contracts.script_operations import named_scalar
+            promoted = isinstance(operand, BoundLoad) and named_scalar(operand.value_type.base,self.catalog.language_version)
             if (operand.value_type.base not in ("int", "float", "bool", "color", "sort_order", *DRAWING_BASES)
                     and not is_reference(operand.value_type.base) and not is_enum(operand.value_type.base)
-                    or operand.value_type.qualifier != "series"):
+                    or operand.value_type.qualifier != "series" and not promoted):
                 self.fail("LANGUAGE_INVALID", "HISTORY_SOURCE", "History requires a supported series.", expression.span, "rule.history")
             if offset.value_type.base != "int":
                 self.fail("LANGUAGE_INVALID", "HISTORY_OFFSET_TYPE", "History offset requires int.", offset.span, "rule.history")
@@ -1016,11 +1025,9 @@ class Binder:
         if ticker_operation in ('ticker.modify', 'ticker.new'):
             base_count = len(ticker_parameters[ticker_operation])
             modifiers = ('session', 'adjustment', 'backadjustment', 'settlement_as_close')
-            for index, arg in enumerate(expression.arguments):
-                option = arg.name if arg.name else (modifiers[index-base_count] if base_count <= index < base_count+len(modifiers) else None)
-                if option in modifiers:
-                    self.fail('PROFILE_UNCOVERED', 'TICKER_DATA_CAPABILITY',
-                              f'The market snapshot profile lacks explicit {option} metadata.', arg.span)
+            use_options = (self.catalog.language_version>=3 and
+                           (len(expression.arguments)>base_count or any(arg.name in modifiers for arg in expression.arguments)))
+            candidates = [(s,c) for s,c in candidates if c.overload_id.endswith('.modified') == use_options]
         if expression.name == 'table.cell' and candidates:
             positionals = sum(a.name is None for a in expression.arguments)
             operation = TABLE_CELL_LAYOUT[self.catalog.language_version] if table_options or positionals > 4 else 'table.cell'
@@ -1180,7 +1187,8 @@ class Binder:
             prefix = (receiver,) if receiver is not None else ()
             prepared_arguments = (*prefix, *(self.expression(argument.expression)
                                             for argument in expression.arguments[len(prefix):]))
-        arguments = prepared_arguments
+        from .legacy_calls import prepare_sources
+        arguments = prepare_sources(self, expression, prepared_arguments)
         from .synthetic_tickers import names as synthetic_ticker_names, select as select_ticker
         if (expression.name in ticker_names(self.catalog.language_version)
                 or expression.name in (*synthetic_ticker_names(self.catalog.language_version), 'ticker.heikinashi')):
@@ -1203,7 +1211,9 @@ class Binder:
         from packages.contracts.script_operations import HISTORY_RESERVE
         if implemented and implemented[0][1].operation==HISTORY_RESERVE:
             from .script_operations import bind_history
+            from packages.contracts.script_operations import reference_argument
             variant = next((candidate for candidate in implemented if any(
+                reference_argument(candidate[1], 0, a.value_type.base) or
                 a.value_type.base in candidate[1].parameter_types[0] and a.value_type.base in DRAWING_BASES
                 for a in arguments)), implemented[0])
             return bind_history(self,expression,arguments,*variant,top_level)
@@ -1264,6 +1274,8 @@ class Binder:
                             else self.catalog.display_calls)
                 signature, contract = variants.get(contract.overload_id, (signature, contract))
                 break
+        from .indicator_history import select as select_indicator_history
+        signature, contract = select_indicator_history(self, call, signature, contract)
         from .number_format import select as select_number_format, validate as validate_number_format
         from packages.contracts.number_format import fields as number_format_fields
         signature, contract = select_number_format(self, call, signature, contract)
@@ -1432,7 +1444,8 @@ class Binder:
                 promoted = BoundConversion(previous.expression, ValueType("float", value_type.qualifier), previous.expression.span)
                 bound[position] = BoundArgument(previous.parameter_id, promoted, previous.origin, previous.source_index)
                 value_type = promoted.value_type
-            if value_type.base not in contract.parameter_types[position]:
+            from packages.contracts.script_operations import reference_argument
+            if value_type.base not in contract.parameter_types[position] and not reference_argument(contract, position, value_type.base):
                 self.fail("LANGUAGE_INVALID", "ARGUMENT_TYPE", f"Invalid type for {parameter['name']!r}.",
                           bound[position].expression.span, "rule.types")
             if parameter['name'] == 'offset' and value_type.qualifier in ('simple', 'series'):
@@ -1773,7 +1786,7 @@ class Binder:
                         self.fail('LANGUAGE_INVALID','INPUT_SHADOW','Input declaration cannot call a shadowed builtin.',node.span)
                     if scope_id!='scope:root' or self.namespace:self.fail('PROFILE_UNCOVERED','INPUT_SCOPE','Inputs must be global.',node.span)
                     value=bind_input(self,node)
-                elif isinstance(node.expression,parser.Call) and node.expression.name in ('plot','hline') and hasattr(self.catalog,'band_calls'):
+                elif isinstance(node.expression,parser.Call) and hasattr(self.catalog,'band_calls') and node.expression.name in ('plot','hline',*self.catalog.marker_handles):
                     if scope_id!='scope:root' or self.namespace or node.mode!='bar':self.fail('PROFILE_UNCOVERED','VISUAL_REFERENCE_SCOPE','Visual references require direct global bar declarations.',node.span)
                     from .bands import handle_call
                     value=handle_call(self,node.expression)

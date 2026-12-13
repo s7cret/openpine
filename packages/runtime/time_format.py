@@ -14,7 +14,7 @@ from packages.runtime.series import KernelError
 
 MONTHS = 'January February March April May June July August September October November December'.split()
 DAYS = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split()
-TOKENS = frozenset('y yy yyyy M MM MMM MMMM d dd D DDD E EE EEE EEEE H HH h hh k kk K KK m mm s ss S SS SSS a Z X XX XXX z'.split())
+TOKENS = frozenset('y yy yyyy M MM MMM MMMM d dd D DD DDD w ww W E EE EEE EEEE H HH h hh k kk K KK m mm s ss S SS SSS a Z X XX XXX z zzzz'.split())
 PATTERN_PART = re.compile(r"''|'|([A-Za-z])\1*|[^'A-Za-z]+")
 IANA_NAME = re.compile(r'[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)*')
 
@@ -90,6 +90,18 @@ def wall_instants(local, zone):
     return candidates
 
 
+def long_zone_name(local):
+    """IANA supplies abbreviations. Expand only known, unambiguous zones."""
+    key = getattr(local.tzinfo, 'key', None)
+    if key is None and not local.utcoffset() or key in ('Etc/UTC', 'UTC'):
+        return 'Coordinated Universal Time'
+    region = {'America/New_York':'Eastern', 'America/Los_Angeles':'Pacific',
+              'America/Denver':'Mountain', 'America/Chicago':'Central'}.get(key)
+    if region and local.tzname() in ('EDT','EST','PDT','PST','MDT','MST','CDT','CST'):
+        return region + (' Daylight Time' if local.dst() else ' Standard Time')
+    return local.tzname()
+
+
 def render(timestamp, pattern, name, budget):
     if type(pattern) is not str:
         raise TimeFormatError('TIME_FORMAT_PATTERN', 'A defined time format string is required.')
@@ -115,11 +127,13 @@ def render(timestamp, pattern, name, budget):
     }
     month, day = MONTHS[local.month-1], DAYS[local.weekday()]
     doy = local.timetuple().tm_yday
+    week = local.isocalendar().week
     offset = values['Z']
     values.update(y=str(local.year), yy=values['yyyy'][2:], M=str(local.month), MMM=month[:3],
-                  MMMM=month, d=str(local.day), D=str(doy), DDD=f'{doy:03}', E=day[:3], EE=day[:3],
+                  MMMM=month, d=str(local.day), D=str(doy), DD=f'{doy:02}', DDD=f'{doy:03}', E=day[:3], EE=day[:3],
                   EEE=day[:3], EEEE=day, H=str(local.hour), m=str(local.minute), s=str(local.second),
-                  a='AM' if local.hour<12 else 'PM', z=local.tzname(),
+                  a='AM' if local.hour<12 else 'PM', z=local.tzname(), zzzz=long_zone_name(local),
+                  w=str(week), ww=f'{week:02}', W=str((local.day-1)//7+1),
                   X=offset[:3] if seconds else 'Z', XX=offset if seconds else 'Z',
                   XXX=offset[:3]+':'+offset[3:] if seconds else 'Z')
     for key, value in (('h', local.hour%12 or 12), ('K', local.hour%12), ('k', local.hour or 24)):

@@ -40,7 +40,7 @@ class NumericAggregateTests(unittest.TestCase):
                 expected_count = (2 if operation == 'avg' else 8) if version >= 5 else 1
                 self.assertEqual(len(selected), expected_count, (version, operation))
                 for status, detail in selected:
-                    complete = version >= 4 or version <= 2 and operation == 'avg'
+                    complete = version >= 4 or operation == 'avg'
                     self.assertEqual(status, 'FULL' if complete else 'PARTIAL')
                     self.assertIn('numeric.' + operation, detail)
 

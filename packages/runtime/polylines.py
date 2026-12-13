@@ -34,7 +34,7 @@ class Polylines(Drawings):
 
     def reserve_vertices(self, count, closed):
         if type(closed) is not bool or not (3 if closed else 2) <= count <= MAX_VERTICES:
-            raise KernelError('POLYLINE_VERTICES', 'Polyline requires 2–512 vertices, or 3–512 when closed.', 'rule.polylines')
+            raise KernelError('POLYLINE_VERTICES', f'Polyline requires 2–{MAX_VERTICES} vertices, or 3–{MAX_VERTICES} when closed.', 'rule.polylines')
         live = sum(len(row['vertices']) for row in self.live.values())
         if len(self.live) == self.capacity:
             live -= len(next(iter(self.live.values()))['vertices'])

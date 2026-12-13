@@ -28,10 +28,11 @@ def product(e, node, left_items, right_items, height, rows, columns, finish):
     return values
 
 
-def power(e, node, left, exponent, finish):
+def power(e, node, left, exponent, finish, *, result_element=None):
     from .history_memory import Allocation
     from .matrices import reserve
 
+    result_element = result_element or left.element
     size = left.rows
     if size != left.columns:
         e.heap.error('MATRIX_SHAPE', 'Matrix power requires a square matrix.', node)
@@ -41,9 +42,11 @@ def power(e, node, left, exponent, finish):
 
     def build():
         if exponent == 0:
-            one, zero = (1, 0) if left.element == 'int' else (1.0, 0.0)
+            one, zero = (1, 0) if result_element == 'int' else (1.0, 0.0)
             return [one if i == j else zero for i in range(size) for j in range(size)]
         if exponent == 1:
+            if result_element == 'float' and left.element == 'int':
+                return [None if x is None else float(x) for x in left.items]
             return left.items.copy()
         # publish reserves the final result. Keep the unregistered inverse
         # and a previous product alive while forming each next product.
@@ -52,10 +55,10 @@ def power(e, node, left, exponent, finish):
         try:
             if scratch:
                 for _ in range(buffers):
-                    reserve(scratch,left.element,size*size,0,e.heap.owner+' / matrix power')
+                    reserve(scratch,result_element,size*size,0,e.heap.owner+' / matrix power')
             if exponent < 0:
                 from .matrix_inverse import inverse_items
-                base = inverse_items(e, node, left)
+                base = inverse_items(e, node, left, fractional=result_element == 'float')
             else:
                 base = left.items
             values = base
@@ -68,7 +71,7 @@ def power(e, node, left, exponent, finish):
             if scratch:
                 scratch.close()
 
-    return publish(e,node,None,size,size,0,build)
+    return publish(e,node,None,size,size,0,build,result_element=result_element)
 
 
 def calculate(e, node, left, right):
@@ -77,6 +80,8 @@ def calculate(e, node, left, right):
 
     def finish(value):
         if result_element == 'int':
+            # Convert the exact mixed scalar result, never the input scalar.
+            value = int(value)
             if not -(2**63) <= value < 2**63:
                 e.heap.error('MATRIX_NUMERIC', 'Matrix arithmetic exceeds signed int64.', node)
             return value
@@ -90,7 +95,7 @@ def calculate(e, node, left, right):
         return finish(operation(exact(x), exact(y)))
 
     if node.operation == 'pow':
-        return power(e,node,left,right,finish)
+        return power(e,node,left,right,finish,result_element=result_element)
     operation = {'sum':add, 'diff':sub, 'mult':mul, 'kron':mul}[node.operation]
     if operand in ('int','float'):
         return publish(e,node,None,left.rows,left.columns,0,

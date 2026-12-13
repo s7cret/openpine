@@ -164,8 +164,11 @@ plot(strategy.default_entry_qty(close))'''
                                         simulation_policy=source_policy(program,src))
                 driver.run()
                 self.assertEqual(driver.finish(data_identity(data)).outputs[0].values,(qty,qty))
-                with self.assertRaises(OpenPineError):
-                    source_policy(self.wire(code+'\nstrategy.entry("L",strategy.long)'),src)
+                ordered = self.wire(code+'\nstrategy.entry("L",strategy.long)\nplot(strategy.position_size)')
+                driver=HistoricalDriver(self.session.validate_program(ordered).prepare(ordered),src,
+                                        simulation_policy=source_policy(ordered,src))
+                driver.run()
+                self.assertEqual(driver.finish(data_identity(data)).outputs[-1].values,(0,qty))
 
     def test_primary_simple_limit_and_no_series_leakage(self):
         for v in (5,6):

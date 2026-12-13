@@ -2,8 +2,13 @@
 from math import isfinite
 
 PARAMETERS = ('country_code', 'field', 'gaps', 'ignore_invalid_symbol')
-UNITS = {('US', 'GDP'): 'billion_USD',
-         **{('US', field): 'percent' for field in ('GDPQQ', 'GDPYY', 'UR', 'INTR')}}
+# Stream identity includes the country. No implicit scale or FX conversion.
+COUNTRIES = ('US','CA','GB','DE','FR','IT','ES','JP','CN','IN','AU','NZ','BR','MX','CH','RU','KR')
+UNITS = {(country,field): unit for country in COUNTRIES for field,unit in {
+    'GDP':'billion_USD', 'GDPQQ':'percent', 'GDPYY':'percent', 'UR':'percent',
+    'INTR':'percent', 'CPI':'index', 'IRYY':'percent', 'IRMM':'percent',
+    'PPI':'index', 'IPYY':'percent',
+    'RSMM':'percent', 'RSYY':'percent'}.items()}
 
 
 def key(record):

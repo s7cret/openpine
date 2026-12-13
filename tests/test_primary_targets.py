@@ -40,7 +40,10 @@ class PrimaryTargetTests(unittest.TestCase):
     def test_explicit_overrides_resolve_without_primary_and_options_remain_strict(self):
         p=self.session.compile(source(6,'inputs'));settings=settings_for(p,{'sym':'TEST:A','tf':'2'});g=graph(p,settings)
         self.assertEqual((g['requests'][0]['symbol'],g['requests'][0]['timeframe']),('TEST:A','2'));self.assertIsNone(g['primary'])
-        for values in ({'tf':'0'},{'tf':'01'},{'tf':'3'},{'sym':'unqualified'}):
+        short=settings_for(p,{'sym':'unqualified','tf':'2'})
+        with self.assertRaisesRegex(ValueError,'qualified symbol'):
+            graph(p,short)
+        for values in ({'tf':'0'},{'tf':'01'},{'tf':'3'},{'sym':'bad symbol'}):
             with self.assertRaises(OpenPineError):settings_for(p,values)
     def test_missing_primary_does_not_mask_a_known_invalid_selected_interval(self):
         p=self.session.compile(source(1,'inputs'))

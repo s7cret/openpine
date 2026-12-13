@@ -28,6 +28,7 @@ class KernelContext:
     corporate: object = None
     frame: object = None
     previous_time: int | None = None
+    market_schedule: object = None
 
     def ema(self, sma_seed=False) -> EMAState:
         key = (self.call_site_id, self.context_id)

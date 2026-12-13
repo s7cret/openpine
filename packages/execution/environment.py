@@ -7,18 +7,13 @@ from packages.contracts import Diagnostic,OpenPineError
 def broker_environment(environment,policy,program=None):
     if policy is None or environment.instrument is None:return policy
     instrument=environment.instrument;tick=instrument.mintick
-    # The quote-only calculation can use the contract multiplier. P&L,
-    # commissions and order sizing in the actual ledger still require one.
-    supported=instrument.pointvalue=='1'
-    if not supported and program is not None:
-        from packages.contracts.strategy_ir import strategy_nodes
-        from packages.contracts.context_ir import ir_nodes
-        from packages.contracts.strategy_queries import QUANTITY
-        supported=not strategy_nodes(program) and any(getattr(n,'operation',None)==QUANTITY
-                                                    for n in ir_nodes(program.statements))
+    from packages.contracts.economics import EconomicsPolicy
+    from packages.contracts.risk import RiskPolicy
+    from packages.contracts.performance import PerformancePolicy
+    supported=instrument.pointvalue=='1' or isinstance(policy,(EconomicsPolicy,RiskPolicy,PerformancePolicy))
     if not supported or policy.settings.tick_size not in (None,tick):
         raise OpenPineError(Diagnostic('INPUT_INVALID','ENVIRONMENT_BROKER',
-            'Broker settings conflict with the pinned instrument; this broker requires pointvalue=1 and one matching tick size.'))
+            'Broker settings conflict with the pinned instrument; a multiplier requires economic accounting and a matching tick size.'))
     return replace(policy,settings=replace(policy.settings,tick_size=tick))
 
 
@@ -38,7 +33,15 @@ def source_policy(program,source,settings=None,*,inputs=None):
     risk=program_rules(program,validate=True)
     from packages.contracts.performance import PerformancePolicy,uses_performance
     economic=uses_performance(program) or bool(risk) or bool(program.statements and getattr(program.statements[0],'operation',None) in (OPERATION,'simulation.strategy_cycle','simulation.strategy_magnifier')) or type(selected) is EconomicsSettings
-    rules=getattr(source,'manifest',{}).get('provenance',{}).get('trading_rules') if economic else None
+    from packages.contracts.trading import STRATEGY_DECLARATIONS
+    strategy=bool(program.statements and getattr(program.statements[0],'operation',None) in STRATEGY_DECLARATIONS)
+    provenance=getattr(source,'manifest',{}).get('provenance',{})
+    pinned_environment=source_environment(source) if strategy and provenance.get('environment') else None
+    if pinned_environment and pinned_environment.instrument and pinned_environment.instrument.pointvalue!='1':
+        economic=True
+        if type(selected) is BrokerSettings:
+            selected=EconomicsSettings(selected.tick_size,selected.quantity_step,selected.money_decimals)
+    rules=provenance.get('trading_rules') if economic else None
     if rules is not None:
         try:
             rules=validate_rules(rules)
@@ -59,8 +62,8 @@ def source_policy(program,source,settings=None,*,inputs=None):
         return policy
     needs_tick=any(n.operation=='simulation.exit_extended' for n in strategy_nodes(program))
     from packages.contracts.strategy_queries import QUEUE_SUFFIX
-    if uses_environment(program) or needs_tick or economic or QUEUE_SUFFIX in getattr(program.statements[0],'overload_id',''):
-        environment=source_environment(source)
+    if uses_environment(program) or needs_tick or pinned_environment or economic or (program.statements and QUEUE_SUFFIX in getattr(program.statements[0],'overload_id','')):
+        environment=pinned_environment or source_environment(source)
         if environment.instrument is not None and isinstance(selected,BrokerSettings) and selected.tick_size is None:
             selected=replace(selected,tick_size=environment.instrument.mintick)
         from packages.runtime.environment import frozen_reference

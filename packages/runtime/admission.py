@@ -428,7 +428,12 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             expected_id = "reference:" + source.contract.slot if isinstance(source, ReferenceIR) else source.binding_id if isinstance(source, LoadIR) else site_id("expression", source.span, namespace)
             if runtime.identity.implementation_profile_id != HISTORICAL_PROFILE_ID:
                 fail("IR_PROFILE", "History requires historical execution.", node)
-            if isinstance(source, HistoryIR) or (source.value_type.base not in ('int','float','bool','color','sort_order',*DRAWING_BASES) and not is_reference(source.value_type.base) and not is_enum(source.value_type.base)) or source.value_type.qualifier != "series" or node.offset.value_type.base != "int" or node.value_type != source.value_type or node.series_id != expected_id:
+            from packages.contracts.script_operations import named_scalar
+            promoted = isinstance(source,LoadIR) and named_scalar(source.value_type.base,runtime.identity.language_version)
+            if (isinstance(source, HistoryIR) or (source.value_type.base not in ('int','float','bool','color','sort_order',*DRAWING_BASES)
+                    and not is_reference(source.value_type.base) and not is_enum(source.value_type.base))
+                    or source.value_type.qualifier != "series" and not promoted or node.offset.value_type.base != "int"
+                    or node.value_type != ValueType(source.value_type.base, 'series') or node.series_id != expected_id):
                 fail("IR_HISTORY", "History source, offset or identity is invalid.", node)
             if isinstance(node.offset, LiteralIR) and not 0 <= node.offset.value <= 100000:
                 fail("IR_HISTORY", "Literal history offset is outside the supported range.", node)
@@ -699,6 +704,11 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             if base_call.overload_id.startswith('overload.computed-offset.'):
                 from dataclasses import replace as replace_call
                 base_call = replace_call(base_call, overload_id=base_call.overload_id.removeprefix('overload.computed-offset.'))
+            from packages.contracts.script_operations import header_history, reference_argument
+            try:
+                header_history(node)
+            except (ValueError, IndexError) as error:
+                fail('IR_HISTORY_RESERVE',str(error),node)
             if drawing_limits.fields(node.overload_id):
                 try:
                     validate_drawing_limits(node)
@@ -876,7 +886,7 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
                       fill_message_na=position in nullable_fields or node.operation=='cast.string')
                 display_nodes.clear()
                 value_type = arg.expression.value_type
-                if value_type.base not in contract.parameter_types[position] or QUALIFIERS.index(value_type.qualifier) > QUALIFIERS.index(contract.qualifier_limits[position]):
+                if (value_type.base not in contract.parameter_types[position] and not reference_argument(contract,position,value_type.base)) or QUALIFIERS.index(value_type.qualifier) > QUALIFIERS.index(contract.qualifier_limits[position]):
                     fail("IR_ARGUMENT_TYPE", "Incompatible bound argument type.", node)
             try:
                 expected = call_type(contract, [a.expression.value_type for a in node.arguments])
@@ -912,7 +922,8 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
                 input_node=node.expression
                 while isinstance(input_node,ConvertIR):input_node=input_node.operand
                 allowed_input=(binding,input_node) if node.declaration and scope_id=='scope:root' and isinstance(input_node,InputIR) else None
-                try:visit(node.expression, scopes, depth + 1, bool(scope_id=='scope:root' and binding.mode=='bar' and node.declaration and isinstance(node.expression,CallIR) and node.expression.operation in ('bands.plot','bands.hline')))
+                from packages.contracts.markers import reference_call
+                try:visit(node.expression, scopes, depth + 1, bool(scope_id=='scope:root' and binding.mode=='bar' and node.declaration and isinstance(node.expression,CallIR) and (node.expression.operation in ('bands.plot','bands.hline') or reference_call(node.expression))))
                 finally:allowed_input=previous_input
                 if node.expression.value_type.base != binding.value_type.base or QUALIFIERS.index(node.expression.value_type.qualifier) > QUALIFIERS.index(binding.value_type.qualifier):
                     fail("IR_STORE_TYPE", "Store value is incompatible with its variable.", node)
