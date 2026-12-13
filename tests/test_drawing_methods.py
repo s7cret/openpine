@@ -89,8 +89,13 @@ class DrawingMethodTests(unittest.TestCase):
                                      self.reject(version, setup + qualified + '\n'))
                     self.assertEqual(self.reject(version, setup + instance + '\n')[1], code)
             body = 'f() =>\n    CALL\n    1\nplot(f())\n'
-            self.assertEqual(self.reject(version, setup + body.replace('CALL', 't.clear(0, 0)')),
-                             self.reject(version, setup + body.replace('CALL', 'table.clear(t, 0, 0)')))
+            populated = setup + 'table.cell(t,0,0,"old")\ntable.cell(t,1,1,"keep")\n'
+            for call in ('t.clear(0, 0)', 'table.clear(t, 0, 0)'):
+                program = self.compile(version, populated + body.replace('CALL', call))
+                saved = import_program(export_program(program))
+                result = self.session.execute(saved, data=self.bars)
+                self.assertEqual([(c.column, c.row, c.text) for c in result.tables[0].cells],
+                                 [(1, 1, 'keep')], (version, call))
 
     def test_v6_formatting_and_constructor_and_receiver_boundaries(self):
         setup = 'var table t = table.new(position.top_left, 2, 2)\n'
