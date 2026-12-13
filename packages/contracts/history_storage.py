@@ -157,8 +157,9 @@ def plan(program,settings=None):
                     length_interval=[lo, hi], max_cells=cells, cell_kind=kind,
                     alignment='defined_samples' if op in DEVIATIONS or op == CMO else 'reached_calls',
                     charged_bytes=charge(kind, cells) + charge('state'))
+        from .dynamic_signals import independent_vwma
         modern_vwma = (isinstance(node,CallIR) and node.operation in ('signals.vwma','swindow.vwma')
-                       and program.identity.language_version>=5)
+                       and independent_vwma(program.identity.language_version,node.overload_id))
         if (dynamic(node) or modern_vwma) and collect:
             arg=node.arguments[-1 if modern_vwma or node.operation.startswith('swindow.') else 1].expression
             lo,hi=bounds(arg,env);cap=max(1,min(HORIZON,hi))

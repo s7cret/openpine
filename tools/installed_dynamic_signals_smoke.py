@@ -21,7 +21,7 @@ def verify(http,cli,work):
   calls=[row for context in resources['contexts'] for row in context['calls']]
   vwma,=(row for row in calls if row['operation']=='swindow.vwma')
   # Four-bar modern VWMA owns two five-cell prefixes. Legacy VWMA also retains four pairs.
-  expected_cells, expected_kind = (10,'exact') if v>=5 else (18,'paired_prefix')
+  expected_cells, expected_kind = (10,'exact') if v>=3 else (18,'paired_prefix')
   assert (vwma['max_cells'],vwma['cell_kind'])==(expected_cells,expected_kind),(v,vwma)
   assert resources['max_cells']==42+expected_cells and {row['retention'] for row in calls}=={4},(v,resources)
   launch=http('/api/launches',{'schema_version':'openpine.launch-request.1','request_id':uuid.uuid4().hex,'input_ref':compiled['input_ref'],'primary':{'kind':'snapshot','snapshot_id':snapshot},'contexts':[],'inputs':{},'timeout_seconds':120,'gap_policy':'fail'})

@@ -45,7 +45,7 @@ def install(catalog):
                                 tuple(('bool',) if n in ('ignore_invalid_symbol','ignore_invalid_currency') else ('string',) for n in names),
                                 ('simple', *('const' for n in names[1:])),None,(),ValueType('float','series'))
         catalog.contracts[oid] = contract
-        if version >= 5:
+        if version >= 4:
             limits=tuple('simple' if n in ('gaps','lookahead') else 'input' if n=='ignore_invalid_symbol'
                          else 'series' for n in names)
             catalog.contracts[oid+'.evaluated']=replace(contract,overload_id=oid+'.evaluated',
@@ -74,7 +74,7 @@ def bind(binder, call, signature, contract, top_level):
     names = [p['name'] for p in signature['parameters']]
     args = []
     options = {}
-    modern = binder.catalog.language_version>=5
+    modern = binder.catalog.language_version>=4
     dynamic = False
     for i, arg in enumerate(call.arguments):
         key = arg.name or (names[i] if i < len(names) else None)

@@ -204,7 +204,7 @@ class LibraryImport:
 
 @dataclass(frozen=True)
 class LibraryExport:
-    definition: Function
+    definition: Function | ObjectType
     span: SourceSpan
 
 
@@ -920,12 +920,20 @@ class Parser:
             if not re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]{0,63}',alias.text) or self.current.kind not in ('EOF','NEWLINE'):
                 self.source.fail('LANGUAGE_INVALID','LIBRARY_IMPORT','Expected an optional unqualified import alias.',token.start,alias.end)
             self.newlines()
+            # Qualified names become nominal candidates only after their import.
+            # The linker validates that each selected type is public.
+            self.object_names.update(t.text for t in self.tokens if t.kind=='NAME' and t.text.startswith(alias.text+'.') and t.text.count('.')==1)
             return LibraryImport(path,alias.text,self.source.span(token.start,max(version.end,alias.end)))
         if token.text == 'export' and self.version >= 5 and not self.block_depth:
             self.take()
-            if not self.function_ahead():
-                self.source.fail('PROFILE_UNCOVERED','LIBRARY_EXPORT','This profile exports typed functions.',token.start,token.end)
-            definition = self.function()
+            if self.current.text == 'type':
+                definition = self.object_type()
+            elif self.current.text == 'method':
+                definition = self.function(method=True)
+            elif self.function_ahead():
+                definition = self.function()
+            else:
+                self.source.fail('PROFILE_UNCOVERED','LIBRARY_EXPORT','Expected an exported function, method or object type.',token.start,token.end)
             return LibraryExport(definition,self.source.span(token.start,definition.span.end))
         if token.text == 'library' and self.version >= 5 and not self.block_depth and self.peek().text == '(':
             statement = self.expression()

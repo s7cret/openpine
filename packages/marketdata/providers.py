@@ -38,6 +38,9 @@ def make_snapshot(data, provenance):
     from packages.contracts.legacy_data import validate_binding
     try:
         validate_binding(data.symbol,data.timeframe,provenance)
+        if 'trade_prints' in provenance:
+            from packages.contracts.market_prints import validate
+            validate(data,provenance)
     except ValueError as error:
         invalid(str(error))
     if 'market_schedule' in provenance:

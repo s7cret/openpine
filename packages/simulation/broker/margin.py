@@ -12,7 +12,7 @@ class Margin:
 
     def description(self):
         return {'long': self.broker.text(100*self.rates[1]), 'short': self.broker.text(100*self.rates[-1]),
-                'intrabar': 'independent_one_leg_by_price', 'observations': 'open_and_close', 'cover_multiple': 4}
+                'intrabar': 'nearer_extreme_first', 'observations': 'open_extremes_close', 'cover_multiple': 4}
 
     def exposure(self, price):
         b = self.broker
@@ -45,6 +45,10 @@ class Margin:
         if not per_unit or deficit <= 0:
             return
         step = Decimal(b.policy.settings.quantity_step)
+        # A transient shortfall smaller than one tradable step does not
+        # initiate a partial sale. Boundary checks retain the minimum step.
+        if basis.endswith('_extreme') and deficit < per_unit*step:
+            return
         cover = max(1, int(deficit / (per_unit*step)))
         quantity = min(abs(held), 4*cover*step)
         targets = b.bind_lots(None,b.units(b.text(quantity)))

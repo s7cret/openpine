@@ -17,6 +17,26 @@ def pivot(e, node, a, k):
 
 def float_inverse(e, node, a):
     n = len(a)
+    if n == 2:
+        # Products of two binary64 numbers fit in small bounded integer ratios.
+        # Avoid catastrophic cancellation in the second pivot of a near-singular pair.
+        from fractions import Fraction
+        from itertools import chain
+        e.work.charge(node,e.cancelled,64)
+        scratch = Allocation(e.heap.account) if e.heap.account is not None else None
+        try:
+            if scratch:
+                scratch.reserve(16384, e.heap.owner+' / two by two inverse', 'byte')
+            x,y,z,t = map(Fraction, chain.from_iterable(a))
+            det = x*t-y*z
+            if not det:
+                e.heap.error('MATRIX_SINGULAR','Matrix has no inverse.',node)
+            return [float(v/det) for v in (t,-y,-z,x)]
+        except OverflowError:
+            e.heap.error('MATRIX_NUMERIC','Inverse exceeds binary64.',node)
+        finally:
+            if scratch:
+                scratch.close()
     permutation = list(range(n))
     def finite(value):
         if not isfinite(value):
@@ -49,13 +69,13 @@ def float_inverse(e, node, a):
     return result
 
 
-def integer_inverse(e, node, a, scratch, label, *, fractional=False):
+def integer_inverse(e, node, a, scratch, label, *, fractional=False, rational=False):
     n = len(a)
     for i,row in enumerate(a):
         row.extend(int(i==j) for j in range(n))
     # Fraction-free Gauss-Jordan on [A | I]. At the end each diagonal
     # coefficient is the denominator of its corresponding augmented row.
-    previous, bits = 1, 64
+    previous, bits = 1, max(64, max(abs(value).bit_length() for row in a for value in row))
     for k in range(n):
         pivot(e,node,a,k)
         diagonal = a[k][k]
@@ -78,6 +98,10 @@ def integer_inverse(e, node, a, scratch, label, *, fractional=False):
     for i,row in enumerate(a):
         e.work.charge(node,e.cancelled,n*((bits+29)//30)**2)
         for j in range(n,2*n):
+            if rational:
+                from fractions import Fraction
+                result.append(Fraction(row[j], row[i]))
+                continue
             if fractional:
                 try:
                     result.append(row[j] / row[i])

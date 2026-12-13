@@ -211,7 +211,8 @@ def fork_signal(state,budget):
 
 def kernel(kind):
     def run(arguments,context):
-        if kind=='vwma' and context.language_version>=5:
+        from packages.contracts.dynamic_signals import independent_vwma
+        if kind=='vwma' and independent_vwma(context.language_version,context.overload_id):
             from .vwma import run as modern_vwma
             return modern_vwma(arguments,context,changing=False)
         def factory():

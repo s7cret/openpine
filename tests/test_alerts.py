@@ -145,7 +145,7 @@ plot(close)
 
         source = '//@version=6\nindicator("Plots")\nalertcondition(true, "A", \'{template}\')\n{plots}\n'
         for template, plots in (('{{plot_20}}', 'plot(close)'),
-                                ('{{plot_0}}', 'plotshape(true)\nplot(close)')):
+                                ('{{plot_2}}', 'plotshape(true)\nplot(close)')):
             with self.subTest(template=template, plots=plots), self.assertRaises(OpenPineError) as error:
                 self.replay(source.format(template=template, plots=plots), **profile)
             self.assertEqual(error.exception.diagnostic.code, 'ALERT_TEMPLATE_PLOT')

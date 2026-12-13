@@ -35,8 +35,13 @@ def header_history(call):
     if HISTORY_SUFFIX not in getattr(call, 'overload_id', ''):
         return None
     from .history_storage import HORIZON
-    value = call.arguments[3].expression
-    if (call.operation != 'harness.indicator' or type(value) is not LiteralIR
+    from .trading import STRATEGY_DECLARATIONS
+    from .number_format import core_arguments
+    from .strategy_queries import MARGIN_SUFFIX, QUEUE_SUFFIX, CURRENCY_SUFFIX
+    index = (len(core_arguments(call)) + (QUEUE_SUFFIX in call.overload_id)
+             + (CURRENCY_SUFFIX in call.overload_id) + 2 * (MARGIN_SUFFIX in call.overload_id))
+    value = call.arguments[index].expression
+    if (call.operation not in (*STRATEGY_DECLARATIONS, 'harness.indicator') or type(value) is not LiteralIR
             or value.value_type != ValueType('int') or type(value.value) is not int or not 1 <= value.value <= HORIZON):
         raise ValueError('Declaration max_bars_back requires an integer from 1 to 100000.')
     return value.value

@@ -1,5 +1,5 @@
 """Versioned finite numeric ABI and one implementation for runtime and targets."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal, ROUND_HALF_DOWN, ROUND_HALF_UP, localcontext
 from functools import cache, lru_cache
 from pathlib import Path
@@ -114,6 +114,20 @@ def new_contracts(version):
 @cache
 def legacy_document():return read_json(ROOT/'spec/numeric-legacy-abi.json')
 
+ARCHIVED_POWER = '.fixed-exponent'
+
+
+def scalar_extension(version, operation, arity, *, exponent_qualifier=None):
+    """Distinguish local arity/qualifier extensions from documented spellings."""
+    if version <= 3 and operation in ('numeric.max', 'numeric.min'):
+        return arity > 2
+    if version <= 3 and operation == 'numeric.round':
+        return arity > 1
+    if version in (3, 4) and operation == 'numeric.pow':
+        return exponent_qualifier == 'series'
+    return False
+
+
 @cache
 def contracts(version):
     result={}
@@ -123,6 +137,13 @@ def contracts(version):
         item['parameter_types']=tuple(tuple(x) for x in item['parameter_types'])
         c=CallContract(**item);result[c.overload_id]=c
     result.update((c.overload_id,c) for c in new_contracts(version).values())
+    if version in (3, 4):
+        base = new_contracts(version)[f'openpine.numeric.v{version}.pow']
+        oid = base.overload_id + ARCHIVED_POWER
+        result[oid] = replace(base, overload_id=oid, assertion_id=base.assertion_id+ARCHIVED_POWER,
+                              signature_sha256=digest({'base':base.signature_sha256,'exponent':'simple'}),
+                              qualifier_limits=('series','simple'),
+                              parameter_ids=tuple(pid.replace(base.overload_id, oid) for pid in base.parameter_ids))
     return MappingProxyType(result)
 
 def result_type(contract,types):
@@ -228,7 +249,7 @@ def invoke(operation,arguments,budget=None,version=6):
         if source is None:return None
         with localcontext() as ctx:
             ctx.prec=400;value=Decimal(str(source));rounded=value.quantize(Decimal(1).scaleb(-precision),rounding=ROUND_HALF_DOWN if value.is_signed() else ROUND_HALF_UP)
-        return int(rounded) if len(arguments)==1 else float(rounded)
+        return checked_result(int(rounded) if len(arguments)==1 else float(rounded))
     if any(value is None for value in arguments):return None
     value=arguments[0]
     if kind=='abs':return checked_result(abs(value)) if version>=5 else abs(value)

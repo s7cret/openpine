@@ -33,12 +33,12 @@ class TradingSessionsTests(unittest.TestCase):
         rows, _ = matrix()
         for version, entries in rows.items():
             selected = {name: status for name, _, status, detail in entries if 'TRADING_SESSIONS.md' in detail}
-            status = 'FULL' if version < 6 else 'PARTIAL'
+            status = 'FULL'
             expected = {'time': status}
             if version >= 4:
                 expected['time_close'] = status
             if version >= 3:
-                expected['input' if version < 5 else 'input.session'] = 'PARTIAL' if version < 5 else 'FULL'
+                expected['input' if version < 5 else 'input.session'] = 'FULL'
             self.assertEqual(selected, expected)
 
     def test_session_inputs_use_one_closed_validation_contract(self):

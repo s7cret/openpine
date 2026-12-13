@@ -103,6 +103,8 @@ class Session:
     def execute(self, program, *, data=None, progress=None, cancelled=None,primary_context=None,context_sources=(),broker_settings=None,inputs=None,magnifier=None,lower_data=None,execution_time_ms=None,visible_range=None,corporate_actions=None,fx_rates=None):
         runtime = self.validate_program(program)
         from packages.contracts.inputs import settings_for
+        from packages.execution.linked_inputs import resolve_inputs
+        inputs, linked_plots = resolve_inputs(program, inputs, data)
         settings=settings_for(program,inputs)
         version = program.identity.language_version
         if self.profile_id == PROFILE_ID:
@@ -117,6 +119,7 @@ class Session:
                                         execution_time_ms=execution_time_ms)
         from packages.execution.environment import source_policy
         driver=HistoricalDriver(runtime.prepare(program,settings=settings),source,contexts,source_policy(program,source,broker_settings,inputs=settings),trade_history_factory=self.trade_history_factory,magnifier=magnifier,lower_source=MemorySource(lower_data) if lower_data is not None else None,execution_time_ms=execution_time_ms,visible_range=visible_range,corporate_actions=corporate_actions,fx_rates=fx_rates)
+        driver.evaluation.linked_plots = linked_plots
         try:
             driver.run(progress=progress,cancelled=cancelled)
             return driver.finish(identity)

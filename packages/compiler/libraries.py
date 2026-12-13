@@ -46,6 +46,7 @@ def link(statements, source, catalog, payload, implementation_profile):
     builtin_values = set(catalog.references)|set(catalog.constants)|set(getattr(catalog,'color_constants',{}))
     pins = {}
     modules = {}
+    type_names = set()
     linked = []
     active = []
     next_offset = len(source.text)+1
@@ -84,7 +85,29 @@ def link(statements, source, catalog, payload, implementation_profile):
             return replace(value,start=value.start+offset,end=value.end+offset) if offset else value
         if not is_dataclass(value):
             return value
+        def nominal(name):
+            if name in local_types:
+                return prefix+name
+            alias,_,member = name.partition('.')
+            if alias in aliases:
+                result = aliases[alias].get(member)
+                if result not in type_names:
+                    fail('LIBRARY_PRIVATE', f'{name} is not an exported library type.', value.span)
+                return result
+            return name
+
+        local_types = frozenset(n for n in functions if prefix+n in type_names)
+        annotation = getattr(value,'annotation',None)
+        if annotation:
+            if annotation.startswith('array<'):
+                annotation = 'array<'+nominal(annotation[6:-1])+'>'
+            else:
+                annotation = nominal(annotation)
+            value = replace(value,annotation=annotation)
         if isinstance(value,parser.Call):
+            typename,_,member_name = value.name.rpartition('.')
+            if member_name in ('new','copy') and (typename in local_types or typename.partition('.')[0] in aliases and '.' in typename):
+                return parser.Call(nominal(typename)+'.'+member_name,rewrite(value.arguments),rewrite(value.span))
             if isinstance(value,parser.MemberCall) and isinstance(value.receiver,parser.Reference):
                 alias,member = value.receiver.name,value.member
             else:
@@ -110,7 +133,7 @@ def link(statements, source, catalog, payload, implementation_profile):
         if isinstance(value,parser.Reference):
             if value.name.split('.',1)[0] in aliases:
                 fail('LIBRARY_EXPORT','This profile exposes callable function exports.',value.span)
-            if prefix and value.name not in parameters and (value.name in local or value.name not in builtin_values):
+            if prefix and value.name.partition('.')[0] not in parameters and (value.name in local or value.name not in builtin_values):
                 return replace(value,name=prefix+value.name,span=rewrite(value.span))
         if prefix and isinstance(value,(parser.Declaration,parser.Reassignment)) and value.name in local:
             return replace(value,name=prefix+value.name,expression=rewrite(value.expression),span=rewrite(value.span))
@@ -155,10 +178,14 @@ def link(statements, source, catalog, payload, implementation_profile):
             fail('LIBRARY_TITLE','library(title) must match the pinned import path.',head.span)
         definitions = [node.definition if isinstance(node,parser.LibraryExport) else node for node in declarations[1:]]
         exported = [node.definition for node in declarations if isinstance(node,parser.LibraryExport)]
-        if not exported or any(type(node) is not parser.Function for node in definitions):
-            fail('LIBRARY_BODY','Use typed exported functions and private helper functions in a local library.',head.span)
+        if not exported or any(not isinstance(node,(parser.Function,parser.ObjectType)) for node in definitions):
+            fail('LIBRARY_BODY','Use typed functions, object types and methods in a local library.',head.span)
+        types = {node.name for node in exported if isinstance(node,parser.ObjectType)}
+        for node in definitions:
+            if isinstance(node,parser.Method) and (node not in exported or not node.parameters or node.parameters[0].annotation not in types):
+                fail('LIBRARY_METHOD','Methods require a public receiver type from the same library.',node.span)
         for node in exported:
-            if any(parameter.annotation is None for parameter in node.parameters):
+            if isinstance(node,parser.Function) and any(parameter.annotation is None for parameter in node.parameters):
                 fail('LIBRARY_PARAMETER','Every exported parameter requires an explicit type.',node.span)
         active.append(path)
         aliases = imports(part)
@@ -177,12 +204,20 @@ def link(statements, source, catalog, payload, implementation_profile):
             fail('LIBRARY_SOURCE_LIMIT','Combined linked source exceeds 64 KiB.',span)
         prefix = GENERATED_PREFIX+sha256(path.encode('utf-8')).hexdigest()[:16]+'_'
         functions = frozenset(visibility)
+        type_names.update(prefix+n.name for n in definitions if isinstance(n,parser.ObjectType))
         for node in definitions:
+            if isinstance(node,parser.ObjectType):
+                rewritten = transform(node,aliases,prefix=prefix,functions=functions,offset=offset)
+                linked.append(replace(rewritten,name=prefix+node.name))
+                continue
             parameters = frozenset(parameter.name for parameter in node.parameters)
             locals_ = frozenset(declaration.name for declaration in tree(node.body)
                                 if isinstance(declaration,parser.Declaration)) - parameters
             rewritten = transform(node,aliases,prefix=prefix,local=locals_,parameters=parameters,
                                   functions=functions,offset=offset)
+            if isinstance(rewritten,parser.Method):
+                linked.append(rewritten)
+                rewritten = parser.Function(rewritten.name,rewritten.parameters,rewritten.body,rewritten.span)
             linked.append(replace(rewritten,name=prefix+node.name))
         modules[path] = {name:prefix+name for name,visible in visibility.items() if visible}
         pins[path] = LibraryPin(path,checksum,version)

@@ -128,7 +128,7 @@ def resolved_requests(program,settings=None,*,primary=None,local_sites=None,orig
     from .context_ir import request_nodes
     from .primary_targets import PrimaryRequired
     result=[];missing=set()
-    nodes = request_nodes(program,local_sites=local_sites)
+    nodes = request_nodes(program,local_sites=local_sites,settings=settings)
     nested = {n.arguments[2].expression.call_site_id for n in nodes
               if getattr(n.arguments[2].expression,'operation',None)=='context.request'}
     from .nested_requests import specialize_tree
@@ -149,6 +149,9 @@ def resolved_requests(program,settings=None,*,primary=None,local_sites=None,orig
         except PrimaryRequired as error:missing.update(error.fields);continue
         specialize_tree(selected,result,origins,node,program,settings)
     if missing:raise PrimaryRequired(missing)
+    from .legacy_data import validate_key
+    for route in result:
+        validate_key(route.arguments[0].expression.value)
     from .dynamic_requests import check_market_count
     if any(n.overload_id.endswith('.dynamic') for n in result):
         check_market_count(len({tuple(a.expression.value for a in n.arguments[:2]) for n in result}), program)
@@ -221,6 +224,8 @@ def graph(program,settings=None,*,primary=None):
             row['currency'] = currency
         if (count:=security_count(node)) is not None:
             row['calc_bars_count']=count
+        elif node.operation=='context.lower_tf' and 'launch-count' in node.overload_id.split('.'):
+            row['calc_bars_count']=node.arguments[-1].expression.value
         if node.overload_id.endswith('.primary.prepared'):
             if transforms(node):
                 row['candle_type'] = CANDLE_TYPE

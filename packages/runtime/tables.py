@@ -215,12 +215,12 @@ class Tables:
         self.check_index(table, end_column, end_row)
         if start_column > end_column or start_row > end_row:
             fail('MERGE_RANGE', 'Table merge requires an ordered rectangle.')
-        if (start_column, start_row) == (end_column, end_row):
-            return
         merged = TableMerge(start_column, start_row, end_column, end_row)
         existing = getattr(table, 'merges', ())
         if any(merges_overlap(merged, previous) for previous in existing):
             fail('MERGE_OVERLAP', 'Table merges cannot share a cell.')
+        if (start_column, start_row) == (end_column, end_row):
+            return
         merges = tuple(sorted((*existing, merged), key=merge_order))
         if existing:
             self.live[table.id] = replace(table, merges=merges)

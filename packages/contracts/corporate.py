@@ -55,6 +55,7 @@ def normalize(value):
             or type(value['streams']) is not list or not 1 <= len(value['streams']) <= 256):
         fail('ACTION_SCHEMA', 'Invalid corporate-action dataset header.')
     streams = {}
+    metric_units = {}
     for stream in value['streams']:
         if isinstance(stream,dict) and stream.get('family') == 'economic':
             normalized = economic.normalize(stream)
@@ -74,13 +75,15 @@ def normalize(value):
             fail('ACTION_SCHEMA', 'Expected one stream per qualified symbol and family.')
         start, end = stream['start_ms'], stream['end_ms']
         currency = stream['currency']
-        monetary = family != 'splits' and not (family == 'financial' and stream['unit'] == 'shares')
+        monetary = family != 'splits' and not (family == 'financial' and stream['unit'] not in ('money','money_per_share'))
         if (not timestamp(start) or not timestamp(end) or start >= end
                 or (monetary and (type(currency) is not str or not re.fullmatch('[A-Z]{3,4}',currency)))
                 or (not monetary and currency is not None) or type(stream['events']) is not list):
             fail('ACTION_SCHEMA', 'Invalid corporate-action coverage or currency.')
         if family == 'financial':
             stream = {**stream, 'events': financial.normalize_events(stream)}
+            if metric_units.setdefault(stream['financial_id'],stream['unit']) != stream['unit']:
+                fail('ACTION_SCHEMA', 'Contradictory units for one financial field.')
         key = financial.stream_key(stream)
         if key in streams:
             fail('ACTION_SCHEMA', 'Duplicate corporate-action stream.')
@@ -144,7 +147,7 @@ class ActionIndex:
     def select_request(self, req, currency, rates=None, *, replay=False):
         if req['family'] == 'economic':
             pair = (req['country_code'], req['field'])
-            if pair not in economic.UNITS:
+            if pair not in economic.UNITS and economic.key(req) not in self.streams:
                 if req['ignore_invalid_symbol']:
                     return None
                 fail('ECONOMIC_PAIR', 'Unknown economic country/field pair.')
@@ -152,6 +155,12 @@ class ActionIndex:
             if stream is None:
                 fail('ECONOMIC_COVERAGE','Missing economic series in the selected snapshot.')
             return stream
+        if (req['family']=='financial' and req['financial_id'] not in financial.UNITS
+                and financial.stream_key(req) not in self.streams):
+            if req['ignore_invalid_symbol']:
+                return None
+            raise OpenPineError(Diagnostic('PROFILE_UNCOVERED','ACTION_ARGUMENT',
+                                           'Financial metric and period absent from the pinned catalog.'))
         return self.select(req['symbol'], req['family'], req['ignore_invalid_symbol'], currency, rates,
                            key=financial.stream_key(req), replay=replay)
 
@@ -337,7 +346,9 @@ def validate_call(program, node):
     family = node.operation.split('.')[1]
     if node.overload_id.endswith('.evaluated'):
         expected={'economic':4,'currency_rate':3,'financial':6,'earnings':6,'dividends':6,'splits':5}
-        if version<5 or expected.get(family)!=len(node.arguments):
+        if version == 4:
+            expected = dict.fromkeys(('financial','earnings','dividends','splits'),5)
+        if version<4 or expected.get(family)!=len(node.arguments):
             fail('ACTION_ARGUMENT','Invalid evaluated request shape.')
         return
     if family == 'economic':

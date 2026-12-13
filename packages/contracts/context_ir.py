@@ -2,7 +2,7 @@
 
 from packages.contracts.optional_symbols import has_symbol_option
 from dataclasses import fields,is_dataclass,replace
-from .model import (CallIR,ReferenceIR,LiteralIR,ConditionalIR,BinaryIR,IfIR,UserCallIR,StoreIR,
+from .model import (CallIR,ReferenceIR,ValueType,LiteralIR,ConditionalIR,BinaryIR,IfIR,UserCallIR,StoreIR,
     Diagnostic,OpenPineError,LoadIR,InputIR,ConvertIR,UnaryIR,NAIR,HistoryIR,BlockIR,UnpackIR,EvaluateIR)
 from .model import TupleIR,TupleType,ForIR,WhileIR,ForInIR,ArrayIR,MapIR,MatrixIR,ObjectIR
 from .composite import COMPOSITE_OPERATIONS
@@ -74,16 +74,16 @@ def request_expression(program,root):
     def fail(message,node):
         raise OpenPineError(Diagnostic('PROFILE_UNCOVERED','REQUEST_SCOPE',message,node.span,
             'rule.context.request',program.identity.language_version))
-    scalar=('int','float','bool')
+    scalar=('int','float','bool','string','color') if program.identity.language_version>=5 else ('int','float','bool')
     flat_types={t.type_id for t in getattr(program,'object_types',()) if all(f.base in scalar for f in t.fields)}
     dynamic_selector = getattr(root,'operation',None)=='context.request' and root.overload_id.endswith('.dynamic')
     captured_types = (*scalar,'string') if dynamic_selector else scalar
     from .primary_targets import TARGET_SLOTS
-    slots = REQUEST_SLOTS | TARGET_SLOTS.keys() if dynamic_selector else REQUEST_SLOTS
+    slots = REQUEST_SLOTS | TARGET_SLOTS.keys() if dynamic_selector or program.identity.language_version>=5 else REQUEST_SLOTS
     def result_type(typ):
         return (all(e.base in scalar for e in typ.elements) and 2<=len(typ.elements)<=16
             if isinstance(typ,TupleType) else typ.base in scalar)
-    if not result_type(root.value_type):fail('Requested results require numeric/bool scalar components.',root)
+    if not result_type(root.value_type):fail('Requested result components must be supported scalars.',root)
     declarations={}
     for node in program.statements:
         if isinstance(node,StoreIR) and node.declaration:declarations[node.binding.binding_id]=node
@@ -111,7 +111,7 @@ def request_expression(program,root):
         if count>policy['max_expression_nodes']:fail('Requested expression exceeds its bounded size/depth.',node)
         children=[];height=1;index_children=()
         if isinstance(node,TupleIR):
-            if not result_type(node.value_type):fail('Requested tuple elements must be numeric/bool.',node)
+            if not result_type(node.value_type):fail('Requested tuple elements must be supported scalars.',node)
             children=list(node.elements)
         elif isinstance(node,(LiteralIR,NAIR)):
             if node.value_type.base not in captured_types:fail('Requested literal has an unsupported type.',node)
@@ -213,7 +213,7 @@ def request_input_declarations(program):
     return tuple(result)
 
 
-def request_nodes(program, *, local_sites=None, nested_sites=None):
+def request_nodes(program, *, local_sites=None, nested_sites=None, settings=None):
     from .heikin_ashi import TICKER_PREFIX, transforms
     from .synthetic_tickers import PREFIX as SYNTHETIC_PREFIX
     result=[];policy=request_policy(program.identity.language_version)
@@ -233,6 +233,16 @@ def request_nodes(program, *, local_sites=None, nested_sites=None):
                 fail("This request profile requires unconditional global requests.",value)
             if local and local_sites is not None:
                 local_sites.add(value.call_site_id)
+            if value.overload_id.startswith('overload.launch-count.'):
+                from .computed_targets import evaluate
+                if not value.arguments:
+                    fail('Missing frozen request count.', value)
+                arg = value.arguments[-1]
+                count, _ = evaluate(program, arg.expression, settings, allow_value=True)
+                if type(count) is not int or not 1 <= count <= 10_000_000:
+                    fail('calc_bars_count must be in 1..10000000 at launch.', value)
+                literal = LiteralIR(count, ValueType('int'), arg.expression.span)
+                value = replace(value, arguments=(*value.arguments[:-1], replace(arg, expression=literal)))
             args=value.arguments
             written += 1
             if written > policy['max_requests']:fail("At most 16 written requests are supported.",value)

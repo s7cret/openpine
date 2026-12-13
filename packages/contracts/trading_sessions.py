@@ -95,17 +95,51 @@ def period_target(node):
     return node.arguments[2].expression
 
 
+def period_choices(program, node):
+    """Plan finite series alternatives before the first bar, never using future values."""
+    from .model import ConditionalIR, LoadIR, StoreIR, Diagnostic, OpenPineError
+    from .context_ir import ir_nodes
+
+    target = period_target(node)
+    if target is None:
+        return ()
+    if target.value_type.qualifier != 'series':
+        return (target,)
+    aliases = {n.binding.binding_id:n.expression for n in program.statements
+               if isinstance(n,StoreIR) and n.declaration and n.binding.mode == 'bar'}
+    reassigned = {n.binding.binding_id for n in ir_nodes(program.statements)
+                  if isinstance(n,StoreIR) and not n.declaration}
+    pending, visited, leaves = [target], set(), []
+    while pending:
+        branch = pending.pop()
+        if id(branch) in visited:
+            continue
+        visited.add(id(branch))
+        if isinstance(branch,ConditionalIR):
+            pending.extend((branch.when_false,branch.when_true))
+        elif isinstance(branch,LoadIR) and branch.binding_id in aliases and branch.binding_id not in reassigned:
+            pending.append(aliases[branch.binding_id])
+        else:
+            leaves.append(branch)
+        if len(visited)>128 or len(leaves)>32:
+            raise OpenPineError(Diagnostic('PROFILE_UNCOVERED','TIME_OFFSET_TARGET',
+                'The history plan permits up to 32 frozen alternatives.',target.span,
+                'rule.environment',program.identity.language_version))
+    return tuple(leaves)
+
+
 def validate_period_target(program, node):
     target = period_target(node)
     if target is not None:
         from .computed_targets import evaluate
         from .model import Diagnostic, OpenPineError
         try:
-            evaluate(program, target, allow_primary=True, shape_only=True)
+            for branch in period_choices(program, node):
+                evaluate(program, branch, allow_primary=True, shape_only=True)
         except OpenPineError as error:
             raise OpenPineError(Diagnostic(
                 'PROFILE_UNCOVERED', 'TIME_OFFSET_TARGET',
-                'A timeframe offset that can read history requires a frozen timeframe expression.',
+                'An offset into history requires a frozen period or a bounded choice of periods.',
                 target.span, 'rule.environment', program.identity.language_version,
             )) from error
 

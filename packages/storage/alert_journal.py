@@ -23,7 +23,7 @@ def validate_event(event):
             or event['phase'] not in ('open', 'update', 'close')
             or event['kind'] not in ('alertcondition', 'alert', ORDER_FILL)
             or type(event['call_site_id']) is not str or not 0 < len(event['call_site_id']) <= 512
-            or not valid_message(event['message'])
+            or not valid_message(event['message'], dynamic=event['kind'] != 'alertcondition')
             or (event['frequency'] is not None or event['phase'] != 'close') and event['kind'] == 'alertcondition'
             or event['kind'] == 'alert' and event['frequency'] not in FREQUENCIES
             or fill and (event['frequency'] is not None

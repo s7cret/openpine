@@ -34,8 +34,7 @@ class CalendarZoneTests(unittest.TestCase):
             expected = fields if version >= 4 else {'weekofyear'}
             if version >= 3:
                 expected = expected | {'timestamp'}
-            verdicts = {name: 'FULL' if version >= 4 and name not in ('timestamp', 'weekofyear')
-                        else 'PARTIAL' for name in expected}
+            verdicts = {name: 'FULL' for name in expected}
             self.assertEqual(selected, verdicts)
 
     def test_round_trip_ir_and_checkpoint_between_folds(self):

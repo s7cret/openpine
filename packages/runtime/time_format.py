@@ -91,15 +91,18 @@ def wall_instants(local, zone):
 
 
 def long_zone_name(local):
-    """IANA supplies abbreviations. Expand only known, unambiguous zones."""
+    from .zone_labels import LABELS
     key = getattr(local.tzinfo, 'key', None)
-    if key is None and not local.utcoffset() or key in ('Etc/UTC', 'UTC'):
-        return 'Coordinated Universal Time'
-    region = {'America/New_York':'Eastern', 'America/Los_Angeles':'Pacific',
-              'America/Denver':'Mountain', 'America/Chicago':'Central'}.get(key)
-    if region and local.tzname() in ('EDT','EST','PDT','PST','MDT','MST','CDT','CST'):
-        return region + (' Daylight Time' if local.dst() else ' Standard Time')
-    return local.tzname()
+    if key is None:
+        return 'Coordinated Universal Time' if not local.utcoffset() else local.tzname()
+    normal, daylight = LABELS[key]
+    # Some IANA zones mark winter with negative DST and summer as standard.
+    use_daylight = bool(local.dst())
+    if key in ('Europe/Dublin', 'Eire') and local.year >= 1971:
+        use_daylight = not use_daylight
+    if key in ('Africa/Casablanca', 'Africa/El_Aaiun') and local.year >= 2019:
+        use_daylight = not use_daylight
+    return daylight if use_daylight else normal
 
 
 def render(timestamp, pattern, name, budget):

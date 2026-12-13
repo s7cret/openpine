@@ -37,7 +37,7 @@ class TimeFormatTests(unittest.TestCase):
         for version, entries in rows.items():
             statuses = [status for name, _, status, detail in entries
                         if name == 'str.format_time' and OPERATION in detail]
-            self.assertEqual(statuses, ['PARTIAL'] if version >= 5 else [])
+            self.assertEqual(statuses, ['FULL'] if version >= 5 else [])
 
     def test_saved_ir_binds_both_defaults_and_rejects_forgery(self):
         for version in (5, 6):

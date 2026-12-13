@@ -159,7 +159,7 @@ def named(binder,node):
     prefix,sep,member=node.name.rpartition('.')
     n=binder.shared.get('object_definitions',{}).get(prefix)
     if n is None:return None
-    if node.span.start<n.span.start:binder.fail('LANGUAGE_INVALID','UDT_DECLARATION_ORDER','Declare the type before constructing its objects.',node.span)
+    if node.span.source==n.span.source and node.span.start<n.span.start:binder.fail('LANGUAGE_INVALID','UDT_DECLARATION_ORDER','Declare the type before constructing its objects.',node.span)
     type_id=site_id('udt',n.span)
     if member=='copy':
         if len(node.arguments)!=1 or node.arguments[0].name not in (None,'id'):

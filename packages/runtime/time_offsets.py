@@ -6,7 +6,7 @@ from packages.contracts.computed_targets import evaluate as frozen_target
 from packages.contracts.context_ir import ir_nodes
 from packages.contracts.model import CallIR
 from packages.contracts.trading_sessions import (
-    CALENDAR_ABI, FUTURE_LIMIT, OFFSET_OPERATIONS, PAST_LIMIT, period_target,
+    CALENDAR_ABI, FUTURE_LIMIT, PAST_LIMIT, period_choices,
 )
 from packages.runtime.history import Ring
 from packages.runtime.pine_period import period_unit
@@ -23,8 +23,7 @@ def plan(program, settings, environment):
     for node in ir_nodes(program.statements):
         if not isinstance(node, CallIR):
             continue
-        target = period_target(node)
-        if target is not None:
+        for target in period_choices(program,node):
             requested, _ = frozen_target(program, target, settings, allow_primary=True, primary=primary)
             period = interval(primary['timeframe'], requested)
             # Both offsets may independently traverse 5000 observed entries.
@@ -142,6 +141,8 @@ def evaluate(arguments, context, *, closing):
             target_offset -= projected
             anchor = current
         key = CHART if period == chart else period
+        if key not in context.time_offsets:
+            raise error('TIME_OFFSET_TARGET', 'The selected interval is outside the frozen schedule.')
         anchor = past(context.time_offsets[key], anchor, target_offset)
         if anchor is None:
             return None

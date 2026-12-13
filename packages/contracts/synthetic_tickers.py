@@ -23,7 +23,7 @@ class CandleView:
         if (self.kind not in KINDS or self.source not in SOURCES
                 or self.style not in ('Traditional', 'ATR', 'PercentageLTP')
                 or type(self.size) not in (int, float) or not math.isfinite(self.size) or self.size <= 0
-                or type(self.reversal) is not int or not 1 <= self.reversal <= 1000
+                or type(self.reversal) is not int or not 1 <= self.reversal <= 100000
                 or type(self.wicks) is not bool):
             raise ValueError('Invalid synthetic ticker settings.')
         if self.style == 'ATR' and (self.size != int(self.size) or self.size > 5000):

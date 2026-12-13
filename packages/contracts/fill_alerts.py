@@ -2,6 +2,7 @@
 from dataclasses import replace
 
 from .alerts import valid_message
+from .numeric_functions import NEW_OPERATIONS
 from .context_ir import ir_nodes
 from .model import BinaryIR, CallIR, ConditionalIR, ConvertIR, InputIR, LiteralIR, LoadIR, NAIR, ReferenceIR, StoreIR, UnaryIR
 from .trading import STRATEGY_DECLARATIONS
@@ -28,6 +29,7 @@ CONVERSIONS = ('scalar.tostring', 'scalar.tostring.format', 'strings.format', 's
                'scalar.lower', 'scalar.upper', 'scalar.length', 'scalar.tonumber',
                'numeric.abs', 'numeric.floor', 'numeric.ceil', 'numeric.round', 'numeric.sqrt',
                'numeric.min', 'numeric.max', 'numeric.pow', 'numeric.sign')
+CONVERSIONS = frozenset(CONVERSIONS) | NEW_OPERATIONS
 SCALARS = frozenset(('int', 'float', 'bool', 'string'))
 
 
@@ -112,7 +114,7 @@ class MessageBindings:
                 raise ValueError('Order fill message exceeds its expression budget.')
             deeper = depth + 1
             match node:
-                case LiteralIR(value=value) if type(value) is not str or valid_message(value):
+                case LiteralIR(value=value) if type(value) is not str or valid_message(value, dynamic=True):
                     return node
                 case NAIR():
                     return node

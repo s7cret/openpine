@@ -17,7 +17,7 @@ def evaluate(evaluation, node):
         message, frequency = values
         if frequency not in FREQUENCIES:
             raise KernelError('ALERT_FREQUENCY', 'Unknown alert frequency.', 'rule.alerts')
-    if not valid_message(message):
+    if not valid_message(message, dynamic=node.operation != CONDITION):
         raise KernelError('ALERT_MESSAGE', 'Alert message exceeds its UTF-8 byte limit.', 'rule.alerts')
     if len(evaluation.alert_intents) >= MAX_PER_PASS:
         raise KernelError('ALERT_LIMIT', 'Too many alerts in one calculation.', 'rule.alerts')

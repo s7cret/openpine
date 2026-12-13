@@ -22,7 +22,10 @@ def finite(value):
 class FootprintGroup(Group):
     def __init__(self,binding,source,runtime,program,settings,tick,parent_timeframe):
         super().__init__(binding,source,'footprint',(),runtime,program,settings)
+        from packages.contracts.market_prints import index
+        self.prints = index(getattr(source,'manifest',{}).get('provenance',{}))
         self.tick = tick
+        self.bars_seen = 0
         self.parent_timeframe = parent_timeframe
         self.parent_time = None
         self.end_time = None
@@ -35,6 +38,7 @@ class FootprintGroup(Group):
         if self.parent_time == primary_time:
             return
         self.parent_time = primary_time
+        self.bars_seen = 0
         self.end_time = next_open(primary_time,self.parent_timeframe)
         self.children = []
         self.complete_data = True
@@ -61,10 +65,15 @@ class FootprintGroup(Group):
             self.previous_close = None
             self.previous_side = 0
         if self.parent_time <= bar.time < self.end_time:
+            self.bars_seen += 1
             prices = (bar.low,bar.high,opening,close,bar.volume)
             if not all(map(finite,prices)) or bar.volume < 0 or (
                     bar.low > min(opening,close) or bar.high < max(opening,close)):
                 self.complete_data = False
+            elif rows := self.prints.get(bar.time):
+                from packages.contracts.market_prints import checked
+                for _,price,amount,side in checked(bar,rows,SOURCE_INTERVAL):
+                    self.children.append((price,price,price,amount,int(side=='sell')))
             else:
                 self.children.append((bar.low,bar.high,close,bar.volume,self.previous_side))
         self.cursor += 1
@@ -73,7 +82,7 @@ class FootprintGroup(Group):
 
     def values(self,before,primary_time):
         expected = (self.end_time-self.parent_time)//MINUTE_MS
-        complete = self.complete_data and len(self.children) == expected
+        complete = self.complete_data and self.bars_seen == expected
         return {REQUEST_KEY:(self.tick,tuple(self.children) if complete else ())}
 
     def checkpoint(self,*,streaming=False):

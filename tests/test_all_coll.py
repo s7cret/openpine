@@ -379,7 +379,7 @@ plot(str.match("abbb","(ab|a)b+?")=="abb" ? 1 : 0)
 """)
         self.assertEqual(search('a'*1000,'(a|aa)*b',ScalarBudget()),'')
         self.assertEqual(search('aaaa','(a?)*',ScalarBudget()),'aaaa')
-        for pattern in ('(?=abc)',r'(ab)\1','(ab','[x-0]'):
+        for pattern in ('(?=abc',r'(?<1>ab)','(ab','[x-0]'):
             with self.assertRaises(PatternError):
                 search('abc',pattern,ScalarBudget())
         with self.assertRaises(ScalarError):

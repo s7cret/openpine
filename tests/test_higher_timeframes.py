@@ -31,7 +31,7 @@ class HigherTimeframeTests(unittest.TestCase):
         rows, _ = matrix()
         for version, entries in rows.items():
             selected = {name: status for name, _, status, detail in entries if 'HIGHER_TIMEFRAMES.md' in detail}
-            status = 'FULL' if version < 6 else 'PARTIAL'
+            status = 'FULL'
             self.assertEqual(selected, {'time': status, 'time_close': status} if version >= 4 else {'time': status})
 
     def test_period_spelling_is_bound_to_the_reference_contract(self):

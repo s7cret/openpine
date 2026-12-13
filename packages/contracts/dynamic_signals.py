@@ -8,6 +8,13 @@ PROFILE='openpine.dynamic-signals.1'
 SUFFIX='.dynamic-signals'
 INTEGER_SOURCE_SUFFIX='.int-source'
 HORIZON=100000
+RATIO_SUFFIX='.sma-ratio'
+
+
+def independent_vwma(version, overload_id):
+    """Old v3/v4 IR remains tied to the pair window recorded in its contract."""
+    return version >= 5 or version in (3, 4) and overload_id.endswith(RATIO_SUFFIX)
+
 
 def policy(v):
  return {'profile_id':PROFILE,'language_version':v,'length':'defined_series_int_1_100000','activation':'series_length_only',

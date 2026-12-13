@@ -971,5 +971,5 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
         isinstance(node, CallIR) and node.operation in ("harness.indicator",'simulation.strategy','simulation.strategy_lots','simulation.strategy_economics','simulation.strategy_intrabar','simulation.strategy_cycle','simulation.strategy_magnifier') for node in program.statements
     ) != 1 or not strategy and not expression and not has_outputs:
         fail("IR_PROGRAM_SHAPE", "One declaration followed by global output is required.")
-    if expression and (not isinstance(program.statements[-1],EvaluateIR) or program.statements[-1].expression.value_type.base not in ('int','float','bool','tuple')):
-        fail('IR_PROGRAM_SHAPE','Private expression requires a final numeric/bool evaluation.')
+    if expression and (not isinstance(program.statements[-1],EvaluateIR) or program.statements[-1].expression.value_type.base not in ('int','float','bool','tuple','string','color')):
+        fail('IR_PROGRAM_SHAPE','Private expression requires a final scalar or tuple evaluation.')

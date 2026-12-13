@@ -1,13 +1,12 @@
 """Resolve indicator alert templates against one completed calculation pass."""
 import re
-from itertools import takewhile
 
 from packages.contracts import Diagnostic, OpenPineError
 from packages.contracts.alerts import CONDITION, MAX_MESSAGE_BYTES
 from packages.contracts.calendar import utc_datetime
 from packages.contracts.markers import MARKER_KINDS
 from packages.contracts.model import CallIR, StoreIR
-from packages.contracts.visual_ohlc import OPERATIONS as OHLC_OPERATIONS
+from packages.contracts.visual_ohlc import OPERATIONS as OHLC_OPERATIONS, PRICES
 
 
 _TOKEN = re.compile(r'\{\{(plot\("([^"\r\n]*)"\)|[^{}\r\n]+)\}\}')
@@ -36,9 +35,10 @@ class ConditionTemplates:
         calls = [statement.expression if isinstance(statement, StoreIR) else statement
                  for statement in program.statements]
         outputs = [node for node in calls if isinstance(node, CallIR) and node.operation in _INDEXED_PLOTS]
-        self.plot_sites = {node.call_site_id for node in outputs if node.operation in _PLOTS}
-        indexed_sites = tuple(node.call_site_id for node in
-                              takewhile(lambda node: node.operation in _PLOTS, outputs[:20]))
+        self.plot_sites = {node.call_site_id for node in outputs if node.operation not in OHLC_OPERATIONS}
+        self.ohlc_sites = {node.call_site_id for node in outputs if node.operation in OHLC_OPERATIONS}
+        indexed_sites = tuple((node.call_site_id, field) for node in outputs[:20]
+                              for field in (PRICES if node.operation in OHLC_OPERATIONS else (None,)))[:20]
         self.templates = {}
         for node in calls:
             if isinstance(node, CallIR) and node.operation == CONDITION:
@@ -82,9 +82,13 @@ class ConditionTemplates:
         if not any(site in self.templates for site, _, _ in intents):
             return intents
         by_title, by_site = {}, {}
-        for site, title, _, value, _ in outputs:
-            if site in self.plot_sites:
-                by_site[site] = value
+        for site, title, _, value, presentation in outputs:
+            if site in self.ohlc_sites:
+                sample = presentation['bar']
+                for field in PRICES:
+                    by_site[site,field] = sample[field] if sample is not None else None
+            elif site in self.plot_sites:
+                by_site[site,None] = value
                 by_title.setdefault(title, []).append(value)
         fields = dict(self.context)
         result = []

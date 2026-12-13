@@ -2,13 +2,18 @@
 from dataclasses import replace
 from packages.contracts.script_operations import HISTORY_SUFFIX
 from packages.contracts.wire import digest
+from packages.contracts.trading import STRATEGY_DECLARATIONS
+
+
+def supported(version, operation):
+    return operation == 'harness.indicator' or (version >= 3 and operation in STRATEGY_DECLARATIONS)
 
 
 def install(catalog):
     if 'close' not in catalog.references:
         return
     for contract in tuple(catalog.contracts.values()):
-        if contract.operation != 'harness.indicator':
+        if not supported(catalog.language_version, contract.operation):
             continue
         oid = contract.overload_id + HISTORY_SUFFIX
         catalog.contracts[oid] = replace(
@@ -20,7 +25,7 @@ def install(catalog):
 
 
 def select(binder, call, signature, contract):
-    if contract.operation != 'harness.indicator' or not any(a.name == 'max_bars_back' for a in call.arguments):
+    if not supported(binder.catalog.language_version, contract.operation) or not any(a.name == 'max_bars_back' for a in call.arguments):
         return signature, contract
     extended = binder.catalog.contracts[contract.overload_id + HISTORY_SUFFIX]
     parameter = dict(name='max_bars_back', parameter_id=extended.parameter_ids[-1],

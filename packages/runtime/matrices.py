@@ -178,7 +178,9 @@ def promoted(e, node, matrix, args):
         e.heap.charge(count, e, node)
         if scratch:
             reserve(scratch, 'float', count, 0, e.heap.owner+' / promoted matrix')
-        values = [None if x is None else float(x) for x in matrix.items]
+        # Keep the two-by-two coefficients exact until the discriminant and determinant are known.
+        values = (matrix.items.copy() if matrix.rows == matrix.columns == 2 and matrix.items[1:3] != [0,0]
+                  else [None if x is None else float(x) for x in matrix.items])
         promoted_matrix = MatrixObject('float', values, 0, matrix.rows, matrix.columns)
         return numeric_result(e, replace(node, element='float'), promoted_matrix, args)
     finally:

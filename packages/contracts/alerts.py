@@ -16,6 +16,7 @@ ALL = 'alert.freq_all'
 FREQUENCIES = (ONCE, CLOSE, ALL)
 DEFAULTS = {CALL: (ONCE,), CONDITION: ('Alert', '')}
 MAX_MESSAGE_BYTES = 4096
+MAX_DYNAMIC_MESSAGE_BYTES = 40960
 MAX_PER_PASS = 64
 MAX_PER_EVENT = MAX_PER_PASS * MAX_PASSES
 PAGE = 100
@@ -35,11 +36,11 @@ def definitions(program):
             for node in program.statements if isinstance(node, CallIR) and node.operation == CONDITION]
 
 
-def valid_message(text):
+def valid_message(text, *, dynamic=False):
     if type(text) is not str:
         return False
     try:
-        return len(text.encode('utf-8')) <= MAX_MESSAGE_BYTES
+        return len(text.encode('utf-8')) <= (MAX_DYNAMIC_MESSAGE_BYTES if dynamic else MAX_MESSAGE_BYTES)
     except UnicodeEncodeError:
         return False
 

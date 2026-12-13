@@ -51,6 +51,17 @@ def kind(symbol):
     return None
 
 
+def validate_key(symbol):
+    """Validate a computed archive identity before looking up a snapshot."""
+    if kind(symbol) == 'pine_seed':
+        source, _, feed = symbol.removeprefix(SEED_PREFIX).partition('/')
+        seed_symbol(source, feed)
+    if kind(symbol) == 'quandl_archive':
+        dataset, _, index = symbol.removeprefix(QUANDL_PREFIX).rpartition('/')
+        if not index.isascii() or not index.isdigit() or len(index)>2 or quandl_symbol(dataset,int(index))!=symbol:
+            raise ValueError('Invalid Quandl archive column.')
+
+
 def literal_service(node):
     from .model import LiteralIR
     target = node.arguments[0].expression

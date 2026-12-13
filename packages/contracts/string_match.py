@@ -53,6 +53,10 @@ class Pattern:
     def __init__(self, text):
         self.text = text
         self.index = 0
+        self.groups = 0
+        self.named = {}
+        self.references = set()
+        self.extended = False
 
     def accept(self, token):
         if not self.text.startswith(token, self.index):
@@ -76,15 +80,53 @@ class Pattern:
             raise PatternError('Unmatched closing parenthesis.')
         return ('alternatives', alternatives)
 
+    def group_name(self):
+        match = re.match(r'([A-Za-z][A-Za-z0-9]*)>', self.text[self.index:])
+        if not match:
+            raise PatternError('Invalid group name.')
+        self.index += len(match[0])
+        return match[1]
+
     def atom(self, depth):
         char = self.text[self.index]
         if self.accept('('):
-            if not self.accept('?:') and self.text.startswith('?', self.index):
-                raise PatternError('Unsupported group modifier.')
+            mode = next((token for token in ('?:', '?=', '?!', '?<=', '?<!', '?>') if self.accept(token)), None)
+            if mode is None:
+                if self.accept('?<'):
+                    name = self.group_name()
+                    if name in self.named:
+                        raise PatternError('Duplicate group name.')
+                    self.named[name] = self.groups + 1
+                elif self.text.startswith('?', self.index):
+                    raise PatternError('Unsupported group modifier.')
+                self.groups += 1
+                group = self.groups
             node = self.parse(depth + 1)
             if not self.accept(')'):
                 raise PatternError('Unclosed group.')
-            return node
+            if mode is None:
+                return ('group', group, node)
+            if mode == '?:':
+                return node
+            self.extended = True
+            return ('atomic' if mode == '?>' else 'check', mode, node)
+        if self.accept(r'\k<'):
+            name = self.group_name()
+            if name not in self.named:
+                raise PatternError('Unknown group name.')
+            number = self.named[name]
+            self.references.add(number)
+            self.extended = True
+            return ('reference', number)
+        if char == '\\' and self.index + 1 < len(self.text) and self.text[self.index+1] in '123456789':
+            self.index += 1
+            start = self.index
+            while self.index < len(self.text) and self.text[self.index] in '0123456789':
+                self.index += 1
+            number = int(self.text[start:self.index])
+            self.references.add(number)
+            self.extended = True
+            return ('reference', number)
         if char in '^$':
             self.index += 1
             return ('anchor', char)
@@ -120,12 +162,32 @@ class Pattern:
             self.index += len(count[0])
         else:
             return atom
-        if atom[0] == 'anchor':
+        if atom[0] in ('anchor', 'check'):
             raise PatternError('Cannot repeat a zero-width assertion.')
         return ('repeat', atom, lower, upper, self.accept('?'))
 
 
-def compile_states(root):
+def max_width(node):
+    """Finite search window for bounded lookbehind, else None."""
+    kind = node[0]
+    if kind == 'consume':
+        return 1
+    if kind in ('anchor','check'):
+        return 0
+    if kind == 'reference':
+        return None
+    if kind in ('group','atomic'):
+        return max_width(node[2])
+    if kind == 'repeat':
+        width = max_width(node[1])
+        return None if width is None or node[3] is None else width * node[3]
+    widths = [max_width(child) for child in node[1]]
+    if None in widths:
+        return None
+    return sum(widths) if kind == 'sequence' else max(widths)
+
+
+def compile_states(root, references=()):
     # Compile backwards. State 0 accepts; a split prefers its first target.
     # Bound visits independently of emitted states, including repeated ().
     states = [('end',)]
@@ -146,6 +208,14 @@ def compile_states(root):
         if visits > 4 * MAX_PATTERN:
             raise ScalarError('Expanded regex exceeds the node budget.')
         kind = node[0]
+        if kind == 'group':
+            if node[1] not in references:
+                return build(node[2], tail)
+            end = emit(('close', node[1], tail))
+            return emit(('open', node[1], build(node[2], end)))
+        if kind in ('check','atomic'):
+            width = max_width(node[2]) if '<' in node[1] else None
+            return emit((kind, node[1], tail, build(node[2], 0), width))
         if kind == 'sequence':
             for child in reversed(node[1]):
                 tail = build(child, tail)
@@ -195,10 +265,111 @@ def assertion(token, source, pos):
     return (left != right) == (token == 'boundary')
 
 
+def contextual(source, states, first, references, budget):
+    """Ordered search with captures. Charge every path, including failed assertions."""
+    slots = {key:i for i,key in enumerate(sorted(references))}
+    # No recursion across repeated groups. Only a nested lookaround calls
+    # run() recursively, with the parser's nesting budget in force.
+    live = 0
+    def run(pc, pos, captures, until=None):
+        nonlocal live
+        pending = []
+        seen = set()
+        try:
+            while True:
+                budget.charge(1 + len(captures))
+                marker = pc, pos, captures
+                if marker not in seen and (until is None or pos <= until):
+                    if pc == 0:
+                        if until is None or pos == until:
+                            return pos, captures
+                    else:
+                        # Keep only zero-width cycles on the current position.
+                        if len(seen) > 2048:
+                            raise ScalarError('Regex assertion state limit exceeded.')
+                        seen.add(marker)
+                        op, value, tail, *rest = states[pc]
+                        if op == 'split':
+                            if live >= 4096:
+                                raise ScalarError('Regex branch stack limit exceeded.')
+                            pending.append((tail, pos, captures))
+                            live += 1
+                            pc = value
+                            continue
+                        if op in ('open', 'close'):
+                            slot = slots[value]
+                            span = (pos, None) if op == 'open' else (captures[slot][0], pos)
+                            captures = (*captures[:slot], span, *captures[slot+1:])
+                            pc = tail
+                            continue
+                        if op == 'anchor' and assertion(value, source, pos):
+                            pc = tail
+                            continue
+                        if op == 'consume' and pos < len(source):
+                            budget.charge(rest[0])
+                            if value(source[pos]):
+                                pc, pos = tail, pos + 1
+                                seen.clear()
+                                continue
+                        if op == 'reference':
+                            span = captures[slots[value]]
+                            if span is not None and span[1] is not None:
+                                start, end = span
+                                budget.charge(end-start)
+                                if source.startswith(source[start:end], pos):
+                                    if end != start:
+                                        seen.clear()
+                                    pc, pos = tail, pos + end-start
+                                    continue
+                        if op in ('check','atomic'):
+                            if '<' in value:
+                                first = 0 if rest[1] is None else max(0,pos-rest[1])
+                                result = None
+                                for left in range(pos, first-1, -1):
+                                    result = run(rest[0], left, captures, pos)
+                                    if result is not None:
+                                        break
+                            else:
+                                result = run(rest[0], pos, captures)
+                            if (result is None) == value.endswith('!'):
+                                if result is not None:
+                                    captures = result[1]
+                                    if op == 'atomic' and pos != result[0]:
+                                        pos = result[0]
+                                        seen.clear()
+                                pc = tail
+                                continue
+                if not pending:
+                    return None
+                pc, previous, captures = pending.pop()
+                live -= 1
+                if previous != pos:
+                    seen.clear()
+                pos = previous
+        finally:
+            live -= len(pending)
+
+    empty = (None,) * len(slots)
+    for start in range(len(source)+1):
+        result = run(first, start, empty)
+        if result is not None:
+            return start, result[0]
+    return None
+
+
 def search(source, pattern, budget, *, limit=MAX_STRING):
     if len(pattern) > MAX_PATTERN:
         raise ScalarError('Regex exceeds 256 code points.')
-    states, first, cost = compile_states(Pattern(pattern).parse())
+    parser = Pattern(pattern)
+    states, first, cost = compile_states(parser.parse(), parser.references)
+    if parser.extended:
+        budget.charge(cost)
+        span = contextual(source, states, first, parser.references, budget)
+        if span is None:
+            return ''
+        start, end = span
+        budget.output(end-start, limit=limit)
+        return source[start:end]
     budget.charge((len(source) + 1) * cost)
     # Ordered Thompson simulation. Each state runs at most once per source
     # position, even for nested, nullable, overlapping alternatives.

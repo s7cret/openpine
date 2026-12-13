@@ -37,6 +37,42 @@ def integral(e, node, matrix, scratch, label):
     return result
 
 
+def rectangular(e, node, matrix, scratch, label):
+    """Preserve low integer bits through the Gram inverse on a full-rank rectangle."""
+    m, n, data = matrix.rows, matrix.columns, matrix.items
+    short, long = min(m,n), max(m,n)
+    # Columns of A or columns of A-transpose. Gram stays short x short.
+    rows = (data[i*n:(i+1)*n] if m < n else data[i::n] for i in range(short))
+    vectors = list(rows)
+    gram = []
+    for x in vectors:
+        e.work.charge(node,e.cancelled,short*long*9)
+        gram.append([sum(a*b for a,b in zip(x,y)) for y in vectors])
+    try:
+        inverse = integer_inverse(e,node,gram,scratch,label,rational=True)
+    except OpenPineError as error:
+        if error.diagnostic.code != 'MATRIX_SINGULAR':
+            raise
+        return None
+    # (A^T A)^-1 A^T for tall A. Transpose the same expression for wide A.
+    values = []
+    for row in range(n):
+        for col in range(m):
+            i, j = (col,row) if m < n else (row,col)
+            total = 0
+            for k in range(short):
+                coefficient = inverse[i*short+k]
+                bits = max(total.denominator.bit_length(),coefficient.denominator.bit_length(),
+                           total.numerator.bit_length(),coefficient.numerator.bit_length())
+                e.work.charge(node,e.cancelled,((bits+93)//30)**2)
+                total += coefficient * vectors[k][j]
+            try:
+                values.append(float(total))
+            except OverflowError:
+                e.heap.error('MATRIX_NUMERIC','Pseudoinverse exceeds binary64.',node)
+    return values
+
+
 def rotate(x, y, cosine, sine):
     for i,(a,b) in enumerate(zip(x,y)):
         x[i], y[i] = cosine*a-sine*b, sine*a+cosine*b
@@ -120,6 +156,14 @@ def pseudoinverse(e, node, matrix, *, fractional=False):
                         if error.diagnostic.code != 'MATRIX_SINGULAR':
                             raise
                         del rows
+                elif min(m,n) <= 8 and m*n <= 256 and max(map(abs,matrix.items)) >= 2**26:
+                    # For small rectangles, the Gram matrix may already lose low
+                    # bits above 2**26 before the first binary64 pivot.
+                    if scratch:
+                        scratch.reserve(65536+min(m,n)**2*1024,label+' / Gram products','byte')
+                    result = rectangular(e,node,matrix,scratch,label)
+                    if result is not None:
+                        return result
             return floating(e,node,matrix)
         finally:
             if scratch:

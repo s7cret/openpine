@@ -32,7 +32,7 @@ def policy(version):
 
 def result_type(typ):
     if isinstance(typ,TupleType):return TupleType(tuple(result_type(t) for t in typ.elements))
-    if typ.base not in ('int','float','bool'):raise ValueError('Lower-timeframe expressions require int, float or bool components.')
+    if typ.base not in ('int','float','bool','color','string'):raise ValueError('Lower-timeframe expressions require supported scalar components.')
     return ValueType('array.'+typ.base,'series')
 
 def requestable(primary,requested):

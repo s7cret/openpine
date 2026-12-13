@@ -16,6 +16,7 @@ from .order_helpers import units,quantity,selected,validate_partial_intent,entry
 
 class LotBroker(Broker):
     margin = None
+    path_enabled = False
     PROFILE_ID=PROFILE
     STATE_SCHEMA='openpine.broker-state.5'
     units=units;quantity=quantity;selected=selected;crossing=entry_crossing
@@ -213,7 +214,7 @@ class LotBroker(Broker):
                         old=self.exits.records[p.order_id]
                         self.exits.attach(updated,old['configuration'],old)
                 continue
-            pending_all = (not p.intent.entry_id and p.direction == order.intent.direction
+            pending_all = (not p.intent.entry_id and (self.path_enabled or p.direction == order.intent.direction)
                            and all(t.kind=='pending' for t in p.targets))
             if pending_all:
                 # The first order submitted may still be waiting at a distant price.
@@ -230,7 +231,7 @@ class LotBroker(Broker):
                 if self.groups:self.groups.removed(p)
                 if self.exits:self.exits.removed(p)
                 continue
-            self.protections[name]=replace(p,targets=targets,eligible_bar=index if basis=='open_crossing' else index+1)
+            self.protections[name]=replace(p,direction=order.intent.direction,targets=targets,eligible_bar=index if basis=='open_crossing' else index+1)
             if pending_all and self.groups:
                 record=self.groups.records[p.order_id]
                 record['original_quantity']=self.text(max(Decimal(record['original_quantity']),
@@ -297,17 +298,29 @@ class LotBroker(Broker):
                 if excursions:
                     held_at_open=set(self.ledger.lots)
                     for lot in self.ledger.lots.values():excursions.observe(lot,opening)
-                self.pending=[];self.shrink(index,time);self.execute_protections(index,time,opening,highest,lowest)
-                # Independent limit/stop levels on one leg are ordered by distance.
-                # Preserve the source-order fallback for unverified OCA and stop-limit orders.
-                orders = tuple(self.entries.values())
-                levels = [Decimal(o.intent.limit or o.intent.stop or opening) for o in orders]
-                one_leg = (self.margin is not None and len(orders)>1 and (min(levels)>=opening or max(levels)<=opening)
-                           and all(o.order_kind in ('stop','limit') and getattr(o.intent,'oca_type','none')=='none'
-                                   for o in orders))
-                ordered = self.limit_verification or one_leg
+                self.pending=[];self.shrink(index,time)
+                # Fixed brackets compete with entries and collateral along the same path.
+                # Trailing stops keep their own activation and next-bar eligibility.
+                ordered = self.limit_verification or self.path_enabled or self.margin is not None
+                path = (self.path_enabled and self.protections and (self.entries or self.margin)
+                        and not (self.exits and any(r['configuration'].get('trail_offset') is not None
+                                                    for r in self.exits.records.values())))
+                if not path:
+                    self.execute_protections(index,time,opening,highest,lowest)
+                def protect_to(extreme):
+                    if path and self.protections:
+                        self.execute_protections(index,time,opening,max(opening,extreme),min(opening,extreme))
+                protect_to(opening)
                 filled=False
                 high_first=highest-opening < opening-lowest
+                if highest-opening == opening-lowest and self.path_enabled:
+                    # Equal distances carry no chronology. Preserve submission
+                    # priority for competing OCA orders on opposite legs.
+                    pair = min((o for o in self.entries.values()
+                                if self.groups and self.groups.records[o.order_id]['type'] in ('cancel','reduce')),
+                               key=lambda o:o.sequence,default=None)
+                    if pair is not None:
+                        high_first=Decimal(pair.intent.stop or pair.intent.limit or opening)>opening
                 def priority(order):
                     if not ordered:
                         return order.sequence
@@ -317,7 +330,19 @@ class LotBroker(Broker):
                     if item.limit is not None and (order.order_kind!='stop_limit' or order.activated_bar is not None):
                         level-=self.limit_verification*item.direction
                     return ((level>opening)!=high_first,abs(level-opening),order.sequence)
+                turn = highest if high_first else lowest
+                end = lowest if high_first else highest
+                turned = False
                 for candidate in sorted(self.entries.values(),key=priority):
+                    if ordered and (path or self.margin):
+                        second,distance,_ = priority(candidate)
+                        if second and not turned:
+                            protect_to(turn)
+                            if self.margin:self.margin.check(turn,index,time,'first_extreme')
+                            turned=True
+                        extreme = end if second else turn
+                        if distance <= abs(extreme-opening):
+                            protect_to(opening+distance if extreme>opening else opening-distance)
                     order=self.entries.get(candidate.intent.entry_id)
                     if order is None or order.order_id!=candidate.order_id:continue
                     if self.risk and self.risk.blocked:break
@@ -333,7 +358,13 @@ class LotBroker(Broker):
                     for key,lot in self.ledger.lots.items():
                         if key in held_at_open:excursions.observe(lot,highest,lowest)
                         else:excursions.observe(lot,closing)
-                if self.margin:self.margin.check(closing,index,time,'close')
+                if not turned:
+                    protect_to(turn)
+                    if self.margin:self.margin.check(turn,index,time,'first_extreme')
+                protect_to(end)
+                if self.margin:
+                    self.margin.check(end,index,time,'second_extreme')
+                    self.margin.check(closing,index,time,'close')
                 if self.risk:
                     self.mark=closing;self.risk.observe(closing,'close',index,time);self.risk.drain(closing,index,time,basis='close',defer=True)
                 return self.views()

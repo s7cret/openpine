@@ -25,6 +25,24 @@ def install(catalog):
    catalog.signals[new.overload_id]=({**api,'operation':intrinsic.operation},intrinsic)
  if actual!=expected.keys():raise SpecError('SPEC_EVIDENCE','Signal ABI inventory differs.')
 
+ if v in (3,4):
+  from packages.contracts.dynamic_signals import RATIO_SUFFIX
+  for oid,(api,base) in tuple(catalog.signals.items()):
+   if base.operation not in ('signals.vwma','swindow.vwma'):
+    continue
+   # Only new calls lower to the ratio ABI. Old intrinsic IDs remain admitted.
+   lowered = replace(base, overload_id=base.overload_id+RATIO_SUFFIX,
+                     assertion_id=base.assertion_id+RATIO_SUFFIX,
+                     signature_sha256=digest({'base':asdict(base),'formula':'sma(x*volume,n)/sma(volume,n)'}),
+                     parameter_ids=tuple(pid.replace(base.overload_id,base.overload_id+RATIO_SUFFIX)
+                                         for pid in base.parameter_ids))
+   catalog.signals[oid] = (api,lowered)
+   catalog.contracts[lowered.overload_id] = lowered
+
+ if v<5:
+  for signature,base in catalog.signatures['cum']:
+   _integer_source(catalog,signature,base)
+
  # The frozen fixed/dynamic contracts still admit floats and implicit high/low.
  # Keep separate explicit int source identities for the typed modern rows.
  if v>=5:

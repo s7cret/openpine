@@ -72,6 +72,50 @@ def null_basis(a,root,multiplicity,integer,symmetric,work,fail):
     return basis
 
 
+def pair_spectrum(data, values_only, work, fail):
+    """Stable roots and a normalized real basis for two-by-two floating results."""
+    from decimal import Context, Decimal, localcontext
+    work(100)
+    a, b, c, d = map(Fraction,data)
+    half = (a+d)/2
+    disc = ((a-d)/2)**2+b*c
+    if disc < 0:
+        fail('MATRIX_COMPLEX','The matrix has non-real eigenvalues.')
+    if not disc and not values_only:
+        # The scalar diagonal case was handled before entering this path.
+        fail('MATRIX_EIGENBASIS','Insufficient independent eigenvectors for this eigenvalue.')
+    def decimal(x):
+        return Decimal(x.numerator)/Decimal(x.denominator)
+    # The smaller root follows from the determinant, even when adding it to
+    # the larger one would round it away. Convert only on final publication.
+    with localcontext(Context(prec=60)):
+        radius = decimal(disc).sqrt()
+        large = decimal(half) + (radius if half >= 0 else -radius)
+        small = decimal(a*d-b*c)/large if large else large
+        roots = sorted((small, large))
+        if values_only:
+            result = list(map(float, roots))
+        else:
+            columns = []
+            # Subtract the common shift algebraically. Adjacent roots may
+            # round to the same value when the diagonal dominates the gap.
+            offset = decimal((a-d)/2)
+            for delta in (-radius,radius):
+                primary = decimal(b), delta - offset
+                secondary = delta + offset, decimal(c)
+                x,y = max((primary,secondary),key=lambda pair:max(map(abs,pair)))
+                scale = (x*x+y*y).sqrt()
+                if not scale:
+                    fail('MATRIX_EIGENBASIS','Eigenvector could not be normalized.')
+                if (x if abs(x)>=abs(y) else y) < 0:
+                    scale = -scale
+                columns.append((float(x/scale),float(y/scale)))
+            result = [value for row in zip(*columns) for value in row]
+    if not all(map(isfinite,result)):
+        fail('MATRIX_NUMERIC','Spectral result is outside its numeric range.')
+    return result
+
+
 def eigen(e,node,matrix):
     n = matrix.rows
     values_only = node.operation=='eigenvalues'
@@ -106,6 +150,10 @@ def eigen(e,node,matrix):
                     return [data[i*n+i] for i in indices]
                 one,zero = (1,0) if integer else (1.,0.)
                 return [one if i==j else zero for i in range(n) for j in indices]
+            if not integer and n==2:
+                if scratch:
+                    scratch.reserve(32768,label,'byte')
+                return pair_spectrum(data, values_only, work, fail)
             scale = 1 if integer else max(map(abs,data))
             a = [data[i:i+n] for i in range(0,n*n,n)]
             symmetric = all(a[i][j]==a[j][i] for i in range(n) for j in range(i))

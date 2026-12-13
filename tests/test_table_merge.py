@@ -79,13 +79,14 @@ class TableMergeTests(unittest.TestCase):
         self.assertEqual(before['live'][0]['merges'], [merge_range(0, 0, 1, 1), merge_range(2, 2, 3, 3)])
         for rectangle, code in (
                 ((0, 0, 1, 1), 'TABLE_MERGE_OVERLAP'), ((1, 1, 2, 2), 'TABLE_MERGE_OVERLAP'),
+                ((0, 0, 0, 0), 'TABLE_MERGE_OVERLAP'),
                 ((3, 0, 2, 1), 'TABLE_MERGE_RANGE'), ((0, 2, 1, 0), 'TABLE_MERGE_RANGE'),
                 ((0, 0, 4, 0), 'TABLE_INDEX'), ((-1, 0, 1, 0), 'TABLE_INDEX')):
             with self.subTest(rectangle=rectangle), self.assertRaises(KernelError) as error:
                 tables.apply(MERGE, (identity, *rectangle))
             self.assertEqual(error.exception.code, code)
             self.assertEqual(tables.checkpoint(), before)
-        tables.apply(MERGE, (identity, 0, 0, 0, 0))
+        tables.apply(MERGE, (identity, 2, 0, 2, 0))  # Unmerged singleton remains a no-op.
         self.assertEqual(tables.checkpoint(), before)
         for _ in range(EVENT_LIMIT - tables.calls):
             tables.apply(MERGE, (None, 0, 0, 1, 1))

@@ -569,6 +569,8 @@ class Catalog:
         install_dynamic_signals(self)
         from .requests import install
         install(self)
+        from .requests import install_launch_counts
+        install_launch_counts(self)
         from .footprint import install as install_footprint
         install_footprint(self)
         from .scalar_casts import install as install_scalar_casts
@@ -1189,6 +1191,13 @@ class Binder:
                                             for argument in expression.arguments[len(prefix):]))
         from .legacy_calls import prepare_sources
         arguments = prepare_sources(self, expression, prepared_arguments)
+        if expression.name in ('min','max','pow'):
+            from .numerics import archive_forms
+            implemented = archive_forms(self.catalog, expression, arguments, implemented)
+        if expression.name == 'cum' and self.catalog.language_version in (3,4):
+            from dataclasses import replace
+            expression = replace(expression,arguments=tuple(replace(a,name='source') if a.name=='x' else a
+                                                             for a in expression.arguments))
         from .synthetic_tickers import names as synthetic_ticker_names, select as select_ticker
         if (expression.name in ticker_names(self.catalog.language_version)
                 or expression.name in (*synthetic_ticker_names(self.catalog.language_version), 'ticker.heikinashi')):
@@ -1309,8 +1318,9 @@ class Binder:
         if contract.operation.startswith('bands.gradient_') and sum(a.name is None for a in call.arguments)>7:
             self.fail('PROFILE_UNCOVERED','GRADIENT_FILL_ARGUMENTS','Gradient fill options after title must be named.',call.span)
         if contract.operation in ('context.request','context.lower_tf'):
-            from .requests import validate_object_arguments
+            from .requests import validate_object_arguments, launch_count
             validate_object_arguments(self,call,expressions)
+            contract=launch_count(self,call,expressions,contract)
         from packages.contracts.alerts import CONDITION as ALERT_CONDITION
         if contract.operation == ALERT_CONDITION and (not top_level or self.namespace):
             self.fail('LANGUAGE_INVALID', 'ALERTCONDITION_SCOPE', 'alertcondition requires a global statement.', call.span)
@@ -1933,9 +1943,10 @@ class Binder:
                 pending.extend((getattr(value, item.name), depth + 1) for item in reversed(fields(value)) if item.name != 'span')
             elif isinstance(value, tuple):
                 pending.extend((item, depth) for item in reversed(value))
-        if self.catalog.language_version >= 5:
-            from .inputs import hoist_generic_inputs
-            statements = hoist_generic_inputs(statements)
+        from .inputs import hoist_generic_inputs
+        statements = hoist_generic_inputs(statements)
+        from .indicator_period import lower_period
+        statements = lower_period(self, statements)
         from .enums import register as register_enums
         register_enums(self,statements)
         from .objects import register

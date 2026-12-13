@@ -21,7 +21,7 @@ def oracle(kind,values,volumes=None,length=2,occurrence=1,version=6,conditions=N
         elif kind=='cum':
             if x is not None:total=(total or Fraction(0))+Fraction(x)
             y=None if total is None else float(total)
-        elif kind=='vwma' and version>=5:
+        elif kind=='vwma' and version>=3:
             if v is not None:
                 volume_history.append(Fraction(v))
                 if x is not None:seen.append(Fraction(x*v))

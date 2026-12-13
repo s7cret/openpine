@@ -30,7 +30,7 @@ def eliminate(e, node, matrix):
         if scratch:
             scratch.reserve(count, label, 'array_cell')
             scratch.reserve(rows, label, 'array_object')
-        if determinant and not integer and rows == 2:
+        if not integer and rows == cols == 2:
             # One exact difference avoids cancellation in the rounded pivot
             # ratio. Binary64 products have bounded numerator/denominator sizes.
             from fractions import Fraction
@@ -38,8 +38,15 @@ def eliminate(e, node, matrix):
             if scratch:
                 scratch.reserve(8192, label, 'byte')
             a, b, c, d = map(Fraction, matrix.items)
+            difference = a*d - b*c
+            if not determinant:
+                # Preserve the numerical rank threshold independently of
+                # row/column scaling. Compare exact products to avoid overflow.
+                scale = max(abs(a*d),abs(b*c))
+                tolerance = Fraction(2*float_info.epsilon) * scale
+                return 2 if abs(difference) > tolerance else int(any(matrix.items))
             try:
-                return float(a*d - b*c)
+                return float(difference)
             except OverflowError:
                 e.heap.error('MATRIX_NUMERIC','Determinant exceeds the floating-point range.',node)
         a = [matrix.items[i:i+cols] for i in range(0,count,cols)]

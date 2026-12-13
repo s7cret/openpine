@@ -39,7 +39,7 @@ class ScalarTargetTests(unittest.TestCase):
         from packages.marketdata import read_bars
         from tools.specification import ROOT
         data=read_bars(ROOT/'examples/scalar-targets/b1.json')
-        for pattern in ('[ab','a|b)','(ab','(?=a)','[z-a]','a{2,1}','a**',r'\1'):
+        for pattern in ('[ab','a|b)','(ab','(?=a','[z-a]','a{2,1}','a**',r'\k<unknown>'):
             escaped=pattern.replace('\\','\\\\')
             program=self.session.compile(code(6,f'm=str.match("ab","{escaped}")\nplot(str.length(m))\n'))
             with self.assertRaises(OpenPineError) as caught:self.session.execute(program,data=data)

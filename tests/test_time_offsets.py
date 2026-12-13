@@ -31,7 +31,7 @@ class TimeOffsetTests(unittest.TestCase):
         rows, _ = matrix()
         for version, entries in rows.items():
             selected = {name: status for name, _, status, detail in entries if 'TIME_OFFSETS.md' in detail}
-            status = 'FULL' if version == 5 else 'PARTIAL'
+            status = 'FULL'
             self.assertEqual(selected, {'time': status, 'time_close': status} if version >= 5 else {})
 
     def test_saved_drawing_ir_and_checkpoint_on_sparse_candles(self):

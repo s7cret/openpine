@@ -157,6 +157,47 @@ def register_prepared(catalog,contract):
     numeric=numeric_contract(contract,catalog.language_version);catalog.contracts[numeric.overload_id]=numeric
 
 
+def install_launch_counts(catalog):
+    if catalog.language_version < 5:
+        return
+    for base in tuple(catalog.contracts.values()):
+        if base.operation not in ('context.lower_tf','context.request'):
+            continue
+        oid = 'overload.scalar-request.' + base.overload_id
+        types = list(base.parameter_types)
+        types[2] = (*types[2], 'string', 'color')
+        catalog.contracts[oid] = replace(base, overload_id=oid, parameter_types=tuple(types),
+            assertion_id=base.assertion_id+'.scalar-request',
+            signature_sha256=value_sha({'base':base.signature_sha256,'result':'text-color.1'}))
+    for base in tuple(catalog.contracts.values()):
+        if not (base.operation == 'context.lower_tf' or
+                base.operation == 'context.request' and 'counted' in base.overload_id.split('.')):
+            continue
+        oid = 'overload.launch-count.' + base.overload_id
+        catalog.contracts[oid] = replace(base, overload_id=oid,
+            assertion_id=base.assertion_id+'.launch-count',
+            qualifier_limits=(*base.qualifier_limits[:-1], 'input'),
+            signature_sha256=value_sha({'base':base.signature_sha256,'count':'frozen-at-launch.1'}))
+
+
+def launch_count(binder, call, expressions, contract):
+    if binder.catalog.language_version >= 5:
+        for i, (arg, bound) in enumerate(zip(call.arguments, expressions, strict=True)):
+            if arg.name == 'expression' or arg.name is None and i == 2:
+                if bound.value_type.base in ('string', 'color'):
+                    contract=binder.catalog.contracts['overload.scalar-request.'+contract.overload_id]
+                break
+    if contract.operation == 'context.request' and 'counted' not in contract.overload_id.split('.'):
+        return contract
+    for i, (arg, bound) in enumerate(zip(call.arguments, expressions, strict=True)):
+        if arg.name == 'calc_bars_count' or arg.name is None and i == len(contract.parameter_ids)-1:
+            if not isinstance(arg.expression, parser.Literal):
+                if bound.value_type.base != 'int' or bound.value_type.qualifier not in ('input','const'):
+                    binder.fail('PROFILE_UNCOVERED','REQUEST_COUNT','Use a frozen integer count.',arg.span)
+                return binder.catalog.contracts['overload.launch-count.'+contract.overload_id]
+    return contract
+
+
 def fixed_option(binder, expression):
     """Fold only immutable aliases to scalar literals. Preserve the argument span."""
     from .binder import BoundLiteral, BoundLoad
@@ -224,7 +265,8 @@ def bind(binder,call,signature,contract,top_level):
         expression = fixed_option(binder, argument.expression) if index >= 3 else argument.expression
         if counted and index==7:
             from packages.contracts.lower_tf import MAX_COUNT
-            if not isinstance(expression,parser.Literal) or type(expression.value) is not int or not 1<=expression.value<=MAX_COUNT:
+            if (isinstance(expression,parser.Unary) and expression.operator == '-' and isinstance(expression.operand,parser.Literal)
+                    or isinstance(expression,parser.Literal) and (type(expression.value) is not int or not 1<=expression.value<=MAX_COUNT)):
                 binder.fail("PROFILE_UNCOVERED","REQUEST_COUNT","Use a positive literal calc_bars_count up to 10000000.",argument.span)
         elif currency_slot and index==6:
             expression=normalize_currency(binder,expression,argument.span)

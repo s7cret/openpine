@@ -538,6 +538,27 @@ def _environment_contract(group, version, entry, scope):
     return ('FULL' if gap is None else 'PARTIAL'), ' · '.join(parts)
 
 
+def _finish_contract(group, version, entry, scope):
+    from tools import finish_coll, finish_num, finish_trading, finish_ui, all_trading
+    reviewer = {'coll': finish_coll, 'str': finish_coll, 'num': finish_num, 'strategy': finish_trading,
+                'data': finish_trading, 'ui': finish_ui, 'time': finish_ui}[group]
+    decision = reviewer.verdict(version, entry)
+    pieces = scope.split(' · ')
+    checks = [s for s in pieces if s.startswith('[Проверка]')]
+    parts = [s for s in pieces if s not in checks and (s.startswith('`') or '](' in s)]
+    if entry['name'] in ('security', 'request.security', 'request.security_lower_tf'):
+        parts = [s for s in pieces if s not in checks and s != all_trading.gap(version,entry)
+                 and s != 'calc_bars_count ограничен const']
+        if version >= 5:
+            parts.append('calc_bars_count из настроек запуска')
+    if decision is not None:
+        code, reason = decision
+        if code not in ('IMPLEMENTATION_GAP','SPEC_GAP','SPEC_CONFLICT','DATA_DEPENDENCY','TV_VERIFICATION') or not reason.strip():
+            raise ValueError(entry['entry_id'])
+        parts.append(f'{code} — {reason}')
+    return ('FULL' if decision is None else 'PARTIAL'), ' · '.join((*parts,*checks,'[Проверка](FINISH_BATCH.md)'))
+
+
 def _all_contract(group, version, entry, scope):
     from tools import all_coll, all_num, all_trading, all_ui
     reviewer = {'coll': all_coll, 'str': all_coll, 'num': all_num, 'strategy': all_trading,
@@ -681,6 +702,11 @@ def matrix():
             group = all_family(version, entry)
             if group and status != 'MISSING':
                 status, scope = _all_contract(group, version, entry, scope)
+            from tools.finish_batch import family as finish_family
+            if selected := finish_family(version,entry):
+                if status != 'PARTIAL' or selected != group:
+                    raise ValueError(entry['entry_id'])
+                status, scope = _finish_contract(selected,version,entry,scope)
             receiver, _, member = entry['name'].partition('.')
             if status != 'MISSING' and drawing_method(catalog, receiver, member):
                 scope += ' · вызов через объект'

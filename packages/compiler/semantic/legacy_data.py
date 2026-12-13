@@ -39,15 +39,45 @@ def bind(binder, call, top_level):
                         expression.span if expression is not None else call.span)
         return expression.value
 
+    def component(key):
+        if key not in values:
+            binder.fail('LANGUAGE_INVALID','LEGACY_DATA_ARGUMENT',f'Missing {key}.',call.span)
+        return requests.fixed_option(binder, values[key])
+
+    def joined(prefix, left, right):
+        expr = parser.Literal(prefix,call.span)
+        for part in (left,parser.Literal('/',call.span),right):
+            expr = parser.Binary('+',expr,part,call.span)
+        return expr
+
+    from packages.contracts.legacy_data import SEED_PREFIX, QUANDL_PREFIX
     seed = call.name == 'request.seed'
     try:
         if seed:
-            symbol = seed_symbol(literal('source',str),literal('symbol',str))
+            source, feed = component('source'), component('symbol')
+            if isinstance(source,parser.Literal) and isinstance(feed,parser.Literal):
+                symbol = parser.Literal(seed_symbol(source.value,feed.value),call.span)
+            else:
+                symbol = joined(SEED_PREFIX,source,feed)
             expression = values.get('expression')
             if expression is None:
                 binder.fail('LANGUAGE_INVALID','LEGACY_DATA_ARGUMENT','Missing Pine Seeds expression.',call.span)
         else:
-            symbol = quandl_symbol(literal('ticker',str),literal('index',int,0))
+            dataset = component('ticker')
+            column = component('index') if 'index' in values else parser.Literal(0,call.span)
+            if isinstance(dataset,parser.Literal) and isinstance(column,parser.Literal):
+                symbol = parser.Literal(quandl_symbol(dataset.value,column.value),call.span)
+            else:
+                if isinstance(column,parser.Literal):
+                    quandl_symbol('DB/CODE',column.value)
+                    text = parser.Literal(str(column.value),column.span)
+                else:
+                    info = binder.resolver.references.get(id(column))
+                    if info is not None and info.value_type is not None and info.value_type.base != 'int':
+                        binder.fail('LANGUAGE_INVALID','LEGACY_DATA_ARGUMENT','Column index must be an integer.',column.span)
+                    text = parser.Call('str.tostring' if version>=5 else 'tostring',
+                                       (parser.Argument(None,column,column.span),),column.span)
+                symbol = joined(QUANDL_PREFIX,dataset,text)
             expression = parser.Reference('close',call.span)
     except ValueError as error:
         binder.fail('PROFILE_UNCOVERED','LEGACY_DATA_ARGUMENT',str(error),call.span)
@@ -58,7 +88,7 @@ def bind(binder, call, top_level):
     else:
         gaps = values.get('gaps',parser.Reference('barmerge.gaps_off',call.span))
     arguments = [
-        parser.Argument(None,parser.Literal(symbol,call.span),call.span),
+        parser.Argument(None,symbol,call.span),
         parser.Argument(None,parser.Literal('D',call.span),call.span),
         parser.Argument(None,expression,expression.span),
         parser.Argument('gaps',gaps,gaps.span),
@@ -67,7 +97,7 @@ def bind(binder, call, top_level):
         ignore = parser.Literal(literal('ignore_invalid_symbol',bool,False),call.span)
         arguments.append(parser.Argument('ignore_invalid_symbol',ignore,ignore.span))
     if 'calc_bars_count' in values:
-        count = parser.Literal(literal('calc_bars_count',int),call.span)
+        count = values['calc_bars_count']
         arguments.append(parser.Argument('calc_bars_count',count,count.span))
     signature, contract = binder.catalog.signatures[policy['name']][0]
     return requests.bind(binder,parser.Call(policy['name'],tuple(arguments),call.span),signature,contract,top_level)

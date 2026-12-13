@@ -26,7 +26,12 @@ class RandomState:
         if lower==upper:
             return float(lower)
         value = float(lower)*(1-fraction)+float(upper)*fraction
-        return min(value,math.nextafter(float(upper),float(lower)))
+        # Floating-point interpolation can round to either excluded endpoint.
+        first = math.nextafter(float(lower), math.inf)
+        last = math.nextafter(float(upper), -math.inf)
+        if first > last:
+            raise KernelError('RANDOM_RANGE','No float lies strictly inside this range.','rule.numeric')
+        return max(first, min(value, last))
 
 
 def random_value(arguments,context):

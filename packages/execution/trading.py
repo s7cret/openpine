@@ -28,6 +28,8 @@ class TradingExecution:
         from decimal import Decimal
         from packages.contracts.strategy_queries import margins
         header=evaluation.program.statements[0]
+        if isinstance(self.broker,LotBroker):
+            self.broker.path_enabled=evaluation.program.identity.language_version>=3
         if getattr(self.broker,'economics',None):
             instrument=getattr(getattr(evaluation,'environment',None),'instrument',None)
             if instrument and instrument.pointvalue!='1':

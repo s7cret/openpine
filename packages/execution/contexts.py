@@ -57,7 +57,8 @@ def expression_program(program,expression,runtime,request_span=None,*,raw=False)
             return seal_schema(replace(result,schema_version=base_schema(result)))
         return seal_schema(replace(result,schema_version='openpine.typed-ir.10') if uses_environment(result) else result)
     declaration=program.statements[0]
-    if declaration.operation in STRATEGY_DECLARATIONS:
+    from packages.contracts.script_operations import header_history
+    if declaration.operation in STRATEGY_DECLARATIONS or header_history(declaration) is not None:
         declaration=call('harness.indicator',(LiteralIR('',ValueType('string'),declaration.span),
             LiteralIR('',ValueType('string'),declaration.span),LiteralIR(False,ValueType('bool'),declaration.span)),declaration.span)
     else:
@@ -67,7 +68,7 @@ def expression_program(program,expression,runtime,request_span=None,*,raw=False)
         declaration=replace(declaration,arguments=tuple(replace(a,expression=LiteralIR(
             defaults[a.expression.value_type.base],ValueType(a.expression.value_type.base),a.expression.span)) for a in declaration.arguments))
     inputs,bindings,functions=request_expression(program,expression)
-    if raw or isinstance(expression.value_type,TupleType) or expression.value_type.base=='bool':
+    if raw or isinstance(expression.value_type,TupleType) or expression.value_type.base in ('bool','string','color'):
         result=ProgramIR(program.identity,(declaration,*inputs,EvaluateIR(expression,expression.span)),
             bindings=bindings,functions=functions,language_policy=program.language_policy,
             schema_version='openpine.typed-ir.7' if isinstance(expression.value_type,TupleType) else 'openpine.typed-ir.5')
@@ -89,7 +90,7 @@ def prepare_expression(program,node,runtime,sink,settings=None,*,raw=False):
     from packages.contracts import TupleType
     from packages.contracts.nested_requests import private_expression
     private=expression_program(program,private_expression(node.arguments[2].expression),runtime,node.span,raw=raw)
-    evaluation=(runtime.prepare_expression(private,sink,settings=settings) if raw or isinstance(node.value_type,TupleType) or node.value_type.base=='bool'
+    evaluation=(runtime.prepare_expression(private,sink,settings=settings) if raw or isinstance(node.value_type,TupleType) or node.value_type.base in ('bool','string','color')
         else runtime.prepare(private,output_sink=sink,settings=settings))
     evaluation.storage_owner='request '+node.call_site_id
     return evaluation
@@ -266,6 +267,8 @@ class SyntheticGroup(Group):
         from .synthetic_candles import SyntheticCandles
         super().__init__(binding, source, mode, requests, runtime, program, settings,
                          execution_time_ms=execution_time_ms)
+        from packages.contracts.market_prints import index
+        self.prints = index(getattr(source,'manifest',{}).get('provenance',{}))
         self.candles = SyntheticCandles(view)
         for _, evaluation, _ in self.records.values():
             evaluation.confirmed_synthetic_frames = True
@@ -294,7 +297,11 @@ class SyntheticGroup(Group):
             raise OpenPineError(Diagnostic('EXECUTION_CANCELLED', 'CANCELLED', 'Execution cancelled.'))
         frame = BarFrame(self.source.identity.context_id, self.cursor, bar.time, bar.close,
                          bar.open, bar.high, bar.low, bar.volume)
-        for observation in self.candles.advance(frame, visible_at=self.visibility_time(bar.time)):
+        prints = self.prints.get(bar.time)
+        if prints:
+            from packages.contracts.market_prints import checked
+            checked(bar, prints, tf)
+        for observation in self.candles.advance(frame, visible_at=self.visibility_time(bar.time), prints=prints):
             if cancelled and cancelled():
                 raise OpenPineError(Diagnostic('EXECUTION_CANCELLED', 'CANCELLED', 'Execution cancelled.'))
             for site, (_, evaluation, sink) in self.records.items():

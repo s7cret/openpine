@@ -20,6 +20,15 @@ def install(catalog):
         catalog.signatures[a['name']].append(({'parameters':parameters,'binding':{'named':a['named']},'effects':[]},c))
 
 def lower(binder,bound):
+    if (bound.contract.operation == 'numeric.na' and binder.catalog.language_version <= 2
+            and 'close' in binder.catalog.references and bound.arguments[0].expression.value_type.base in ('int','float')):
+        # The v1/v2 numeric test is a 1/0 flag. Keep the predicate as a
+        # single evaluation so its operand and any nested state advance once.
+        from packages.contracts import ValueType
+        from .binder import BoundLiteral, BoundConditional
+        return BoundConditional(bound, BoundLiteral(1.,ValueType('float'),bound.span),
+                                BoundLiteral(0.,ValueType('float'),bound.span),
+                                ValueType('float',bound.value_type.qualifier),bound.span)
     if bound.contract.operation in ('scalar.tostring.format','strings.collection') and len(bound.arguments)==2:
         from .tick_price import lower as lower_tick_format
         return lower_tick_format(binder, bound)

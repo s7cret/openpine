@@ -93,11 +93,11 @@ class SemanticMatrixTests(unittest.TestCase):
             self.assertEqual(rows['array.push', '0'][0], 'FULL')
             self.assertEqual(rows['array.from', '6'][0], 'FULL')  # Drawing IDs.
             self.assertEqual(rows['array.slice', '0'][0], 'FULL')
-            self.assertEqual(rows['timestamp', '0'][0], 'PARTIAL')  # Constant string overload.
+            self.assertEqual(rows['timestamp', '0'][0], 'FULL')  # Constant string overload.
             self.assertEqual(rows['input.price', '0'][0], 'FULL')
             self.assertEqual(rows['input.text_area', '0'][0], 'FULL')
             self.assertEqual(rows['library', '0'][0], 'PARTIAL')
-            self.assertIn('нет экспорта типов', rows['library', '0'][1])
+            self.assertIn('Нет экспорта перечислений', rows['library', '0'][1])
 
     def test_arrows_are_admitted_across_versions_and_window_is_in_covered_slice(self):
         for version, rows in self.rows.items():

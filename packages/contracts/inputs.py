@@ -85,6 +85,11 @@ def scalar(kind,value,*,relative=False,version=4):
         if version >= 5 and kind == 'symbol' and re.fullmatch(
                 r'(?:[A-Za-z0-9._-]{1,32}:)?[A-Za-z0-9_][A-Za-z0-9_./!+-]{0,62}', value) and '..' not in value:
             return value
+        if version >= 5 and kind == 'symbol' and value.count(':') == 2 and '..' not in value:
+            # One explicit spread in a symbol setting, never an executable expression.
+            leg = r'[A-Za-z0-9._-]{1,32}:[A-Za-z0-9_][A-Za-z0-9_.!]{0,62}'
+            if re.fullmatch(leg + '[+*/-]' + leg, value):
+                return value
         from .calendar import PINE_CALENDAR_ALIASES
         from .computed_targets import validate_text
         if relative and value=='':return value
@@ -195,6 +200,8 @@ def validate_definition(definition,version):
 
 def validate_value(definition,value,*,version=4):
     from .primary_targets import relative_input
+    if definition.input_type == 'source' and type(value) is str and re.fullmatch(r'@plot:[0-9a-f]{64}', value):
+        return value
     d=definition;value=scalar(d.input_type,value,relative=relative_input(d),version=version)
     if d.minimum is not None and value<d.minimum or d.maximum is not None and value>d.maximum:invalid(f'Input {d.name} is outside its range.')
     if d.options and value not in d.options:invalid(f'Input {d.name} must select one of its options.')

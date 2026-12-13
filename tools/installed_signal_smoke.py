@@ -91,7 +91,7 @@ plot(str.length(text)>0 ? state.get("total") : na, title="total", color=color.rg
 plot(grid.get(0,0), title="previous")
 '''
         path.write_text(f"""//@version={version}
-strategy("Trading worker",default_qty_type=strategy.fixed,initial_capital=1000,margin_long=50)
+strategy("Trading worker",default_qty_type=strategy.fixed,initial_capital=1000,margin_long=50,max_bars_back=32)
 {common}
 strategy.risk.max_position_size(lots+timeframe.multiplier-1)
 sym = ticker.new("TEST","A",session.regular,adjustment.splits)
@@ -130,7 +130,7 @@ plot(strategy.closedtrades.profit(0),title="profit")
         indicator = work / f'v{version}-trading-preview.pine'
         indicator.write_text(f'//@version={version}\nindicator("Trading preview")\n' + common, encoding='utf8')
         _verify_resume_and_replay(http, cli, work, indicator, bars, expected, {'total': 8.5, 'previous': 4.})
-    return {'trading_batch_resume_and_rollback': True, 'depth_limit_and_text': True, 'margin_and_ticker': True}
+    return {'trading_batch_resume_and_rollback': True, 'depth_limit_and_text': True, 'margin_and_ticker': True, 'strategy_history': True}
 
 
 def verify_environment_batch(http, cli, work):

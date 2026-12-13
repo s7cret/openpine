@@ -106,9 +106,9 @@ class ReplayAlerts:
             fallback = messages.get(MESSAGE)
             message = evaluation.evaluate(fallback) if fallback is not None else None
         message = '' if message is None else message
-        if not valid_message(message):
+        if not valid_message(message, dynamic=True):
             raise OpenPineError(Diagnostic('RUNTIME_ERROR', 'FILL_ALERT_MESSAGE',
-                'Order fill alert message exceeds 4096 UTF-8 bytes.', node.span,
+                'Order fill alert message exceeds 40960 UTF-8 bytes.', node.span,
                 language_version=evaluation.program.identity.language_version))
         return message
 

@@ -1,14 +1,16 @@
 """Country-level economic releases and their publication-time index."""
 from math import isfinite
+import re
 
 PARAMETERS = ('country_code', 'field', 'gaps', 'ignore_invalid_symbol')
 # Stream identity includes the country. No implicit scale or FX conversion.
 COUNTRIES = ('US','CA','GB','DE','FR','IT','ES','JP','CN','IN','AU','NZ','BR','MX','CH','RU','KR')
-UNITS = {(country,field): unit for country in COUNTRIES for field,unit in {
+FIELDS = {
     'GDP':'billion_USD', 'GDPQQ':'percent', 'GDPYY':'percent', 'UR':'percent',
     'INTR':'percent', 'CPI':'index', 'IRYY':'percent', 'IRMM':'percent',
     'PPI':'index', 'IPYY':'percent',
-    'RSMM':'percent', 'RSYY':'percent'}.items()}
+    'RSMM':'percent', 'RSYY':'percent'}
+UNITS = {(country,field): unit for country in COUNTRIES for field,unit in FIELDS.items()}
 
 
 def key(record):
@@ -20,8 +22,11 @@ def normalize(stream):
     if set(stream) != {'family','country_code','field','unit','start_ms','end_ms','events'}:
         fail('ECONOMIC_SCHEMA', 'Invalid economic stream fields.')
     country, field = stream['country_code'], stream['field']
-    if (type(country) is not str or type(field) is not str or (country,field) not in UNITS
-            or stream['unit'] != UNITS[country,field]):
+    unit = stream['unit']
+    if (type(country) is not str or type(field) is not str or not re.fullmatch('[A-Z]{2,3}',country)
+            or not re.fullmatch('[A-Z][A-Z0-9_]{0,63}',field)
+            or unit not in ('billion_USD','percent','index','count','ratio','currency','points','thousand')
+            or unit != FIELDS.get(field,unit)):
         fail('ECONOMIC_SCHEMA', 'Unsupported country, economic field or unit.')
     start, end = stream['start_ms'], stream['end_ms']
     if not timestamp(start) or not timestamp(end) or start >= end or type(stream['events']) is not list:

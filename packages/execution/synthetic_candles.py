@@ -46,6 +46,7 @@ class SyntheticCandles:
         self.tip = None
         self.direction = 0
         self.recent = deque(maxlen=view.reversal if view.kind == 'linebreak' else 0)
+        self.minima, self.maxima = deque(), deque()
         self.wick_high = None
         self.wick_low = None
         self.count = 0
@@ -70,20 +71,36 @@ class SyntheticCandles:
             self.atr = (self.atr * (length - 1) + tr) / length
         return self.atr
 
+    def remember(self, low, high):
+        if not self.recent.maxlen:
+            raise ValueError('Unexpected synthetic history.')
+        if len(self.recent) == self.recent.maxlen:
+            left, right = self.recent[0]
+            if left == self.minima[0]:
+                self.minima.popleft()
+            if right == self.maxima[0]:
+                self.maxima.popleft()
+        while self.minima and self.minima[-1] > low:
+            self.minima.pop()
+        while self.maxima and self.maxima[-1] < high:
+            self.maxima.pop()
+        self.minima.append(low)
+        self.maxima.append(high)
+        self.recent.append((low, high))
+
     def linebreak(self, price):
         if price == self.tip:
             return ()
         direction = 1 if price > self.tip else -1
         if self.direction and direction != self.direction:
-            outside = price > max(h for _, h in self.recent) if direction == 1 else (
-                price < min(l for l, _ in self.recent))
+            outside = price > self.maxima[0] if direction == 1 else price < self.minima[0]
             if not outside:
                 return ()
             opening = self.origin
         else:
             opening = self.tip
         self.origin, self.tip, self.direction = opening, price, direction
-        self.recent.append((min(opening, price), max(opening, price)))
+        self.remember(min(opening, price), max(opening, price))
         return ((opening, price),)
 
     def renko(self, price, size, limit):
@@ -139,7 +156,13 @@ class SyntheticCandles:
                 return (completed,)
         return ()
 
-    def advance(self, frame, *, visible_at):
+    def projection(self):
+        """Unconfirmed swing for inspection only. Never advance the confirmed cursor."""
+        if self.view.kind in ('pointfigure','kagi') and self.direction:
+            return float(self.origin),float(self.tip)
+        return None
+
+    def advance(self, frame, *, visible_at, prints=None):
         # Local precision keeps box arithmetic independent of process context.
         with localcontext() as context:
             context.prec = 50
@@ -149,16 +172,36 @@ class SyntheticCandles:
             opening, high, low, close = prices(frame)
             distance = self.distance(high, low, close)
             points = samples(self.view.source, opening, high, low, close, self.direction)
-            if self.view.wicks:
+            detailed = (prints and self.ha != 'before' and self.view.kind in ('renko','pointfigure')
+                        and self.view.source in ('ohlc','hl'))
+            if detailed:
+                points = tuple(Decimal(str(row[1])) for row in prints)
+            if self.view.wicks and not detailed:
                 top, bottom = (high, low) if self.view.source == 'ohlc' else (points[-1], points[-1])
                 self.wick_high = max(top, self.wick_high) if self.wick_high is not None else top
                 self.wick_low = min(bottom, self.wick_low) if self.wick_low is not None else bottom
             if self.tip is None:
                 self.origin = self.tip = points[0]
-                return ()
+                if not detailed:
+                    return ()
             if not distance:
                 return ()
-            if self.view.kind == 'linebreak':
+            tails = {}
+            if detailed:
+                segments = []
+                for price in points:
+                    if self.view.wicks:
+                        self.wick_high = max(price,self.wick_high) if self.wick_high is not None else price
+                        self.wick_low = min(price,self.wick_low) if self.wick_low is not None else price
+                    new = (tuple(self.renko(price,distance,MAX_BRICKS_PER_CANDLE-len(segments)))
+                           if self.view.kind == 'renko' else self.swing((price,),distance))
+                    if new and self.view.wicks:
+                        tails[len(segments)] = self.wick_low,self.wick_high
+                        self.wick_low = self.wick_high = None
+                    segments.extend(new)
+                    if len(segments)>MAX_BRICKS_PER_CANDLE:
+                        fail('SYNTHETIC_EVENT_LIMIT','Too many confirmed swing events.')
+            elif self.view.kind == 'linebreak':
                 segments = self.linebreak(points[0])
             elif self.view.kind == 'renko':
                 segments = []
@@ -169,7 +212,12 @@ class SyntheticCandles:
             result = []
             for index, (left, right) in enumerate(segments):
                 ceiling, floor = max(left, right), min(left, right)
-                if self.view.wicks and index == len(segments) - 1:
+                if index in tails:
+                    if right > left:
+                        floor = min(floor,tails[index][0])
+                    else:
+                        ceiling = max(ceiling,tails[index][1])
+                elif not detailed and self.view.wicks and index == len(segments) - 1:
                     if right > left:
                         floor = min(floor, self.wick_low)
                     else:
@@ -224,10 +272,15 @@ class SyntheticCandles:
             setattr(self, key, number(payload[key]) if payload[key] is not None else None)
         for key in ('atr_count', 'direction', 'count', 'last_time'):
             setattr(self, key, payload[key])
+        self.recent.clear()
+        self.minima.clear()
+        self.maxima.clear()
+        if self.view.kind == 'linebreak' and len(payload['recent']) != min(self.count,self.recent.maxlen):
+            raise ValueError('Incomplete Line Break history.')
         for pair in payload['recent']:
             if type(pair) is not list or len(pair) != 2:
                 raise ValueError('Invalid synthetic line range.')
             low, high = map(number, pair)
             if low > high:
                 raise ValueError('Invalid synthetic line range.')
-            self.recent.append((low, high))
+            self.remember(low, high)

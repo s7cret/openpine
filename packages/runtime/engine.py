@@ -253,6 +253,10 @@ class Evaluation:
                      if operations & CHARGED_WINDOWS or uses_loops(program) or uses_arrays(program) or uses_objects(program)
                      else None)
         self.scalar_mode = any(op.startswith('scalar.') for op in operations)
+        self.request_text = 'context.request' in operations and any(
+            getattr(n,'operation',None)=='context.request' and
+            any(t.base=='string' for t in getattr(n.value_type,'elements',(n.value_type,)))
+            for n in ir_nodes(program.statements))
         self.drawing_text = LABEL_TEXT_GETTER in operations
         from packages.contracts.numeric_functions import NEW_OPERATIONS
         self.numeric_mode=any(getattr(n,"operation",None) in NEW_OPERATIONS or getattr(n,"overload_id","").endswith(".numeric.scalar.function.primary.prepared") for n in ir_nodes(program.statements))
@@ -314,7 +318,7 @@ class Evaluation:
         if isinstance(value_type,TupleType):
             return type(value) is tuple and len(value)==len(value_type.elements) and all(self.matches(v,t) for v,t in zip(value,value_type.elements,strict=True))
         valid = value_matches(value, value_type, self.program.identity.language_version,
-                              missing_string=self.heap is not None or self.scalar_mode or self.product_mode or self.drawing_text)
+                              missing_string=self.heap is not None or self.scalar_mode or self.product_mode or self.drawing_text or self.request_text)
         if valid and type(value) is ArrayRef:
             from .arrays import ArrayObject
             from .array_slice import SliceObject
@@ -433,6 +437,12 @@ class Evaluation:
             selected=self.input_settings['values'][node.definition.input_id]
             if node.definition.input_type == 'source':
                 from packages.contracts.inputs import source_value
+                if selected.startswith('@plot:'):
+                    observations = getattr(self,'linked_plots',{}).get(selected)
+                    if observations is None:
+                        fail('INPUT_PLOT','A linked plot requires its pinned chart output.',node,'INPUT_UNAVAILABLE')
+                    value = observations[self.frame.bar_index]
+                    return float(value) if value is not None else None
                 return source_value(self.frame, selected)
             return selected
         if isinstance(node, CallIR) and node.operation.startswith('alerts.'):
@@ -581,7 +591,7 @@ class Evaluation:
                         if type(items) not in (tuple,list) or len(items)!=len(typ.elements):fail('REQUEST_VALUE','Invalid lower tuple.',node)
                         return tuple(materialize(v,t) for v,t in zip(items,typ.elements,strict=True))
                     element=typ.base.removeprefix('array.')
-                    if type(items) not in (tuple,list) or not all(value_matches(v,ValueType(element),self.program.identity.language_version) for v in items):
+                    if type(items) not in (tuple,list) or not all(value_matches(v,ValueType(element),self.program.identity.language_version,missing_string=True) for v in items):
                         fail('REQUEST_VALUE','Invalid lower array elements.',node)
                     self.heap.capacity(len(self.heap.objects)+1,self.heap.cells+len(items),len(items),self.heap.bytes,node)
                     self.heap.charge(len(items),self,node)

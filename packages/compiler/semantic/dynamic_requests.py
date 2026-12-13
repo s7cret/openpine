@@ -70,7 +70,7 @@ def normalize_declaration(binder, call):
             continue
         if name in defaults:
             default = defaults[name]
-            if (indicator and name == 'max_bars_back' and isinstance(node, parser.Literal)
+            if (name == 'max_bars_back' and isinstance(node, parser.Literal)
                     and type(node.value) is int and 1 <= node.value <= 100000):
                 args.append(replace(arg, name=name))
                 continue
@@ -79,6 +79,9 @@ def normalize_declaration(binder, call):
             if (isinstance(node, parser.Literal) and node.value == default
                     and (type(node.value) is type(default) or name in ('margin_long', 'margin_short', 'risk_free_rate')
                          and type(node.value) is float)):
+                continue
+            if not indicator and name in ('margin_long','margin_short','backtest_fill_limits_assumption'):
+                args.append(replace(arg, name=name))
                 continue
             binder.fail('PROFILE_UNCOVERED', 'DECLARATION_OPTION', f'Only the default {name} is supported here.', arg.span)
         if (name == 'currency' and call.name == 'strategy' and isinstance(node, parser.Reference)

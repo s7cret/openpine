@@ -400,7 +400,8 @@ def _restore_state(evaluation,state,budget,heap=None):
         require(key not in kernels and key[0] in calls and key[1]==state["context_id"])
         op=calls[key[0]].operation
         updates = count * (ITERATIONS_PER_BAR + 1) if key[0] in repeated else count
-        if op in VWMA_OPERATIONS and evaluation.program.identity.language_version>=5:
+        from packages.contracts.dynamic_signals import independent_vwma
+        if op in VWMA_OPERATIONS and independent_vwma(evaluation.program.identity.language_version,calls[key[0]].overload_id):
             require(kind==VWMA_KIND)
         elif kind in (*VERSIONED_INDICATORS,'series.fixnan',RANDOM):
             require(op == kind)

@@ -1,5 +1,6 @@
 """Fiscal-period identities and retrospective/point-in-time report indices."""
 from math import isfinite
+import re
 
 UNITS = {
     'TOTAL_REVENUE': 'money',
@@ -29,12 +30,10 @@ PARAMETERS = ('symbol', 'financial_id', 'period', 'gaps', 'ignore_invalid_symbol
 
 
 def supported(metric, period, version):
-    if not isinstance(metric, str) or metric not in UNITS or version < 4:
-        return False
-    if version < 5 and metric in MODERN:
+    if type(metric) is not str or not re.fullmatch('[A-Z][A-Z0-9_]{0,95}',metric) or version < 4:
         return False
     return (period in ('FQ', 'FY') or period == 'FH' and version >= 5
-            or period == 'TTM' and metric not in BALANCE and UNITS[metric] != 'shares')
+            or period == 'TTM' and metric not in BALANCE and UNITS.get(metric) != 'shares')
 
 
 def stream_key(record):
@@ -47,7 +46,10 @@ def stream_key(record):
 def normalize_events(stream):
     from .corporate import fail, timestamp
     metric = stream['financial_id']
-    if not supported(metric, stream['period'], 6) or stream['unit'] != UNITS[metric]:
+    unit = stream['unit']
+    if (not supported(metric, stream['period'], 6)
+            or unit not in ('money','money_per_share','shares','percent','ratio','days','count')
+            or unit != UNITS.get(metric, unit) or unit == 'shares' and stream['period']=='TTM'):
         fail('ACTION_SCHEMA', 'Invalid financial metric, period or unit.')
     rows = {}
     boundaries = {}

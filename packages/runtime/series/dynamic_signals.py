@@ -112,7 +112,8 @@ TYPES=(SignalWindow,)
 
 def kernel(operation):
  def run(args,context):
-  if operation=='swindow.vwma' and context.language_version>=5:
+  from packages.contracts.dynamic_signals import independent_vwma
+  if operation=='swindow.vwma' and independent_vwma(context.language_version,context.overload_id):
    from .vwma import run as modern_vwma
    return modern_vwma(args,context,changing=True)
   parameters(operation,args)
