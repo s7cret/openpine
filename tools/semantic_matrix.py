@@ -14,6 +14,7 @@ from tools import batch_math, batch_ta, batch_array
 from tools.numeric_batch import family as numeric_family
 from tools.environment_batch import family as environment_family
 from tools.trading_batch import family as trading_family
+from tools.depth_batch import family as depth_family
 from packages.contracts.tick_price import ROUND as TICK_ROUNDING
 from packages.contracts.scopes import QUALIFIERS
 from packages.contracts.visual_ohlc import KINDS as OHLC_KINDS
@@ -537,6 +538,31 @@ def _environment_contract(group, version, entry, scope):
     return ('FULL' if gap is None else 'PARTIAL'), ' · '.join(parts)
 
 
+def _depth_contract(group, version, entry, scope):
+    from tools import depth_coll, depth_num, depth_trading, depth_ui
+    reviewer = {'coll': depth_coll, 'time': depth_num, 'num': depth_num,
+                'draw': depth_ui, 'visual': depth_ui, 'strings': depth_trading, 'strategy': depth_trading}[group]
+    gap = reviewer.gap(version, entry)
+    pieces = scope.split(' · ')
+    parts = [('[' + s if s.startswith('type=input.time]') else s)
+             for s in pieces if s != gap and not s.startswith('[Проверка]') and
+             (s.startswith('`') or '](' in s or 'реконструирована' in s)]
+    if entry['name'] in ('tostring','str.tostring'):
+        operation = 'scalar.tostring.format' if len(entry['parameters']) > 1 else 'scalar.tostring'
+        if '`strings.collection`' in parts:
+            parts.insert(0, f'`{operation}`')
+        if version == 6 and operation == 'scalar.tostring':
+            parts.append('[версионный контракт](ENUMS.md)')
+    if gap is not None:
+        if not isinstance(gap, str) or not gap.strip():
+            raise ValueError(entry['entry_id'])
+        parts.append(gap)
+    links = [s for s in pieces if s.startswith('[Проверка]')]
+    parts.extend(sorted(links, key=lambda s: 'TRADING_BATCH.md' not in s))
+    parts.append('[Проверка](DEPTH_BATCH.md)')
+    return ('FULL' if gap is None else 'PARTIAL'), ' · '.join(parts)
+
+
 def _trading_contract(group, version, entry, scope):
     from tools import trading_collections, trading_data, trading_interface, trading_strategy
 
@@ -628,6 +654,9 @@ def matrix():
             group = trading_family(version, entry)
             if group and status != 'MISSING':
                 status, scope = _trading_contract(group, version, entry, scope)
+            group = depth_family(version, entry)
+            if group and status != 'MISSING':
+                status, scope = _depth_contract(group, version, entry, scope)
             receiver, _, member = entry['name'].partition('.')
             if status != 'MISSING' and drawing_method(catalog, receiver, member):
                 scope += ' · вызов через объект'

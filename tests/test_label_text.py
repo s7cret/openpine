@@ -83,7 +83,7 @@ class LabelTextTests(unittest.TestCase):
         self.assertEqual(store.result_records(), (typed,))
         before = store.checkpoint(), store.pending.copy()
         for operation, invalid, code in (('label.set_text_formatting', True, 'LABEL_TEXT_FORMATTING'),
-                                         ('label.set_tooltip', 'a'*4097, 'LABEL_TOOLTIP'),
+                                         ('label.set_tooltip', 'a'*40961, 'LABEL_TOOLTIP'),
                                          ('label.set_textalign', 'text.align_bottom', 'LABEL_TEXTALIGN')):
             with self.subTest(operation=operation), self.assertRaises(KernelError) as error:
                 store.apply(operation, (tag, invalid))

@@ -16,6 +16,10 @@ from packages.contracts.drawing_objects import READ_OPERATIONS
 class ArrayRef:
     object_id: int
     element: str
+    historical: bool = False
+
+    def remap(self, key):
+        return ArrayRef(key, self.element, self.historical)
 
 
 @dataclass
@@ -292,6 +296,9 @@ class ArrayHeap:
         if op == 'from':
             return self.create(element, args, sum(map(string_bytes, args)), evaluation, node)
         reference = args[0];obj = self.object(reference, node)
+        if type(reference) is ArrayRef and reference.historical and op in (
+                'set','push','pop','unshift','shift','clear','insert','remove','reverse','fill','concat','sort'):
+            self.error('ARRAY_HISTORY_WRITE', 'Copy a historical array or slice before modifying it.', node)
         if op == 'covariance':
             from .array_statistics import covariance
             other = self.object(args[1], node)

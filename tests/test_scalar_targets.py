@@ -27,7 +27,7 @@ class ScalarTargetTests(unittest.TestCase):
             ('baaa','a*',''),('xaab','^a+',''),('xaab','a+b$','aab'),
             ('x\nY','x.Y',''),('end\n','end$',''),('12A','[^0-9]+','A'),
             ('A9-','[A-Z0-9-]+','A9-'),('a.b',r'\.','.'),
-            ('bb','a?b','b'),('😀9','..','😀9'),('١',r'\d',''),('','^$',''),
+            ('bb','a?b','b'),('aaa','a{2}','aa'),('xaab','a{1,3}b','aab'),('xaab','a{2,}b','aab'),('😀9','..','😀9'),('١',r'\d',''),('','^$',''),
         ]
         for version in (5,6):
             for text,pattern,expected in examples:
@@ -39,7 +39,7 @@ class ScalarTargetTests(unittest.TestCase):
         from packages.marketdata import read_bars
         from tools.specification import ROOT
         data=read_bars(ROOT/'examples/scalar-targets/b1.json')
-        for pattern in ('[ab','a|b','(ab)','(?=a)','[z-a]','a{2}','a**',r'\1'):
+        for pattern in ('[ab','a|b','(ab)','(?=a)','[z-a]','a{2,1}','a**',r'\1'):
             escaped=pattern.replace('\\','\\\\')
             program=self.session.compile(code(6,f'm=str.match("ab","{escaped}")\nplot(str.length(m))\n'))
             with self.assertRaises(OpenPineError) as caught:self.session.execute(program,data=data)
@@ -189,7 +189,14 @@ class ScalarTargetTests(unittest.TestCase):
         self.assertFalse(invoke('scalar.contains',(None,'a'),version=6));self.assertIsNone(invoke('scalar.contains',(None,'a'),version=5))
         for v in range(1,7):
             name='tostring' if v<5 else 'str.tostring'
-            with self.assertRaises(OpenPineError):self.session.compile(code(v,f'plot({name}(array.new_float(1))=="" ? 1 : 0)\n'))
+            src = code(v,f'plot({name}(array.new_float(1))=="[NaN]" ? 1 : 0)\n')
+            if v < 4:
+                with self.assertRaises(OpenPineError):self.session.compile(src)
+            else:
+                from packages.marketdata import read_bars
+                from tools.specification import ROOT
+                result=self.session.execute(self.session.compile(src),data=read_bars(ROOT/'examples/scalar-targets/b1.json'))
+                self.assertEqual(result.outputs[0].values[0],1)
     def test_pinned_version_names_qualifiers_and_runtime_series(self):
         for v in range(1,7):
             name='tostring' if v<5 else 'str.tostring';p=self.session.compile(code(v,f'plot({name}(close)=="1" ? 1 : 0)\n'))

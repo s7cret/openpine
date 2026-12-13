@@ -109,7 +109,7 @@ def presentation(value,v):
     if value['kind']=='plot':
         plot_presentation({k:value[k] for k in ('color','linewidth','style',*VIEW_FIELDS,*PLOT_OPTIONS) if k in value},v)
     else:
-        if (any(k in value for k in (OFFSET,*PLOT_OPTIONS)) or type(value['linewidth']) is not int or not 1<=value['linewidth']<=64
+        if (any(k in value for k in (OFFSET,*PLOT_OPTIONS)) or type(value['linewidth']) is not int or not 1<=value['linewidth']<2**63
                 or value['style'] not in (STYLES if value['kind']=='hline' else ('fill',))):
             raise ValueError('Invalid hline/fill style, width or offset.')
         validate_window(value,v,allowed=value['kind']=='fill')

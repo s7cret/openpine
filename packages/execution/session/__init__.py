@@ -116,7 +116,7 @@ class Session:
         contexts=self.context_scheduler(program,runtime,source,primary_context,context_sources,settings=settings,
                                         execution_time_ms=execution_time_ms)
         from packages.execution.environment import source_policy
-        driver=HistoricalDriver(runtime.prepare(program,settings=settings),source,contexts,source_policy(program,source,broker_settings),trade_history_factory=self.trade_history_factory,magnifier=magnifier,lower_source=MemorySource(lower_data) if lower_data is not None else None,execution_time_ms=execution_time_ms,visible_range=visible_range,corporate_actions=corporate_actions,fx_rates=fx_rates)
+        driver=HistoricalDriver(runtime.prepare(program,settings=settings),source,contexts,source_policy(program,source,broker_settings,inputs=settings),trade_history_factory=self.trade_history_factory,magnifier=magnifier,lower_source=MemorySource(lower_data) if lower_data is not None else None,execution_time_ms=execution_time_ms,visible_range=visible_range,corporate_actions=corporate_actions,fx_rates=fx_rates)
         try:
             driver.run(progress=progress,cancelled=cancelled)
             return driver.finish(identity)
@@ -135,7 +135,7 @@ class Session:
         contexts=self.context_scheduler(program,runtime,source,primary_context,context_sources,settings=settings,
                                         execution_time_ms=execution_time_ms)
         from packages.execution.environment import source_policy
-        policy=source_policy(program,source,simulation_policy.settings if simulation_policy else None)
+        policy=source_policy(program,source,simulation_policy.settings if simulation_policy else None,inputs=settings)
         if simulation_policy is not None and policy!=simulation_policy:raise ValueError('Compiled strategy differs from the pinned broker policy.')
         return HistoricalDriver(runtime.prepare(program,output_sink=sink,settings=settings),source,contexts,policy,evaluation_window,trade_history_factory=self.trade_history_factory,magnifier=magnifier,lower_source=lower_source,execution_time_ms=execution_time_ms,visible_range=visible_range,corporate_actions=corporate_actions,fx_rates=fx_rates)
 

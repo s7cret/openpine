@@ -67,6 +67,8 @@ def install(catalog):
     install_fill_alerts(catalog)
     from .strategy_queries import install as install_queries
     install_queries(catalog)
+    from .strategy_queries import install_queue
+    install_queue(catalog)
     from .order_arguments import install as install_order_arguments
     install_order_arguments(catalog)
 
@@ -82,10 +84,18 @@ def bind(binder,call,signature,contract,top_level):
                         arguments[i]=replace(a,expression=replace(value,value=int(value.value)))
             call=replace(call,arguments=tuple(arguments))
         if not top_level:binder.fail('PROFILE_UNCOVERED','RISK_POSITION','Risk rules require global statements.',call.span)
-        return binder.call(call,tuple(binder.expression(a.expression) for a in call.arguments),signature,contract,top_level)
+        args=tuple(binder.expression(a.expression) for a in call.arguments)
+        if binder.catalog.language_version>=3 and any(
+                not isinstance(a.expression,parser.Literal) for a in call.arguments):
+            contract=binder.catalog.contracts[contract.overload_id+'+settings']
+        return binder.call(call,args,signature,contract,top_level)
     from .order_arguments import normalize, select, direction_expression
     version=binder.catalog.language_version
     call=normalize(binder,call)
+    if version>=3 and call.name=='strategy.exit' and not any(
+            a.name=='from_entry' or (i==1 and a.name is None) for i,a in enumerate(call.arguments)):
+        all_lots=parser.Argument('from_entry',parser.Literal('',call.span),call.span)
+        call=replace(call,arguments=(*call.arguments,all_lots))
     if call.name=='strategy' and binder.catalog.lot_header:
         pyramiding=next((a.expression for a in call.arguments if a.name=='pyramiding'),None)
         if any(a.name=='close_entries_rule' for a in call.arguments) or isinstance(pyramiding,parser.Literal) and type(pyramiding.value) is int and pyramiding.value>0:

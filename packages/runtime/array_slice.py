@@ -70,7 +70,7 @@ def create(heap,reference,obj,start,end,evaluation,node):
     if heap.allow_graphs:
         from .graph_baselines import remember
         remember(heap,key,view)
-    return ArrayRef(key,obj.element)
+    return ArrayRef(key,obj.element,reference.historical)
 
 def replace(heap,reference,obj,size,byte_count,evaluation,node,build):
     """Stage the window and full COW root, then publish both records together."""

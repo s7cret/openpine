@@ -112,7 +112,7 @@ class BoxTextTests(unittest.TestCase):
         self.assertEqual(boxes.snapshot(), [dict(START, border_color=LEGACY['border_color'], bgcolor=LEGACY['bgcolor'],
                                                 text='new', extend='right')])
         before = boxes.checkpoint(), boxes.pending.copy()
-        for operation, value, code in (('box.set_text', 'x' * 4097, 'BOX_TEXT'),
+        for operation, value, code in (('box.set_text', 'x' * 40961, 'BOX_TEXT'),
                                        ('box.set_text_size', -1, 'BOX_TEXT_SIZE'),
                                        ('box.set_text_formatting', 4, 'BOX_TEXT_FORMATTING')):
             with self.subTest(operation=operation), self.assertRaises(KernelError) as caught:

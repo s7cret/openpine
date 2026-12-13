@@ -161,7 +161,12 @@ class ResultSink:
             if meta.get('kind')=='fill':
                 endpoints=[self.outputs.get(ref,{}).get('presentation',{}) for ref in meta['references']]
                 _validate_fill_endpoints(meta,endpoints)
-            if 'presentation' in info and info['presentation']!=meta:raise ValueError('Plot presentation changed.')
+            previous = info.get('presentation')
+            if previous is not None and previous != meta:
+                # The engine accepts a variable shift only for v5. It is metadata,
+                # so the latest shift applies to the whole stored range.
+                if 'offset' not in previous or 'offset' not in meta or dict(previous, offset=meta['offset']) != meta:
+                    raise ValueError('Plot presentation changed.')
             info['presentation']=meta
             if meta.get('trackprice'):
                 info['last_color']=presentation['color']

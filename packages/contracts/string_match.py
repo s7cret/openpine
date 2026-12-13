@@ -17,8 +17,8 @@ def character(pattern, index):
     if index + 1 == len(pattern):
         raise PatternError('Trailing escape in regex.')
     char = pattern[index + 1]
-    if char == 'd':
-        return r'\d', index + 2
+    if char in 'dDsSwWnrt':
+        return chr(92) + char, index + 2
     if char not in META:
         raise PatternError('Unsupported regex escape.')
     return re.escape(char), index + 2
@@ -75,6 +75,21 @@ def search(source, pattern, budget):
         if index < len(pattern) and pattern[index] in '?*+':
             quantifier = pattern[index]
             index += 1
+        elif index < len(pattern) and pattern[index] == '{':
+            count = re.match(r'\{([0-9]{1,3})(?:,([0-9]{0,3}))?\}',pattern[index:])
+            if not count:
+                raise PatternError('Malformed repetition count.')
+            lower = int(count[1])
+            upper = lower if count[2] is None else int(count[2]) if count[2] else None
+            if upper is not None and upper < lower:
+                raise PatternError('Reversed repetition interval.')
+            width = upper if upper is not None else lower + 1
+            if len(atoms) + width > MAX_PATTERN:
+                raise ScalarError('Expanded regex exceeds the atom budget.')
+            atoms.extend([(matches, '', cost)] * lower)
+            atoms.extend([(matches, '*' if upper is None else '?', cost)] * (width-lower))
+            index += len(count[0])
+            continue
         atoms.append((matches, quantifier, cost))
 
     size = len(source)

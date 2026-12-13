@@ -1,7 +1,7 @@
 """Bounded drawing lifecycle shared by labels and lines."""
 from packages.contracts.drawing_limits import UPPER
 from packages.contracts import drawing_properties
-from packages.contracts.drawings import EVENT_LIMIT, LIMIT, PLURALS, valid_id, validate_snapshot
+from packages.contracts.drawings import EVENT_LIMIT, LIMIT, PLURALS, TEXT_ALLOWANCE, text_cost, valid_id, validate_snapshot
 from packages.contracts.drawing_xloc import TOKENS
 from packages.contracts.drawing_xloc_mutations import GETTERS as XLOC_GETTERS, SETTERS
 from packages.runtime.series import KernelError
@@ -19,6 +19,7 @@ class Drawings:
         self.event_count = 0
         self.live = {}
         self.pending = []
+        self.pending_text = 0
 
     def fork(self):
         branch = type(self)(capacity=self.capacity)
@@ -71,6 +72,8 @@ class Drawings:
             return self.create(self.live[identity])
         if action == 'delete':
             self.reserve(1)
+            if not self.pending:
+                self.pending_text = 0
             self.remove(identity, 'explicit')
         elif operation in GETTERS:
             return self.live[identity][GETTERS[operation]]
@@ -103,6 +106,17 @@ class Drawings:
             raise KernelError(f'{self.kind.upper()}_VALUE', self.invalid_record, f'rule.{PLURALS[self.kind]}') from error
         evict = action == 'create' and len(self.live) == self.capacity
         self.reserve(1 + evict)
+        if self.kind in TEXT_ALLOWANCE:
+            allowance = TEXT_ALLOWANCE[self.kind]
+            replaced = next(iter(self.live)) if evict else record['id']
+            cost = text_cost(record)
+            pending = (self.pending_text if self.pending else 0) + cost
+            if (pending > EVENT_LIMIT * allowance
+                    or cost + sum(text_cost(row) for key, row in self.live.items() if key != replaced)
+                    > max(self.capacity, LIMIT) * allowance):
+                raise KernelError(f'{self.kind.upper()}_TEXT_LIMIT',
+                    'Drawing text exceeds live or per-bar budget.', f'rule.{PLURALS[self.kind]}')
+            self.pending_text = pending
         if evict:
             self.remove(next(iter(self.live)), 'capacity')
         self.live[record['id']] = record

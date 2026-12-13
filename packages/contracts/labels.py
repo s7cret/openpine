@@ -1,4 +1,5 @@
 """Closed ABI and wire records for labels."""
+from .script_strings import MODERN_LENGTH
 from . import drawing_properties, drawings
 from .chart_points import for_drawing
 from .drawings import EVENT_LIMIT, LIMIT, valid_id
@@ -11,7 +12,7 @@ from .wire import digest, read_json
 
 IR_SCHEMA = 'openpine.typed-ir.24'
 STATE_SCHEMA = 'openpine.runtime-state.16'
-TEXT_LIMIT = 4096
+TEXT_LIMIT = MODERN_LENGTH
 OPERATIONS = {
     'label.new': (('x', 'int'), ('y', 'float'), ('text', 'string')),
     'label.set_xy': (('id', 'label'), ('x', 'int'), ('y', 'float')),

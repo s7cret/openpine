@@ -5,6 +5,32 @@ from packages.contracts.visual_display import MINIMUM_VERSION
 from .visual_display import boolean_condition
 
 
+OFFSET_PREFIX = 'overload.computed-offset.'
+
+
+def install_offsets(catalog):
+    """Preserve the old input-offset ABI for all unchanged calls."""
+    from packages.contracts.wire import digest
+
+    if catalog.language_version < 5:
+        return
+    qualifier = 'series' if catalog.language_version == 5 else 'simple'
+    for contract in tuple(catalog.contracts.values()):
+        if 'emits_plot' not in contract.effects:
+            continue
+        for i, pid in enumerate(contract.parameter_ids):
+            if not pid.endswith('.offset') or contract.qualifier_limits[i] != 'input':
+                continue
+            limits = list(contract.qualifier_limits)
+            limits[i] = qualifier
+            variant = replace(contract, qualifier_limits=tuple(limits),
+                              overload_id=OFFSET_PREFIX + contract.overload_id,
+                              assertion_id=contract.assertion_id + '.computed-offset',
+                              signature_sha256=digest({'base': contract.signature_sha256, 'offset': qualifier}))
+            catalog.contracts[variant.overload_id] = variant
+            break
+
+
 def positions(binder, call, version):
     name = call.name
     if name == 'fill':

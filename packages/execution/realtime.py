@@ -119,15 +119,18 @@ class ReplayEngine:
         self.cycle_mode=self.calculation_profile==CYCLE
         from packages.contracts.observed_broker import PROFILE as OBSERVED_BROKER
         if broker_profile not in (None,OBSERVED_BROKER):raise ValueError('Unknown observed broker profile.')
-        if (self.calculation_profile or source_setting(program) is not None) and broker_policy(program,broker_settings):broker_profile=broker_profile or OBSERVED_BROKER
+        from packages.contracts.trading import STRATEGY_DECLARATIONS
+        if (self.calculation_profile or source_setting(program) is not None) and program.statements[0].operation in STRATEGY_DECLARATIONS:broker_profile=broker_profile or OBSERVED_BROKER
         self.broker_profile=broker_profile
         from packages.contracts.strategy_ir import strategy_nodes
         if broker_profile is None and any(n.operation=='simulation.exit_extended' for n in strategy_nodes(program)):
             from packages.contracts import Diagnostic,OpenPineError
             raise OpenPineError(Diagnostic('PROFILE_UNCOVERED','PROTECTION_CONFIRMED_ONLY','Relative and trailing exits require confirmed historical jobs.',language_version=program.identity.language_version))
         from packages.contracts.protection import PROFILE as PROTECTION_PROFILE
-        selected=broker_policy(program,broker_settings)
-        if broker_profile is None and selected and selected.profile_id in (PROTECTION_PROFILE,'openpine.partial-broker.1','openpine.pending-entry-broker.1','openpine.lot-broker.1','openpine.order-group-broker.1','openpine.trailing-broker.1','openpine.economics-broker.1','openpine.risk-broker.1','openpine.performance-broker.1'):
+        from packages.contracts.risk import program_rules
+        risk=program_rules(program,validate=True)
+        selected=None if risk else broker_policy(program,broker_settings)
+        if broker_profile is None and (risk or selected and selected.profile_id in (PROTECTION_PROFILE,'openpine.partial-broker.1','openpine.pending-entry-broker.1','openpine.lot-broker.1','openpine.order-group-broker.1','openpine.trailing-broker.1','openpine.economics-broker.1','openpine.risk-broker.1','openpine.performance-broker.1')):
             from packages.contracts import Diagnostic,OpenPineError
             raise OpenPineError(Diagnostic('PROFILE_UNCOVERED','PROTECTION_CONFIRMED_ONLY',
                 'Protective OHLC exits require confirmed historical jobs; observed/live tick execution is outside this profile.',
@@ -238,11 +241,13 @@ class ReplayEngine:
         if self.has_environment or self.dynamic_sites:self.evaluation.environment=self.environments[primary_id]
         self.input_settings=self.evaluation.input_settings
         from packages.contracts.prepared_requests import uses_prepared,graph
-        selected = broker_policy(program, broker_settings)
+        from packages.runtime.environment import frozen_reference
+        selected = broker_policy(program, broker_settings, inputs=self.input_settings,
+                                 reference=lambda node:frozen_reference(self.environments[primary_id],node,program.identity.language_version))
         if selected is None and broker_settings is not None: raise ValueError('Broker settings require a strategy program.')
         if self.has_environment:
             from packages.execution.environment import broker_environment
-            selected=broker_environment(self.environments[primary_id],selected)
+            selected=broker_environment(self.environments[primary_id],selected,program)
         if selected and broker_profile:
             from packages.contracts.observed_broker import promote
             from packages.execution.observed_trading import ObservedTrading

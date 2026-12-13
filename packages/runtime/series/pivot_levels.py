@@ -2,28 +2,23 @@
 
 from fractions import Fraction
 
-from packages.contracts.calendar import canonical_timeframe, floor_open
+from packages.runtime.pine_period import period_bounds
 from packages.contracts.pivot_levels import LEVELS, LEVEL_COUNT, METHODS
 from . import KernelError
 from .technical import number, require, shape
 
 
 EMPTY = (None,) * LEVEL_COUNT
-CALENDAR_MINUTES = {'D': 1440, 'W': 10080, 'M': 40320}
 
 
 def timeframe_change(arguments, context):
     current, previous, chart_period, requested = arguments
     try:
-        chart_period = canonical_timeframe(chart_period)
-        period = canonical_timeframe(requested) if requested else chart_period
-        target = int(period) if period.isdigit() else CALENDAR_MINUTES[period]
-        chart = int(chart_period) if chart_period.isdigit() else CALENDAR_MINUTES[chart_period]
-        if target < chart:
-            raise ValueError('Target precedes the chart resolution.')
-        return previous is None or floor_open(current, period) != floor_open(previous, period)
+        period = requested or chart_period
+        opening, _ = period_bounds(current, period)
+        return previous is None or opening != period_bounds(previous, period)[0]
     except ValueError as error:
-        raise KernelError('TIMEFRAME_CHANGE_PERIOD', 'Use an equal or higher UTC timeframe in minutes or D/W/M.',
+        raise KernelError('TIMEFRAME_CHANGE_PERIOD', 'Use a Pine UTC timeframe in seconds, minutes, days, weeks or months.',
                           'rule.environment') from error
 
 

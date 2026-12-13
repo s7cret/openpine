@@ -146,11 +146,14 @@ class VisualSignalTests(unittest.TestCase):
         for v in range(1,7):
             for body in ('if close>20\n    barcolor(#123456)\nplot(close)','f()=>plotshape(close>20)\nplot(close)',
                          'barcolor(#123456,bar_index)'):
+                if v == 5 and body.startswith('barcolor'):
+                    self.assertEqual(self.run_body(body,v)[1].outputs[0].offset,3)
+                    continue
                 with self.subTest(v=v,body=body):
                     with self.assertRaises(OpenPineError):self.run_body(body,v)
         for body in ('plotshape(true,text=close>20 ? "A" : "B")','s=input("small")\nplotchar(true,size=s)',
             'plotshape(true,style="invalid")','plotchar(true,char="AB")','plotshape(true,location="invalid")',
-            'barcolor(#123456,offset=10001)','plotchar(true,text="'+('x'*4097)+'")','bgcolor(#123456,transp=40)'):
+            'barcolor(#123456,offset=9223372036854775808)','plotchar(true,text="'+('x'*40961)+'")','bgcolor(#123456,transp=40)'):
             with self.subTest(body=body[:70]):
                 with self.assertRaises(OpenPineError):self.run_body(body)
 
@@ -164,7 +167,7 @@ class VisualSignalTests(unittest.TestCase):
                 b=self.session.validate_program(p).prepare(p);b.restore(saved)
                 for f in self.frames()[cut:]:b.step(f)
                 actual=b.finish(data_identity(self.data));self.assertEqual(actual.outputs,expected.outputs);self.assertEqual(actual.observation_count,expected.observation_count)
-                for key,value in (('offset',10001),('kind','barcolor'),('textcolors',['bad']*cut)):
+                for key,value in (('offset',2**63),('kind','barcolor'),('textcolors',['bad']*cut)):
                     bad=copy.deepcopy(saved);bad['presentations'][p.statements[-1].call_site_id][key]=value
                     fresh=self.session.validate_program(p).prepare(p)
                     with self.assertRaises(ValueError):fresh.restore(bad)
@@ -200,7 +203,7 @@ class VisualSignalTests(unittest.TestCase):
             self.assertEqual(chart['outputs'][3]['textcolors'],['#FFFF0080','#FFFFFFFF'])
             self.assertEqual(chart['outputs'][3]['halo'],[{'index':-1,'value':None,'color':'#12345680','textcolor':'#FFFF0080'}])
             self.assertEqual(chart['outputs'][4]['halo'],[{'index':2,'value':40.,'color':'#12345680','textcolor':'#FFFFFFFF'}])
-            bad=copy.deepcopy(prefix);bad['outputs'][3]['presentation']['offset']=10001
+            bad=copy.deepcopy(prefix);bad['outputs'][3]['presentation']['offset']=2**63
             with self.assertRaises(ValueError):ResultSink(objects,root/'bad').restore(bad,2)
 
     def test_realtime_every_event_cut_keeps_only_confirmed_outputs(self):

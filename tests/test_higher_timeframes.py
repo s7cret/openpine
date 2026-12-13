@@ -27,7 +27,7 @@ class HigherTimeframeTests(unittest.TestCase):
 
     def test_versioned_corpus_and_matrix(self):
         report = run_cases(self.session, cases_path=fixtures.CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (18, 6))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (24, 0))
         rows, _ = matrix()
         for version, entries in rows.items():
             selected = {name: status for name, _, status, detail in entries if 'HIGHER_TIMEFRAMES.md' in detail}

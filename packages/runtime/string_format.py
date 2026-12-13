@@ -52,8 +52,20 @@ def placeholder(text, values, budget):
         return '{' + text + '}'
     value = values[int(index_text)]
     if options:
+        if options[0] in ('date','time'):
+            from .time_format import render as timestamp, TimeFormatError
+            if type(value) is not int:
+                raise FormatError('Date and time modifiers require integer Unix milliseconds.')
+            styles = ({'short':'M/d/yy','medium':'MMM d, yyyy','long':'MMMM d, yyyy','full':'EEEE, MMMM d, yyyy'}
+                      if options[0]=='date' else
+                      {'short':'h:mm a','medium':'h:mm:ss a','long':'h:mm:ss a z','full':'h:mm:ss a z'})
+            pattern = options[1] if len(options)==2 else 'medium'
+            try:
+                return timestamp(value, styles.get(pattern, pattern), 'UTC', budget)
+            except TimeFormatError as error:
+                raise FormatError(str(error)) from error
         if options[0] != 'number':
-            raise FormatError('Only the number modifier is supported in str.format.')
+            raise FormatError('Expected number, date or time modifier.')
         return number(value, options[1] if len(options) == 2 else DEFAULT, budget)
     if value is None:
         return 'NaN'

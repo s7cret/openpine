@@ -124,7 +124,7 @@ class LineStyleTests(unittest.TestCase):
         old_checkpoint = dict(next_id=2, event_count=1, live=[asdict(old)])
         self.assertEqual(Lines.restore(old_checkpoint, 1).snapshot(), [asdict(old)])
         before = lines.checkpoint(), lines.pending.copy()
-        for operation, value, code in (('line.set_width', 65, 'LINE_WIDTH'), ('line.set_style', 'solid', 'LINE_STYLE')):
+        for operation, value, code in (('line.set_width', 2**63, 'LINE_WIDTH'), ('line.set_style', 'solid', 'LINE_STYLE')):
             with self.subTest(operation=operation), self.assertRaises(KernelError) as caught:
                 lines.apply(operation, (line_id, value))
             self.assertEqual(caught.exception.code, code)

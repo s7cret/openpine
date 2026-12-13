@@ -25,7 +25,7 @@ def validate_call(node):
         required = public[:3] if not node.overload_id.endswith('.explicit') else public
     else:
         required = node.arguments
-        if node.operation == BB and required[1].expression.value_type.qualifier != 'series':
+        if node.operation == BB and not node.overload_id.endswith('.integer') and required[1].expression.value_type.qualifier != 'series':
             raise ValueError('Dynamic Bollinger Bands require series-qualified length.')
     if any(argument.origin != 'source' for argument in required):
         raise ValueError('Required channel arguments must come from the source.')

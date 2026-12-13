@@ -42,8 +42,8 @@ class ChangeValueWhenTests(unittest.TestCase):
         self.assertEqual((report['executed_programs'], report['expected_rejections']), (22, 6))
         rows, _ = matrix()
         expected = {
-            5: ['FULL', 'PARTIAL', 'FULL', 'FULL', 'PARTIAL', 'FULL'],
-            6: ['FULL', 'PARTIAL', 'FULL'],
+            5: ['FULL'] * 6,
+            6: ['FULL'] * 3,
         }
         for version in (5, 6):
             self.assertEqual([status for name, _, status, _ in rows[version] if name == 'ta.change'], expected[version])

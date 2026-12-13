@@ -4,7 +4,7 @@ from collections import Counter
 from packages.contracts.arrays import ARRAY_BASES
 from packages.runtime.arrays import ArrayRef,ObjectRef,RecordObject,is_reference,string_bytes
 from packages.contracts.objects import is_reference as reference_type
-from packages.runtime.array_checkpoints import restore_heap,decode_reference
+from packages.runtime.array_checkpoints import encode_reference,restore_heap,decode_reference
 from packages.runtime.checkpoints import layout
 
 class IntrabarMemory:
@@ -41,11 +41,23 @@ class IntrabarMemory:
         if self._bindings is None:self._bindings=layout(base.program)[1]
         return self._bindings
 
+    def compound(self, base):
+        heap = base.heap
+        if heap.allow_views or heap.allow_maps or heap.allow_matrices:
+            return True
+        if heap.object_types and base.program.schema_version in ('openpine.typed-ir.15','openpine.typed-ir.16'):
+            return True
+        # A point array can be the sole varip root in a newer drawing IR.
+        # Its children must be retained and remapped with the array.
+        return 'chart.point' in heap.object_types and any(
+            b.mode == 'varip' and b.value_type.base == 'array.chart.point'
+            for b in self.bindings(base).values())
+
     def capture(self,current,base):
         if base.heap is not None and base.heap.allow_graphs:
             from .object_graph_intrabar import capture
             return capture(self,current,base)
-        if base.heap is not None and (base.heap.allow_views or base.heap.allow_maps or base.heap.allow_matrices or base.program.schema_version in ('openpine.typed-ir.15','openpine.typed-ir.16') and base.heap.object_types):
+        if base.heap is not None and self.compound(base):
             from .object_array_intrabar import capture
             return capture(self,current,base)
         if base.heap is not None and base.heap.object_types:
@@ -53,7 +65,7 @@ class IntrabarMemory:
             return capture(self,current,base)
         bindings=self.bindings(base)
         values={k:v for k,v in current.persistent.items() if k in bindings and bindings[k].mode=='varip'}
-        refs=sorted({v for v in values.values() if type(v) is ArrayRef},key=lambda r:r.object_id)
+        refs=sorted({v.object_id:v for v in values.values() if type(v) is ArrayRef}.values(),key=lambda r:r.object_id)
         allocation=self.charge(base,[current.heap.objects[r.object_id] for r in refs],values)
         objects={};mapping={};next_id=base.heap.next_id if base.heap else 1
         for ref in refs:
@@ -61,7 +73,7 @@ class IntrabarMemory:
             else:key=next_id;next_id+=1
             mapping[ref.object_id]=key;obj=current.heap.objects[ref.object_id]
             objects[key]={'id':key,'element':obj.element,'items':list(obj.items)}
-        encoded={k:{'array_id':mapping[v.object_id]} if type(v) is ArrayRef else v for k,v in values.items()}
+        encoded={k:encode_reference(v.remap(mapping[v.object_id])) if type(v) is ArrayRef else v for k,v in values.items()}
         rows=[objects[k] for k in sorted(objects)]
         self.value={'values':encoded,'heap':{'next_id':next_id,'cells':sum(len(o['items']) for o in rows),
             'string_bytes':sum(len(v.encode('utf-8')) for o in rows for v in o['items'] if type(v) is str),'objects':rows} if base.heap else None}
@@ -73,7 +85,7 @@ class IntrabarMemory:
 
     def decode(self,base):
         from packages.runtime.arrays import ArrayHeap
-        heap=ArrayHeap(base.program.identity.language_version,base.heap.account,getattr(base.program,'object_types',()),allow_views=base.heap.allow_views,allow_maps=base.heap.allow_maps,allow_matrices=base.heap.allow_matrices,allow_graphs=base.heap.allow_graphs) if base.heap else None
+        heap=ArrayHeap(base.program.identity.language_version,base.heap.account,tuple(base.heap.object_types.values()),allow_views=base.heap.allow_views,allow_maps=base.heap.allow_maps,allow_matrices=base.heap.allow_matrices,allow_graphs=base.heap.allow_graphs) if base.heap else None
         try:return self._decode(base,heap)
         except BaseException:
             if heap:heap.close()
@@ -83,7 +95,7 @@ class IntrabarMemory:
         if base.heap is not None and base.heap.allow_graphs:
             from .object_graph_intrabar import decode
             return decode(self,base,heap)
-        if base.heap is not None and (base.heap.allow_views or base.heap.allow_maps or base.heap.allow_matrices or base.program.schema_version in ('openpine.typed-ir.15','openpine.typed-ir.16') and base.heap.object_types):
+        if base.heap is not None and self.compound(base):
             from .object_array_intrabar import decode
             return decode(self,base,heap)
         if base.heap is not None and base.heap.object_types:
@@ -129,7 +141,7 @@ class IntrabarMemory:
             from .object_graph_intrabar import apply
             return apply(self,base)
         if self.value is None:return
-        if base.heap is not None and (base.heap.allow_views or base.heap.allow_maps or base.heap.allow_matrices or base.program.schema_version in ('openpine.typed-ir.15','openpine.typed-ir.16') and base.heap.object_types):
+        if base.heap is not None and self.compound(base):
             from .object_array_intrabar import apply
             return apply(self,base)
         values,partial=self.decode(base);persistent={**base.persistent,**values}

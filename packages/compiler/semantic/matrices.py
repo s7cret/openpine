@@ -50,8 +50,6 @@ def bind(binder,call,*,prepared=None,is_na=False):
         if 0 not in bound:fail('MISSING_ARGUMENT','Missing matrix receiver.')
         t=element(bound[0].expression.value_type.base)
     if t is None or not is_matrix(base(t)):fail('MATRIX_TYPE','A matrix with an admitted element type is required.')
-    if t in DRAWING_BASES and binder.namespace:
-        binder.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices require local expressions outside functions.', call.span)
     if op in NUMERIC_STATISTICS and t not in ('int','float'):
         fail('MATRIX_NUMERIC','Matrix statistics require numeric elements.')
     operand=None

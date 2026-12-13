@@ -14,6 +14,7 @@ def policy(v):
         'nested':'normalize_to_root;only_mutated_window_changes_extent;other_windows_keep_absolute_bounds',
         'mutation':'splice_root_range;insert_remove_resize_receiver_window;copy_is_independent_container',
         'parent_resize':'access_fails_ARRAY_SLICE_BOUNDS_if_window_exceeds_root;growth_can_make_window_valid_again',
+        'history':'readonly_reference_survives_nested_views_and_restore;copy_mutable' if v==6 else 'shared_identity',
         'empty':'creation_forbidden;clear_or_removal_can_leave_empty_window;push_can_refill',
         'storage':'view_metadata_and_parent_edge;physical_slots_counted_once;acyclic_view_to_root_to_flat_record',
         'preview':'existing_root_buffer_COW;immutable_window_metadata',

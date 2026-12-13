@@ -353,6 +353,7 @@ KERNELS = MappingProxyType({
     'legacy.rsi_ratio': Kernel(('x','y'), (), lambda values, context: rsi_ratio(*values)),
     **{op:Kernel(('symbol',),(),symbol_part(op)) for op in SYMBOL_PARTS},
     **{op:Kernel(('message',),(),None,tuple(format_parameters(n) for n in range(1,LOG_ARITY+1))) for op in LOG_OPERATIONS},
+    'strings.collection': Kernel(('value',), (), None, (('value','format'),('x',),('x','y'))),
     RUNTIME_ERROR:Kernel(('message',),(),None),
     HISTORY_RESERVE:Kernel(('var','num'),(),None),
     RANDOM:Kernel(('min','max','seed'),('updates_state',),random_value),

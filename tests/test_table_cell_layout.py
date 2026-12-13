@@ -78,8 +78,8 @@ class TableCellLayoutTests(unittest.TestCase):
         before = tables.checkpoint()
         for operation, value in (
                 ('width', -1), ('height', float('nan')), ('width', float('inf')), ('height', True),
-                ('width', 100.01), ('text_size', 257), ('text_size', 'typo'), ('text_formatting', 4),
-                ('text_font_family', 'cursive'), ('text_halign', 'text.align_bottom'), ('tooltip', 'x' * 4097),
+                ('width', -0.01), ('text_size', 2**63), ('text_size', 'typo'), ('text_formatting', 4),
+                ('text_font_family', 'cursive'), ('text_halign', 'text.align_bottom'), ('tooltip', 'x' * 40961),
                 ('tooltip', chr(0xD800))):
             with self.subTest(operation=operation, value=repr(value)[:30]), self.assertRaises(KernelError) as error:
                 tables.apply('table.cell_set_' + operation, (identity, 0, 0, value))

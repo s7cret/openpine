@@ -18,7 +18,7 @@ def appearance_value(name, value):
     if name == 'style':
         if isinstance(value, str) and value in STYLES:
             return STYLES[value]
-        raise KernelError('LABEL_STYLE', 'Expected one of the six supported label styles.', 'rule.labels')
+        raise KernelError('LABEL_STYLE', 'Expected a supported label style.', 'rule.labels')
     if name == 'size' and not valid_size(value):
         raise KernelError('LABEL_SIZE', 'Expected a size token or a nonnegative integer in Pine v6.', 'rule.labels')
     return value

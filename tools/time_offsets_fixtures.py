@@ -75,10 +75,13 @@ def fixtures():
     for name, expression, code in (
         ('chart-limit', 'time("", bars_back=5001)', 'TIME_OFFSET_RANGE'),
         ('target-limit', 'time_close("1D", timeframe_bars_back=-501)', 'TIME_OFFSET_RANGE'),
-        ('forecast-session', 'time("", "2300-0100", bars_back=-1)', 'TIME_OFFSET_SESSION'),
-        ('forecast-zone', 'time("", "24x7", "UTC+01", bars_back=-1)', 'SESSION_ZONE'),
+
     ):
         add(6, name, f'plot({expression})', rejected(code, 'RUNTIME_ERROR'))
+    add(6, 'forecast-session', 'plot(time("", "2300-0100", bars_back=-1))',
+        executed(dates('2024-02-26', None, None, '2024-03-01', None, None)))
+    add(6, 'forecast-zone', 'plot(time("", "24x7", "UTC+01", bars_back=-1))',
+        executed(tuple(value + 3600000 for value in dates(*CHART))))
     files['cases.json'] = canonical(dict(schema_version='openpine.conformance.cases.1',
         implementation_profile_id='openpine.historical-bars.1', rule_refs=[], assertion_refs=[], cases=cases,
         oracle=dict(kind='independent_manual_expectations', external_pine_execution=False,

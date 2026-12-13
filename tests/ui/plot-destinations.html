@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><title>Plot destinations qualification</title>
 <style>canvas{display:block;width:500px;height:180px}</style>
 <h1>Plot destinations qualification</h1><pre id="results">Running</pre>
-<div id="empty-chart"></div><div id="charts"><div id="chart-title"></div><div id="chart-subtitle"></div>
+<div id="first-values-heading"></div><div id="empty-chart"></div><div id="charts"><div id="chart-title"></div><div id="chart-subtitle"></div>
 <div id="plot-status-line"></div><details id="plot-data-window" open><summary>Data</summary><time></time><dl></dl></details>
 <canvas id="price-chart"></canvas><canvas id="output-chart"></canvas><div id="legend"></div>
 <div id="tooltip" hidden></div></div><table><tbody id="outputs"></tbody></table>
@@ -51,7 +51,7 @@
   const app=await(await fetch("/apps/ui/static/app.js")).text();
   const source=app.slice(app.indexOf("function renderResult("),app.indexOf("\nasync function history("));
   const history=new Function("$","colors","clearError","status","renderProtection","protectionSeries","drawProtectionFills","number",
-    `let result,chartData,resultJob,view,visible;${source};return renderResult;`)($,["#123456"],()=>{},()=>{},()=>{},()=>[],()=>{},format);
+    `let result,chartData,resultJob,view,visible;const refreshVisibleRangeAction=()=>{};${source};return renderResult;`)($,["#123456"],()=>{},()=>{},()=>{},()=>[],()=>{},format);
   const historyPage=(samples,outputs,start=0,number_format,price_precision)=>history({status:"executed",result:{
     declaration:{title:"Plot",overlay:false,number_format},identity:{language_version:6},
     observation_count:samples.length,data:{sha256:"test"},outputs}},

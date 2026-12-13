@@ -29,7 +29,12 @@ def install(catalog):
         return signature, contract
 
     fields = ('x','y','z') if version < 3 else ('condition','then','_else')
-    for base in BASES:
+    bases = BASES
+    if version == 4:
+        from packages.contracts.arrays import ARRAY_BASES, array_base
+        drawings = ('line', 'label', 'box', 'table')
+        bases = (*BASES, *drawings, *ARRAY_BASES, *(array_base(b) for b in drawings))
+    for base in bases:
         pair = register('iff',IFF,base,fields,(('bool',),(base,),(base,)),('series',)*3,'derived')
         catalog.legacy_calls[base] = pair
         catalog.signatures.setdefault('iff',[]).append(pair)
@@ -60,9 +65,15 @@ def bind_iff(binder, call):
         binder.fail('LANGUAGE_INVALID','IFF_ARGUMENTS','iff requires one condition and two branches.',call.span)
     ci, li, ri = (indexed[name] for name in fields)
     condition = binder.condition(expressions[ci])
-    left,right,base = binder.common(expressions[li],expressions[ri],call.span)
-    if not isinstance(base,str) or base not in BASES:
-        binder.fail('PROFILE_UNCOVERED','IFF_TYPE','iff supports numeric, bool, color and string branches.',call.span)
+    left, right = expressions[li], expressions[ri]
+    targets = {getattr(node.value_type, 'base', None) for node in (left, right)} - {'na'}
+    if binder.catalog.language_version == 4 and len(targets) == 1 and targets <= {'line','label','box','table'}:
+        base, = targets
+        left, right = binder.coerce(left,base), binder.coerce(right,base)
+    else:
+        left,right,base = binder.common(left,right,call.span)
+    if not isinstance(base,str) or base not in binder.catalog.legacy_calls:
+        binder.fail('PROFILE_UNCOVERED','IFF_TYPE','iff requires matching supported branch types.',call.span)
     prepared = list(expressions)
     prepared[ci],prepared[li],prepared[ri] = condition,left,right
     return binder.call(call,tuple(prepared),*binder.catalog.legacy_calls[base],False)

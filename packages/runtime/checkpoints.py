@@ -332,6 +332,11 @@ def _restore_state(evaluation,state,budget,heap=None):
         for item in value["items"]:
             if is_reference(kind):
                 items.append(decode_reference(item,kind,heap));continue
+            if kind in PLURALS:
+                ceiling = drawing_stores['lines'].next_fill_id if kind == 'linefill' else drawing_stores[PLURALS[kind]].next_id
+                require(item is None or type(item) is int and 0 < item < ceiling, f'Invalid historical {kind} reference.')
+                items.append(item)
+                continue
             if wide:require(type(item) is int)
             scalar(item,kind,wide=wide)
             items.append(item)
@@ -445,7 +450,8 @@ def _restore_state(evaluation,state,budget,heap=None):
             result = restore_trend(kind, value, updates)
         elif kind in CHANNEL_OPERATIONS:
             result = restore_channel(kind, value, budget, updates, evaluation.history_capacities[key[0]],
-                                     evaluation.program.identity.language_version)
+                                     evaluation.program.identity.language_version,
+                                     integer_samples=calls[key[0]].overload_id.endswith('.integer'))
         elif kind==VWMA_KIND:
             result=restore_vwma(value,budget,updates,evaluation.history_capacities[key[0]])
         elif kind in SW_KINDS:

@@ -213,7 +213,7 @@ class Preparation:
         rates=None
         if strategy_fx or security_fx or action_requests(program) or action_requests(program,rates=True):
             rates=admit_snapshot(program,request,self.market.manifest(request['snapshot_id']),self.objects)
-        simulation=source_policy(program,self.market.source(request['snapshot_id']),settings)
+        simulation=source_policy(program,self.market.source(request['snapshot_id']),settings,inputs=request.get('settings'))
         if simulation is None and 'broker_settings' in request:invalid('Broker settings require a strategy declaration.')
         plan = self._make_plan(request,policy,simulation)
         from packages.contracts.synthetic_tickers import requires_pinned_routes

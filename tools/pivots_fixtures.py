@@ -72,7 +72,7 @@ def fixtures():
             add(version, 'whole-float-legs', f'plot({high}(0.0,0.0))\nplot({low}(close,0.0,0.0))',
                 executed(tuple(value + 1 for value in CLOSES), CLOSES))
             add(version, 'fractional-leg', f'plot({high}(0,1.5))',
-                rejected('PIVOT_LENGTH', 'RUNTIME_ERROR'))
+                executed((None, None, 10., 9., None, None, 8., None)))
 
     bars = [dict(time=i * 60_000, open=c, high=c + 1, low=c - 1, close=c, volume=2.)
             for i, c in enumerate(CLOSES)]

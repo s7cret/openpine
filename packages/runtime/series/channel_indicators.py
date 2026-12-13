@@ -43,6 +43,7 @@ def kernel(operation):
             source, length, multiplier = arguments
             bound(length, horizon)
             state = context.state(operation, lambda: PrefixWindow(context.budget, 'window.moments', horizon))
+            state.integer_samples = context.overload_id.endswith('.integer')
             deviation = state.update(source, length, root=True)
             basis = state.mean(length)
             return channel_result(basis, deviation, multiplier, operation == BBW)
@@ -74,16 +75,18 @@ def fork_keltner(state, budget):
 
 def export_channel(operation, state):
     if operation in BOLLINGER:
-        return export_window(state)[1]
+        return export_window(state, integer_samples=state.integer_samples)[1]
     return dict(length=state.length, parts=[
         {'previous': part.previous, **({'pending': list(part.pending)} if type(part) is SMASeedEMAState else {})}
         for part in state.parts
     ])
 
 
-def restore_channel(operation, value, budget, updates, horizon, version):
+def restore_channel(operation, value, budget, updates, horizon, version, *, integer_samples=False):
     if operation in BOLLINGER:
-        return restore_window('window.moments', value, budget, updates, horizon)
+        state = restore_window('window.moments', value, budget, updates, horizon, integer_samples=integer_samples)
+        state.integer_samples = integer_samples
+        return state
 
     def require(condition):
         if not condition:

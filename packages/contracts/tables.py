@@ -6,16 +6,17 @@ from . import box_text, drawings, label_text
 from .colors import constants as color_constants, valid as valid_color
 from .drawing_properties import source_type
 from .markers import SIZES
+from .script_strings import LEGACY_LENGTH, MODERN_LENGTH
 from .model import LiteralIR, NAIR, TableMerge, ValueType
 from .wire import digest, read_json
 
 IR_SCHEMA = 'openpine.typed-ir.27'
 STATE_SCHEMA = 'openpine.runtime-state.19'
 CELL_LIMIT = 256
-TEXT_LIMIT = 512
-MAX_BORDER_WIDTH = 64
-MAX_CELL_PERCENT = 100
-MAX_CELL_POINTS = 256
+TEXT_LIMIT = MODERN_LENGTH
+LIVE_TEXT_BUDGET = CELL_LIMIT * (512 + LEGACY_LENGTH)
+MAX_BORDER_WIDTH = 2**63 - 1
+MAX_CELL_POINTS = 2**63 - 1
 DEFAULT_TEXT_COLOR = color_constants(4)['color.black'][0]
 POSITIONS = tuple(f'{y}_{x}' for y in ('top', 'middle', 'bottom') for x in ('left', 'center', 'right'))
 MERGE = 'table.merge_cells'
@@ -245,7 +246,7 @@ def valid_style(field, value):
 
 def valid_cell_layout(field, value):
     if field in ('width', 'height'):
-        return type(value) is float and isfinite(value) and 0 <= value <= MAX_CELL_PERCENT
+        return type(value) is float and isfinite(value) and value >= 0
     if field in CELL_LAYOUT_TOKENS:
         return value in CELL_LAYOUT_TOKENS[field][1]
     if field == 'text_size':
@@ -294,7 +295,7 @@ def validate_merges(values, columns, rows):
 def validate_snapshot(values, next_id):
     if type(values) is not list or len(values) > len(POSITIONS):
         raise ValueError('Invalid live table snapshot.')
-    previous, slots, positions = 0, 0, set()
+    previous, slots, positions, text_length = 0, 0, set(), 0
     base_keys = {'id', 'position', 'columns', 'rows', 'bgcolor', 'cells'}
     for table in values:
         if (type(table) is not dict or table.keys() - {'force_overlay', 'merges'} not in (base_keys, base_keys | STYLE_DEFAULTS.keys())
@@ -321,4 +322,7 @@ def validate_snapshot(values, next_id):
                     or (cell['row'], cell['column']) <= previous_cell or not valid_text(cell['text'])
                     or not valid_color(cell['text_color']) or not valid_color(cell['bgcolor'])):
                 raise ValueError('Invalid table cell.')
+            text_length += len(cell['text']) + len(cell.get('tooltip', ''))
+            if text_length > LIVE_TEXT_BUDGET:
+                raise ValueError('Table snapshot exceeds the live text limit.')
             previous_cell = cell['row'], cell['column']

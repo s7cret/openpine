@@ -30,10 +30,19 @@ def calendar_value(name, timestamp):
     return date_part(name, utc_datetime(timestamp))
 
 
+def normalized_wall(numbers):
+    """Carry month and clock overflow before resolving local UTC offsets."""
+    year, month, day, hour, minute, second = numbers
+    year_delta, month = divmod(month - 1, 12)
+    start = datetime(year + year_delta, month + 1, 1)
+    return start + timedelta(days=day - 1, hours=hour, minutes=minute, seconds=second)
+
+
 def timestamp(arguments, context):
     if any(v is None for v in arguments):return None
     try:
-        value=utc_milliseconds(datetime(*arguments,tzinfo=UTC))
+        wall = normalized_wall(arguments) if context.language_version >= 5 else datetime(*arguments)
+        value = utc_milliseconds(wall.replace(tzinfo=UTC))
         if not 0 <= value < MAX_TIME and not context.overload_id.startswith('overload.openpine.calendar-zones.'):
             raise ValueError('out of range')
         return value
@@ -84,10 +93,14 @@ def zoned_timestamp(arguments, context):
         return None
     zone = calendar_zone(name)
     try:
-        wall = datetime(*numbers)
+        wall = normalized_wall(numbers) if context.language_version >= 5 else datetime(*numbers)
     except (ValueError, OverflowError, TypeError) as error:
         raise KernelError('ENVIRONMENT_DATE', 'Invalid local calendar date or time.', 'rule.environment') from error
     try:
+        if context.language_version >= 5:
+            # fold=0 selects the first occurrence in autumn and applies the
+            # old UTC offset to a missing spring hour, carrying the gap forward.
+            return utc_milliseconds(wall.replace(tzinfo=zone, fold=0).astimezone(UTC))
         matches = wall_instants(wall, zone)
     except (OverflowError, ValueError) as error:
         raise KernelError('CALENDAR_RANGE', 'Local date leaves years 0001 through 9999 in UTC.',
@@ -194,6 +207,14 @@ def reference(evaluation, node):
         if flag=='isnew':return historical or phase in ('open','close_first')
         if flag=='isconfirmed':return confirmed
         if flag=='islastconfirmedhistory':return historical and (frame.time==env.history_last_ms if env.mode=='observed' else frame.bar_index==env.count-1)
+    return frozen_reference(env, node, evaluation.program.identity.language_version)
+
+
+def frozen_reference(env, node, version):
+    """Metadata shared by bar execution and pre-bar risk configuration."""
+    slot=node.contract.slot.removeprefix('environment.')
+    def fail(code, text):
+        raise OpenPineError(Diagnostic('INPUT_UNAVAILABLE',code,text,node.span,'rule.environment',version))
     if slot.startswith('timeframe.'):
         field=slot.removeprefix('timeframe.');tf=env.timeframe
         return {'period':tf,'period_v6':pine_v6_period(tf),'multiplier':int(tf) if tf.isdigit() else 1,

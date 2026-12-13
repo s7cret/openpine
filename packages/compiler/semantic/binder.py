@@ -601,6 +601,8 @@ class Catalog:
         install_drawing_objects(self)
         from .alerts import install as install_alerts
         install_alerts(self)
+        from .visual_editable import install_offsets
+        install_offsets(self)
 
     def install_series(self, release, reference_slots):
         if not release:
@@ -669,6 +671,15 @@ class Binder:
         if expression.value_type.base == base:
             return expression
         target = ValueType(base, expression.value_type.qualifier)
+        if isinstance(expression, BoundMatrix):
+            from dataclasses import replace
+            from packages.contracts.matrices import wider_result
+            if target == wider_result(expression.operation, expression.value_type):
+                return replace(expression, value_type=target)
+        if isinstance(expression, BoundArray) and expression.operation == 'from' and expression.element == 'int' and base == 'array.float' and self.catalog.language_version >= 5:
+            from dataclasses import replace
+            args = tuple(replace(a, expression=self.coerce(a.expression, 'float')) for a in expression.arguments)
+            return replace(expression, element='float', arguments=args, value_type=target)
         if base in DRAWING_BASES or is_reference(base):target = ValueType(base, 'series')
         if isinstance(expression, BoundNA) and (is_enum(base) or is_reference(base) or base in ("int", "float", "string", "color", *DRAWING_BASES) or (base == "bool" and self.catalog.language_version < 6)):
             if base == 'string':self.fail('PROFILE_UNCOVERED','ARRAY_STRING_NA','Bare string na is outside this profile; array getters may return a missing string.',expression.span)
@@ -762,6 +773,8 @@ class Binder:
             return BoundLiteral(expression.value,ValueType('color'),expression.span)
         if isinstance(expression, parser.Reference) and self.resolver.references.get(id(expression)) is None and expression.name in getattr(self.catalog,'color_constants',{}):
             value,base=self.catalog.color_constants[expression.name]
+            if expression.name in ('format.percent','format.volume'):
+                self.shared.setdefault('display_presets', {})[expression.span] = expression.name
             return BoundLiteral(value,ValueType(base),expression.span)
         if isinstance(expression, parser.Literal):
             if expression.value is None:
@@ -778,12 +791,8 @@ class Binder:
             if info is not None:
                 if info.value_type is None:
                     self.fail("LANGUAGE_INVALID", "FUNCTION_CAPTURE_ORDER", "A function capture must be initialized before the call.", expression.span, "rule.scope")
-                if self.namespace and (is_drawing_array(info.value_type.base) or info.value_type.base in MUTABLE_TYPES):
+                if self.namespace and is_drawing_array(info.value_type.base):
                     self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays are local to the script calculation.', expression.span)
-                if self.namespace and is_drawing_map(info.value_type.base):
-                    self.fail('PROFILE_UNCOVERED', 'MAP_DRAWING_SCOPE', 'Drawing maps are local to the script calculation.', expression.span)
-                if self.namespace and matrix_element(info.value_type.base) in DRAWING_BASES:
-                    self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices are local to the script calculation.', expression.span)
                 return BoundLoad(info.contract(), info.value_type, expression.span)
             if expression.name in ALL_KINDS:
                 if self.catalog.language_version < 5:
@@ -826,8 +835,10 @@ class Binder:
             if isinstance(expression.operand, parser.History):
                 self.fail("LANGUAGE_INVALID", "HISTORY_CHAIN", "Repeated history indexing is not allowed.", expression.span, "rule.history")
             operand, offset = self.expression(expression.operand), self.expression(expression.offset)
-            if operand.value_type.base not in ("int", "float", "bool", "color", "sort_order") and not is_reference(operand.value_type.base) and not is_enum(operand.value_type.base) or operand.value_type.qualifier != "series":
-                self.fail("LANGUAGE_INVALID", "HISTORY_SOURCE", "History requires a numeric/bool series.", expression.span, "rule.history")
+            if (operand.value_type.base not in ("int", "float", "bool", "color", "sort_order", *DRAWING_BASES)
+                    and not is_reference(operand.value_type.base) and not is_enum(operand.value_type.base)
+                    or operand.value_type.qualifier != "series"):
+                self.fail("LANGUAGE_INVALID", "HISTORY_SOURCE", "History requires a supported series.", expression.span, "rule.history")
             if offset.value_type.base != "int":
                 self.fail("LANGUAGE_INVALID", "HISTORY_OFFSET_TYPE", "History offset requires int.", offset.span, "rule.history")
             constant = None
@@ -978,9 +989,6 @@ class Binder:
                 self.fail('LANGUAGE_INVALID', 'TABLE_MERGE_VERSION', 'table.merge_cells requires Pine v5 or later.', expression.span)
             if expression.name == 'box.set_xloc' and self.catalog.language_version < 6:
                 self.fail('LANGUAGE_INVALID', 'BOX_SET_XLOC_VERSION', 'box.set_xloc requires Pine v6.', expression.span)
-            if self.namespace:
-                self.fail('PROFILE_UNCOVERED', f'{kind.upper()}_FUNCTION',
-                          f'{kind.capitalize()} effects are outside the function profile.', expression.span)
         for kind, profile in (('label', label_text), ('box', box_text)):
             setter = profile.SETTERS.get(expression.name)
             if expression.name == kind + '.new':
@@ -1195,7 +1203,10 @@ class Binder:
         from packages.contracts.script_operations import HISTORY_RESERVE
         if implemented and implemented[0][1].operation==HISTORY_RESERVE:
             from .script_operations import bind_history
-            return bind_history(self,expression,arguments,*implemented[0],top_level)
+            variant = next((candidate for candidate in implemented if any(
+                a.value_type.base in candidate[1].parameter_types[0] and a.value_type.base in DRAWING_BASES
+                for a in arguments)), implemented[0])
+            return bind_history(self,expression,arguments,*variant,top_level)
         if DISPLAY_FIELD in visual_args:
             check_display_arguments(self,expression,arguments)
         from .scalar_casts import select as select_scalar_cast
@@ -1294,6 +1305,14 @@ class Binder:
         if set(contract.effects) & {"declaration", "emits_plot", "configures_risk"} and not top_level:
             self.fail("PROFILE_UNCOVERED", "NESTED_EFFECT", "Declaration and plot handles cannot be used as values in this slice.", call.span)
         parameters = signature["parameters"]
+        if (contract.operation in ('box.set_text_formatting', 'table.cell_set_text_formatting')
+                and len(call.arguments) == len(parameters) - 1
+                and all(a.name != parameters[-1]['name'] for a in call.arguments)):
+            # Expand the documented reset into the explicit legacy ABI.
+            from dataclasses import replace as extend_call
+            reference = parser.Reference('text.format_none', call.span)
+            call = extend_call(call, arguments=(*call.arguments, parser.Argument(parameters[-1]['name'], reference, call.span)))
+            expressions = (*expressions, BoundLiteral(0, ValueType(contract.parameter_types[-1][0]), call.span))
         positions = {parameter["name"]: position for position, parameter in enumerate(parameters)}
         bound = {}
         positional = 0
@@ -1380,10 +1399,6 @@ class Binder:
                 location = bound[position].expression
                 if not isinstance(location, BoundLiteral) or location.value != LABEL_PRICE:
                     self.fail('PROFILE_UNCOVERED', 'LABEL_YLOC', 'Label appearance requires yloc.price.', location.span)
-            if contract.operation in POLYLINE_CONSTRUCTORS and parameter['name'] == 'curved':
-                curved = bound[position].expression
-                if not isinstance(curved, BoundLiteral) or curved.value is not False:
-                    self.fail('PROFILE_UNCOVERED', 'POLYLINE_CURVED', 'The straight polyline profile requires curved=false.', curved.span)
             if value_type.base == "na":
                 numeric = [base for base in contract.parameter_types[position] if base in ("int", "float")]
                 nullable_tooltip = (parameter['name'] == 'tooltip'
@@ -1420,6 +1435,9 @@ class Binder:
             if value_type.base not in contract.parameter_types[position]:
                 self.fail("LANGUAGE_INVALID", "ARGUMENT_TYPE", f"Invalid type for {parameter['name']!r}.",
                           bound[position].expression.span, "rule.types")
+            if parameter['name'] == 'offset' and value_type.qualifier in ('simple', 'series'):
+                from .visual_editable import OFFSET_PREFIX
+                contract = self.catalog.contracts.get(OFFSET_PREFIX + contract.overload_id, contract)
             if self.qualifiers.index(value_type.qualifier) > self.qualifiers.index(contract.qualifier_limits[position]):
                 self.fail("LANGUAGE_INVALID", "ARGUMENT_QUALIFIER", "Invalid argument qualifier.", call.span, "rule.types")
             if contract.operation == ALERT_CONDITION and position > 0:
@@ -1486,10 +1504,6 @@ class Binder:
             self.fail("LANGUAGE_INVALID", "FUNCTION_RETURN", "A value block cannot return void.", tail.span)
         if is_drawing_array(result.value_type.base):
             self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing inventories require a direct ordinary binding.', tail.span)
-        if result.value_type.base in DRAWING_BASES:
-            kind = result.value_type.base
-            self.fail('PROFILE_UNCOVERED', f'{kind.upper()}_BLOCK_RESULT',
-                      f'{kind.capitalize()} references cannot be returned from value blocks.', tail.span)
         return BoundBlock(prefix, result, scope_id, qualified(result.value_type, dependency_qualifier(prefix, result)), span)
 
     def loop(self, node, *, value=False):
@@ -1630,15 +1644,9 @@ class Binder:
         for position, parameter in enumerate(parameters):
             expression, index = supplied[position]
             if parameter.annotation:
-                expression = self.coerce(expression, parameter.annotation, "FUNCTION_ARGUMENT_TYPE")
-            if expression.value_type.base not in ("int", "float", "bool", "string", 'color', 'plot_style', "sort_order") and not is_reference(expression.value_type.base) and not is_enum(expression.value_type.base):
+                expression = self.coerce(expression, self.parameter_base(parameter.annotation), "FUNCTION_ARGUMENT_TYPE")
+            if expression.value_type.base not in ("int", "float", "bool", "string", 'color', 'plot_style', "sort_order", *DRAWING_BASES) and not is_reference(expression.value_type.base) and not is_enum(expression.value_type.base):
                 self.fail("LANGUAGE_INVALID", "FUNCTION_ARGUMENT_TYPE", "Function parameters require resolved scalar types.", call.span)
-            if expression.value_type.base in MUTABLE_TYPES:
-                self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays cannot be function arguments.', call.span)
-            if is_drawing_map(expression.value_type.base):
-                self.fail('PROFILE_UNCOVERED', 'MAP_DRAWING_SCOPE', 'Drawing maps cannot be function arguments.', call.span)
-            if matrix_element(expression.value_type.base) in DRAWING_BASES:
-                self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices cannot be function arguments.', call.span)
             info = local[parameter.name]
             qualifier = "series" if info.mutable else parameter.qualifier or expression.value_type.qualifier
             if parameter.qualifier == "simple" and (qualifier == "series" or self.qualifiers.index(expression.value_type.qualifier) > self.qualifiers.index("simple")):
@@ -1657,10 +1665,16 @@ class Binder:
             tuple(sorted(range(len(arguments)), key=lambda i: (arguments[i].source_index is None,
                 arguments[i].source_index if arguments[i].source_index is not None else i))), block.statements, block.result, result_type, call.span)
 
+    def parameter_base(self, annotation):
+        # A typed array parameter always denotes a mutable heap reference.
+        # An inventory such as line.all may be passed only after copying.
+        kind = self.type_base(annotation)
+        return array_base(array_element(kind)) if is_drawing_array(kind) else kind
+
     def function_header(self,node):
-        from packages.contracts.overloads import Header,base
+        from packages.contracts.overloads import Header
         return Header(site_id('function',node.span),tuple(p.name for p in node.parameters),
-            tuple(self.type_base(base(p.annotation)) for p in node.parameters),tuple(p.qualifier for p in node.parameters),
+            tuple(self.parameter_base(p.annotation) for p in node.parameters),tuple(p.qualifier for p in node.parameters),
             tuple(p.default is None for p in node.parameters))
 
     def function_key(self,node):
@@ -1712,7 +1726,7 @@ class Binder:
             raw = node.operand.value if node.operator == '+' else -node.operand.value
             value = BoundLiteral(raw, literal_type(raw), node.span)
         if parameter.annotation:
-            value = self.coerce(value, parameter.annotation, 'FUNCTION_ARGUMENT_TYPE')
+            value = self.coerce(value, self.parameter_base(parameter.annotation), 'FUNCTION_ARGUMENT_TYPE')
         elif value.value_type.base == 'na':
             self.fail('LANGUAGE_INVALID', 'FUNCTION_DEFAULT_TYPE', 'An na default requires an explicit type.', node.span)
         if value.value_type.base not in ('int', 'float', 'bool', 'string', 'color', 'plot_style', 'sort_order') and not is_object(value.value_type.base) and not is_enum(value.value_type.base):
@@ -1763,6 +1777,11 @@ class Binder:
                     if scope_id!='scope:root' or self.namespace or node.mode!='bar':self.fail('PROFILE_UNCOVERED','VISUAL_REFERENCE_SCOPE','Visual references require direct global bar declarations.',node.span)
                     from .bands import handle_call
                     value=handle_call(self,node.expression)
+                elif (node.annotation and self.catalog.language_version >= 5 and isinstance(node.expression, parser.Call)
+                      and node.expression.name == 'array.from' and not self.resolver.call_variables.get(id(node.expression))
+                      and node.expression.name not in self.shared['functions']):
+                    from .arrays import bind as bind_array
+                    value = bind_array(self, node.expression, declared=self.type_base(node.annotation))
                 else:value = self.expression(node.expression)
                 if value.value_type.base in DISPLAY_TYPES:
                     self.fail('PROFILE_UNCOVERED','VISUAL_DISPLAY_MODE','Use a display mode directly in the display argument.',node.span)
@@ -1779,18 +1798,18 @@ class Binder:
                     value = self.coerce(value, target)
                 elif value.value_type.base == "na":
                     self.fail("LANGUAGE_INVALID", "UNTYPED_NA", "A na initializer requires an explicit numeric type.", node.span, "rule.types")
-                if value.value_type.base in DRAWING_BASES and (node.mode == 'varip' or self.namespace):
+                if value.value_type.base in DRAWING_BASES and node.mode == 'varip':
                     kind = value.value_type.base
                     self.fail('PROFILE_UNCOVERED', f'{kind.upper()}_BINDING',
-                              f'{kind.capitalize()}s require an ordinary or var binding outside functions.', node.span)
+                              f'{kind.capitalize()}s require an ordinary or var binding.', node.span)
                 if is_drawing_array(value.value_type.base) and (node.mode != 'bar' or self.namespace):
                     self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing inventories require ordinary bindings outside functions.', node.span)
-                if value.value_type.base in MUTABLE_TYPES and (node.mode == 'varip' or self.namespace):
-                    self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays require ordinary or var bindings outside functions.', node.span)
-                if is_drawing_map(value.value_type.base) and (node.mode == 'varip' or self.namespace):
-                    self.fail('PROFILE_UNCOVERED', 'MAP_DRAWING_SCOPE', 'Drawing maps require ordinary or var bindings outside functions.', node.span)
-                if matrix_element(value.value_type.base) in DRAWING_BASES and (node.mode == 'varip' or self.namespace):
-                    self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices require ordinary or var bindings outside functions.', node.span)
+                if value.value_type.base in MUTABLE_TYPES and node.mode == 'varip':
+                    self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays cannot use varip.', node.span)
+                if is_drawing_map(value.value_type.base) and node.mode == 'varip':
+                    self.fail('PROFILE_UNCOVERED', 'MAP_DRAWING_SCOPE', 'Drawing maps cannot use varip.', node.span)
+                if matrix_element(value.value_type.base) in DRAWING_BASES and node.mode == 'varip':
+                    self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices cannot use varip.', node.span)
                 from packages.contracts.object_graphs import collection_varip
                 if node.mode=='varip' and not collection_varip(value.value_type.base,{t.type_id:t for t in self.object_types}):
                     self.fail('PROFILE_UNCOVERED','VARIP_GRAPH_TYPE','A varip collection requires UDT fields containing values or value-only collections.',node.span)
@@ -1825,10 +1844,9 @@ class Binder:
     @property
     def functions(self):
         from packages.contracts import OverloadedFunctionContract,MethodContract
-        from packages.contracts.overloads import base
         result=[]
         for function_id,node in self.shared['definitions'].items():
-            args=(function_id,node.name,tuple(ParameterContract(p.name,self.type_base(base(p.annotation)),p.qualifier,p.span) for p in node.parameters),
+            args=(function_id,node.name,tuple(ParameterContract(p.name,self.parameter_base(p.annotation),p.qualifier,p.span) for p in node.parameters),
                 tuple(info.contract().binding_id for info in self.shared['captures'][function_id].values()),node.span)
             cls=MethodContract if isinstance(node,parser.Method) else OverloadedFunctionContract if len(self.shared['groups'][self.function_key(node)])>1 else FunctionContract
             result.append(cls(*args,tuple(p.default is None for p in node.parameters)) if cls is not FunctionContract else cls(*args))
@@ -1878,18 +1896,9 @@ class Binder:
                     self.check_drawing_type(kind, value.span)
                 elif self.catalog.language_version < 5:
                     self.fail('LANGUAGE_INVALID', 'DRAWING_ALL_VERSION', 'Drawing inventories require Pine v5 or v6.', value.span)
-                if isinstance(value, parser.Parameter):
-                    self.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing inventories cannot be function parameters.', value.span)
-            if isinstance(value, parser.Parameter) and is_drawing_map(self.type_base(value.annotation)):
-                self.fail('PROFILE_UNCOVERED', 'MAP_DRAWING_SCOPE', 'Drawing maps cannot be function parameters.', value.span)
-            if isinstance(value, parser.Parameter) and matrix_element(self.type_base(value.annotation)) in DRAWING_BASES:
-                self.fail('PROFILE_UNCOVERED', 'MATRIX_DRAWING_SCOPE', 'Drawing matrices cannot be function parameters.', value.span)
             if isinstance(value, (parser.Declaration, parser.Parameter)) and value.annotation in DRAWING_BASES:
                 kind = value.annotation
                 self.check_drawing_type(kind, value.span)
-                if isinstance(value, parser.Parameter):
-                    self.fail('PROFILE_UNCOVERED', f'{kind.upper()}_FUNCTION',
-                              f'{kind.capitalize()} parameters are outside this profile.', value.span)
             if isinstance(value,(parser.Declaration,parser.Parameter)) and value.annotation=='sort_order' and self.catalog.language_version<5:
                 self.fail('LANGUAGE_INVALID','SORT_ORDER_VERSION','sort_order requires Pine v5/v6; v4 order is bool.',value.span)
             if isinstance(value, (parser.Declaration, parser.Parameter)) and value.annotation and value.annotation.startswith('array<') and self.catalog.language_version < 5:
@@ -1911,6 +1920,9 @@ class Binder:
                 pending.extend((getattr(value, item.name), depth + 1) for item in reversed(fields(value)) if item.name != 'span')
             elif isinstance(value, tuple):
                 pending.extend((item, depth) for item in reversed(value))
+        if self.catalog.language_version >= 5:
+            from .inputs import hoist_generic_inputs
+            statements = hoist_generic_inputs(statements)
         from .enums import register as register_enums
         register_enums(self,statements)
         from .objects import register
@@ -2015,7 +2027,7 @@ class Binder:
                     if resolver.call_variables.get(id(node)):
                         self.fail("LANGUAGE_INVALID", "CALL_VARIABLE", "A function parameter/variable cannot be called.", node.span)
                     if node.name in self.shared["functions"]:
-                        from packages.contracts.overloads import bind_positions,choose,base
+                        from packages.contracts.overloads import bind_positions,choose
                         group=self.visible_functions(node.name,function_id)
                         names=tuple(a.name for a in node.arguments)
                         shaped=[n for n in group if bind_positions(self.function_header(n),names)[1] is None]
@@ -2034,7 +2046,7 @@ class Binder:
                                 if (isinstance(expression,parser.Reference) and expression.name in params
                                         and resolver.references.get(id(expression)) is local[expression.name]):
                                     p=params[expression.name]
-                                    types.append(ValueType(self.type_base(base(p.annotation)),'series' if local[p.name].mutable else p.qualifier or 'series') if p.annotation else None)
+                                    types.append(ValueType(self.parameter_base(p.annotation),'series' if local[p.name].mutable else p.qualifier or 'series') if p.annotation else None)
                                 elif isinstance(expression,parser.ColorLiteral):types.append(ValueType('color'))
                                 elif isinstance(expression,parser.Literal):types.append(ValueType('na') if expression.value is None else literal_type(expression.value))
                                 else:types.append(None)

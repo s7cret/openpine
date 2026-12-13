@@ -84,7 +84,7 @@ def capture(memory,current,base):
         def ref(v):
             if not is_reference(v):return v
             key=mapping[v.object_id]
-            return ObjectRef(key,v.type_id) if type(v) is ObjectRef else ArrayRef(key,v.element) if type(v) is ArrayRef else MatrixRef(key,v.element) if type(v) is MatrixRef else MapRef(key,v.key_type,v.element)
+            return ObjectRef(key,v.type_id) if type(v) is ObjectRef else v.remap(key) if type(v) is ArrayRef else MatrixRef(key,v.element) if type(v) is MatrixRef else MapRef(key,v.key_type,v.element)
         allocation=memory.charge(base,[*entries.values(),*selected_origins.values()],values)
         output={mapping[k]:remap_object(o,ref) for k,o in entries.items()}
         initial={mapping[k]:remap_object(o,ref) for k,o in selected_origins.items()}

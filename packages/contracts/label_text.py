@@ -1,4 +1,5 @@
 """Versioned label text attributes and the v6 text-format token."""
+from .script_strings import MODERN_LENGTH
 from . import drawings, label_styles, label_yloc
 from .wire import digest, read_json
 
@@ -6,7 +7,7 @@ COORDINATE_CONSTRUCTOR = 'label.new_text'
 POINT_CONSTRUCTOR = 'label.new_points_text'
 CONSTRUCTORS = (COORDINATE_CONSTRUCTOR, POINT_CONSTRUCTOR)
 TEXT_FORMAT = 'text_format'
-TOOLTIP_LIMIT = 4096
+TOOLTIP_LIMIT = MODERN_LENGTH
 ALIGNMENTS = ('left', 'center', 'right')
 FAMILIES = ('default', 'monospace')
 FORMATS = {'text.format_none': 0, 'text.format_bold': 1, 'text.format_italic': 2}

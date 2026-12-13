@@ -12,7 +12,9 @@ from packages.contracts.time_format import IANA_VERSION, TZDATA_VERSION
 from packages.runtime.series import KernelError
 
 
-TOKENS = frozenset(('yyyy', 'MM', 'dd', 'HH', 'mm', 'ss', 'SSS', 'Z'))
+MONTHS = 'January February March April May June July August September October November December'.split()
+DAYS = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split()
+TOKENS = frozenset('y yy yyyy M MM MMM MMMM d dd D DDD E EE EEE EEEE H HH h hh k kk K KK m mm s ss S SS SSS a Z X XX XXX z'.split())
 PATTERN_PART = re.compile(r"''|'|([A-Za-z])\1*|[^'A-Za-z]+")
 IANA_NAME = re.compile(r'[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)*')
 
@@ -111,6 +113,19 @@ def render(timestamp, pattern, name, budget):
         'HH': f'{local.hour:02d}', 'mm': f'{local.minute:02d}', 'ss': f'{local.second:02d}',
         'SSS': f'{local.microsecond // 1000:03d}', 'Z': f"{'-' if seconds < 0 else '+'}{hours:02d}{minutes:02d}",
     }
+    month, day = MONTHS[local.month-1], DAYS[local.weekday()]
+    doy = local.timetuple().tm_yday
+    offset = values['Z']
+    values.update(y=str(local.year), yy=values['yyyy'][2:], M=str(local.month), MMM=month[:3],
+                  MMMM=month, d=str(local.day), D=str(doy), DDD=f'{doy:03}', E=day[:3], EE=day[:3],
+                  EEE=day[:3], EEEE=day, H=str(local.hour), m=str(local.minute), s=str(local.second),
+                  a='AM' if local.hour<12 else 'PM', z=local.tzname(),
+                  X=offset[:3] if seconds else 'Z', XX=offset if seconds else 'Z',
+                  XXX=offset[:3]+':'+offset[3:] if seconds else 'Z')
+    for key, value in (('h', local.hour%12 or 12), ('K', local.hour%12), ('k', local.hour or 24)):
+        values[key], values[key*2] = str(value), f'{value:02}'
+    for width in (1, 2):
+        values['S'*width] = str(local.microsecond//1000).zfill(width)
     pieces = [part if literal else values[part] for part, literal in parts]
     budget.output(sum(map(len, pieces)))
     return ''.join(pieces)

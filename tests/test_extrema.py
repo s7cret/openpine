@@ -45,7 +45,7 @@ class ExtremaTests(unittest.TestCase):
                       if name in ('highest', 'lowest', 'max', 'min')}
             window_status = 'FULL' if version == 4 else 'PARTIAL'
             self.assertEqual(legacy, dict(highest=window_status, lowest=window_status,
-                                          max='PARTIAL', min='PARTIAL'))
+                                          max=window_status, min=window_status))
         self.assertEqual((versions['range'], versions['ta.range'], versions['ta.max'], versions['ta.min']),
                          ({4}, {5, 6}, {5, 6}, {5, 6}))
 

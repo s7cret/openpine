@@ -232,7 +232,11 @@ def fixtures():
                 [[10.,20.,30.,40.],[12.,22.,32.,42.]],['float']*2,[None,'plot'],
                 colors=[['#2196F3FF']*4]*2,forced=(0,) if force else (),
                 views={0:{'offset':-1,'show_last':2},1:{'offset':1}})
-            add(v,'plot-offset-series','plot(close,offset=bar_index)',code='ARGUMENT_QUALIFIER')
+            if v == 5:
+                add(v,'plot-offset-series','plot(close,offset=bar_index)',[[10.,20.,30.,40.]],['float'],[None],
+                    colors=[['#2196F3FF']*4],views={0:{'offset':3}})
+            else:
+                add(v,'plot-offset-series','plot(close,offset=bar_index)',code='ARGUMENT_QUALIFIER')
         if v<3:
             add(v,'fill-window-version','a=plot(close)\nb=plot(close+2)\nfill(a,b,#12345680,show_last=2)',
                 code='FILL_WINDOW_VERSION',category='PROFILE_UNCOVERED')
@@ -248,7 +252,8 @@ def fixtures():
             add(v,'hline-window-rejected','a=hline(1)\nb=hline(2)\nfill(a,b,#12345680,show_last=3)',
                 code='ARGUMENT_TYPE')
         if v==6:
-            add(v,'offset-limit','plot(close,offset=10001)',code='COLOR_RANGE',category='RUNTIME_ERROR')
+            add(v,'offset-limit','plot(close,offset=10001)',[[10.,20.,30.,40.]],['float'],[None],
+                colors=[['#2196F3FF']*4],views={0:{'offset':10001}})
             add(v,'plot-appearance','n=input(3)\n'
                 'a=plot(close,style=plot.style_area,offset=-1,show_last=n,histbase=25,trackprice=true,linestyle=plot.linestyle_dotted)\n'
                 'b=plot(close+2,style=plot.style_cross,offset=1,join=true)\n'

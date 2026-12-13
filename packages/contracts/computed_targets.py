@@ -42,7 +42,7 @@ def validate_text(kind,value):
         from .calendar import timeframe
         timeframe(value)
 
-def evaluate(program,expression,settings=None,*,allow_primary=False,primary=None,shape_only=False,allow_functions=False,allow_scalars=False,allow_numeric=False,trace=None,allow_value=False):
+def evaluate(program,expression,settings=None,*,allow_primary=False,primary=None,shape_only=False,allow_functions=False,allow_scalars=False,allow_numeric=False,trace=None,allow_value=False,frozen_reference=None):
     from .context_ir import ir_nodes
     from .inputs import admitted_settings
     selected=admitted_settings(program,settings);dependencies=set();active=set();count=0
@@ -80,10 +80,15 @@ def evaluate(program,expression,settings=None,*,allow_primary=False,primary=None
                 child=dict(locals_)
                 for item in branch:validate(item,depth+1,child,captures)
             return
-        if node.value_type.base not in ('string','int','float','bool') or node.value_type.qualifier not in (('const','input','simple') if allow_primary else ('const','input')):
+        if node.value_type.base not in ('string','int','float','bool') or node.value_type.qualifier not in (('const','input','simple') if allow_primary or frozen_reference is not None else ('const','input')):
             fail('Frozen targets require const/input scalars; per-bar state is unavailable.',node)
         if isinstance(node,LiteralIR):return
         if isinstance(node,NAIR) and allow_functions and node.value_type.base in ('int','float','bool'):return
+        if isinstance(node,ReferenceIR) and frozen_reference is not None:
+            if node.value_type.qualifier!='simple' or not node.contract.slot.startswith(('environment.timeframe.','environment.syminfo.')):
+                fail('Expected frozen instrument or timeframe metadata.',node)
+            dependencies.add('metadata:'+node.contract.slot)
+            return
         if isinstance(node,ReferenceIR) and allow_primary:
             from .primary_targets import TARGET_SLOTS
             if in_constructor and node.contract.slot in ('environment.syminfo.prefix', 'environment.syminfo.ticker'):
@@ -159,6 +164,7 @@ def evaluate(program,expression,settings=None,*,allow_primary=False,primary=None
         if isinstance(node,LiteralIR):value=node.value
         elif isinstance(node,NAIR) and allow_functions:value=None
         elif isinstance(node,InputIR):value=selected['values'][node.definition.input_id]
+        elif isinstance(node,ReferenceIR) and frozen_reference is not None:value=frozen_reference(node)
         elif isinstance(node,ReferenceIR) and allow_primary:
             from .calendar import pine_v6_period
             from .environment import PERIOD_V6_SLOT

@@ -79,3 +79,8 @@
 .pine-data-window dt{overflow-wrap:anywhere}
 .pine-data-window dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
 .chart-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}.chart-actions button{font-size:11px}
+.input-chart{width:min(92vw,860px);border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:20px}
+.input-chart::backdrop{background:#02060bbb}
+.input-chart canvas{display:block;width:100%;height:min(50vh,420px);cursor:crosshair;touch-action:none}
+.input-chart p{font-variant-numeric:tabular-nums;color:var(--accent)}
+.input-chart .live-actions{justify-content:flex-end}

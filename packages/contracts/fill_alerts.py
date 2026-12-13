@@ -23,7 +23,9 @@ EXTENDED_OPERATIONS = ('simulation.order', 'simulation.close_all', *EXIT_OPERATI
 OPERATIONS = ('simulation.entry', 'simulation.entry_pending', 'simulation.entry_group',
               'simulation.close', 'simulation.close_partial', *EXTENDED_OPERATIONS)
 FRAME_SLOTS = frozenset(('open', 'high', 'low', 'close', 'volume', 'bar_index', 'time'))
-CONVERSIONS = ('scalar.tostring', 'scalar.tostring.format')
+CONVERSIONS = ('scalar.tostring', 'scalar.tostring.format', 'strings.format', 'strings.format_time',
+               'scalar.trim', 'scalar.substring', 'scalar.substring.end', 'scalar.replace_all',
+               'scalar.lower', 'scalar.upper', 'scalar.length', 'scalar.tonumber')
 SCALARS = frozenset(('int', 'float', 'bool', 'string'))
 
 
@@ -112,7 +114,8 @@ class MessageBindings:
                     return node
                 case NAIR():
                     return node
-                case ReferenceIR(contract=contract) if contract.slot in FRAME_SLOTS:
+                case ReferenceIR(contract=contract) if (contract.slot in FRAME_SLOTS or
+                        contract.slot.startswith(('environment.syminfo.', 'environment.timeframe.'))):
                     return node
                 case InputIR(definition=definition) if definition.input_type in SCALARS or definition.input_type in ('time', 'session'):
                     return node

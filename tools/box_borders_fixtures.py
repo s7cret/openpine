@@ -76,7 +76,9 @@ if bar_index == 1
             'var box item = box.new(0, 30, 60000, 10, na, 64, line.style_dotted, extend.both, xloc.bar_time, #33669980)\n',
             executed([{**START, 'right': 60000, 'xloc': 'bar_time', 'border_color': None,
                        'border_width': 64, 'border_style': 'dotted', 'extend': 'both'}]))
-        add(version, 'bad-width', 'box.new(0, 30, 1, 10, border_width=65)\n', rejected('BOX_BORDER_WIDTH', 'RUNTIME_ERROR'))
+        add(version, 'bad-width', 'box.new(0, 30, 1, 10, border_width=65)\n',
+            executed([dict(LEGACY, id=i, xloc='bar_index', border_width=65, border_style='solid', extend='none')
+                      for i in range(1, 5)]))
         add(version, 'bad-style', 'box.set_border_style(box.new(0, 30, 1, 10), line.style_arrow_left)\n',
             rejected('BOX_BORDER_STYLE', 'RUNTIME_ERROR'))
         add(version, 'bad-extend', 'box.set_extend(box.new(0, 30, 1, 10), "right")\n', rejected('BOX_EXTEND', 'RUNTIME_ERROR'))

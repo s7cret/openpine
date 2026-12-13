@@ -36,14 +36,22 @@ def lower(binder, bound):
     from .binder import BoundLiteral, BoundLoad
 
     contract = binder.catalog.tick_format
-    if bound.contract.operation != 'scalar.tostring.format' or contract is None:
+    if contract is None:
         return bound
     source, argument = bound.arguments
     literal = argument.expression
     bindings = binder.shared.get('constant_bindings', {})
     while isinstance(literal, BoundLoad) and literal.value_type.qualifier == 'const':
         literal = bindings.get(literal.binding.binding_id)
-    if not isinstance(literal, BoundLiteral) or literal.value != FORMAT_TOKEN:
+    if not isinstance(literal, BoundLiteral):
+        return bound
+    # Plot metadata uses short names. Only the named Pine constants select
+    # presets in tostring, where a literal "percent" is an invalid mask.
+    preset = binder.shared.get('display_presets', {}).get(literal.span)
+    if preset:
+        return replace(bound, arguments=(source, replace(
+            argument, expression=replace(literal, value=preset, span=argument.expression.span))))
+    if literal.value != FORMAT_TOKEN or bound.contract.operation == 'strings.collection':
         return bound
     return replace(bound, contract=contract, arguments=(source, replace(
         argument, expression=replace(literal, span=argument.expression.span))))

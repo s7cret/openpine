@@ -100,15 +100,15 @@ def fixtures():
 
     add(6, 'weekly-to-monthly', 'plot(time("1M"))\nplot(time_close("1M"))',
         executed(date_rows('2024-02-01', '2024-03-01'), date_rows('2024-03-01', '2024-04-01')), 'weekly')
-    for name, call, code, sample in (
-        ('lower', 'time("60")', 'SESSION_TIMEFRAME', 'two-hour'),
-        ('not-divisible', 'time("180")', 'SESSION_TIMEFRAME', 'two-hour'),
-        ('day-not-divisible', 'time("D")', 'SESSION_TIMEFRAME', 'seven-minute'),
-        ('multiday', 'time("2D")', 'SESSION_TIMEFRAME', 'hourly'),
-        ('htf-session', 'time("1D", "0900-1600")', 'SESSION_TIMEFRAME', 'hourly'),
-        ('htf-zone', 'time_close("1D", "24x7", "America/New_York")', 'SESSION_ZONE', 'hourly'),
+    for name, call, expected, sample in (
+        ('lower', 'time("60")', (START, START + 2 * HOUR), 'two-hour'),
+        ('not-divisible', 'time("180")', (START, START), 'two-hour'),
+        ('day-not-divisible', 'time("D")', (0, 0), 'seven-minute'),
+        ('multiday', 'time("2D")', date_rows(*(['2024-02-25'] * 3 + ['2024-02-29'] * 2 + ['2024-03-04'])), 'hourly'),
+        ('htf-session', 'time("1D", "0900-1600")', (None,) * 6, 'hourly'),
+        ('htf-zone', 'time_close("1D", "24x7", "America/New_York")', daily_close, 'hourly'),
     ):
-        add(6, name, f'plot({call})', dict(status='rejected', category='RUNTIME_ERROR', code=code), sample)
+        add(6, name, f'plot({call})', executed(expected), sample)
 
     files['cases.json'] = canonical(dict(schema_version='openpine.conformance.cases.1',
         implementation_profile_id='openpine.historical-bars.1', rule_refs=[], assertion_refs=[], cases=cases,

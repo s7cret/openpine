@@ -290,6 +290,18 @@ class Handler(BaseHTTPRequestHandler):
             self.send(200, {"source": (ROOT / "examples/pipeline" / ("v" + match[1] + ".pine")).read_text(encoding="utf-8")})
         elif match := re.fullmatch(r"/api/snapshots/([0-9a-f]{64})", path):
             self.send(200, self.server.store.export(match[1]))
+        elif match := re.fullmatch(r"/api/datasets/([0-9a-f]{64})/chart", path):
+            query = parse_qs(urlsplit(self.path).query, strict_parsing=True, keep_blank_values=True)
+            if set(query) - {'start', 'limit'} or any(len(v) != 1 for v in query.values()):
+                raise ValueError('Provide a single bar range.')
+            start, limit = int(query.get('start', [0])[0]), int(query.get('limit', [200])[0])
+            if start < 0 or not 1 <= limit <= 2000:
+                raise ValueError('Invalid candle window.')
+            source = self.server.store.source(match[1], memory_mb=32, threads=1)
+            if start > source.identity.count:
+                raise ValueError('Candle window starts outside the snapshot.')
+            self.send(200, {'snapshot_id':match[1], 'start':start, 'total':source.identity.count,
+                            'bars':[asdict(bar) for bar in source.rows(offset=start, limit=limit)]})
         elif match := re.fullmatch(r"/api/datasets/([0-9a-f]{64})", path):
             self.send(200, self.server.store.manifest(match[1]))
         elif match := re.fullmatch(r"/api/(jobs|datasets)/([0-9a-f]{32}|[0-9a-f]{64})/(series|parts)/([0-9a-f]{64})", path):

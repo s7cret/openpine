@@ -36,16 +36,34 @@ def install(catalog):
     register('random' if version==4 else 'math.random',RANDOM,
         (('min',numeric,'series',0.0),('max',numeric,'series',1.0),('seed',('int',),'input' if version == 4 else 'series',0)),
         'float','series',effects=('updates_state',))
-    if version == 6:
-        from packages.contracts.drawings import BASES
-        register('na', DRAWING_NA, (('x', BASES, 'series', None),), 'bool', 'series')
+    from packages.contracts.drawings import BASES
+    from packages.contracts.drawing_objects import drawing_array_version
+    drawings = tuple(kind for kind in BASES if version >= drawing_array_version(kind))
+    register('na', DRAWING_NA, (('x', drawings, 'series', None),), 'bool', 'series')
     register('max_bars_back',HISTORY_RESERVE,
         (('var',('int','float','bool','color'),'series',None),('num',('int',),'const',None)),'void','const')
+    if version >= 5:
+        register('max_bars_back',HISTORY_RESERVE,
+            (('var',('label','line') if version == 5 else BASES,'series',None),('num',('int',),'const',None)),
+            'void','const',suffix='.drawing')
+    if version == 4:
+        arrays = tuple('array.' + t for t in SCALARS)
+        register('tostring','strings.collection',(('x',arrays,'series',None),),
+                 'string','series',suffix='.plain')
+        register('tostring','strings.collection',(('x',arrays[:2],'series',None),
+                 ('y',('string',),'series',None)), 'string','series',suffix='.mask')
     if version >= 5:
         for operation in SYMBOL_PARTS:
             name = 'syminfo.' + operation.split('.')[1]
             register(name,operation,(('symbol',('string',),'simple',None),),'string','simple',suffix='.simple')
             register(name,operation,(('symbol',('string',),'series',None),),'string','series',suffix='.series')
+        arrays = tuple('array.' + t for t in SCALARS)
+        collections = (*arrays, *('matrix.' + t for t in SCALARS))
+        numeric_collections = tuple(t for t in collections if t.endswith(('.int', '.float')))
+        register('str.tostring','strings.collection',(('value',collections,'series',None),),
+                 'string','series',suffix='.plain')
+        register('str.tostring','strings.collection',(('value',numeric_collections,'series',None),
+                 ('format',('string',),'series',None)), 'string','series',suffix='.mask')
         message = (('message',('string',),'series',None),)
         register('runtime.error',RUNTIME_ERROR,message,'void','const')
         for operation in LOG_OPERATIONS:
@@ -55,6 +73,8 @@ def install(catalog):
                 fields = (('formatString',('string',),'series',None),*
                     ((n,SCALARS,'series',None) for n in parameter_names(count)[1:]))
                 register(name,operation,fields,'void','const',suffix=f'.format.{count}')
+                collection_fields = (fields[0], *((n, (*types, *arrays), q, d) for n, types, q, d in fields[1:]))
+                register(name,operation,collection_fields,'void','const',suffix=f'.array.{count}')
     if version == 6:
         register('timestamp',DATE_STRING,(('dateString',('string',),'series',None),),'int','series')
 
@@ -65,7 +85,9 @@ def select(call, arguments, candidates):
         drawing = arguments[0].value_type.base in BASES
         return [pair for pair in candidates if (pair[1].operation == DRAWING_NA) == drawing] or candidates
     if call.name.startswith('log.'):
-        return [pair for pair in candidates if len(pair[0]['parameters'])==len(arguments)] or candidates
+        arrays = any(arg.value_type.base.startswith('array.') for arg in arguments)
+        return [pair for pair in candidates if len(pair[0]['parameters'])==len(arguments)
+                and ('.array.' in pair[1].overload_id) == arrays] or candidates
     if call.name in ('syminfo.prefix','syminfo.ticker') and len(arguments)==1:
         suffix = '.series' if arguments[0].value_type.qualifier=='series' else '.simple'
         return [pair for pair in candidates if pair[1].overload_id.endswith(suffix)]

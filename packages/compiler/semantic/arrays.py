@@ -20,7 +20,7 @@ def bind_is_na(binder, call, expression):
         (BoundArgument('id', expression, 'source', 0),), (0,), ValueType('bool', 'series'), call.span, binder.namespace)
 
 
-def bind(binder, call, *, prepared=None):
+def bind(binder, call, *, prepared=None, declared=None):
     fail = lambda code, text: binder.fail('LANGUAGE_INVALID', code, text, call.span)
     version = binder.catalog.language_version
     if version < 4:fail('ARRAY_VERSION', 'Arrays require Pine v4 or later.')
@@ -44,8 +44,6 @@ def bind(binder, call, *, prepared=None):
         binder.fail('PROFILE_UNCOVERED', 'ARRAY_OPERATION', 'Array operation/element is outside this profile.', call.span)
     if element in DRAWING_BASES:
         binder.check_drawing_type(element, call.span)
-        if binder.namespace:
-            binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays are local to the script calculation.', call.span)
         if element == 'polyline' and name.startswith('new_'):
             binder.fail('PROFILE_UNCOVERED', 'ARRAY_OPERATION', 'Use array.new<polyline>().', call.span)
     from packages.contracts.array_operations import OPERATIONS as ADDITIONAL,admit
@@ -74,14 +72,17 @@ def bind(binder, call, *, prepared=None):
         if any(a.name is not None for a in call.arguments):fail('UNKNOWN_ARGUMENT', 'array.from accepts positional values.')
         bases = {e.value_type.base for e in expressions}
         bases.discard('na')
-        if bases and bases <= {'int', 'float'}:
+        if not bases and declared is not None and is_array(declared):
+            # A declaration can supply the otherwise absent element type.
+            element = array_element(declared)
+            if element in DRAWING_BASES:
+                binder.check_drawing_type(element, call.span)
+        elif bases and bases <= {'int', 'float'}:
             element = 'float' if 'float' in bases else 'int'
         elif len(bases) == 1:
             (element,) = bases
             if element in DRAWING_BASES:
                 binder.check_drawing_type(element, call.span)
-                if binder.namespace:
-                    binder.fail('PROFILE_UNCOVERED', 'DRAWING_ARRAY_SCOPE', 'Drawing arrays are local to the script calculation.', call.span)
             elif element not in ELEMENTS and not is_object(element) and not is_enum(element):
                 fail('ARRAY_ELEMENT_TYPE', 'Array elements must have one admitted type.')
         else:fail('ARRAY_ELEMENT_TYPE', 'Array elements must have one admitted type.')

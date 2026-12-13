@@ -29,7 +29,7 @@ class DateInputsTests(unittest.TestCase):
         rows, _ = matrix()
         for version, entries in rows.items():
             selected = {name: status for name, _, status, detail in entries if 'DATE_INPUTS.md' in detail}
-            expected = {} if version < 4 else {'timestamp': 'PARTIAL', 'input' if version == 4 else 'input.time': 'PARTIAL'}
+            expected = {} if version < 4 else {'timestamp': 'PARTIAL', 'input' if version == 4 else 'input.time': 'PARTIAL' if version == 4 else 'FULL'}
             self.assertEqual(selected, expected)
         series = next(status for name, overload, status, _ in rows[6] if name == 'timestamp' and overload == '1')
         self.assertEqual(series, 'PARTIAL')

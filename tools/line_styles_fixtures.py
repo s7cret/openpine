@@ -118,7 +118,8 @@ def fixtures():
             'line.new(0, 10, 2, 20, xloc.bar_index, extend.left, na, line.style_solid, 64)\n',
             executed([{**START, 'id': identity, 'extend': 'left', 'color': None, 'style': 'solid', 'width': 64}
                       for identity in range(1, 5)]))
-        add(version, 'bad-width', 'line.new(0, 10, 2, 20, width=65)\n', rejected('LINE_WIDTH', 'RUNTIME_ERROR'))
+        add(version, 'bad-width', 'line.new(0, 10, 2, 20, width=65)\n',
+            executed([dict(START, id=i, color='#2196F3FF', style='solid', width=65) for i in range(1, 5)]))
         add(version, 'missing-width', 'line.set_width(line.new(0, 10, 2, 20), na)\n', rejected('LINE_WIDTH', 'RUNTIME_ERROR'))
         add(version, 'bad-style', 'line.set_style(line.new(0, 10, 2, 20), "dashed")\n', rejected('LINE_STYLE', 'RUNTIME_ERROR'))
     for version in range(1, 5):

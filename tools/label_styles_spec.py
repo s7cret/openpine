@@ -1,12 +1,12 @@
 """Pin label appearance signatures, tokens and documented defaults."""
 import argparse
 
-from packages.contracts.label_styles import CONSTRUCTORS, LOCATIONS, SETTERS, SIZES, STYLES, apis, evidence_version
+from packages.contracts.label_styles import CONSTRUCTORS, LOCATIONS, SETTERS, SIZES, styles, apis, evidence_version
 from packages.contracts.wire import canonical, digest, read_json
 from tools.specification import ROOT
 
 DEFAULTS = dict(xloc='xloc.bar_index', yloc='yloc.price', style='label.style_label_down', size='size.normal')
-TOKENS = (*STYLES, *LOCATIONS, *(f'size.{size}' for size in SIZES))
+TOKENS = (*LOCATIONS, *(f'size.{size}' for size in SIZES))
 
 
 def profile():
@@ -15,7 +15,7 @@ def profile():
     for version in range(1, 7):
         reference = read_json(ROOT / lock['snapshot'] / f'reference/v{version}.json')
         signatures = apis(version)
-        tokens = TOKENS if version >= 4 else ()
+        tokens = (*styles(version), *TOKENS) if version >= 4 else ()
         selected = [row for row in reference['entries']
                     if row['category'] == 'functions' and row['name'] in ('label.new', *SETTERS)
                     or row['category'] == 'constants' and row['name'] in tokens]

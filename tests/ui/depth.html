@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Контракты графики Pine</title>
+<link rel="stylesheet" href="../../apps/ui/static/style.css">
+<section class="source-card"></section><canvas id="marks" width="300" height="180"></canvas><pre id="results">RUNNING</pre>
+<script>
+const $=id=>document.getElementById(id);
+let busy=false,compiledRef="fixture",snapshot={sha256:"demo",identity:{count:200}};
+async function api(url){
+  if(url.startsWith("/api/presets"))return {presets:[]};
+  const query=new URL(url,location.href).searchParams;
+  const start=Number(query.get("start")),limit=Number(query.get("limit"));
+  return {snapshot_id:"demo",start,total:200,bars:Array.from({length:limit},(_,i)=>
+    ({time:60000*(start+i),high:20,low:10,open:11,close:19}))};
+}
+</script>
+<script src="../../apps/ui/static/plots.js"></script><script src="../../apps/ui/static/parameters.js"></script>
+<script>
+(async()=>{
+ const check=(test,detail)=>{if(!test)throw new Error(detail);};
+ const pause=()=>new Promise(r=>setTimeout(r,20));
+ const options={confirm:true,active:true,inline:"xy",group:"Points",tooltip:"",options_text:[]};
+ await setInputSchema({sha256:"inputs",definitions:[
+   {...options,input_id:"input:x",input_type:"time",name:"x",default:0},
+   {...options,input_id:"input:y",input_type:"price",name:"y",default:1,default_text:"1"},
+   {...options,input_id:"input:z",input_type:"time",name:"z",default:0,group:"Other"}
+ ]});
+ for(const page of [40,0]){
+   document.querySelector(".point-picker").click();await pause();
+   const dlg=document.querySelector("dialog[open]");
+   check(dlg,"Expected input point dialog");
+   if(!page){dlg.querySelector("button").click();await pause();}
+   const canvas=dlg.querySelector("canvas"),box=canvas.getBoundingClientRect();
+   const {left,right}=pineCanvasHorizontal(canvas);
+   const options={clientX:box.left+left+(right-left)*.503,clientY:box.top+10+(box.height-32)/2};
+   canvas.dispatchEvent(new PointerEvent("pointermove",options));
+   canvas.dispatchEvent(new MouseEvent("click",options));
+   const values=getInputOverrides();
+   check(values["input:x"]===(80+page)*60000 && Math.abs(values["input:y"]-15)<.1,
+     "Paired time/price "+JSON.stringify(values));
+   check(values["input:z"]===0,"Unrelated group changed");
+   check(!dlg.open,"Selection should close");
+ }
+ const ctx=$("marks").getContext("2d");
+ for(const style of ["none","up","down","left","right","upper_left","upper_right","lower_left","lower_right",
+       "arrowup","arrowdown","circle","cross","xcross","flag","triangleup","triangledown","square","diamond","text_outline","center"]){
+   ctx.clearRect(0,0,300,180);
+   drawStyledPineLabel(ctx,new Path2D(),{style,size:"small",text:"A",color:"#00ff00",textcolor:"#fff"},150,90,0,300,0,180,true);
+   const rgba=ctx.getImageData(0,0,300,180).data;
+   check(rgba.some(v=>v),"Missing ink for "+style);
+   if(style!=="none")check(rgba.some((v,i)=>i%4===1&&v>rgba[i-1]),"Missing body for "+style);
+ }
+ const vertices=[[0,0],[1,1],[2,0],[3,2]];
+ const stroke=pinePolylineGeometry([{vertices,curved:true,line_color:"#123456"}],0,4,0).strokes[0];
+ check(stroke.segments.length>3,"Expected curved interpolation");
+ check(pineCurve(vertices,true).length===48,"Closed path interpolates final edge");
+ check(pineCurve(vertices,false)[12][1]===1,"Must visit exact control point");
+ $("results").textContent="PASS";
+})().catch(error=>$("results").textContent="FAIL "+error.stack);
+</script>

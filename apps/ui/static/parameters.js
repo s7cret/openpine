@@ -9,7 +9,7 @@ async function setInputSchema(schema){
   clearInputSchema();if(!schema?.definitions?.length)return;inputSchema=schema;inputPanel.hidden=false;$('input-fields').replaceChildren();inputControls.clear();
   for(const definition of schema.definitions){
     const label=document.createElement('label'),caption=document.createElement('span');caption.textContent=(definition.group?definition.group+' · ':'')+(definition.title||definition.name);label.append(caption);
-    const kind=definition.input_type,options=kind==='source'?['open','high','low','close','volume']:definition.options_text||[],control=document.createElement(options.length?'select':kind==='text_area'?'textarea':'input');
+    const kind=definition.input_type,options=kind==='source'?(definition.source_slots||['open','high','low','close','volume']):definition.options_text||[],control=document.createElement(options.length?'select':kind==='text_area'?'textarea':'input');
     control.id='parameter-'+definition.name;control.dataset.kind=kind;control.dataset.inactive=String(!definition.active);control.title=definition.tooltip;control.disabled=busy||!definition.active;
     if(options.length)for(const [index,value] of options.entries()){const option=document.createElement('option');option.value=kind.startsWith('enum:')?definition.options[index]:value;option.textContent=value===''&&definition.inherits_primary?(kind==='symbol'?'Основной инструмент':'Основной интервал'):value;control.append(option);}
     else if(kind==='bool')control.type='checkbox';
@@ -29,6 +29,14 @@ async function setInputSchema(schema){
     if(definition.confirm)caption.textContent+=' · подтвердить при запуске';
     if(kind==='color')attachColorPicker(label,control);
     inputControls.set(definition.input_id,{control,definition});label.append(control);if(definition.tooltip){const help=document.createElement('small');help.textContent=definition.tooltip;label.append(help);}$('input-fields').append(label);
+    if ((kind==='price' || kind==='time') && definition.confirm) {
+      const button=document.createElement('button');
+      button.type='button';button.className='text-button point-picker';
+      button.textContent='Выбрать на графике';button.disabled=control.disabled;
+      button.dataset.inactive=control.dataset.inactive;
+      button.onclick=()=>openInputChart(definition);
+      $('input-fields').append(button);
+    }
   }
   refreshInputActivation();
   $('preset-name').value='';$('preset-status').textContent='';await refreshInputPresets();
@@ -51,12 +59,108 @@ function refreshInputActivation() {
   for (const {control,definition} of inputControls.values()) {
     if (!definition.active_when?.length) continue;
     const active=inputIsActive(definition);
-    for (const field of control.closest('label').querySelectorAll('input,textarea,select')) {
+    const label=control.closest('label'),fields=[...label.querySelectorAll('input,textarea,select')];
+    if (label.nextElementSibling?.classList.contains('point-picker')) fields.push(label.nextElementSibling);
+    for (const field of fields) {
       field.dataset.inactive=String(!active);
       field.disabled=busy||!active;
     }
   }
 }
+function openInputChart(definition) {
+  const ref=typeof snapshot==='undefined'?null:snapshot?.sha256;
+  if (!ref) { $('preset-status').textContent='Подготовьте рыночные данные для выбора точки.'; return; }
+  const schema=inputSchema, targets=[inputControls.get(definition.input_id)];
+  if (definition.inline) {
+    const pair=[...inputControls.values()].filter(({definition:d})=>
+      d.confirm && d.inline===definition.inline && d.group===definition.group &&
+      ['time','price'].includes(d.input_type) && inputIsActive(d));
+    if (pair.length===2 && pair[0].definition.input_type!==pair[1].definition.input_type)
+      targets.splice(0,1,...pair);
+  }
+  const dialog=document.createElement('dialog');
+  dialog.className='input-chart';
+  dialog.innerHTML='<h2></h2><p role="status"></p><canvas aria-label="Выбор свечи и цены"></canvas>'+
+    '<div class="live-actions"><button class="secondary">← Ранее</button><button class="secondary">Позже →</button>'+
+    '<button class="text-button">Отмена</button></div>';
+  const [back,next,cancel]=dialog.querySelectorAll('button'), canvas=dialog.querySelector('canvas');
+  const message=dialog.querySelector('p');
+  dialog.querySelector('h2').textContent=targets.map(({definition:d})=>d.title||d.name).join(' · ');
+  document.body.append(dialog);
+  dialog.showModal();
+  const limit=160;
+  let bars=[], transform, start=0, total=0;
+  function paint() {
+    transform=bars.length && renderPineCanvas(canvas,{
+      primary:pineCanvasDomain([],[],[],[],[],[],[],v=>Number(v.toPrecision(8)).toString()),
+      bars,start:0,end:bars.length,origin:start,market:true,candles:true,centered:true
+    });
+  }
+  const observer=new ResizeObserver(paint);
+  observer.observe(canvas);
+  dialog.onclose=()=>{observer.disconnect();dialog.remove();};
+  cancel.onclick=()=>dialog.close();
+  async function load(offset) {
+    bars=[];transform=null;
+    back.disabled=next.disabled=true;
+    message.textContent='Загрузка свечей…';
+    try {
+      const page=await api('/api/datasets/'+ref+'/chart?start='+offset+'&limit='+limit);
+      if (!dialog.open) return;
+      if (page.snapshot_id!==ref || page.start!==offset || !page.bars.length)
+        throw new Error('В этом окне нет свечей');
+      ({bars,start,total}=page);
+      message.textContent='Выберите точку · свечи '+(start+1)+'–'+(start+bars.length)+' из '+total;
+      back.disabled=start===0;next.disabled=start+bars.length>=total;
+      paint();
+    } catch (error) { message.textContent=error.message; }
+  }
+  back.onclick=()=>load(Math.max(0,start-limit));
+  next.onclick=()=>load(Math.min(start+bars.length,total-limit));
+  function point(event) {
+    if (!transform) return;
+    const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+    const {left,right,top,bottom}=transform;
+    if (x<left||x>=right||y<top||y>bottom) return;
+    const index=Math.min(bars.length-1,Math.floor((x-left)/(right-left)*bars.length));
+    const time=bars[index].time,price=transform.price(y);
+    if (!Number.isFinite(price)||!Number.isSafeInteger(time)||Math.abs(time)>8640000000000000) return;
+    return {time,price,index,y};
+  }
+  canvas.onpointermove=event=>{
+    const value=point(event);
+    if (!value) return;
+    const {time,price,index,y}=value;
+    message.textContent=new Date(time).toISOString()+' · '+price.toPrecision(10);
+    paint();
+    const ctx=canvas.getContext('2d'), x=transform.x(index);
+    ctx.strokeStyle='#5de4c2';ctx.setLineDash([4,3]);ctx.beginPath();
+    ctx.moveTo(x,transform.top);ctx.lineTo(x,transform.bottom);
+    ctx.moveTo(transform.left,y);ctx.lineTo(transform.right,y);ctx.stroke();ctx.setLineDash([]);
+  };
+  canvas.onclick=event=>{
+    const value=point(event);
+    if (!value) return;
+    if (busy||inputSchema!==schema||snapshot?.sha256!==ref||targets.some(t=>t.control.disabled)) {
+      dialog.close();return;
+    }
+    const candidate=targets.find(t=>t.definition.input_type==='time')?.control.cloneNode();
+    if (candidate) {
+      candidate.valueAsNumber=value.time;
+      if (!candidate.validity.valid || candidate.valueAsNumber!==value.time) {
+        message.textContent='Время открытия вне диапазона параметра';return;
+      }
+    }
+    for (const {control,definition:d} of targets) {
+      if (d.input_type==='time') control.valueAsNumber=value.time;
+      else control.value=String(value.price);
+    }
+    for (const {control} of targets) control.dispatchEvent(new Event('change',{bubbles:true}));
+    dialog.close();
+  };
+  load(Math.max(0,(snapshot.identity?.count??0)-limit));
+}
+
 function confirmInputValues() {
   const rows=[];
   for (const {control,definition} of inputControls.values()) {

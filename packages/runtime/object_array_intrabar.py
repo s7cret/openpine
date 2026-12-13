@@ -28,7 +28,7 @@ def capture(memory,current,base):
         def remap(ref):
             if type(ref) is MatrixRef:return MatrixRef(mapping[ref.object_id],ref.element)
             if type(ref) is MapRef:return MapRef(mapping[ref.object_id],ref.key_type,ref.element)
-            return ObjectRef(mapping[ref.object_id],ref.type_id) if type(ref) is ObjectRef else ArrayRef(mapping[ref.object_id],ref.element) if type(ref) is ArrayRef else ref
+            return ObjectRef(mapping[ref.object_id],ref.type_id) if type(ref) is ObjectRef else ref.remap(mapping[ref.object_id]) if type(ref) is ArrayRef else ref
         for key in sorted(retained):
             obj=objects[key];original=base.heap.objects.get(key)
             current.heap.charge(len(obj.items)+1,current,base.program.statements[0])

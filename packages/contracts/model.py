@@ -1203,7 +1203,29 @@ class StyledOverlayPolylineRecord(StyledPolylineRecord):
     force_overlay: Literal[True]
 
 
-type PolylineSnapshot = PolylineRecord | OverlayPolylineRecord | StyledPolylineRecord | StyledOverlayPolylineRecord
+@dataclass(frozen=True, kw_only=True)
+class CurvedPolylineRecord(PolylineRecord):
+    curved: Literal[True]
+
+
+@dataclass(frozen=True, kw_only=True)
+class CurvedOverlayPolylineRecord(OverlayPolylineRecord):
+    curved: Literal[True]
+
+
+@dataclass(frozen=True, kw_only=True)
+class CurvedStyledPolylineRecord(StyledPolylineRecord):
+    curved: Literal[True]
+
+
+@dataclass(frozen=True, kw_only=True)
+class CurvedStyledOverlayPolylineRecord(StyledOverlayPolylineRecord):
+    curved: Literal[True]
+
+
+type PolylineSnapshot = (PolylineRecord | OverlayPolylineRecord | StyledPolylineRecord | StyledOverlayPolylineRecord
+                         | CurvedPolylineRecord | CurvedOverlayPolylineRecord
+                         | CurvedStyledPolylineRecord | CurvedStyledOverlayPolylineRecord)
 
 
 @dataclass(frozen=True, kw_only=True)

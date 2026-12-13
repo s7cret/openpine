@@ -4,7 +4,7 @@
 // hidden; do not replace it with the chart's fallback palette.
 function drawPinePlot(ctx, series, start, end, x, y, bounds) {
     const style = series.style || "linebr";
-    const width = Math.max(1, Math.min(64, series.linewidth ?? 1.5));
+    const width = Math.max(1, Math.min(4096, series.linewidth ?? 1.5));
     const colorAt = i => series.colors ? series.colors[i] : series.color;
     const missing = v => v === null || v === undefined || !Number.isFinite(v);
     const markers = style === "circles" || style === "cross";
@@ -345,6 +345,10 @@ function renderPineCanvas(canvas,{primary,script,side,bars,start,end,origin,mark
         ctx.fillStyle="#8c9bb0";ctx.fillText(stamp(start),L,h-6);
         ctx.textAlign="right";ctx.fillText(stamp(end-1),R,h-6);
     }
+    // Return a transform for the input picker; chart rendering is the authority for padding and scale.
+    const {scale,low,high}=domains[0], pad=Math.min(H/3,primaryPad);
+    return {left:L,right:R,top:T,bottom:B,x,
+        price:y=>(high-(high-low)*(y-T-pad)/(H-2*pad))*scale};
 }
 
 const pineCursorBindings = new WeakMap();
@@ -940,13 +944,14 @@ function pineLabelInk(color) {
   return color && !(color.length === 9 && color.endsWith("00"));
 }
 
-function paintPineLabelText(ctx, path, lines, left, top, width, lineHeight, clipTop, clipBottom) {
+function paintPineLabelText(ctx, path, lines, left, top, width, lineHeight, clipTop, clipBottom, outline=false) {
   const x = ctx.textAlign === "left" ? left : ctx.textAlign === "right" ? left + width : left + width / 2;
   const firstY = top + lineHeight / 2;
   const firstLine = Math.max(0, Math.floor((clipTop - firstY) / lineHeight));
   const endLine = Math.min(lines.length, 1 + Math.ceil((clipBottom - firstY) / lineHeight));
   for (let i = firstLine; i < endLine; i++) {
     const line = lines[i], y = firstY + i * lineHeight;
+    if (outline) ctx.strokeText(line,x,y,width);
     ctx.fillText(line, x, y, width);
     if (path && line) {
       const m = ctx.measureText(line), scale = m.width > width ? width / m.width : 1;
@@ -969,18 +974,36 @@ function drawStyledPineLabel(ctx, path, label, px, py, left, right, top, bottom,
   ctx.textAlign = label.textalign ?? "center";
   const width = Math.min(right - left, lines.reduce((max, line) => Math.max(max, ctx.measureText(line).width), 0) + 2 * padding);
   const height = lineHeight * lines.length + 2 * padding;
-  const roomAbove = style === "up" ? 0 : style === "down" ? height + pointer : height / 2;
-  const roomBelow = style === "down" ? 0 : style === "up" ? height + pointer : height / 2;
+  if (["arrowdown","arrowup","circle","cross","diamond","flag","square","triangledown","triangleup","xcross"].includes(style)) {
+    const radius=Math.max(2,points*.6), above=yloc==="abovebar";
+    const anchor=pineLabelAnchorY(yloc,py,pricePane,top,bottom,
+      radius*2+(above?height:0),radius*2+(above?0:height));
+    if (pineLabelInk(color)) {
+      ctx.save();ctx.fillStyle=ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,radius*.25);
+      drawSignalShape(ctx,style,px,anchor,radius);ctx.restore();
+      path.rect(px-radius,anchor-radius,radius*2,radius*2);
+    }
+    if (text && pineLabelInk(textcolor)) {
+      ctx.fillStyle=textcolor;
+      paintPineLabelText(ctx,path,lines,px-width/2+padding,anchor+(above?-height-radius*2:radius*2)+padding,
+                         width-2*padding,lineHeight,top,bottom);
+    }
+    return;
+  }
+  const up=style==="up"||style.startsWith("upper_"), down=style==="down"||style.startsWith("lower_");
+  const roomAbove = up ? 0 : down ? height + pointer : height / 2;
+  const roomBelow = down ? 0 : up ? height + pointer : height / 2;
   py = pineLabelAnchorY(yloc, py, pricePane, top, bottom, roomAbove, roomBelow);
-  const bx = style === "left" ? px + pointer : style === "right" ? px - pointer - width : px - width / 2;
-  const by = style === "up" ? py + pointer : style === "down" ? py - pointer - height : py - height / 2;
-  const cx = bx + width / 2, cy = by + height / 2;
+  const bx = style.endsWith("left") ? px + pointer : style.endsWith("right") ? px - pointer - width : px - width / 2;
+  const by = up ? py + pointer : down ? py - pointer - height : py - height / 2;
   const shoulderX = Math.min(pointer, width / 2), shoulderY = Math.min(pointer, height / 2);
-  const body = style !== "none" && pineLabelInk(color);
+  const cx = bx + (style.endsWith("_left") ? shoulderX : style.endsWith("_right") ? width-shoulderX : width/2);
+  const cy = by + height / 2;
+  const body = style !== "none" && style !== "text_outline" && pineLabelInk(color);
   if (body) {
     ctx.fillStyle = color;
     path.moveTo(bx, by);
-    if (style === "up") {
+    if (up) {
       path.lineTo(cx - shoulderX, by); path.lineTo(px, py); path.lineTo(cx + shoulderX, by);
     }
     path.lineTo(bx + width, by);
@@ -988,7 +1011,7 @@ function drawStyledPineLabel(ctx, path, label, px, py, left, right, top, bottom,
       path.lineTo(bx + width, cy - shoulderY); path.lineTo(px, py); path.lineTo(bx + width, cy + shoulderY);
     }
     path.lineTo(bx + width, by + height);
-    if (style === "down") {
+    if (down) {
       path.lineTo(cx + shoulderX, by + height); path.lineTo(px, py); path.lineTo(cx - shoulderX, by + height);
     }
     path.lineTo(bx, by + height);
@@ -1000,8 +1023,13 @@ function drawStyledPineLabel(ctx, path, label, px, py, left, right, top, bottom,
   }
   if (pineLabelInk(textcolor) && text) {
     ctx.fillStyle = textcolor;
+    ctx.save();
+    if (style==="text_outline" && pineLabelInk(color)) {
+      ctx.lineWidth=Math.max(1,points*.18);ctx.strokeStyle=color;ctx.lineJoin="round";
+    }
     paintPineLabelText(ctx, body ? null : path, lines, bx + padding, by + padding,
-      width - 2 * padding, lineHeight, top, bottom);
+      width - 2 * padding, lineHeight, top, bottom,style==="text_outline" && pineLabelInk(color));
+    ctx.restore();
   }
 }
 
@@ -1200,6 +1228,7 @@ function appendPineArrows(ctx, arrows, x, y, width) {
 }
 
 function applyPineStroke(ctx, color, style, width) {
+  width=Math.min(width,2*Math.max(ctx.canvas?.width||1,ctx.canvas?.height||1,1024));
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.lineCap = style === "dotted" ? "round" : "butt";
@@ -1222,13 +1251,34 @@ function clipPineRing(points, x, keep) {
   return result;
 }
 
+// Interpolate through each vertex before clipping. Open paths repeat their end points.
+function pineCurve(points,closed) {
+  const count=points.length;
+  if (count<3 || points.some(pair=>!pair.every(Number.isFinite))) return points;
+  const at=i=>points[closed?(i+count)%count:Math.min(count-1,Math.max(0,i))];
+  const out=[];
+  for(let i=0;i<count-(closed?0:1);i++) {
+    const a=at(i-1),b=at(i),c=at(i+1),d=at(i+2);
+    out.push(b);
+    for(let k=1;k<12;k++) {
+      const t=k/12,t2=t*t,t3=t2*t;
+      const pair=b.map((value,j)=>(1-2.5*t2+1.5*t3)*value+(.5*t+2*t2-1.5*t3)*c[j]
+                                  +(-.5*t+t2-.5*t3)*a[j]+(.5*t3-.5*t2)*d[j]);
+      if(pair.every(Number.isFinite)) out.push(pair);
+    }
+  }
+  if(!closed) out.push(points.at(-1));
+  return out;
+}
+
 function pinePolylineGeometry(polylines, start, end, offset, ordered = false) {
   const fills = [], strokes = [];
   if (end <= start) return {fills, strokes};
   for (const row of polylines) {
     const vertices = row.xloc === "bar_time" ? row.chart_vertices : row.vertices;
     if (!vertices?.length) continue;
-    const points = vertices.map(([x, y]) => [Number.isFinite(x) ? x - offset : null, y]);
+    const base = vertices.map(([x, y]) => [Number.isFinite(x) ? x - offset : null, y]);
+    const points = row.curved ? pineCurve(base,row.closed) : base;
     if (row.closed && row.fill_color && points.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y))) {
       const left = clipPineRing(points, start, (a, b) => a >= b);
       const clipped = clipPineRing(left, end - 1, (a, b) => a <= b);
@@ -1441,7 +1491,7 @@ function stylePineTableCell(td, cell) {
   if (cell.text_valign === "bottom") td.style.setProperty("--pine-cell-align", "flex-end");
   const points = typeof cell.text_size === "number" ? cell.text_size || PINE_TABLE_POINTS.auto
     : PINE_TABLE_POINTS[cell.text_size];
-  td.style.fontSize = `${points}pt`;
+  td.style.fontSize = `${Math.min(points, 4096)}pt`;
   if (cell.text_font_family === "monospace") td.style.fontFamily = "monospace";
   if (cell.text_formatting & 1) td.style.fontWeight = "bold";
   if (cell.text_formatting & 2) td.style.fontStyle = "italic";
@@ -1484,11 +1534,11 @@ function renderPineTables(layer, tables) {
     table.setAttribute("aria-label", "Таблица Pine");
     table.style.backgroundColor = record.bgcolor ?? "transparent";
     const styled = record.frame_width !== undefined;
-    const grid = styled ? `${record.border_width}px solid ${record.border_color ?? "transparent"}` : null;
+    const grid = styled ? `${Math.min(record.border_width, 4096)}px solid ${record.border_color ?? "transparent"}` : null;
     if (styled) {
       table.style.borderCollapse = "separate";
       table.style.borderSpacing = "0";
-      table.style.border = `${record.frame_width}px solid ${record.frame_color ?? "transparent"}`;
+      table.style.border = `${Math.min(record.frame_width, 4096)}px solid ${record.frame_color ?? "transparent"}`;
     }
     const neighbors = Array.from(cells.values()).filter(cell => !ranges.has(key(cell.column, cell.row)));
     if (ranges.size || neighbors.some(cell => cell.width > 0 || cell.height > 0)) {

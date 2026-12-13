@@ -116,7 +116,11 @@ def fixtures():
                      polylines=[{**POLYGON, 'id': 1, 'force_overlay': True}]))
         add(v, 'arrays', ARRAYS, executed([('retained', 'float', [11., 12., 13., 14.]),
                                           ('current', 'float', [13., 23., 33., 43.])]))
-        add(v, 'curved', f'polyline.new({pair}, curved=true)\n', rejected('POLYLINE_CURVED', 'PROFILE_UNCOVERED'))
+        stroke = dict(id=1, vertices=[[0, 2.], [3, 4.]], closed=False, xloc='bar_index',
+                      line_color='#2196F3FF', fill_color=None)
+        add(v, 'curved', f'polyline.new({pair}, curved=true)\n',
+            executed([], labels=[], lines=[], boxes=[], tables=[], linefills=[],
+                     polylines=[dict(stroke, id=i, curved=True) for i in range(1, 5)]))
         add(v, 'closed-minimum', f'polyline.new({pair}, closed=true)\n', rejected('POLYLINE_VERTICES', 'RUNTIME_ERROR'))
         add(v, 'missing-time', f'polyline.new({pair}, xloc=xloc.bar_time)\n', rejected('POLYLINE_VALUE', 'RUNTIME_ERROR'))
         add(v, 'missing-point', 'polyline.new(array.new<chart.point>(2))\n', rejected('POLYLINE_VALUE', 'RUNTIME_ERROR'))
@@ -128,13 +132,13 @@ def fixtures():
         add(v, 'force-overlay-type', f'polyline.new({pair}, force_overlay=1)\n', rejected('ARGUMENT_TYPE'))
         add(v, 'force-overlay-positional', f'polyline.new({pair}, false, false, xloc.bar_index, na, na, true)\n',
             rejected('ARGUMENT_TYPE'))
-        stroke = dict(id=1, vertices=[[0, 2.], [3, 4.]], closed=False, xloc='bar_index',
-                      line_color='#2196F3FF', fill_color=None)
         add(v, 'styled-positional', f'var polyline path = polyline.new({pair}, false, false, xloc.bar_index, #2196F3, na, line.style_arrow_both, 3, true)\n',
             executed([], labels=[], lines=[], boxes=[], tables=[], linefills=[], polylines=[{**stroke, 'line_style': 'arrow_both', 'line_width': 3, 'force_overlay': True}]))
         add(v, 'styled-width', f'var polyline path = polyline.new({pair}, line_width=2, force_overlay=false)\n',
             executed([], labels=[], lines=[], boxes=[], tables=[], linefills=[], polylines=[{**stroke, 'line_style': 'solid', 'line_width': 2}]))
-        add(v, 'styled-width-range', f'polyline.new({pair}, line_width=65)\n', rejected('LINE_WIDTH', 'RUNTIME_ERROR'))
+        add(v, 'styled-width-range', f'polyline.new({pair}, line_width=65)\n',
+            executed([], labels=[], lines=[], boxes=[], tables=[], linefills=[],
+                     polylines=[dict(stroke, id=i, line_width=65, line_style='solid') for i in range(1, 5)]))
         add(v, 'point-array-pop', f'points = {pair}\nplot(array.pop(points).price)\n',
             executed([('', 'float', [4.] * 4)]))
 

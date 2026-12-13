@@ -15,6 +15,15 @@ class InputHTTPTests(unittest.TestCase):
     call=classmethod(fixture.HTTPTests.call.__func__)
     finish=fixture.HTTPTests.finish
 
+    def test_input_picker_reads_a_bounded_window_before_submission(self):
+        path = '/api/datasets/' + self.snapshot['sha256'] + '/chart'
+        status, page = self.call(path + '?start=1&limit=2')
+        self.assertEqual(status, 200, page)
+        self.assertEqual(page['bars'], self.snapshot['data']['bars'][1:3])
+        self.assertEqual(page['total'], len(self.snapshot['data']['bars']))
+        for query in ('start=-1', 'limit=2001', 'start=0&start=1', 'unknown=1'):
+            self.assertEqual(self.call(path + '?' + query)[0], 400)
+
     def test_saved_artifact_download_preserves_exact_int64_and_program_checksum(self):
         from packages.execution.artifacts import import_program
         source='//@version=6\nindicator("exact export")\nn=input.int(9007199254740993)\nplot(n)'

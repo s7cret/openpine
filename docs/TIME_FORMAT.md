@@ -14,7 +14,10 @@ OpenPine задаёт этому свойству значение UTC. В ар�
 [Правила Pine v5](https://www.tradingview.com/pine-script-docs/v5/concepts/time/#formatting-dates-and-times) ·
 [Правила Pine v6](https://www.tradingview.com/pine-script-docs/concepts/time/#formatting-dates-and-times).
 
-Маска поддерживает `yyyy`, `MM`, `dd`, `HH`, `mm`, `ss`, `SSS`, `Z`,
+Маска поддерживает год (y, yy, yyyy), месяц (M…MMMM), день (d, dd,
+D, DDD), день недели (E…EEEE), часы (H, h, k, K в одну или две позиции),
+минуты и секунды (m, mm, s, ss), S…SSS, a, Z, X…XXX и z.
+Названия месяцев и дней недели английские. Можно использовать
 разделители и текст в апострофах. `SSS` выводит три цифры миллисекунд,
 `Z` — смещение в виде `+HHmm` или `-HHmm`. Два соседних апострофа
 выводят один. Результат и шаблон ограничены 4 096 кодовыми точками.

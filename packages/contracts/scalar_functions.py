@@ -122,6 +122,31 @@ def validate_call(node,version):
     if node.value_type!=ValueType(c.result_type.base,q):raise ScalarError('Scalar result type differs from the registry.')
     return c
 
+def display_number(value, pattern, budget):
+    """Script display masks; frozen request keys retain their original grammar."""
+    if type(pattern) is not str or len(pattern)>64:
+        raise ScalarError('Expected a bounded number pattern.')
+    if value is None:
+        return 'NaN'
+    if pattern=='format.percent':
+        return format_decimal(value,2,2,budget)+'%'
+    if pattern=='format.volume':
+        for scale, suffix in ((12,'T'), (9,'B'), (6,'M'), (3,'K'), (0,'')):
+            if abs(value)>=10**scale or not scale:
+                return format_decimal(value/10**scale,3,0,budget)+suffix
+    mask = re.fullmatch(r'([#0]+(?:,[#0]{3})*)(?:\.(0*#*))?(%?)',pattern)
+    if not mask or mask[2]=='' or len(mask[2] or '')>10:
+        raise ScalarError('Invalid decimal, grouping or percent pattern.')
+    whole, fraction, percent = mask.groups()
+    fraction = fraction or ''
+    text = format_decimal(value,len(fraction),fraction.count('0'),budget,percent=bool(percent))
+    integer, dot, tail = text.removeprefix('-').partition('.')
+    integer = integer.zfill(whole.count('0'))
+    if ',' in whole:
+        integer = ','.join(integer[max(0,i-3):i] for i in reversed(range(len(integer),0,-3)))
+    return ('-' if text.startswith('-') else '')+integer+dot+tail+percent
+
+
 def _number(value,pattern,budget):
     if type(pattern) is not str or not re.fullmatch(r'[#0](?:\.0*#*|\.0+)?',pattern) or pattern.endswith('.') or len(pattern)>12:
         raise ScalarError('Supported numeric format: # or 0, optionally followed by 1..10 decimal 0/# placeholders (zeros first).')
@@ -185,7 +210,7 @@ def invoke(operation,arguments,budget=None,version=6,*,script=False):
         return '' if source is None else source.strip(_ASCII_WHITESPACE if documented_v6 else None)
     if kind.startswith('tostring'):
         value=arguments[0]
-        if kind=='tostring.format':return _number(value,arguments[1],budget)
+        if kind=='tostring.format':return (display_number if script else _number)(value,arguments[1],budget)
         if value is None:return 'NaN'
         if type(value) is str:return value
         if type(value) is bool:return 'true' if value else 'false'

@@ -113,9 +113,10 @@ def fixtures():
             ('invalid-zone', 'str.format_time(0, timezone="Asia/../UTC")', 'TIME_FORMAT_ZONE'),
             ('out-of-range', 'str.format_time(253402300800000)', 'TIME_FORMAT_RANGE'),
             ('unclosed-quote', 'str.format_time(0, "\'HH")', 'TIME_FORMAT_PATTERN'),
-            ('unsupported-token', 'str.format_time(0, "MMM")', 'TIME_FORMAT_PATTERN'),
+
         ):
             add(version, name, plot(call, ''), rejected(code))
+        add(version, 'unsupported-token', plot('str.format_time(0, "MMM")', ''), executed((0., 0.)))
         add(version, 'invalid-type', plot('str.format_time(1.5)', ''), rejected('ARGUMENT_TYPE', 'LANGUAGE_INVALID'))
 
     files['bars.json'] = canonical(example_input()) + b'\n'

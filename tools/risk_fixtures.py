@@ -49,6 +49,20 @@ def prepare():
    ('message','strategy.risk.max_drawdown(5,strategy.cash,alert_message="'+'x'*1025+'")\n','RISK_SETTINGS','PROFILE_UNCOVERED')]
   for name,rules,code,category in negatives:
    n=f'v{v}-reject-{name}';put('conformance/risk/'+n+'.pine',source(v,rules=rules));cases.append({'case_id':n,'language_version':v,'source':n+'.pine','bars':'daily.json','broker_settings':SETTINGS,'expected':{'status':'rejected','category':category,'code':code}})
+   if name=='input' and v>=3:
+    # One observed day cannot trigger a two-day losing streak. Three round trips,
+    # first at a 12-point loss on two units, then two flat, with six $1 fees.
+    from tools.order_group_oracle import statistics
+    from decimal import Decimal
+    stats=statistics(Decimal(-24),Decimal(3),Decimal(3),orders=6,fills=6,trades=3,closed_lots=3,closed_positions=3)
+    _,base=expected('daily',1,1)
+    stats.update(exit_states=[],economics=base['economics'],
+                 risk=dict(base['risk'],halt=None,blocked=False,trigger_count=0))
+    values=([0,2,0,0,2,0,2,0],[1000,979,974,974,973,972,971,970],[None,100,None,None,100,None,100,None])
+    cases[-1]['expected']=dict(status='executed',title='Risk rules',shorttitle='',overlay=False,
+      observation_count=8,qualifiers=['series']*3,simulation_statistics=stats,pending_entries=[],
+      outputs=[dict(title=t,type='float',values=list(map(lambda x:float(x) if x is not None else x,z)))
+               for t,z in zip(('Position','Equity','Entry price'),values,strict=True)])
  put('conformance/risk/cases.json',{'schema_version':'openpine.conformance.cases.1','implementation_profile_id':'openpine.historical-bars.1','rule_refs':[],'assertion_refs':[],'oracle':{'kind':'independent_manual_expectations','external_pine_execution':False,'basis':'Independent phase arithmetic for entry caps/direction, daily cash loss/order counts, lifetime drawdown and losing observed UTC days; no broker-generated values.'},'cases':cases})
  context={'context_id':'risk','symbol':'TEST:RISK','timeframe':'180','source':'uploaded-file.1','timezone':'UTC','session':'24x7','time_rule':'fixed-duration-utc.1'}
  put('examples/risk/contexts.json',{'schema_version':'openpine.context-inputs.1','primary_context':context,'contexts':[]})

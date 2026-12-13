@@ -2,13 +2,13 @@
 from dataclasses import replace
 
 from packages.compiler.frontend import parser
-from packages.contracts.inputs import SOURCES
+from packages.contracts.inputs import source_slots
 
 
 def layout(call, version):
     args = call.arguments
     default = args[0].expression
-    source = isinstance(default, parser.Reference) and default.name in SOURCES
+    source = isinstance(default, parser.Reference) and default.name in source_slots(version)
     if version < 5:
         fields = ['defval', 'title', 'type']
         tag = getattr(args[2].expression, 'name', getattr(args[2].expression, 'value', None))

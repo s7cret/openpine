@@ -6,6 +6,7 @@ from functools import lru_cache
 from packages.contracts.calendar import canonical_timeframe, floor_open, next_open, requestable, utc_datetime, utc_milliseconds
 from packages.contracts.trading_sessions import CALENDAR_ABI, DAY, SERIES_CALENDAR_ABI, parse_session
 from packages.runtime.series import KernelError
+from packages.runtime.pine_period import period_bounds, period_unit
 from packages.runtime.time_format import TimeFormatError, load_zone, wall_instants
 
 
@@ -25,7 +26,16 @@ def local_boundary(day, minute, zone):
 def evaluate(arguments, context, *, closing):
     stamp, chart_period, requested, session, *timezone = arguments
     calendar_call = context.overload_id.endswith(CALENDAR_ABI) and session in ('', '24x7')
-    if calendar_call:
+    extended = context.language_version >= 4 and CALENDAR_ABI in context.overload_id
+    if extended:
+        period = requested or chart_period
+        try:
+            unit, width = period_unit(period)
+            if not calendar_call and unit in ('D', 'W', 'M') and period not in ('D', '1D'):
+                raise ValueError
+        except ValueError as cause:
+            raise error('SESSION_TIMEFRAME', 'Use a Pine period, up to 1D for explicit sessions.') from cause
+    elif calendar_call:
         try:
             chart_period = canonical_timeframe(chart_period)
             period = canonical_timeframe(requested) if requested else chart_period
@@ -50,10 +60,16 @@ def evaluate(arguments, context, *, closing):
     except TimeFormatError as cause:
         raise error('SESSION_ZONE', str(cause)) from cause
     if calendar_call:
+        if extended:
+            # timezone interprets session hours, not the exchange's continuous calendar.
+            try:
+                return period_bounds(stamp, period)[int(closing)]
+            except ValueError as cause:
+                raise error('SESSION_TIMEFRAME', 'Calendar bucket outside the UTC range.') from cause
         if (period != chart_period or not chart_period.isdigit()) and zone != UTC:
             raise error('SESSION_ZONE', 'Calendar time calls use the UTC market calendar.')
         return next_open(stamp, period) if closing else floor_open(stamp, period)
-    duration = int(chart_period) * 60_000
+    duration = int(chart_period) * 60_000 if chart_period.isdigit() else None
     if session in ('', '24x7'):
         return stamp + duration if closing else stamp
     try:
@@ -73,10 +89,11 @@ def evaluate(arguments, context, *, closing):
         anchor = day - timedelta(days=after_midnight)
         first = local_boundary(anchor, start, zone)
         last = local_boundary(anchor, end, zone)
-        if SERIES_CALENDAR_ABI in context.overload_id:
+        if extended:
             # Use elapsed absolute time across DST folds, including the second
             # occurrence of a local hour. Clip the last bucket to the window.
-            width = int(period) * 60_000
+            if unit == 'D':
+                return last if closing else first
             opening = first + (stamp - first) // width * width
             return min(opening + width, last) if closing else opening
         if (stamp - first) % duration:

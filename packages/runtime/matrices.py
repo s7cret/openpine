@@ -138,6 +138,9 @@ def statistic(e, node, obj):
         total += x if type(x) is int else Fraction(x)
         count += 1
     if not count:return None
+    if op == 'avg' and node.element == 'int':
+        from .array_statistics import trunc_ratio
+        return trunc_ratio(total, count)
     result = Fraction(total, count) if op == 'avg' else total
     if node.element == 'int':
         if not -(2**63) <= result < 2**63:
@@ -147,6 +150,40 @@ def statistic(e, node, obj):
         return float(result)
     except OverflowError:
         e.heap.error('MATRIX_NUMERIC', 'Matrix statistic exceeds the numeric range.', node)
+
+
+def numeric_result(e, node, obj, args):
+    from packages.contracts.matrices import ARITHMETIC
+    op = node.operation
+    if op in ARITHMETIC:
+        from .matrix_arithmetic import calculate
+        return calculate(e,node,obj,args[1])
+    if op in ('eigenvalues','eigenvectors'):
+        from .matrix_eigen import eigen
+        return eigen(e,node,obj)
+    if op=='pinv':
+        from .matrix_pseudoinverse import pseudoinverse
+        return pseudoinverse(e,node,obj)
+    if op=='inv':
+        from .matrix_inverse import inverse
+        return inverse(e,node,obj,fractional=node.value_type.base == 'matrix.float')
+
+
+def promoted(e, node, matrix, args):
+    """Use a private numeric buffer, keeping the source and its aliases integral."""
+    from dataclasses import replace
+    scratch = Allocation(e.heap.account) if e.heap.account is not None else None
+    try:
+        count = len(matrix.items)
+        e.heap.charge(count, e, node)
+        if scratch:
+            reserve(scratch, 'float', count, 0, e.heap.owner+' / promoted matrix')
+        values = [None if x is None else float(x) for x in matrix.items]
+        promoted_matrix = MatrixObject('float', values, 0, matrix.rows, matrix.columns)
+        return numeric_result(e, replace(node, element='float'), promoted_matrix, args)
+    finally:
+        if scratch:
+            scratch.close()
 
 
 def evaluate(e,node):
@@ -163,18 +200,11 @@ def evaluate(e,node):
     if op in PREDICATES:
         from .matrix_predicates import evaluate_predicate
         return evaluate_predicate(e,node,obj)
-    if op in ARITHMETIC:
-        from .matrix_arithmetic import calculate
-        return calculate(e,node,obj,args[1])
-    if op in ('eigenvalues','eigenvectors'):
-        from .matrix_eigen import eigen
-        return eigen(e,node,obj)
-    if op=='pinv':
-        from .matrix_pseudoinverse import pseudoinverse
-        return pseudoinverse(e,node,obj)
-    if op=='inv':
-        from .matrix_inverse import inverse
-        return inverse(e,node,obj)
+    if (t == 'int' and node.value_type.base in ('matrix.float', 'array.float')
+            and op in ('pinv', 'eigenvalues', 'eigenvectors', 'pow')):
+        return promoted(e, node, obj, args)
+    if op in (*ARITHMETIC, 'inv', 'pinv', 'eigenvalues', 'eigenvectors'):
+        return numeric_result(e,node,obj,args)
     if op in ('det','rank'):
         from .matrix_elimination import eliminate
         return eliminate(e,node,obj)

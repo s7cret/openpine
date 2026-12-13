@@ -56,7 +56,7 @@ def policy(v):
         'channels':('round_half_up;RGB0..255;transparency0..100;alpha=255*(100-transparency)/100;'
                     + ('clamp_finite_bounds' if v==6 else 'strict_finite_bounds')),
         'gradient':'clamped_linear_RGBA;exact_ratio_of_int64_or_finite_binary_float_inputs;round_half_up;missing_endpoint_transparent_other_RGB;missing_numeric_missing_color',
-        'plot_styles':styles(v), 'linewidth':'0..64_before_v6;1..64_v6;input_or_const',
+        'plot_styles':styles(v), 'linewidth':'nonnegative_int64_before_v6;positive_int64_v6;input_or_const',
         'transp_parameter':'v1-v5_input_int_0..100;only_overrides_opaque_color',
         'plot_positional_parameters':10 if v<=4 else 9,
         'plot_window':v>=3,
@@ -229,7 +229,7 @@ def validate_plot_call_options(value, node):
 
 def validate_presentation(value,version):
     if (type(value) is not dict or value.keys()-{FLAG,*VIEW_FIELDS,*PLOT_OPTIONS}!={'color','linewidth','style'} or not valid(value['color'])
-        or type(value['linewidth']) is not int or not (1 if version==6 else 0)<=value['linewidth']<=64
+        or type(value['linewidth']) is not int or not (1 if version==6 else 0)<=value['linewidth']<2**63
         or value['style'] not in styles(version)):raise ValueError('Invalid bounded plot presentation.')
     placement(value,version)
     validate_plot_options(value,version)

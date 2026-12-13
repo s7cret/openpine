@@ -32,7 +32,7 @@ class TimeFormatTests(unittest.TestCase):
 
     def test_all_versions_and_coverage(self):
         report = run_cases(self.session, cases_path=fixtures.CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (10, 18))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (12, 16))
         rows, _ = matrix()
         for version, entries in rows.items():
             statuses = [status for name, _, status, detail in entries

@@ -49,8 +49,6 @@ def bind(binder,call,*,prepared=None,is_na=False):
     key,element=pair
     if is_drawing_map(base(key, element)):
         binder.check_drawing_type(element, call.span)
-        if binder.namespace:
-            binder.fail('PROFILE_UNCOVERED', 'MAP_DRAWING_SCOPE', 'Drawing maps are outside functions.', call.span)
     for i,t in enumerate(argument_types(op,key,element)):
         a=bound[i]
         # Missing strings are admitted inside a typed collection, as in arrays.

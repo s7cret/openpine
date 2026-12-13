@@ -375,8 +375,10 @@ def fixtures():
             ('named','matrix.new<int>(wrong=1)','UNKNOWN_ARGUMENT','LANGUAGE_INVALID'),
             ('operator','m=matrix.new<int>()\nplot(m==m)','MATRIX_OPERATOR','PROFILE_UNCOVERED'),
             ('drawing-varip','varip m=matrix.new<line>()','MATRIX_DRAWING_SCOPE','PROFILE_UNCOVERED'),
-            ('drawing-function','read(matrix<line> m) => m.rows()','MATRIX_DRAWING_SCOPE','PROFILE_UNCOVERED'),
         ]:add(v,'reject-'+name,body+'\nplot(1)',code=code,category=category)
+        add(v,'reject-drawing-function','read(matrix<line> m) => m.rows()\nplot(1)',[[1]*4],
+            graphics={'labels': [], 'lines': []})
+        cases[-1]['expected']['qualifiers'] = ['const']
     files['bars.json']=(ROOT/'conformance/functions/fixed.json').read_bytes()
     files['cases.json']=canonical({'schema_version':'openpine.conformance.cases.1','implementation_profile_id':'openpine.historical-bars.1',
         'oracle':{'kind':'independent_manual_expectations','basis':'Manual row-major coordinates, shallow UDT aliases and fixed closes10/20/30/40; iteration and sparse defaults are explicit bounded interpretations.','external_pine_execution':False},

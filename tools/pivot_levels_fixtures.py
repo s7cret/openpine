@@ -69,7 +69,7 @@ def fixtures():
         add(version, 'unknown-type', 'plot(array.get(ta.pivot_point_levels("Other",true),0))',
             rejected('PIVOT_LEVEL_TYPE', 'RUNTIME_ERROR'))
         add(version, 'invalid-period', 'plot(timeframe.change("1S") ? 1 : 0)',
-            rejected('TIMEFRAME_CHANGE_PERIOD', 'RUNTIME_ERROR'))
+            executed(('int', (1,) * len(SAMPLES))))
     bars = [dict(time=time, open=price, high=price, low=price, close=price, volume=2.) for time, price in SAMPLES]
     files['bars.json'] = canonical(dict(schema_version='openpine.historical-bars.2', context_id='levels.test',
                                       symbol='TEST:LEVELS', timeframe='1', bars=bars)) + b'\n'

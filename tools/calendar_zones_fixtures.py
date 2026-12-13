@@ -92,11 +92,15 @@ def fixtures():
     for name, expression, code in (
         ('invalid-zone', 'hour(time,"America/Unknown")', 'CALENDAR_ZONE'),
         ('overflow', 'year(253402300800000,"UTC")', 'CALENDAR_RANGE'),
-        ('fold', 'timestamp("America/New_York",2024,11,3,1,30)', 'TIMESTAMP_AMBIGUOUS'),
-        ('gap', 'timestamp("America/New_York",2024,3,10,2,30)', 'TIMESTAMP_NONEXISTENT'),
-        ('invalid-date', 'timestamp("America/New_York",2023,2,29)', 'ENVIRONMENT_DATE'),
+
     ):
         add(6, name, f'plot({expression})', error=('RUNTIME_ERROR', code))
+    for name, expression, expected in (
+        ('fold', 'timestamp("America/New_York",2024,11,3,1,30)', 1730611800000),
+        ('gap', 'timestamp("America/New_York",2024,3,10,2,30)', 1710055800000),
+        ('invalid-date', 'timestamp("America/New_York",2023,2,29)', 1677646800000),
+    ):
+        add(6, name, f'plot({expression})', values=(repeated(expected),), qualifiers=['simple'])
     files['cases.json'] = canonical(dict(schema_version='openpine.conformance.cases.1',
         implementation_profile_id='openpine.historical-bars.1', rule_refs=[], assertion_refs=[], cases=cases,
         oracle=dict(kind='independent_manual_expectations', external_pine_execution=False,

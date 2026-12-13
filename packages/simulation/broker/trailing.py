@@ -113,8 +113,8 @@ class TrailingExits:
                 if state['activation'] is not None and (state['activated_bar'] is not None or (opening>=Decimal(state['activation']) if long else opening<=Decimal(state['activation']))):
                     self.update(order,state,opening,index,time,'open')
                 stop,stop_role=self.level(state,order.direction,index);limit=Decimal(state['limit']) if state['limit'] is not None else None
-                sg=stop is not None and (opening<=stop if long else opening>=stop);lg=limit is not None and (opening>=limit if long else opening<=limit)
-                st=stop is not None and (lowest<=stop if long else highest>=stop);lt=limit is not None and (highest>=limit if long else lowest<=limit)
+                sg=stop is not None and (opening<=stop if long else opening>=stop);lg=b.limit_crossed(limit,long,opening,opening)
+                st=stop is not None and (lowest<=stop if long else highest>=stop);lt=b.limit_crossed(limit,long,highest,lowest)
                 role=stop_role if sg else 'limit' if lg else stop_role if st else 'limit' if lt else None
                 if role is None:continue
                 gap=sg or lg;level=limit if role=='limit' else stop;priority=0 if gap else 2 if role=='limit' else 1
@@ -130,7 +130,7 @@ class TrailingExits:
             b.event('protection_trigger',{'order_id':order_id,'exit_id':name,'entry_id':order.intent.entry_id,'role':role,'level':level,
                 'basis':'open_crossing' if gap else 'ohlc_touch','ambiguous':bool(not gap and batch['ambiguous']),'policy':b.policy.profile_id,'targets':[asdict(t) for t in targets]},index,time)
             b._limit_fill=role=='limit'
-            try:b.close_targets(order,targets,b.text(opening) if gap else level,index,time,role=role)
+            try:b.close_targets(order,targets,b.text(opening) if b.use_open(gap,role) else level,index,time,role=role)
             finally:b._limit_fill=False
             left=tuple(t for t in order.targets if t.target_id not in batch['ids'] and t.target_id in b.ledger.lots)
             if left:

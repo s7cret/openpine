@@ -95,15 +95,15 @@ def evaluate(arguments, context, *, closing):
         timestamp = context.time_offsets[CHART].ago(chart_offset - 1)
         if timestamp is None:
             return None
-    if chart_offset < 0 or target_offset:
+    if target_offset:
         if session not in ('', '24x7'):
-            raise error('TIME_OFFSET_SESSION', 'Projections and timeframe offsets require a continuous 24x7 session.')
+            raise error('TIME_OFFSET_SESSION', 'Timeframe offsets require a continuous 24x7 session.')
         try:
             utc = load_zone(zone) == UTC
         except TimeFormatError as cause:
             raise error('SESSION_ZONE', str(cause)) from cause
         if not utc:
-            raise error('SESSION_ZONE', 'Projections and timeframe offsets use the UTC market calendar.')
+            raise error('SESSION_ZONE', 'Timeframe offsets use the UTC market calendar.')
     if chart_offset < 0:
         try:
             timestamp = shift_open(stamp, chart, -chart_offset)

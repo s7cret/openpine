@@ -94,7 +94,7 @@ class HistoricalDriver:
                                                       execution_time_ms=execution_time_ms, visible_range=visible_range)
         if has_environment:
             from packages.execution.environment import broker_environment
-            simulation_policy=broker_environment(evaluation.environment,simulation_policy)
+            simulation_policy=broker_environment(evaluation.environment,simulation_policy,evaluation.program)
         self.phase="ready"
         from packages.contracts.magnifier import admit
         admit(evaluation.program,magnifier)

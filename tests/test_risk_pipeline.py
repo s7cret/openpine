@@ -95,7 +95,7 @@ class RiskPipelineTests(unittest.TestCase):
  def test_independent_corpus_exercises_every_risk_rule_in_every_version(self):
   from tools.conformance import run_cases
   from packages.contracts.risk import OPERATIONS
-  r=run_cases(cases_path='conformance/risk/cases.json');self.assertEqual((r['executed_programs'],r['expected_rejections']),(36,60))
+  r=run_cases(cases_path='conformance/risk/cases.json');self.assertEqual((r['executed_programs'],r['expected_rejections']),(40,56))
   for v in range(1,7):self.assertTrue(set(OPERATIONS)<=set(r['operations_by_version'][str(v)]))
  def test_observed_execution_rejects_risk_even_without_relative_exits(self):
   from packages.execution.realtime import ReplayEngine

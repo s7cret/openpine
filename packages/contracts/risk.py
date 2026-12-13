@@ -84,24 +84,41 @@ class RiskPolicy(BrokerPolicy):
   if type(v) is not dict or v.keys()!=set(cls.__dataclass_fields__):raise ValueError('Invalid risk policy fields.')
   return cls(**{**v,'settings':BrokerSettings.from_payload(v['settings']),'commission':CommissionPolicy.from_payload(v['commission']),'limits':RiskLimits.from_payload(v['limits'])})
 
-def rule_from_node(node):
+def rule_from_node(node,program,settings=None,reference=None,validate=False):
  from .strategy_ir import literal
- kind=node.operation.removeprefix('simulation.risk_');v=[literal(a.expression) for a in node.arguments]
+ from .computed_targets import evaluate
+ from .model import OpenPineError
+ kind=node.operation.removeprefix('simulation.risk_')
+ if node.overload_id.endswith('+settings'):
+  try:
+   deferred=validate and any(a.expression.value_type.qualifier=='simple' for a in node.arguments)
+   v=[evaluate(program,a.expression,settings,allow_functions=True,allow_scalars=True,shape_only=deferred,
+               allow_numeric=True,allow_value=True,frozen_reference=True if deferred else reference)[0]
+      for a in node.arguments]
+   if deferred:return None
+  except (OpenPineError,ArithmeticError) as error:
+   raise ValueError('Risk arguments require frozen, defined scalar values.') from error
+  if any(value is None for value in v):raise ValueError('Undefined risk argument.')
+  if kind in ('max_cons_loss_days','max_intraday_filled_orders') and type(v[0]) is float and v[0].is_integer():
+   v[0]=int(v[0])
+ else:v=[literal(a.expression) for a in node.arguments]
  expected=1 if kind in ('allow_entry_in','max_position_size') else 3 if kind in ('max_drawdown','max_intraday_loss') else 2
  if len(v)!=expected:raise ValueError('Risk declaration argument count differs.')
  value=v[0] if kind in ('allow_entry_in','max_cons_loss_days','max_intraday_filled_orders') else decimal_text(v[0])
  return RiskRule(kind,node.call_site_id,value,v[1] if kind in ('max_drawdown','max_intraday_loss') else None,v[-1] if expected>1 else '')
 
-def program_rules(program):
+def program_rules(program,settings=None,reference=None,*,validate=False):
  from .model import CallIR
  from .strategy_ir import invalid
  rows={}
  for node in program.statements:
   if isinstance(node,CallIR) and node.operation in OPERATIONS:
-   try:r=rule_from_node(node)
+   try:r=rule_from_node(node,program,settings,reference,validate)
    except ValueError as e:invalid(str(e),node,'RISK_SETTINGS')
-   if r.kind in rows:invalid('Duplicate static risk declaration.',node,'RISK_DUPLICATE')
-   rows[r.kind]=r
+   key=node.operation.removeprefix('simulation.risk_')
+   if key in rows:invalid('Duplicate static risk declaration.',node,'RISK_DUPLICATE')
+   rows[key]=r
+ if validate:return bool(rows)
  return RiskLimits(**rows) if rows else None
 
 def risk_apis(v):

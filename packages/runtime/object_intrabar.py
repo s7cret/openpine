@@ -4,7 +4,7 @@ from packages.contracts import ValueType
 from packages.contracts.arrays import MAX_OBJECTS,MAX_CELLS,MAX_STRING_BYTES
 from packages.contracts.objects import is_reference as reference_type
 from .arrays import ArrayRef,ObjectRef,RecordObject,is_reference,string_bytes
-from .array_checkpoints import restore_heap,decode_reference,object_row
+from .array_checkpoints import encode_reference,restore_heap,decode_reference,object_row
 
 def masks(heap):
     return {key:tuple(i for i,f in enumerate(n.fields) if f.intrabar) for key,n in heap.object_types.items()}
@@ -32,7 +32,7 @@ def capture(memory,current,base):
         else:entries[target]=obj
     allocation=memory.charge(base,list(entries.values()),values)
     try:
-        encoded={k:({'array_id':mapping[v.object_id]} if type(v) is ArrayRef else {'object_id':mapping[v.object_id]} if type(v) is ObjectRef else v) for k,v in values.items()}
+        encoded={k:(encode_reference(v.remap(mapping[v.object_id])) if type(v) is ArrayRef else {'object_id':mapping[v.object_id]} if type(v) is ObjectRef else v) for k,v in values.items()}
         rows=[object_row(key,entries[key]) for key in sorted(entries)]
         value={'values':encoded,'field_objects':sorted(field_ids),'heap':{'next_id':next_id,
             'cells':sum(len(obj.items) for obj in entries.values()),'string_bytes':sum(obj.string_bytes for obj in entries.values()),'objects':rows}}

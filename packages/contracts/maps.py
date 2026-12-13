@@ -76,7 +76,7 @@ def policy(v):
         'mutation':'stage_entire_map;preflight_work_scratch_storage_and_cancel;atomic_publication',
         'checkpoint':'typed-ir.17;runtime-state.10;array-heap.3;legacy_programs_unchanged',
         'checkpoint_udt_values':'packed_object_ids;keys_and_order_preserved',
-        'excluded':['drawing_maps_in_udf_or_varip','nested_collections','map_requests','map_tuple_results'],
+        'excluded':['drawing_maps_in_varip','nested_collections','map_requests','map_tuple_results'],
         'external_execution_verified':False,'limits_increased':False}
 
 def admit(root,snapshot,v):

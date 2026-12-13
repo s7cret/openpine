@@ -11,7 +11,7 @@ from .pending_entries import OPERATION as PENDING_OPERATION,PROFILE as PENDING_P
 from .lots import OPERATION as LOT_OPERATION,LotBrokerPolicy
 from .order_groups import OPERATIONS as GROUP_OPERATIONS,OrderGroupPolicy
 from .trailing import OPERATION as TRAILING_OPERATION,TrailingPolicy
-from .risk import OPERATIONS as RISK_OPERATIONS,RiskPolicy,program_rules,rule_from_node
+from .risk import OPERATIONS as RISK_OPERATIONS,RiskPolicy,program_rules
 from .economics import OPERATION as ECONOMIC_OPERATION,EconomicsPolicy,EconomicsSettings,CommissionPolicy
 from . import fill_alerts
 from .trade_identity import comment_fields
@@ -64,9 +64,8 @@ def strategy_nodes(program):
                 for argument in core_arguments(node):literal(argument.expression)
                 return
             if node.operation in RISK_OPERATIONS:
-                if not statement or not any(node is n for n in program.statements):invalid('Risk declarations must be global literals.',node,'RISK_POSITION')
-                try:rule_from_node(node)
-                except ValueError as error:invalid(str(error),node,'RISK_SETTINGS')
+                if not statement or not any(node is n for n in program.statements):invalid('Risk declarations must be global statements.',node,'RISK_POSITION')
+                # program_rules validates arguments and duplicate sites after the walk.
                 return
             if node.operation not in ('simulation.entry','simulation.close',PENDING_OPERATION,*OPERATIONS,*PARTIAL_OPERATIONS,*GROUP_OPERATIONS,TRAILING_OPERATION) or not statement:
                 invalid('Orders must be statements in global/if blocks.',node)
@@ -91,6 +90,9 @@ def strategy_nodes(program):
                 if activation!=offset:invalid('Trailing requires trail_price/trail_points and trail_offset together.',node,'EXIT_TRAILING_REQUIRED')
             for argument in node.arguments[:2 if node.operation in ('simulation.exit','simulation.exit_partial','simulation.exit_group',TRAILING_OPERATION) else 0 if node.operation in ('simulation.cancel_all','simulation.close_all') else 1]:
                 entry_id=order_constant(node,argument.expression)
+                if (entry_id=='' and program.identity.language_version>=3 and
+                        node.operation in fill_alerts.EXIT_OPERATIONS and argument is node.arguments[1]):
+                    continue
                 if entry_id is not None and (type(entry_id) is not str or not 0<len(entry_id)<=128):
                     invalid('Order IDs require nonempty strings of at most 128 characters.',node)
             if node.operation in ('simulation.exit','simulation.exit_partial','simulation.exit_group',TRAILING_OPERATION) and all(a.origin!='source' for i,a in enumerate(node.arguments) if i in ((2,3,7,8,9,10) if node.operation==TRAILING_OPERATION else (2,3))):
@@ -114,9 +116,11 @@ def strategy_nodes(program):
         elif type(node) is tuple:
             for item in node:walk(item)
     for statement in program.statements:walk(statement,True,direct=True)
-    program_rules(program)
+    program_rules(program,validate=True)
     if len(orders)>64:invalid('At most 64 written order sites are admitted.',header)
     if strategy:
+        from .strategy_queries import queue_ticks
+        queue_ticks(header)
         values=[literal(a.expression) for a in core_arguments(header)]
         _,_,pyramiding,sizing,_,_,slippage,commission,_=values[:9]
         economic=header.operation in (ECONOMIC_OPERATION,'simulation.strategy_intrabar','simulation.strategy_cycle','simulation.strategy_magnifier')
@@ -140,11 +144,14 @@ def strategy_nodes(program):
     return tuple(orders)
 
 
-def broker_policy(program,settings=None):
+def broker_policy(program,settings=None,*,inputs=None,reference=None):
     orders=strategy_nodes(program)
     if not program.statements or program.statements[0].operation not in STRATEGY_DECLARATIONS:return None
     v=[literal(a.expression) for a in core_arguments(program.statements[0])]
-    limits=program_rules(program)
+    from .strategy_queries import queue_ticks
+    if queue_ticks(program.statements[0]) and (settings is None or settings.tick_size is None):
+        raise OpenPineError(Diagnostic('INPUT_UNAVAILABLE','QUEUE_TICK_METADATA','Limit verification requires pinned tick size.',program.statements[0].span,language_version=program.identity.language_version))
+    limits=program_rules(program,inputs,reference)
     from .performance import PerformancePolicy,uses_performance
     performance=uses_performance(program)
     if program.statements[0].operation in (ECONOMIC_OPERATION,'simulation.strategy_intrabar','simulation.strategy_cycle','simulation.strategy_magnifier') or type(settings) is EconomicsSettings or limits or performance:
@@ -157,7 +164,9 @@ def broker_policy(program,settings=None):
             raise OpenPineError(Diagnostic('INPUT_UNAVAILABLE','EXIT_TICK_METADATA','Relative/trailing exits require pinned tick_size metadata.',program.statements[0].span,language_version=program.identity.language_version))
         try:return TrailingPolicy(decimal_text(v[5],positive=True),decimal_text(v[4],positive=True),decimal_text(v[8]),v[6],settings or BrokerSettings(),pyramiding=v[2],close_entries_rule=v[9] if len(v)>=10 else 'FIFO',language_version=program.identity.language_version)
         except ValueError as error:raise OpenPineError(Diagnostic('PROFILE_UNCOVERED','STRATEGY_SETTINGS',str(error),program.statements[0].span,language_version=program.identity.language_version)) from error
-    if any(node.operation in GROUP_OPERATIONS or '+immediate' in node.overload_id for node in orders):
+    if any(node.operation in GROUP_OPERATIONS or '+immediate' in node.overload_id or
+           node.operation in fill_alerts.EXIT_OPERATIONS and order_constant(node,node.arguments[1].expression)==''
+           for node in orders):
         try:return OrderGroupPolicy(decimal_text(v[5],positive=True),decimal_text(v[4],positive=True),decimal_text(v[8]),v[6],settings or BrokerSettings(),pyramiding=v[2],close_entries_rule=v[9] if len(v)>=10 else 'FIFO')
         except ValueError as error:invalid(str(error),program.statements[0],'STRATEGY_SETTINGS')
     if program.statements[0].operation==LOT_OPERATION:

@@ -2,11 +2,65 @@
 from packages.compiler.frontend import parser
 from packages.contracts import InputDefinition
 from packages.contracts.date_input import input_profile as date_input_profile
-from packages.contracts.inputs import input_policy,input_value_type,validate_definition
+from packages.contracts.inputs import input_policy,input_value_type,validate_definition,source_slots
 from packages.contracts.trading_sessions import admitted_input as session_admitted, input_profile as session_input_profile
 
 
 def is_input(name):return name=='input' or name.startswith('input.')
+
+
+def hoist_generic_inputs(statements):
+    """One global setting per syntactic input(), even inside a function or branch."""
+    from dataclasses import fields, is_dataclass, replace
+
+    names = set()
+    pending = list(statements)
+    while pending:
+        node = pending.pop()
+        if is_dataclass(node):
+            name = getattr(node, 'name', None)
+            if isinstance(name, str):
+                names.add(name.split('.')[0])
+            pending.extend(getattr(node, f.name) for f in fields(node) if f.name != 'span')
+        elif isinstance(node, tuple):
+            pending.extend(node)
+    if 'input' not in names:
+        return statements
+
+    result, lifted = [], {}
+
+    def visit(node):
+        if isinstance(node, parser.Call) and is_input(node.name):
+            if node.name != 'input':
+                return node
+            if node.span not in lifted:
+                name = f'_input_{node.span.start}'
+                while name in names:
+                    name += '_'
+                names.add(name)
+                lifted[node.span] = name
+                result.append(parser.Declaration(name, None, 'bar', node, node.span))
+            return parser.Reference(lifted[node.span], node.span)
+        if isinstance(node, tuple):
+            values = tuple(map(visit, node))
+            return node if all(x is y for x, y in zip(node, values)) else values
+        if is_dataclass(node):
+            updates = {}
+            for f in fields(node):
+                if f.name != 'span':
+                    value = getattr(node, f.name)
+                    child = visit(value)
+                    if child is not value:
+                        updates[f.name] = child
+            if updates:
+                return replace(node, **updates)
+        return node
+
+    for i, statement in enumerate(statements):
+        direct = (isinstance(statement, parser.Declaration) and statement.mode == 'bar'
+                  and isinstance(statement.expression, parser.Call) and is_input(statement.expression.name))
+        result.append(statement if not i or direct else visit(statement))
+    return tuple(result)
 
 
 def bind(binder,node):
@@ -63,7 +117,7 @@ def bind_base(binder, node):
     from .color_inputs import selected as color_input
     picked=color_input(binder,node,args,typed)
     if picked is not None:return picked
-    default_node=args['defval'];source=isinstance(default_node,parser.Reference) and default_node.name in policy['source_slots']
+    default_node=args['defval'];source=isinstance(default_node,parser.Reference) and default_node.name in source_slots(version)
     legacy_type=args.get('type')
     date=typed=='time' or isinstance(legacy_type,parser.Reference) and legacy_type.name=='input.time'
     if date:
@@ -90,7 +144,7 @@ def bind_base(binder, node):
     if kind=='session' and not session_admitted(binder.catalog.snapshot,version):
         fail('Trading session inputs require the versioned Pine v3–v6 profile.')
     if kind=='source' and not source or source and kind!='source':fail('Source inputs require a supported OHLCV default.')
-    if source and default not in binder.catalog.references:fail('Source inputs require the historical profile.')
+    if source and 'close' not in binder.catalog.references:fail('Source inputs require the historical profile.')
     if kind in ('float','price') and type(default) is int:default=float(default)
     options=()
     if 'options' in args:

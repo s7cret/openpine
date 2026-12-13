@@ -127,9 +127,9 @@ class PartialBroker(Broker):
             stop=Decimal(order.intent.stop) if order.intent.stop is not None else None
             limit=Decimal(order.intent.limit) if order.intent.limit is not None else None;long=order.direction==1
             sg=stop is not None and (opening<=stop if long else opening>=stop)
-            lg=limit is not None and (opening>=limit if long else opening<=limit)
+            lg=self.limit_crossed(limit,long,opening,opening)
             st=stop is not None and (lowest<=stop if long else highest>=stop)
-            lt=limit is not None and (highest>=limit if long else lowest<=limit)
+            lt=self.limit_crossed(limit,long,highest,lowest)
             role='stop' if sg else 'limit' if lg else 'stop' if st else 'limit' if lt else None
             if role:
                 gap=sg or lg;priority=0 if gap else 1 if role=='stop' else 2
@@ -145,7 +145,7 @@ class PartialBroker(Broker):
             leg=PartialMarketOrder(digest({'bracket':order.order_id,'role':role}),order.sequence,order.created_bar,order.created_time,
                 PartialCloseIntent(order.intent.call_site_id,'close',order.intent.entry_id,0,qty,None),order.target_id)
             self._limit_fill=role=='limit'
-            try:self.close_position(leg,self.text(opening if gap else Decimal(level)),index,time,qty)
+            try:self.close_position(leg,self.text(opening if self.use_open(gap,role) else Decimal(level)),index,time,qty)
             finally:self._limit_fill=False
             other='limit' if role=='stop' else 'stop'
             if getattr(order.intent,other) is not None:self.event('cancelled',{'order_id':digest({'bracket':order.order_id,'role':other}),'exit_id':name,'reason':'bracket_peer_filled'},index,time)

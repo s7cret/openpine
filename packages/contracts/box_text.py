@@ -1,4 +1,5 @@
 """Versioned text attributes for Pine boxes."""
+from .script_strings import MODERN_LENGTH
 from . import box_borders, drawings, label_text
 from .colors import constants as colors, valid as valid_color
 from .label_styles import valid_size
@@ -10,7 +11,7 @@ CONSTRUCTORS = (COORDINATE_CONSTRUCTOR, POINT_CONSTRUCTOR)
 HORIZONTAL = label_text.ALIGNMENTS
 VERTICAL = ('top', 'center', 'bottom')
 WRAPPING = ('none', 'auto')
-TEXT_LIMIT = 4096
+TEXT_LIMIT = MODERN_LENGTH
 OPTIONS = (
     ('text', 'string', 5), ('text_size', 'string', 5), ('text_color', 'color', 5),
     ('text_halign', 'string', 5), ('text_valign', 'string', 5), ('text_wrap', 'string', 5),

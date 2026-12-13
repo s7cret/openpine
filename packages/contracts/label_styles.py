@@ -13,6 +13,9 @@ PRICE = 'yloc.price'
 LOCATIONS = (PRICE, 'yloc.abovebar', 'yloc.belowbar')
 STYLES = {'label.style_none': 'none', **{
     'label.style_label_' + direction: direction for direction in ('center', 'up', 'down', 'left', 'right')}}
+STYLES.update({'label.style_label_' + v: v for v in ('upper_left', 'upper_right', 'lower_left', 'lower_right')})
+STYLES.update({'label.style_' + v: v for v in ('arrowdown', 'arrowup', 'circle', 'cross', 'diamond',
+               'flag', 'square', 'triangledown', 'triangleup', 'xcross', 'text_outline')})
 DEFAULT_STYLE = 'label.style_label_down'
 DEFAULT_COLOR = colors(4)['color.blue'][0]
 DEFAULT_TEXTCOLOR = colors(4)['color.white'][0]
@@ -32,7 +35,11 @@ OPERATIONS = {
 
 
 def constants(version):
-    return {token: (token, 'string') for token in (*STYLES, *LOCATIONS)} if version >= 4 else {}
+    return {token: (token, 'string') for token in (*styles(version), *LOCATIONS)} if version >= 4 else {}
+
+
+def styles(version):
+    return [k for k in STYLES if version >= 5 or version == 4 and k != 'label.style_text_outline']
 
 
 def apis(version):
@@ -57,7 +64,7 @@ def contracts(version):
 
 
 def evidence_version(reference, version):
-    return dict(apis=apis(version), styles=list(STYLES) if version >= 4 else [],
+    return dict(apis=apis(version), styles=styles(version),
                 sizes=list(SIZES) if version >= 4 else [], reference_sha256=digest(reference))
 
 

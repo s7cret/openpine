@@ -179,6 +179,10 @@ class HistoryStore:
             raise KernelError('HISTORY_RESERVE_SIZE','Offset exceeds max_bars_back for the source.','rule.history')
         self.current[node.series_id] = current
         value = current if offset == 0 else self.buffers[node.series_id].ago(offset - 1)
+        if version == 6 and offset and node.value_type.base.startswith('array.'):
+            from .arrays import ArrayRef
+            if type(value) is ArrayRef:
+                return ArrayRef(value.object_id, value.element, historical=True)
         return False if value is None and node.value_type.base == "bool" and version == 6 else value
 
     def commit(self, frame, values, strategy_values=None,reference_value=None):

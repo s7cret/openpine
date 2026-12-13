@@ -45,13 +45,19 @@ def eliminate(e, node, matrix):
         a = [matrix.items[i:i+cols] for i in range(0,count,cols)]
         threshold = 0
         if not integer and not determinant:
-            charge(2*count)
-            scale = max(map(abs,matrix.items))
-            if scale == 0:
-                return 0
+            # Equilibrate independent rows and columns before comparing
+            # pivots. A single global scale can erase a small unit axis.
+            charge(4*count)
             for row in a:
-                for j in range(cols):
-                    row[j] /= scale
+                scale = max(map(abs, row))
+                if scale:
+                    for j in range(cols):
+                        row[j] /= scale
+            for j in range(cols):
+                scale = max(abs(row[j]) for row in a)
+                if scale:
+                    for row in a:
+                        row[j] /= scale
             threshold = max(rows,cols) * float_info.epsilon
 
         rank, sign, previous = 0, 1, 1

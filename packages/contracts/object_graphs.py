@@ -24,7 +24,7 @@ def collection_varip(base,types):
     Direct UDT-to-UDT fields (including recursive ones) are outside varip
     collection eligibility; a varip UDT variable itself still carries its ID.
     """
-    def value(t):return t in ('int','float','bool','string','color') or is_enum(t)
+    def value(t):return t in ('int','float','bool','string','color','chart.point','volume_row','footprint') or is_enum(t)
     def collection(t):
         return value(t[6:]) if is_array(t) else value(element(t)) if is_matrix(t) else all(value(x) for x in parts(t)) if is_map(t) else False
     t=base[6:] if is_array(base) else element(base) if is_matrix(base) else parts(base)[1] if is_map(base) else None
@@ -40,6 +40,7 @@ def policy(v):
         'copy':'new_outer_identity_same_field_values_and_reference_ids','graph':'shared_ids;cycles;iterative_reachability_gc;constructor_baseline_edges',
         'intrabar':'ordinary_fields_restore_baseline;marked_reference_fields_carry_ids;collections_reached_by_carried_fields_persist;UDT_fields_need_own_marks',
         'varip_collection_eligibility':'value_or_udt_with_value_fields_and_value_only_collection_fields;direct_udt_fields_rejected',
+        'varip_builtin_ids':(['chart.point'] if v>=5 else [])+(['footprint','volume_row'] if v==6 else []),
         'checkpoint':'typed-ir.19;runtime-state.12;array-heap.5;two_pass_typed_id_edges',
         'limits':'existing_heap_memory_work_and_decode_limits;bounded_iterative_graph_walks',
         'excluded':['direct_collection_elements','graphics','color','object_requests','object_tuples','recursive_functions'],

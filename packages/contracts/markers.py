@@ -34,7 +34,8 @@ def policy(v):
         series='bool/int/float; zero/false/na hidden except numeric zero at location.absolute',
         color='series RGBA; na does not paint; barcolor last non-na source call wins',
         locations=list(LOCATIONS),shapes=list(SHAPES),sizes=list(SIZES),
-        offset='input/const int -10000..10000; static subset of pre-v6 series offsets',
+        offset=('series int64; last value determines shift' if v==5 else
+                'simple int64' if v==6 else 'input/const int64'),
         size_argument=v>=3,size_qualifier='const',style_location_char_qualifier='input',text_qualifier='const',
         transp=v<6,positional='legacy order through textcolor v1-v4; modern order v5-v6; extra args named only',
         default_choices=dict(color='#2196F3FF',textcolor='#2196F3FF',char='★',text='',title='',bgcolor_transp=90,marker_transp=0),
@@ -42,11 +43,11 @@ def policy(v):
         missing_ohlc='close line retained; above/below fall back to close; barcolor never colors the close line',
         arrow=dict(series='int/float; signed magnitude; zero and missing are hidden',
             color_qualifier='const' if v<=3 else 'series',
-            heights='1..1000 CSS pixels; defaults 5 and 100',transp=v<=4),
+            heights='positive int64 CSS pixels; defaults 5 and 100',transp=v<=4),
         show_last='named nonnegative int applied before offset' if v>=3 else None,
         editable='const_or_input_bool' if v==6 else 'const_bool' if v>=3 else 'barcolor_bgcolor' if v==1 else None,
         excluded=[*(['display'] if v<4 else ['display_destinations'] if v==4 else []),'format','precision',
-                  *([FLAG] if v<5 else []),'dynamic_offsets','drawing_objects'],
+                  *([FLAG] if v<5 else []),*(['dynamic_offsets'] if v<5 else []),'drawing_objects'],
         external_execution_verified=False)
 
 def apis(v):
@@ -153,13 +154,13 @@ def presentation(value,v):
     validate_window(value,v)
     if kind == ARROW:
         minimum, maximum = (value[key] for key in ARROW_HEIGHTS)
-        if (type(minimum) is not int or type(maximum) is not int or not 1<=minimum<=maximum<=1000
+        if (type(minimum) is not int or type(maximum) is not int or not 1<=minimum<=maximum<2**63
                 or value['location']!='relative' or value['size']!='auto' or value['text'] or value['textcolor'] is not None):
             raise ValueError('Invalid arrow height or placement.')
     if not valid(value['color']) or not valid(value['textcolor']):raise ValueError('Invalid signal color.')
-    if type(value['offset']) is not int or abs(value['offset'])>OFFSET_LIMIT or type(value['linewidth']) is not int or value['linewidth']!=1:raise ValueError('Invalid signal offset/width.')
+    if type(value['offset']) is not int or not -OFFSET_LIMIT-1<=value['offset']<=OFFSET_LIMIT or type(value['linewidth']) is not int or value['linewidth']!=1:raise ValueError('Invalid signal offset/width.')
     if value['location'] not in (('relative',) if kind==ARROW else LOCATIONS) or value['size'] not in SIZES:raise ValueError('Invalid signal location/size.')
-    if type(value['text']) is not str or len(value['text'])>4096 or type(value['char']) is not str or len(value['char'])>1:raise ValueError('Signal text/character exceeds the bounded profile.')
+    if type(value['text']) is not str or len(value['text'])>40960 or type(value['char']) is not str or len(value['char'])>1:raise ValueError('Signal text/character exceeds the bounded profile.')
     if value['kind']=='plotshape':
         if value['style'] not in SHAPES or value['char']!='':raise ValueError('Invalid shape.')
     elif value['style']!=value['kind']:raise ValueError('Invalid signal style.')

@@ -71,7 +71,9 @@ def uses_environment(value):
     from .model import ReferenceIR, CallIR,ObjectTypeContract,ObjectFieldContract
     if isinstance(value,(ObjectTypeContract,ObjectFieldContract)):return False
     if isinstance(value,ReferenceIR):return value.contract.slot.startswith('environment.')
-    if isinstance(value,CallIR) and value.operation.startswith('environment.'):return True
+    if isinstance(value,CallIR) and (value.operation.startswith('environment.') or
+            value.operation=='trade.default_entry_qty' or
+            value.operation=='strings.collection' and len(value.arguments)==2):return True
     if is_dataclass(value):return any(uses_environment(getattr(value,f.name)) for f in fields(value))
     return type(value) is tuple and any(map(uses_environment,value))
 

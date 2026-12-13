@@ -8,6 +8,16 @@ from packages.contracts.wire import digest
 
 
 class Broker:
+    limit_verification = 0
+
+    def limit_crossed(self, level, long_position, high, low):
+        """Exit sells above a long limit and buys below a short limit."""
+        return level is not None and (high >= level + self.limit_verification if long_position
+                                      else low <= level - self.limit_verification)
+
+    def use_open(self, gap, role):
+        return gap and (role != 'limit' or not self.limit_verification)
+
     def __init__(self,policy,identity):
         from packages.contracts.lots import LotBrokerPolicy
         from packages.contracts.order_groups import OrderGroupPolicy

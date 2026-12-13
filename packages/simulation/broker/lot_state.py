@@ -86,7 +86,7 @@ def restore(broker,state,*,count,last_time,sites,observation=None):
                     require(type(t.quantity) is str and decimal_text(t.quantity,positive=True)==t.quantity and Decimal(t.quantity)%Decimal(broker.policy.settings.quantity_step)==0)
                     if t.kind=='pending':
                         require(allow_pending and len(raw)==1 and t.target_id in entry_targets);p=entry_targets[t.target_id]
-                        require(p.intent.entry_id==intent.entry_id and p.intent.direction==direction and Decimal(t.quantity)<=Decimal(p.intent.quantity))
+                        require((p.intent.entry_id==intent.entry_id or global_close) and p.intent.direction==direction and Decimal(t.quantity)<=Decimal(p.intent.quantity))
                     else:
                         require(t.target_id in ledger.lots);p=ledger.lots[t.target_id]
                         require(p['direction']==direction and Decimal(t.quantity)<=Decimal(p['quantity']) and previous<p['entry_sequence']);previous=p['entry_sequence']
@@ -121,7 +121,7 @@ def restore(broker,state,*,count,last_time,sites,observation=None):
                 direction=raw['direction'];require(type(direction) is int and direction in (-1,1))
                 require(type(raw['eligible_bar']) is int and raw['created_bar']<raw['eligible_bar']<=count)
                 if not broker.exits and intent.stop is not None and intent.limit is not None:require(Decimal(intent.stop)<Decimal(intent.limit) if direction==1 else Decimal(intent.stop)>Decimal(intent.limit))
-                ts=targets(raw['targets'],intent,direction,allow_pending=True)
+                ts=targets(raw['targets'],intent,direction,allow_pending=True,global_close=intent.entry_id=='')
                 for t in ts:
                     reserved[t.target_id]=reserved.get(t.target_id,Decimal(0))+Decimal(t.quantity)
                     available=ledger.lots[t.target_id]['quantity'] if t.kind=='lot' else entry_targets[t.target_id].intent.quantity

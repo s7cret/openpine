@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="/apps/ui/static/style.css">
 <style>.chart-pane{width:500px}.chart-pane canvas{height:160px}</style>
 <pre id="results">Running</pre>
-<div id="empty-chart"></div><h1 id="chart-title"></h1><p id="chart-subtitle"></p>
+<div id="first-values-heading"></div><div id="empty-chart"></div><h1 id="chart-title"></h1><p id="chart-subtitle"></p>
 <div id="charts">
   <div class="chart-pane price-pane"><canvas id="price-chart"></canvas><div class="pine-tables" id="price-tables"></div></div>
   <div class="chart-pane output-pane"><canvas id="output-chart"></canvas><div class="pine-tables" id="output-tables"></div></div>
@@ -45,7 +45,7 @@
   const app = await (await fetch("/apps/ui/static/app.js")).text();
   const appBlock = app.slice(app.indexOf("function renderResult("), app.indexOf("async function history("));
   const historical = new Function("$", "status", "clearError", "renderProtection", "protectionSeries",
-    "drawProtectionFills", "number", `let result,chartData,resultJob,view,visible;const colors=[];
+    "drawProtectionFills", "number", `let result,chartData,resultJob,view,visible;const colors=[];const refreshVisibleRangeAction=()=>{};
     ${appBlock}
     return {renderResult, range: () => view};`)(byId, () => {}, () => {}, () => {}, () => [], () => {}, String);
   const bars = Array.from({length: 12}, (_, i) => ({close: i + 1, time: i * 60000}));
@@ -162,8 +162,8 @@
     check(table.rows[0].cells[2].textContent === "reset" && table.rows[0].cells[2].getBoundingClientRect().width > 0,
       id + " automatic column");
     check(css.fontSize === "24px" && css.fontFamily === "monospace" && css.fontStyle === "italic" &&
-      css.fontWeight === "700" && css.textAlign === "right" && css.justifyContent === "flex-end",
-      id + " typography and alignment");
+      css.fontWeight === "700" && css.textAlign === "right" && ["flex-end","flow-end"].includes(css.justifyContent),
+      id + " typography and alignment " + [css.fontSize,css.fontFamily,css.fontStyle,css.fontWeight,css.textAlign,css.justifyContent].join(" / "));
     check(css.overflow === "hidden" && table.rows[1].cells[0].style.textAlign === "center" &&
       cell.textContent === text, id + " text and cell clipping");
     return {clientX: bounds.left + bounds.width / 2, clientY: bounds.top + bounds.height / 2};

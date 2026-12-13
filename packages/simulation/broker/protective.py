@@ -52,9 +52,9 @@ class ProtectiveBroker(Broker):
                 limit=Decimal(order.intent.limit) if order.intent.limit is not None else None
                 long=order.direction==1
                 stop_gap=stop is not None and (opening<=stop if long else opening>=stop)
-                limit_gap=limit is not None and (opening>=limit if long else opening<=limit)
+                limit_gap=self.limit_crossed(limit,long,opening,opening)
                 stop_touch=stop is not None and (lowest<=stop if long else highest>=stop)
-                limit_touch=limit is not None and (highest>=limit if long else lowest<=limit)
+                limit_touch=self.limit_crossed(limit,long,highest,lowest)
                 role='stop' if stop_gap else 'limit' if limit_gap else 'stop' if stop_touch else 'limit' if limit_touch else None
                 if role:
                     gap=stop_gap or limit_gap
@@ -68,7 +68,7 @@ class ProtectiveBroker(Broker):
                     intent=OrderIntent(order.intent.call_site_id,'close',order.intent.entry_id,0,None)
                     leg=MarketOrder(self.leg_id(order,role),order.sequence,order.created_bar,order.created_time,intent)
                     self._limit_fill=role=='limit'
-                    try:self.close_position(leg,self.text(opening if gap else level),index,time)
+                    try:self.close_position(leg,self.text(opening if self.use_open(gap,role) else level),index,time)
                     finally:self._limit_fill=False
                     other='limit' if role=='stop' else 'stop'
                     if getattr(order.intent,other) is not None:

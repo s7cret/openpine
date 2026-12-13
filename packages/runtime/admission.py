@@ -196,17 +196,17 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
         if binding.binding_id != site_id("binding", binding.span, binding.namespace) or (binding.mode in ('var','varip') and binding.value_type.qualifier != "series"):
             fail("IR_BINDING", "Invalid variable identity or persistence qualifier.")
         if binding.mode=='varip' and program.identity.language_version<4:fail('IR_BINDING','varip requires Pine v4 or later.')
-        if binding.value_type.base in DRAWING_BASES and binding.mode not in ('bar', 'var', 'counter'):
+        if binding.value_type.base in DRAWING_BASES and binding.mode not in ('bar', 'var', 'counter', 'parameter'):
             kind = binding.value_type.base
-            fail(f'IR_{kind.upper()}_BINDING', f'{kind.capitalize()}s require ordinary, var or iterator bindings.')
+            fail(f'IR_{kind.upper()}_BINDING', f'{kind.capitalize()}s require ordinary, var, parameter or iterator bindings.')
         if is_drawing_array(binding.value_type.base) and (binding.mode != 'bar' or binding.namespace):
             fail('IR_DRAWING_ARRAY_SCOPE', 'Drawing inventories require ordinary bindings outside functions.')
-        if binding.value_type.base in MUTABLE_TYPES and (binding.mode not in ('bar', 'var', 'counter') or binding.namespace):
-            fail('IR_DRAWING_ARRAY_SCOPE', 'Drawing arrays require ordinary or var bindings outside functions.')
-        if is_drawing_map(binding.value_type.base) and (binding.mode not in ('bar', 'var') or binding.namespace):
-            fail('IR_MAP_DRAWING_SCOPE', 'Drawing maps require ordinary or var bindings outside functions.')
-        if matrix_element(binding.value_type.base) in DRAWING_BASES and (binding.mode not in ('bar', 'var') or binding.namespace):
-            fail('IR_MATRIX_DRAWING_SCOPE', 'Drawing matrices require ordinary or var bindings outside functions.')
+        if binding.value_type.base in MUTABLE_TYPES and binding.mode not in ('bar', 'var', 'counter', 'parameter'):
+            fail('IR_DRAWING_ARRAY_SCOPE', 'Drawing arrays cannot use varip.')
+        if is_drawing_map(binding.value_type.base) and binding.mode not in ('bar', 'var', 'parameter'):
+            fail('IR_MAP_DRAWING_SCOPE', 'Drawing maps cannot use varip.')
+        if matrix_element(binding.value_type.base) in DRAWING_BASES and binding.mode not in ('bar', 'var', 'parameter'):
+            fail('IR_MATRIX_DRAWING_SCOPE', 'Drawing matrices cannot use varip.')
         if graphs and binding.mode=='varip' and not collection_varip(binding.value_type.base,object_types):fail('IR_VARIP_GRAPH_TYPE','A varip collection requires value-only UDT field layouts.')
         bindings[binding.binding_id] = binding
     functions, groups = {}, {}
@@ -220,11 +220,7 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
         for parameter in function.parameters:
             if not isinstance(parameter, ParameterContract) or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", parameter.name) or parameter.annotation not in (*admitted_bases, None) or parameter.qualifier not in ("simple", "series", None) or (parameter.qualifier and not parameter.annotation) or (is_object(parameter.annotation) and parameter.qualifier=='simple') or not function.span.start <= parameter.span.start < parameter.span.end <= function.span.end:
                 fail("IR_FUNCTION", "Invalid function parameter specification.")
-            if is_drawing_map(parameter.annotation):
-                fail('IR_MAP_DRAWING_SCOPE', 'Drawing maps cannot be function parameters.')
-            if matrix_element(parameter.annotation) in DRAWING_BASES:
-                fail('IR_MATRIX_DRAWING_SCOPE', 'Drawing matrices cannot be function parameters.')
-            if is_drawing_array(parameter.annotation) or parameter.annotation in MUTABLE_TYPES:
+            if is_drawing_array(parameter.annotation):
                 fail('IR_DRAWING_ARRAY_SCOPE', 'Drawing inventories cannot be function parameters.')
         if any(key not in bindings or bindings[key].scope_id != "scope:root" for key in function.captures):
             fail("IR_FUNCTION_CAPTURE", "Function captures must name global bindings.")
@@ -278,23 +274,19 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             fail('IR_VALUE_TYPE','Plot line styles require Pine v6.',node)
         if node.value_type.base in DRAWING_BASES:
             kind = node.value_type.base
-            if kind not in admitted_bases or namespace or not isinstance(node, (CallIR, ArrayIR, MatrixIR, MapIR, NAIR, LoadIR, ConditionalIR)):
-                fail(f'IR_{kind.upper()}_VALUE', f'{kind.capitalize()} values require a local expression outside functions.', node)
+            if kind not in admitted_bases or not isinstance(node, (CallIR, ArrayIR, MatrixIR, MapIR, NAIR, LoadIR, ConditionalIR, BlockIR, UserCallIR, HistoryIR)):
+                fail(f'IR_{kind.upper()}_VALUE', f'{kind.capitalize()} values require a supported drawing expression.', node)
         drawing_array = is_drawing_array(node.value_type.base)
         if drawing_array and (node.value_type.base not in admitted_bases or namespace
                               or not isinstance(node, (ReferenceIR, LoadIR, ConditionalIR))):
             fail('IR_DRAWING_ARRAY_SCOPE', 'Drawing inventories require a local indicator expression.', node)
-        if node.value_type.base in MUTABLE_TYPES and (node.value_type.base not in admitted_bases or namespace):
-            fail('IR_DRAWING_ARRAY_SCOPE', 'Drawing arrays require admitted drawing types outside functions.', node)
+        if node.value_type.base in MUTABLE_TYPES and node.value_type.base not in admitted_bases:
+            fail('IR_DRAWING_ARRAY_SCOPE', 'Drawing arrays require admitted drawing types.', node)
         if isinstance(node.value_type,TupleType) and any(t.base not in admitted_bases for t in node.value_type.elements):
             fail("IR_TUPLE_TYPE","Foreign tuple element type.",node)
         if ((is_object(node.value_type.base) or is_enum(node.value_type.base)) and node.value_type.base not in (*object_types,*enum_types) or is_array(node.value_type.base) and not drawing_array and node.value_type.base not in MUTABLE_TYPES and array_element(node.value_type.base) not in (*SCALARS,*object_types,*enum_types)):fail('IR_OBJECT_TYPE','Expression names a foreign nominal type.',node)
         if is_map(node.value_type.base) and node.value_type.base not in admitted_bases:fail('IR_MAP_TYPE','Foreign map type.',node)
         if is_matrix(node.value_type.base) and node.value_type.base not in admitted_bases:fail('IR_MATRIX_TYPE','Foreign matrix type.',node)
-        if namespace and is_drawing_map(node.value_type.base):
-            fail('IR_MAP_DRAWING_SCOPE', 'Drawing maps are outside the function profile.', node)
-        if namespace and matrix_element(node.value_type.base) in DRAWING_BASES:
-            fail('IR_MATRIX_DRAWING_SCOPE', 'Drawing matrices are outside the function profile.', node)
         if isinstance(node,EnumIR):
             visit(node.operand,scopes,depth+1)
             if node.operand.value_type.base not in enum_types or node.operation not in ('title','is_na') or node.value_type!=operation_type(node.operation,node.operand.value_type,runtime.identity.language_version):fail('IR_ENUM_OPERATION','Invalid enum operation.',node)
@@ -436,7 +428,7 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             expected_id = "reference:" + source.contract.slot if isinstance(source, ReferenceIR) else source.binding_id if isinstance(source, LoadIR) else site_id("expression", source.span, namespace)
             if runtime.identity.implementation_profile_id != HISTORICAL_PROFILE_ID:
                 fail("IR_PROFILE", "History requires historical execution.", node)
-            if isinstance(source, HistoryIR) or (source.value_type.base not in ('int','float','bool','color','sort_order') and not is_reference(source.value_type.base) and not is_enum(source.value_type.base)) or source.value_type.qualifier != "series" or node.offset.value_type.base != "int" or node.value_type != source.value_type or node.series_id != expected_id:
+            if isinstance(source, HistoryIR) or (source.value_type.base not in ('int','float','bool','color','sort_order',*DRAWING_BASES) and not is_reference(source.value_type.base) and not is_enum(source.value_type.base)) or source.value_type.qualifier != "series" or node.offset.value_type.base != "int" or node.value_type != source.value_type or node.series_id != expected_id:
                 fail("IR_HISTORY", "History source, offset or identity is invalid.", node)
             if isinstance(node.offset, LiteralIR) and not 0 <= node.offset.value <= 100000:
                 fail("IR_HISTORY", "Literal history offset is outside the supported range.", node)
@@ -568,10 +560,10 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
                 except ValueError as error:fail('IR_ALERT_CONTRACT', str(error), node)
             if node.operation in ('context.request', 'context.lower_tf') and alert_nodes(node.arguments):
                 fail('IR_ALERT_SCOPE', 'Alert effects require the primary script.', node)
-            if node.operation in COPY_KINDS and (namespace or any(arg.origin != 'source' for arg in node.arguments)):
-                fail('IR_DRAWING_COPY', 'Drawing copies require a source ID outside functions.', node)
-            if node.operation in DRAWING_PROPERTIES and (namespace or any(arg.origin != 'source' for arg in node.arguments)):
-                fail('IR_DRAWING_PROPERTY', 'Drawing access requires source arguments outside functions.', node)
+            if node.operation in COPY_KINDS and any(arg.origin != 'source' for arg in node.arguments):
+                fail('IR_DRAWING_COPY', 'Drawing copies require a source ID.', node)
+            if node.operation in DRAWING_PROPERTIES and any(arg.origin != 'source' for arg in node.arguments):
+                fail('IR_DRAWING_PROPERTY', 'Drawing access requires source arguments.', node)
             if node.operation in ('context.request','context.lower_tf') and uses_labels(node.arguments):
                 fail('IR_LABEL_REQUEST', 'Label values and effects are outside request targets.', node)
             if node.operation in ('context.request','context.lower_tf') and uses_lines(node.arguments):
@@ -585,28 +577,16 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             if node.operation in ('context.request','context.lower_tf') and uses_polylines(node.arguments):
                 fail('IR_POLYLINE_REQUEST', 'Polyline values and effects are outside request targets.', node)
             if node.operation in LINEFILL_OPERATIONS:
-                if namespace:
-                    fail('IR_LINEFILL_FUNCTION', 'Linefill operations are outside the function profile.', node)
                 if any(arg.origin == 'default' for arg in node.arguments):
                     fail('IR_LINEFILL_DEFAULT', 'All linefill arguments must be supplied by the source.', node)
-            if node.operation in TABLE_OPERATIONS and namespace:
-                fail('IR_TABLE_FUNCTION', 'Table effects are outside the function profile.', node)
-            if node.operation in XLOC_OPERATIONS and namespace:
-                fail('IR_XLOC_FUNCTION', 'Drawing effects are outside the function profile.', node)
-            if node.operation in (*BOX_OPERATIONS, *BOX_BORDER_OPERATIONS, *BOX_TEXT_OPERATIONS) and namespace:
-                fail('IR_BOX_FUNCTION', 'Box effects are outside the function profile.', node)
             if node.operation in BOX_OPERATIONS:
                 try:
                     box_defaults(node, runtime.identity.language_version)
                 except ValueError as error:
                     fail('IR_BOX_DEFAULT', str(error), node)
             if node.operation in LINE_OPERATIONS and node.operation not in (*XLOC_OPERATIONS, *POINT_OPERATIONS, *XLOC_ACCESS):
-                if namespace:
-                    fail('IR_LINE_FUNCTION', 'Line effects are outside the function profile.', node)
                 if node.operation not in LINE_STYLE_OPERATIONS and any(arg.origin == 'default' for arg in node.arguments):
                     fail('IR_LINE_DEFAULT', 'All coordinates and IDs must be supplied by the source.', node)
-            if node.operation in (*LABEL_OPERATIONS, *LABEL_STYLE_OPERATIONS, *LABEL_YLOC_OPERATIONS, *LABEL_TEXT_OPERATIONS) and namespace:
-                fail('IR_LABEL_FUNCTION', 'Label effects are outside the function profile.', node)
             if node.operation in LABEL_OPERATIONS:
                 try:
                     label_defaults(node)
@@ -716,6 +696,9 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             formatting = number_format_fields(node.overload_id)
             scaled = chart_scale.present(node.overload_id)
             base_call = unformatted_call(node)
+            if base_call.overload_id.startswith('overload.computed-offset.'):
+                from dataclasses import replace as replace_call
+                base_call = replace_call(base_call, overload_id=base_call.overload_id.removeprefix('overload.computed-offset.'))
             if drawing_limits.fields(node.overload_id):
                 try:
                     validate_drawing_limits(node)
@@ -750,8 +733,6 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
                 except ValueError as error:
                     fail('IR_DRAWING_XLOC', str(error), node)
             if node.operation in XLOC_ACCESS:
-                if namespace:
-                    fail('IR_XLOC_FUNCTION', 'Drawing effects are outside the function profile.', node)
                 try:
                     xloc_access_call(node, runtime.identity.language_version)
                 except ValueError as error:
@@ -787,15 +768,11 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
                 except ValueError as error:
                     fail('IR_LABEL_TEXT_CALL', str(error), node)
             if node.operation in POINT_OPERATIONS:
-                if node.operation not in POINT_CALLS and namespace:
-                    fail('IR_POINT_FUNCTION', 'Drawing effects are outside the function profile.', node)
                 try:
                     point_call(node, runtime.identity.language_version)
                 except ValueError as error:
                     fail('IR_POINT_CALL', str(error), node)
             if node.operation in POLYLINE_OPERATIONS:
-                if namespace:
-                    fail('IR_POLYLINE_FUNCTION', 'Polyline effects are outside the function profile.', node)
                 try:
                     polyline_call(node, runtime.identity.language_version)
                 except ValueError as error:

@@ -52,7 +52,10 @@ class EnvironmentTests(unittest.TestCase):
             self.assertEqual(r.outputs[0].values,(1709210040000,)*3);self.assertEqual(r.outputs[1].values,(1709210096000,)*3)
             if v >= 3:
                 self.assertEqual(self.run_code(v,'plot(timestamp(1969,12,31,0,0))').outputs[0].values,(-86400000,)*3)
-            for expression in ('timestamp(2023,2,29,0,0)','timestamp(2024,13,1,0,0)'):
+            for expression, stamp in (('timestamp(2023,2,29,0,0)',1677628800000),('timestamp(2024,13,1,0,0)',1735689600000)):
+                if v>=5:
+                    self.assertEqual(self.run_code(v,'plot('+expression+')').outputs[0].values,(stamp,)*3)
+                    continue
                 with self.assertRaises(OpenPineError) as caught:self.run_code(v,'plot('+expression+')')
                 self.assertEqual(caught.exception.diagnostic.code,'ENVIRONMENT_DATE')
 

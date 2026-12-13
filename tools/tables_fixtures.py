@@ -457,7 +457,8 @@ def fixtures():
             overlay=False)
         add(version, 'relocation', RELOCATE, executed([RELOCATED]))
     add(6, 'style-width', 'table.new(position.top_right, 1, 1, frame_width=65)\n',
-        rejected('TABLE_STYLE', 'RUNTIME_ERROR'))
+        executed([dict(id=4, position='top_right', columns=1, rows=1, bgcolor=None, cells=[],
+                       frame_color=None, frame_width=65, border_color=None, border_width=0)]))
     add(6, 'cell-style-bounds', 'table.cell_set_bgcolor(table.new(position.top_right, 1, 1), 1, 0, #112233)\n',
         rejected('TABLE_INDEX', 'RUNTIME_ERROR'))
     for version in range(1, 4):
@@ -475,9 +476,13 @@ def fixtures():
         rejected('TABLE_CELL_LAYOUT_VERSION'))
     add(5, 'cell-format-setter-version', f'table.cell_set_text_formatting({item}, 0, 0, 0)\n',
         rejected('TABLE_CELL_LAYOUT_VERSION'))
+    add(6, 'cell-layout-bounds', f'table.cell_set_height({item}, 1, 0, 10)\n', rejected('TABLE_INDEX', 'RUNTIME_ERROR'))
+    add(6, 'cell-layout-width', f'table.cell({item}, 0, 0, width=101)\n',
+        executed([dict(id=4, position='top_left', columns=1, rows=1, bgcolor=None, cells=[
+            dict(column=0, row=0, text='', text_color='#363A45FF', bgcolor=None, width=101., height=0.,
+                 text_halign='center', text_valign='center', text_size='normal', tooltip='',
+                 text_font_family='default', text_formatting=0)])]))
     for name, body, code in (
-            ('cell-layout-bounds', f'table.cell_set_height({item}, 1, 0, 10)', 'TABLE_INDEX'),
-            ('cell-layout-width', f'table.cell({item}, 0, 0, width=101)', 'TABLE_CELL_LAYOUT'),
             ('cell-layout-axis', f'table.cell_set_text_halign({item}, 0, 0, text.align_bottom)', 'TABLE_CELL_LAYOUT'),
             ('cell-layout-points', f'table.cell_set_text_size({item}, 0, 0, -1)', 'TABLE_CELL_LAYOUT')):
         add(6, name, body + '\n', rejected(code, 'RUNTIME_ERROR'))

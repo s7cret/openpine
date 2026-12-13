@@ -39,7 +39,7 @@ class PivotTests(unittest.TestCase):
 
     def test_versioned_overloads_and_expected_results(self):
         report = run_cases(self.session, cases_path=CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (12, 10))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (14, 8))
 
     def test_missing_candidate_or_neighbour_and_zero_legs(self):
         state = {}
@@ -65,7 +65,7 @@ class PivotTests(unittest.TestCase):
         self.assertIsNone(high((2., 1, 1), context))
         self.assertIsNone(high((9., None, 1), context))
         ring, = states.values()
-        for left, right in ((-1, 1), (1.25, 1), (100000, 1), (2, 1)):
+        for left, right in ((-1, 1), (-0.25, 1), (100000, 1), (2, 1)):
             with self.assertRaises(KernelError):
                 high((12., left, right), context)
             self.assertEqual((ring.items, ring.count, budget.cells), ([2., 9.], 2, 2))

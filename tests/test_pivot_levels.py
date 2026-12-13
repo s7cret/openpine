@@ -29,7 +29,7 @@ class PivotLevelTests(unittest.TestCase):
 
     def test_versioned_contracts(self):
         report = run_cases(self.session, cases_path=CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (6, 14))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (8, 12))
 
     def test_manual_levels_for_all_formulas(self):
         period = (95., 120., 80., 110.)
@@ -60,8 +60,9 @@ class PivotLevelTests(unittest.TestCase):
                                  ('1M', (True, False, True, False))):
             self.assertEqual(tuple(timeframe_change((current, previous, '1', period), None)
                 for previous, current in zip((None, *times[:-1]), times, strict=True)), expected)
+        self.assertTrue(timeframe_change((times[0], None, 'D', '60'), None))
         with self.assertRaises(KernelError):
-            timeframe_change((times[0], None, 'D', '60'), None)
+            timeframe_change((times[0], None, 'D', '60H'), None)
 
     def test_state_persists_ohlc_and_does_not_alias_the_array(self):
         state = PivotLevels()

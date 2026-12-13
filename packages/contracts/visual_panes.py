@@ -5,7 +5,7 @@ ABI_SUFFIX = '.overlay'
 WINDOW = 'show_last'
 WINDOW_SUFFIX = '.window'
 OFFSET = 'offset'
-OFFSET_LIMIT = 10000
+OFFSET_LIMIT = 2**63 - 1
 VIEW_FIELDS = (OFFSET, WINDOW)
 SOURCE_NAMES = ('plot', 'bgcolor', 'plotshape', 'plotchar', 'plotarrow')
 
@@ -37,7 +37,7 @@ def validate_window(value, version, *, allowed=True, nullable=False):
 def validate_plot_view(value, version, *, legacy=False):
     if OFFSET in value or WINDOW in value:
         offset = value.get(OFFSET)
-        if WINDOW not in value or type(offset) is not int or abs(offset) > OFFSET_LIMIT:
+        if WINDOW not in value or type(offset) is not int or not -OFFSET_LIMIT - 1 <= offset <= OFFSET_LIMIT:
             raise ValueError('Invalid plot offset or window fields.')
         if not (legacy and version<3 and value[WINDOW] is None):
             validate_window(value, version, nullable=True)

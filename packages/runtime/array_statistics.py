@@ -9,6 +9,12 @@ def checked_integer(value,heap,node):
     return value
 
 
+def trunc_ratio(numerator, denominator):
+    """Truncate an exact quotient toward zero without a binary64 conversion."""
+    magnitude = abs(numerator) // denominator
+    return -magnitude if numerator < 0 else magnitude
+
+
 def aggregate(heap,evaluation,node,items):
     operation = node.operation
     heap.charge(len(items),evaluation,node)
@@ -22,8 +28,7 @@ def aggregate(heap,evaluation,node,items):
         total = sum(values)
         if not average:return checked_integer(total,heap,node)
         if node.value_type.base=='int':
-            quotient = abs(total)//len(values)
-            return -quotient if total<0 else quotient
+            return trunc_ratio(total, len(values))
         return total/len(values)
     divisor = len(values) if average else 1
     try:
@@ -128,8 +133,7 @@ def ranked(heap, evaluation, node, obj, args, *, require_repetition=False):
             if value is not None:
                 count += 1
                 at_or_below += value <= target
-        rank = Fraction(100 * at_or_below, count)
-        return int(rank) if node.element == 'int' else float(rank)
+        return trunc_ratio(100 * at_or_below, count) if node.element == 'int' else 100 * at_or_below / count
 
     values = [value for value in items if value is not None]
     if not values:
@@ -158,7 +162,7 @@ def ranked(heap, evaluation, node, obj, args, *, require_repetition=False):
         return values[lower]
     # Exact convex combination avoids int64 precision loss and float overflow.
     result = (1 - weight) * Fraction(values[lower]) + weight * Fraction(values[lower + 1])
-    return int(result) if node.element == 'int' else float(result)
+    return trunc_ratio(result.numerator, result.denominator) if node.element == 'int' else float(result)
 
 
 def covariance(heap, evaluation, node, left, right, biased):

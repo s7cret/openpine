@@ -8,6 +8,20 @@ TO_ACCOUNT = 'trade.convert_to_account'
 TO_SYMBOL = 'trade.convert_to_symbol'
 OPERATIONS = (QUANTITY, TO_ACCOUNT, TO_SYMBOL)
 CURRENCY_SUFFIX = '+account-currency'
+QUEUE_SUFFIX = '+limit-queue'
+QUEUE = 'backtest_fill_limits_assumption'
+
+
+def queue_ticks(header):
+    if QUEUE_SUFFIX not in header.overload_id:
+        return 0
+    from .number_format import core_arguments
+    from .strategy_ir import literal, invalid
+    pos = len(core_arguments(header)) + (CURRENCY_SUFFIX in header.overload_id)
+    value = literal(header.arguments[pos].expression)
+    if type(value) is not int or not 0 <= value <= 1_000_000:
+        invalid('Limit verification requires 0..1000000 ticks.',header,'STRATEGY_QUEUE')
+    return value
 
 
 def account_currency(program):

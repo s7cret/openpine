@@ -47,7 +47,10 @@ def fixtures():
         add(v,'zero-absolute',f'plotshape(0,"",shape.circle,location.absolute,#12345680{legacy},0,"",#FFFFFF)',[
             signal('plotshape',[0.]*4,c,style='circle',location='absolute',textcolor=['#FFFFFFFF']*4)])
         add(v,'nested','if close>20\n    bgcolor(#123456)\nplot(close)',code='GLOBAL_ONLY_CALL')
-        add(v,'dynamic-offset',f'barcolor(#123456,bar_index)',code='ARGUMENT_QUALIFIER')
+        if v == 5:
+            add(v,'dynamic-offset','barcolor(#123456,bar_index)',[signal('barcolor',[None]*4,['#123456FF']*4,offset=3)])
+        else:
+            add(v,'dynamic-offset','barcolor(#123456,bar_index)',code='ARGUMENT_QUALIFIER')
         if v<3:
             add(v,'bar-window-version','barcolor(#123456,show_last=1)',code='SIGNAL_WINDOW_VERSION')
         else:
@@ -65,7 +68,7 @@ def fixtures():
             add(v,'dynamic-text','plotshape(close>20,text=close>20 ? "A" : "B")',code='ARGUMENT_QUALIFIER')
             add(v,'input-size','s=input("small")\nplotshape(close>20,size=s)',code='ARGUMENT_QUALIFIER')
             add(v,'bad-shape','plotshape(close>20,style="unknown")',code='VISUAL_SIGNAL',category='RUNTIME_ERROR')
-            add(v,'bad-offset','barcolor(#123456,offset=10001)',code='VISUAL_SIGNAL',category='RUNTIME_ERROR')
+            add(v,'bad-offset','barcolor(#123456,offset=10001)',[signal('barcolor',[None]*4,['#123456FF']*4,offset=10001)])
         if v < 5:
             add(v, 'overlay-version', 'bgcolor(#123456, force_overlay=true)', code='VISUAL_OVERLAY_VERSION')
         else:

@@ -431,7 +431,10 @@ class Evaluation:
             return evaluate_loop(self, node)
         if isinstance(node,InputIR):
             selected=self.input_settings['values'][node.definition.input_id]
-            return getattr(self.frame,selected) if node.definition.input_type=='source' else selected
+            if node.definition.input_type == 'source':
+                from packages.contracts.inputs import source_value
+                return source_value(self.frame, selected)
+            return selected
         if isinstance(node, CallIR) and node.operation.startswith('alerts.'):
             from .alerts import evaluate
             evaluate(self, node)
@@ -448,6 +451,9 @@ class Evaluation:
                 return self.trade_reader(group,field,self.evaluate(node.arguments[0].expression))
             except ValueError as error:fail('TRADE_READ_BUDGET',str(error),node,'RUNTIME_ERROR')
         if isinstance(node,CallIR) and node.operation.startswith('simulation.'):
+            from packages.contracts.risk import OPERATIONS as RISK_OPERATIONS
+            if node.operation in RISK_OPERATIONS:
+                return None  # resolved once against launch settings by TradingExecution
             from packages.contracts.trading import OrderIntent,StrategyDeclaration,decimal_text
             alert_fields = fill_alert_fields(node)
             from packages.contracts.trade_identity import comment_fields
@@ -467,8 +473,6 @@ class Evaluation:
             if node.operation in STRATEGY_DECLARATIONS:return StrategyDeclaration(arguments[0],arguments[1])
             def order_fail(code,message,category='RUNTIME_ERROR'):
                 raise OpenPineError(Diagnostic(category,code,str(message),node.span,language_version=self.program.identity.language_version))
-            from packages.contracts.risk import OPERATIONS as RISK_OPERATIONS
-            if node.operation in RISK_OPERATIONS:return None
             if not self.strategy_values:order_fail('BROKER_REQUIRED','Strategy broker was not scheduled.','INPUT_UNAVAILABLE')
             immediate=arguments.pop() if '+immediate' in node.overload_id else False
             if self.program.identity.language_version<6 and not arguments[-1]:return None
@@ -630,11 +634,22 @@ class Evaluation:
         if isinstance(node,CallIR) and node.operation in FOOTPRINT_CALLS:
             from .footprint import evaluate
             return evaluate(self,node)
+        if isinstance(node,CallIR) and node.operation == 'strings.collection':
+            from .collection_text import snapshot
+            args = [None] * len(node.arguments)
+            for i in node.evaluation_order:
+                args[i] = self.evaluate(node.arguments[i].expression)
+            return snapshot(self, node, *args)
         if isinstance(node,CallIR) and node.operation in (*LOG_OPERATIONS,RUNTIME_ERROR):
             from .script_operations import diagnostic
             arguments = [None]*len(node.arguments)
             for i in node.evaluation_order:
                 arguments[i]=self.evaluate(node.arguments[i].expression)
+            if '.array.' in node.overload_id:
+                from .collection_text import snapshot
+                for i, arg in enumerate(node.arguments):
+                    if arg.expression.value_type.base.startswith('array.'):
+                        arguments[i] = snapshot(self, node, arguments[i])
             diagnostic(self,node,arguments)
             return None
         if isinstance(node, HistoryIR):
@@ -828,6 +843,9 @@ class Evaluation:
                     p=self.presentations.setdefault(site,{**meta,'colors':[],'textcolors':[]})
                     if self.output_sink is None:p['textcolors'].append(presentation['textcolor'])
                 p=self.presentations.setdefault(site,{**meta,'colors':[]})
+                if self.program.identity.language_version == 5 and 'offset' in meta:
+                    # In Pine v5 the last computed offset moves the whole series.
+                    p['offset'] = meta['offset']
                 if {k:v for k,v in p.items() if k not in ('colors','textcolors')}!=meta:fail('PLOT_PRESENTATION','Plot width/style changed during execution.')
                 if self.output_sink is None:p['colors'].append(presentation['color'])
             if self.output_sink is None:
@@ -993,8 +1011,7 @@ class Evaluation:
             from packages.contracts.model import (BoxRecord, BoxRunResult, ExtendedLineRecord,
                                                   LineFillRecord, LineFillRunResult, LineRecord, LineRunResult,
                                                   LocatedBoxRecord, LocatedLineRecord, OverlayBoxRecord, OverlayLineRecord,
-                                                  OverlayPolylineRecord, PolylineRecord, PolylineRunResult, StyledBoxRecord,
-                                                  StyledLineRecord, StyledPolylineRecord, StyledOverlayPolylineRecord,
+                                                  PolylineRunResult, StyledBoxRecord, StyledLineRecord,
                                                   TableRunResult, TextBoxRecord)
             labels = self.labels.result_records() if self.labels is not None else ()
             lines = self.lines.snapshot() if self.lines is not None else ()
@@ -1011,13 +1028,11 @@ class Evaluation:
                      else StyledBoxRecord if 'border_style' in box else LocatedBoxRecord if 'xloc' in box
                      else BoxRecord)(**box) for box in boxes)
                 if self.polylines is not None:
+                    from .polylines import snapshot_record
                     return PolylineRunResult(*result, **values,
                         tables=tuple(self.tables.live.values()) if self.tables is not None else (),
                         linefills=tuple(LineFillRecord(**fill) for fill in self.lines.fill_snapshot()) if filled else (),
-                        polylines=tuple({(False, False): PolylineRecord, (False, True): OverlayPolylineRecord,
-                                         (True, False): StyledPolylineRecord, (True, True): StyledOverlayPolylineRecord}
-                                        ['line_style' in row, 'force_overlay' in row](**row)
-                                        for row in self.polylines.snapshot()))
+                        polylines=tuple(snapshot_record(row) for row in self.polylines.snapshot()))
                 if filled:
                     tables = tuple(self.tables.live.values()) if self.tables is not None else ()
                     return LineFillRunResult(*result, **values, tables=tables,

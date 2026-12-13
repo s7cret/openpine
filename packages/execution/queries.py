@@ -32,10 +32,22 @@ def visual_halos(read, offsets, start, end, target_end, total):
     halos = {site: [] for site in offsets}
     if not offsets or target_end <= start:
         return halos
-    left = max(shift + previous for shift, previous in offsets.values())
-    right = min(shift for shift, _ in offsets.values())
-    intervals = ((max(0, start-max(0,left)), start),
-                 (end, min(total, target_end-min(0,right))))
+    # Translate the viewport to the actual input windows. A distant offset
+    # must not cause a scan of all intervening bars.
+    windows = []
+    for shift, previous in offsets.values():
+        lo = max(0, max(0, start - previous) - shift)
+        hi = min(total, target_end - shift)
+        if lo < min(hi, start):
+            windows.append((lo, min(hi, start)))
+        if max(lo, end) < hi:
+            windows.append((max(lo, end), hi))
+    intervals = []
+    for lo, hi in sorted(windows):
+        if intervals and lo <= intervals[-1][1]:
+            intervals[-1] = (intervals[-1][0], max(hi, intervals[-1][1]))
+        else:
+            intervals.append((lo, hi))
     for lo, hi in intervals:
         if lo < hi:
             for index, _, site, row in read(lo, hi):

@@ -13,8 +13,9 @@ from .dynamic_windows import COUNT_LIMIT
 def leg(value):
     if value is None:
         return None
-    if not 0 <= value <= HORIZON or value != int(value):
-        raise KernelError('PIVOT_LENGTH', 'Pivot legs must be whole numbers in 0..100000.', 'rule.history')
+    # Only the modern contracts admit floats. A leg counts completed bars.
+    if not 0 <= value <= HORIZON:
+        raise KernelError('PIVOT_LENGTH', 'Pivot legs must be in 0..100000.', 'rule.history')
     return int(value)
 
 

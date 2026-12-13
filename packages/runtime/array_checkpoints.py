@@ -20,7 +20,9 @@ def require(condition):
 def encode_reference(value):
     if type(value) is MatrixRef:return {'matrix_id':value.object_id}
     if type(value) is MapRef:return {'map_id':value.object_id}
-    return {'array_id': value.object_id} if type(value) is ArrayRef else {'object_id':value.object_id} if type(value) is ObjectRef else value
+    if type(value) is ArrayRef:
+        return {'array_id':value.object_id, 'historical':True} if value.historical else {'array_id':value.object_id}
+    return {'object_id':value.object_id} if type(value) is ObjectRef else value
 
 
 def object_row(key,obj,items=None):
@@ -211,11 +213,13 @@ def decode_reference(value, kind, heap):
         require(type(value) is dict and value.keys()=={'object_id'} and type(value['object_id']) is int)
         key=value['object_id'];require(key in heap.objects and type(heap.objects[key]) is RecordObject and heap.objects[key].element==kind)
         return ObjectRef(key,kind)
-    require(type(value) is dict and value.keys() == {'array_id'} and type(value['array_id']) is int)
+    require(type(value) is dict and type(value.get('array_id')) is int)
+    marked = value.keys() == {'array_id','historical'}
+    require(value.keys() == {'array_id'} or marked and value['historical'] is True and heap.version == 6)
     key = value['array_id']
     from .array_slice import SliceObject
     require(key in heap.objects and (type(heap.objects[key]) is ArrayObject or heap.allow_views and type(heap.objects[key]) is SliceObject) and heap.objects[key].element == array_element(kind))
-    return ArrayRef(key, heap.objects[key].element)
+    return ArrayRef(key, heap.objects[key].element, marked)
 
 
 def root_heap(heap, persistent, histories):

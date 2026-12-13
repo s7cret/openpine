@@ -35,7 +35,9 @@ def validate_partial_intent(self,intent):
         if intent.kind!='close' or intent.direction!=0 or type(intent.direction) is not int:raise ValueError('Invalid partial close.')
     elif intent.kind not in ('exit','cancel','cancel_all'):raise ValueError('Invalid partial protection kind.')
     cancellation=type(intent) is PartialProtectionIntent and intent.kind!='exit'
-    if not cancellation and (type(intent.entry_id) is not str or not 0<len(intent.entry_id)<=128):raise ValueError('Invalid partial entry ID.')
+    all_lots=(intent.kind=='exit' and intent.entry_id=='' and
+              intent.call_site_id in getattr(self,'all_exit_sites',()))
+    if not cancellation and not all_lots and (type(intent.entry_id) is not str or not 0<len(intent.entry_id)<=128):raise ValueError('Invalid partial entry ID.')
     if type(intent) is PartialProtectionIntent:
         if type(intent.exit_id) is not str or (intent.exit_id!='' if intent.kind=='cancel_all' else not 0<len(intent.exit_id)<=128):raise ValueError('Invalid partial exit ID.')
         if cancellation:
@@ -61,5 +63,9 @@ def entry_crossing(self,order,index,time,opening,highest,lowest,*,at_open):
     if kind=='stop_limit' and order.activated_bar==index and order.activation_basis=='ohlc_touch':return None
     limit=intent.limit is not None
     level=Decimal(intent.limit if limit else intent.stop)
-    touched=((opening<=level if long else opening>=level) if limit else (opening>=level if long else opening<=level)) if at_open else ((lowest<=level if long else highest>=level) if limit else (highest>=level if long else lowest<=level))
-    return (opening if at_open else level,limit) if touched else None
+    delta = getattr(self,'limit_verification',0) if limit else 0
+    trigger = level - delta if long else level + delta
+    down = long == limit
+    price = opening if at_open else lowest if down else highest
+    touched = price <= trigger if down else price >= trigger
+    return (opening if at_open and not delta else level,limit) if touched else None

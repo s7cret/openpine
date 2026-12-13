@@ -10,7 +10,7 @@ from packages.contracts.model import (
 )
 from packages.contracts.tables import (
     CELL_LAYOUT, CELL_LAYOUT_DEFAULTS, CELL_LAYOUT_SETTERS, CELL_LAYOUT_TOKENS, CELL_LIMIT, CELL_SETTERS,
-    CONSTRUCTOR, DEFAULT_TEXT_COLOR, MAX_BORDER_WIDTH, MERGE, OPERATIONS, OVERLAY_CONSTRUCTOR, POSITIONS,
+    CONSTRUCTOR, DEFAULT_TEXT_COLOR, LIVE_TEXT_BUDGET, MAX_BORDER_WIDTH, MERGE, OPERATIONS, OVERLAY_CONSTRUCTOR, POSITIONS,
     STYLED_CONSTRUCTORS, STYLED_OVERLAY_CONSTRUCTOR, STYLE_DEFAULTS, TABLE_SETTERS, merge_order,
     merges_overlap, table_payload, valid_cell_index, valid_cell_layout, valid_size, valid_style,
     valid_text, validate_snapshot,
@@ -204,6 +204,9 @@ class Tables:
             fail('VALUE', 'Table cell text or color is outside the profile.')
         cells = [current for current in table.cells if (current.row, current.column) != (cell.row, cell.column)]
         cells.append(cell)
+        if sum(len(c.text) + len(getattr(c, 'tooltip', '')) for t in self.live.values()
+               for c in (cells if t.id == table.id else t.cells)) > LIVE_TEXT_BUDGET:
+            fail('TEXT_LIMIT', 'Table text and tooltips exceed the shared character budget.')
         cells.sort(key=lambda cell: (cell.row, cell.column))
         self.live[table.id] = replace(table, cells=tuple(cells))
 

@@ -30,7 +30,7 @@ class StringFormatTests(unittest.TestCase):
 
     def test_versioned_corpus_and_function_matrix(self):
         report = run_cases(self.session, cases_path=fixtures.CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (9, 18))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (12, 15))
         rows, _ = matrix()
         for version, entries in rows.items():
             statuses = [status for name, _, status, detail in entries if name == 'str.format' and OPERATION in detail]

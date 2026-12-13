@@ -37,14 +37,14 @@ def core_id(overload_id):
 
 
 def formatting_arguments(call):
-    from .strategy_queries import CURRENCY_SUFFIX
-    start = len(core_arguments(call)) + (CURRENCY_SUFFIX in call.overload_id)
+    from .strategy_queries import CURRENCY_SUFFIX, QUEUE_SUFFIX
+    start = len(core_arguments(call)) + (CURRENCY_SUFFIX in call.overload_id) + (QUEUE_SUFFIX in call.overload_id)
     return call.arguments[start:start + len(fields(call.overload_id))]
 
 
 def core_arguments(call):
-    from .strategy_queries import CURRENCY_SUFFIX
-    tail = ((CURRENCY_SUFFIX in call.overload_id) + len(fields(call.overload_id)) + chart_scale.present(call.overload_id)
+    from .strategy_queries import CURRENCY_SUFFIX, QUEUE_SUFFIX
+    tail = ((QUEUE_SUFFIX in call.overload_id) + (CURRENCY_SUFFIX in call.overload_id) + len(fields(call.overload_id)) + chart_scale.present(call.overload_id)
             + len(visual_order.fields(call.overload_id)) + len(drawing_limits.fields(call.overload_id)))
     return call.arguments[:len(call.arguments) - tail]
 

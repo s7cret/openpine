@@ -75,7 +75,13 @@ def mode_report(session,program,requirements,settings,contexts,mode,options,*,us
         from packages.contracts.calendar import requestable
         from packages.contracts.lower_tf import requestable as lower_requestable
         selected=BrokerSettings.from_payload(options['broker_settings']) if options.get('broker_settings') is not None else None
-        policy=broker_policy(program,selected)
+        from packages.contracts.environment import Environment
+        from packages.runtime.environment import frozen_reference
+        primary=contexts[0]
+        def resolve(node):
+            environment=Environment(primary.context_id,primary.symbol,primary.timeframe)
+            return frozen_reference(environment,node,program.identity.language_version)
+        policy=broker_policy(program,selected,inputs=settings,reference=resolve)
         applied={'broker_settings'} if 'broker_settings' in options else set()
         if use_selection and 'execution_mode' in options:applied.add('execution_mode')
         if mode in ('history','magnifier'):

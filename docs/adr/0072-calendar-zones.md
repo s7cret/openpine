@@ -35,3 +35,5 @@ TradingView отдельной проверке.
 в checkpoint. Действующие контракты UTC и строкового
 `timestamp(dateString)` сохраняют прежние входы и диапазоны.
 [Профиль и сценарии](../CALENDAR_ZONES.md).
+
+Уточнения от 2026-12-13 см. в [ADR-0098](0098-pine-calendar-and-legs.md).

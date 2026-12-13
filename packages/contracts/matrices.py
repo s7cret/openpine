@@ -95,6 +95,17 @@ def result_type(op,t,operand=None):
     result=base(t) if op in ('new','copy','transpose','submatrix','concat') else t if op=='get' else array_base(t) if op in ('row','col','remove_row','remove_col') else 'int' if op in ('rows','columns','elements_count') else 'bool' if op=='is_na' else 'void'
     return ValueType(result,'const' if result=='void' else 'series')
 
+def wider_result(operation, original):
+    """Additional pinned float results for fresh matrices and vectors only."""
+    if operation not in (*ARITHMETIC, 'inv', 'pinv', 'eigenvalues', 'eigenvectors'):
+        return None
+    if original == ValueType('matrix.int', 'series'):
+        return ValueType('matrix.float', 'series')
+    if original == ValueType('array.int', 'series'):
+        return ValueType('array.float', 'series')
+    return None
+
+
 def validate(node,version,nominal,object_types=()):
     from .model import NAIR,LiteralIR
     from .objects import is_object
@@ -127,7 +138,9 @@ def validate(node,version,nominal,object_types=()):
             defaults.append(i)
         else:raise ValueError('Matrix argument provenance differs.')
     if sorted(i for i,_ in source)!=list(range(len(source))) or node.evaluation_order!=tuple(i for _,i in sorted(source))+tuple(defaults):raise ValueError('Matrix argument order differs.')
-    if node.value_type!=result_type(node.operation,node.element,operand):raise ValueError('Matrix result type differs.')
+    original = result_type(node.operation,node.element,operand)
+    if node.value_type != original and node.value_type != wider_result(node.operation, original):
+        raise ValueError('Matrix result type differs.')
 
 def policy(v):
     from .footprint import TYPES
@@ -139,7 +152,7 @@ def policy(v):
         'storage':'shared_heap;row_major_dense_buffer;matrix_to_flat_record_edges;no_cycles',
         'mutation':'full_buffer_staging;remove_and_returned_array_preflight_together;atomic_publication;existing_limits',
         'checkpoint':'typed-ir.18;runtime-state.11;array-heap.4;packed_udt_ids;legacy_programs_unchanged',
-        'excluded':['drawing_matrices_in_udf_or_varip','nested_collections','reference_udt_fields','matrix_requests','matrix_tuple_results'],
+        'excluded':['drawing_matrices_in_varip','nested_collections','reference_udt_fields','matrix_requests','matrix_tuple_results'],
         'external_execution_verified':False,'limits_increased':False}
 
 def admit(root,snapshot,v):

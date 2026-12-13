@@ -7,6 +7,17 @@ from .drawings import Drawings, coordinate_mode
 from .lines import stroke_value
 
 
+def snapshot_record(row):
+    from packages.contracts import model
+    if 'curved' in row:
+        choices = ((model.CurvedPolylineRecord, model.CurvedOverlayPolylineRecord),
+                   (model.CurvedStyledPolylineRecord, model.CurvedStyledOverlayPolylineRecord))
+    else:
+        choices = ((model.PolylineRecord, model.OverlayPolylineRecord),
+                   (model.StyledPolylineRecord, model.StyledOverlayPolylineRecord))
+    return choices['line_style' in row]['force_overlay' in row](**row)
+
+
 class Polylines(Drawings):
     kind = 'polyline'
     validate = staticmethod(validate_polyline)
@@ -36,11 +47,11 @@ def evaluate(evaluation, node, arguments):
     store = evaluation.polylines
     if node.operation == 'polyline.delete':
         return store.apply(node.operation, arguments)
-    ref, _, closed, xloc, line_color, fill_color, *appearance = arguments
-    style = {}
+    ref, curved, closed, xloc, line_color, fill_color, *appearance = arguments
+    style = {'curved': True} if curved is True else {}
     if node.operation == STYLED_CONSTRUCTOR:
         line_style, line_width, *appearance = appearance
-        style = dict(line_style=stroke_value('style', line_style), line_width=stroke_value('width', line_width))
+        style.update(line_style=stroke_value('style', line_style), line_width=stroke_value('width', line_width))
     items = evaluation.heap.object(ref, node).items
     store.reserve_vertices(len(items), closed)
     mode = coordinate_mode(xloc)

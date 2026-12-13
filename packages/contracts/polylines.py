@@ -1,4 +1,4 @@
-"""Straight polyline ABI, geometry bounds and chart window selection."""
+"""Straight and curved polyline ABI, geometry bounds and chart window selection."""
 from . import drawings
 from .chart_points import POINT_ARRAY, POINT_ARRAY_OPS
 from .colors import constants, valid as valid_color
@@ -76,8 +76,8 @@ def validate_call(node, version):
     optional = len(api['parameters']) - len(api['defaults'])
     for i, (arg, param) in enumerate(zip(node.arguments, api['parameters'], strict=True)):
         value = arg.expression
-        if param['name'] == 'curved' and (type(value) is not LiteralIR or value.value is not False):
-            raise ValueError('Polyline segments require curved=false.')
+        if param['name'] == 'curved' and value.value_type != ValueType('bool'):
+            raise ValueError('Polyline curve selection requires a constant bool.')
         if param['name'] == 'xloc' and not valid_xloc_argument(value, node.operation, version):
             raise ValueError('Expected xloc.bar_index or xloc.bar_time.')
         if arg.origin != 'default':
@@ -92,7 +92,8 @@ def validate_call(node, version):
 
 def validate_polyline(record):
     if (type(record) is not dict
-            or record.keys() - {'force_overlay', 'line_style', 'line_width'} != {'id', 'vertices', 'closed', 'xloc', 'line_color', 'fill_color'}
+            or 'curved' in record and record['curved'] is not True
+            or record.keys() - {'force_overlay', 'line_style', 'line_width', 'curved'} != {'id', 'vertices', 'closed', 'xloc', 'line_color', 'fill_color'}
             or 'force_overlay' in record and record['force_overlay'] is not True
             or ('line_style' in record or 'line_width' in record)
                 and (record.get('line_style') not in STYLES or not valid_width(record.get('line_width')))

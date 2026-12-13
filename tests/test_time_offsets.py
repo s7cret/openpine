@@ -27,7 +27,7 @@ class TimeOffsetTests(unittest.TestCase):
 
     def test_corpus_and_static_coverage(self):
         report = run_cases(self.session, cases_path=fixtures.CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (5, 9))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (7, 7))
         rows, _ = matrix()
         for version, entries in rows.items():
             selected = {name: status for name, _, status, detail in entries if 'TIME_OFFSETS.md' in detail}

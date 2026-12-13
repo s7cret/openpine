@@ -35,11 +35,35 @@ def install(catalog):
         catalog.account_currency_calls[contract.overload_id] = variant
 
 
+def install_queue(catalog):
+    from packages.contracts.strategy_queries import QUEUE_SUFFIX, QUEUE
+    if catalog.language_version < 3:
+        return
+    for base in tuple(catalog.contracts.values()):
+        if base.operation not in STRATEGY_DECLARATIONS:
+            continue
+        oid = base.overload_id + QUEUE_SUFFIX
+        catalog.contracts[oid] = replace(base, overload_id=oid, assertion_id=base.assertion_id+QUEUE_SUFFIX,
+            signature_sha256=digest({'base':base.signature_sha256,'queue':'limit-ticks.1'}),
+            parameter_ids=(*base.parameter_ids,f'parameter.{oid}.{QUEUE}'),
+            parameter_types=(*base.parameter_types,('int',)),qualifier_limits=(*base.qualifier_limits,'const'))
+
+
 def required(name, identity):
     return {'name':name,'parameter_id':identity,'requiredness':{'state':'required'},'default':{'kind':'none'}}
 
 
 def select(binder, call, signature, contract):
+    from packages.contracts.strategy_queries import QUEUE_SUFFIX, QUEUE
+    call, signature, contract = currency(binder, call, signature, contract)
+    if (call.name=='strategy' and binder.catalog.language_version>=3
+            and any(a.name==QUEUE for a in call.arguments)):
+        contract=binder.catalog.contracts[contract.overload_id+QUEUE_SUFFIX]
+        signature={**signature,'parameters':[*signature['parameters'],required(QUEUE,contract.parameter_ids[-1])]}
+    return call, signature, contract
+
+
+def currency(binder, call, signature, contract):
     if call.name != 'strategy' or not binder.catalog.account_currency_calls:
         return call, signature, contract
     args = list(call.arguments)

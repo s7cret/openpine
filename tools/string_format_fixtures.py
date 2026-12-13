@@ -89,7 +89,7 @@ def fixtures():
         add(version, 'wrong-modifier-type', plot('str.format("{0,number,0.00}", true)', ''),
             rejected('STRING_FORMAT', 'RUNTIME_ERROR'))
         add(version, 'date-modifier', plot('str.format("{0,date}", 0)', ''),
-            rejected('STRING_FORMAT', 'RUNTIME_ERROR'))
+            executed((0.,)*len(CLOSES)))
         add(version, 'wrong-template-type', plot('str.format(1, 2)', ''), rejected('ARGUMENT_TYPE'))
         add(version, 'arity', plot('str.format("{0}",' + ','.join('1' for _ in range(33)) + ')', ''),
             rejected('STRING_FORMAT_ARITY', 'PROFILE_UNCOVERED'))

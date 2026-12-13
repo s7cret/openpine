@@ -162,21 +162,22 @@ def kernel(operation):
         return state.update(*arguments,root=operation in ('window.stdev','window.stdev.population'))
     return run
 
-def export_window(state):
+def export_window(state, *, integer_samples=False):
     common={'calls':state.calls,'length':state.length,'retention':state.horizon}
     if type(state) is RangeWindow:common['leaves']=list(state.nodes[state.capacity:state.capacity+min(state.calls,state.capacity)])
     else:
         n=min(state.count,state.horizon)
-        # Store float samples plus exact anchors, not hundreds of thousands of
-        # wide cumulative integers. Prefix arrays are rebuilt on restore.
-        samples=[(state.rings[0].ago(i)-state.rings[0].ago(i+1))/(1<<1074) for i in range(n-1,-1,-1)]
+        # Encode actual input values and exact anchors instead of wide prefixes.
+        # Integer BB sources must never round-trip through binary64.
+        differences=(state.rings[0].ago(i)-state.rings[0].ago(i+1) for i in range(n-1,-1,-1))
+        samples=[u >> 1074 if integer_samples else u/(1<<1074) for u in differences]
         common.update(count=state.count,samples=samples,anchors=[r.ago(n) for r in state.rings],totals=[r.ago(0) for r in state.rings])
     return state.kind,common
 
 def require(value):
     if not value:raise ValueError('Invalid changing-window checkpoint.')
 
-def restore_window(kind,value,budget,updates,horizon=HORIZON):
+def restore_window(kind,value,budget,updates,horizon=HORIZON,*,integer_samples=False):
     require(kind in KINDS and type(value) is dict)
     ranged=kind in ('window.highest','window.lowest')
     require(value.keys()==({'calls','length','leaves','retention'} if ranged else {'calls','length','count','samples','anchors','totals','retention'}))
@@ -192,10 +193,12 @@ def restore_window(kind,value,budget,updates,horizon=HORIZON):
         count=value['count'];size=1 if kind=='window.sum' else 2
         require(type(count) is int and 0<=count<=calls)
         samples,anchors,totals=value['samples'],value['anchors'],value['totals']
-        require(type(samples) is list and len(samples)==min(count,horizon) and all(type(x) is float and math.isfinite(x) for x in samples))
+        require(type(samples) is list and len(samples)==min(count,horizon) and all(
+            (type(x) is int and -(1<<63)<=x<(1<<63)) if integer_samples else
+            (type(x) is float and math.isfinite(x)) for x in samples))
         require(type(anchors) is list and len(anchors)==size and type(totals) is list and len(totals)==size)
         state=object.__new__(PrefixWindow);state.kind=kind;state.budget=budget;state.count=count;state.rings=[];state.horizon=horizon
-        max_unit=units(float.fromhex('0x1.fffffffffffffp+1023'))
+        max_unit=units(1<<63) if integer_samples else units(float.fromhex('0x1.fffffffffffffp+1023'))
         before=count-len(samples);retained=len(samples)+1
         for index in range(size):
             for n,x in ((before,anchors[index]),(count,totals[index])):

@@ -86,15 +86,17 @@ var state = map.new<string,float>()
 grid.set(0,0,grid.get(0,1))
 grid.set(0,1,close)
 state.put("total",array.sum(grid.row(0)))
-plot(state.get("total"), title="total", color=color.rgb(20,40,60))
+text = str.tostring(grid,"0.0")
+plot(str.length(text)>0 ? state.get("total") : na, title="total", color=color.rgb(20,40,60))
 plot(grid.get(0,0), title="previous")
 '''
         path.write_text(f"""//@version={version}
 strategy("Trading worker",default_qty_type=strategy.fixed,initial_capital=1000)
 {common}
+strategy.risk.max_position_size(lots+timeframe.multiplier-1)
 key = close < 5 ? "L" : "later"
 if bar_index == 0
-    strategy.entry(key,strategy.long,qty=lots)
+    strategy.entry(key,strategy.long,qty=lots+5,alert_message=str.format("Fill {{0}}",close))
 if bar_index == 1
     strategy.close(key)
 plot(strategy.position_size,title="size")
@@ -106,10 +108,28 @@ plot(strategy.closedtrades.profit(0),title="profit")
         positions = [dict(title='size', type='float', values=[0., 2., 0., 0.]),
                      dict(title='profit', type='float', values=[None, None, 1., 1.])]
         _verify_resume_and_replay(http, cli, work, path, bars, expected + positions, None)
+        # Reuse the program with a different cap, including a pending close at pause.
+        from tools.installed_input_smoke import wait_job
+        compiled = http('/api/compile', {'source':path.read_text('utf8'),'source_name':path.name})
+        snapshot = http('/api/snapshots', {'provider':'upload','raw':bars.read_text('utf8')})['sha256']
+        launch = http('/api/launches', {'schema_version':'openpine.launch-request.1',
+            'request_id':uuid.uuid4().hex,'input_ref':compiled['input_ref'],
+            'primary':{'kind':'snapshot','snapshot_id':snapshot},'contexts':[],
+            'inputs':{'lots':3},'timeout_seconds':120,'gap_policy':'fail',
+            'checkpoint_interval_bars':1,'pause_after_bars':2})
+        assert launch['status']=='ready', launch
+        route = '/api/jobs/'+http(f"/api/launches/{launch['launch_id']}/start", {})['job_id']
+        wait_job(http, route, 'paused')
+        http(route+'/resume', {})
+        assert wait_job(http,route,'succeeded')['resumed_from_bar']==2
+        actual = http(route+'/result')['result']
+        assert actual['simulation']['policy']['limits']['max_position_size']['value']=='3'
+        assert [o['values'] for o in actual['outputs']] == [
+            *(o['values'] for o in expected), [0.,3.,0.,0.], [None,None,1.5,1.5]]
         indicator = work / f'v{version}-trading-preview.pine'
         indicator.write_text(f'//@version={version}\nindicator("Trading preview")\n' + common, encoding='utf8')
         _verify_resume_and_replay(http, cli, work, indicator, bars, expected, {'total': 8.5, 'previous': 4.})
-    return {'trading_batch_resume_and_rollback': True}
+    return {'trading_batch_resume_and_rollback': True, 'depth_limit_and_text': True}
 
 
 def verify_environment_batch(http, cli, work):

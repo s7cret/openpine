@@ -136,7 +136,7 @@ class EnvironmentPipelineTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),value,name);count+=1
         self.assertEqual(count,55)
         report=run_cases(cases_path=ENVIRONMENT_CASES)
-        self.assertEqual((len(report['results']),report['executed_programs'],report['expected_rejections']),(81,63,18))
+        self.assertEqual((len(report['results']),report['executed_programs'],report['expected_rejections']),(81,65,16))
 
 
 if __name__=='__main__':unittest.main()

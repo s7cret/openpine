@@ -85,7 +85,7 @@ plot(array.size(table.all))
         for operation, values, code in (
                 ('table.set_position', (legacy, 'somewhere'), 'TABLE_VALUE'),
                 ('table.set_frame_width', (legacy, -1), 'TABLE_STYLE'),
-                ('table.set_border_width', (legacy, 65), 'TABLE_STYLE'),
+                ('table.set_border_width', (legacy, 2**63), 'TABLE_STYLE'),
                 ('table.new_styled', ('bottom_right', 1, 1, None, None, -1, None, 0), 'TABLE_STYLE'),
                 ('table.cell_set_text', (legacy, 0, 0, 'x' * (TEXT_LIMIT + 1)), 'TABLE_VALUE'),
                 ('table.cell_set_text_color', (legacy, 0, 1, None), 'TABLE_INDEX')):
@@ -139,7 +139,7 @@ table.cell_set_text(id, 0, 0, "")
         self.assertEqual(status['preview']['tables'], [styled_table(6, 'preview')])
         checkpoint = first.checkpoint()
         for phase, field, bad in (
-                ('runtime', 'frame_width', 65), ('preview', 'border_width', True), ('preview', 'frame_color', 'red')):
+                ('runtime', 'frame_width', 2**63), ('preview', 'border_width', True), ('preview', 'frame_color', 'red')):
             invalid = deepcopy(checkpoint)
             record = (invalid['runtime']['tables']['live'][0] if phase == 'runtime'
                       else invalid['intrabar']['preview']['tables'][0])

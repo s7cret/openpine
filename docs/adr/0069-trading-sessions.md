@@ -32,3 +32,5 @@ Pine сессионные функции создают своё предста�
 [Архив v1](https://web.archive.org/web/20150614062410/https://www.tradingview.com/study-script-reference/#fun_time) ·
 [Совместимость v2](https://www.tradingview.com/pine-script-docs/migration-guides/to-pine-version-2/) ·
 [Изменение в v5](https://www.tradingview.com/pine-script-docs/migration-guides/to-pine-version-5/#changed-the-default-session-days-for-time-and-time_close).
+
+Уточнения от 2026-12-13 см. в [ADR-0098](0098-pine-calendar-and-legs.md).

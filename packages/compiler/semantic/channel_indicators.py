@@ -9,6 +9,7 @@ from .specification import SpecError
 
 def install(catalog):
     catalog.channel_windows = {}
+    catalog.integer_channels = {}
     version = catalog.language_version
     if version < 4 or 'close' not in catalog.references:
         return
@@ -43,7 +44,10 @@ def install(catalog):
             public = contract(fields_, identifier + '.public')
             catalog.technical[public.overload_id] = ({'implicit': MARKET}, intrinsic)
         pair = (signature(evidence, public), public)
-        if operation == BB:
+        if suffix == '.integer':
+            ((_, fixed),) = catalog.signatures[spelling]
+            catalog.integer_channels[fixed.overload_id] = pair
+        elif operation == BB:
             ((_, fixed),) = catalog.signatures[spelling]
             catalog.channel_windows[fixed.overload_id] = pair
         else:
@@ -77,9 +81,18 @@ def install(catalog):
                 register(name, operation, explicit, (by_arity[4],), default=True)
         else:
             register(name, operation, params, rows)
+            if version >= 5:
+                exact = fields(('series',), 'int', 'series') + params[1:]
+                register(name, operation, exact, rows, suffix='.integer')
 
 
 def select(catalog, call, expressions, signature, contract):
+    integer = catalog.integer_channels.get(contract.overload_id)
+    if integer:
+        for index, (argument, expression) in enumerate(zip(call.arguments, expressions, strict=True)):
+            if (argument.name == 'series' or argument.name is None and index == 0
+                    ) and expression.value_type.base == 'int':
+                return integer
     candidate = catalog.channel_windows.get(contract.overload_id)
     if candidate:
         for index, (argument, expression) in enumerate(zip(call.arguments, expressions, strict=True)):

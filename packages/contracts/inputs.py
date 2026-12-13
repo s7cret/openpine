@@ -11,6 +11,24 @@ from .wire import digest
 
 SOURCES=('open','high','low','close','volume')
 MAX_INPUTS=64
+DERIVED_SOURCES = {'hl2': ('high', 'low'), 'hlc3': ('high', 'low', 'close'),
+                   'ohlc4': ('open', 'high', 'low', 'close'), 'hlcc4': ('high', 'low', 'close', 'close')}
+
+
+def source_slots(version):
+    # The immutable historical input profile keeps its original five fields.
+    return (*SOURCES, *DERIVED_SOURCES) if version >= 5 else SOURCES
+
+
+def source_value(frame, name):
+    fields = DERIVED_SOURCES.get(name)
+    if fields is None:
+        return getattr(frame, name)
+    values = tuple(getattr(frame, f) for f in fields)
+    if None in values:
+        return None
+    total = sum(values)
+    return total / len(values) if math.isfinite(total) else sum(v / len(values) for v in values)
 
 
 def input_policy(version):
@@ -55,7 +73,7 @@ def scalar(kind,value,*,relative=False,version=4):
     if (expected is None or type(value) is not expected or type(value) is float and not math.isfinite(value)
             or type(value) is int and not -(2**63)<=value<2**63 or type(value) is str and len(value)>limit):
         invalid(f'Input value must be a finite {kind} within its supported range.')
-    if kind=='source' and value not in SOURCES:invalid('Input source must select a supported OHLCV field.')
+    if kind=='source' and value not in source_slots(version):invalid('Input source must select a supported OHLCV field.')
     if kind=='session':
         try:parse_session(value)
         except ValueError as error:invalid(str(error))
@@ -200,6 +218,8 @@ def input_schema(program):
     for row in rows:
         row['default_text']=str(row['default'])
         row['options_text']=[str(value) for value in row['options']]
+        if row['input_type'] == 'source' and program.identity.language_version >= 5:
+            row['source_slots'] = list(source_slots(program.identity.language_version))
         from .enums import is_enum,index
         if is_enum(row['input_type']):
             row['default_text']=row['member_titles'][index(row['default'],row['input_type'])]

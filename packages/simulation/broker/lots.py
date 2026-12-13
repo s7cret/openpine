@@ -96,7 +96,7 @@ class LotBroker(Broker):
         return values
 
     def bind_lots(self,entry_id,wanted,*,reserve=False,used=None):
-        rows=self.ledger.ordered(None if self.policy.close_entries_rule=='FIFO' else entry_id)
+        rows=self.ledger.ordered(None if not entry_id or self.policy.close_entries_rule=='FIFO' else entry_id)
         used=self.reserved() if reserve else used or {};targets=[]
         for lot in rows:
             n=min(wanted,max(0,self.units(lot['quantity'])-used.get(lot['fill_id'],0)))
@@ -194,6 +194,24 @@ class LotBroker(Broker):
 
     def activate_entry_protections(self,order,fill,index,time,basis):
         for name,p in list(self.protections.items()):
+            if (not p.intent.entry_id and p.direction==order.intent.direction and
+                    all(t.kind=='lot' for t in p.targets)):
+                # A global bracket follows additional entries until it is
+                # cancelled, executed or the position becomes flat.
+                used=self.reserved(exclude=name)
+                wanted=self.selected(p.intent,self.text(self.ledger.quantity()))
+                targets=self.bind_lots(None,wanted,used=used)
+                if targets and targets!=p.targets:
+                    updated=replace(p,targets=targets)
+                    self.protections[name]=updated
+                    if self.groups:
+                        record=self.groups.records[p.order_id]
+                        record['original_quantity']=self.text(max(Decimal(record['original_quantity']),
+                                                                  self.groups.available(updated)))
+                    if self.exits:
+                        old=self.exits.records[p.order_id]
+                        self.exits.attach(updated,old['configuration'],old)
+                continue
             if not any(t.kind=='pending' and t.target_id==order.order_id for t in p.targets):continue
             wanted=sum(self.units(t.quantity) for t in p.targets);self.protections.pop(name)
             targets=self.bind_lots(p.intent.entry_id,wanted,reserve=True)
@@ -213,8 +231,8 @@ class LotBroker(Broker):
         for p in self.protections.values():
             if p.eligible_bar>index+bool(getattr(self,'sampled_commands',False)) or any(t.kind!='lot' for t in p.targets):continue
             stop=Decimal(p.intent.stop) if p.intent.stop is not None else None;limit=Decimal(p.intent.limit) if p.intent.limit is not None else None;long=p.direction==1
-            sg=stop is not None and (opening<=stop if long else opening>=stop);lg=limit is not None and (opening>=limit if long else opening<=limit)
-            st=stop is not None and (lowest<=stop if long else highest>=stop);lt=limit is not None and (highest>=limit if long else lowest<=limit)
+            sg=stop is not None and (opening<=stop if long else opening>=stop);lg=self.limit_crossed(limit,long,opening,opening)
+            st=stop is not None and (lowest<=stop if long else highest>=stop);lt=self.limit_crossed(limit,long,highest,lowest)
             role='stop' if sg else 'limit' if lg else 'stop' if st else 'limit' if lt else None
             if role:candidates.append((0 if sg or lg else 1 if role=='stop' else 2,p.sequence,p.intent.exit_id,role,sg or lg,st and lt))
         for _,_,name,role,gap,ambiguous in sorted(candidates):
@@ -226,7 +244,7 @@ class LotBroker(Broker):
                 'policy':self.policy.profile_id,'targets':[asdict(t) for t in p.targets]},index,time)
             self._limit_fill=role=='limit'
             quantity=sum((q for _,q in self.ledger.clip(p.targets)),Decimal(0))
-            try:closed=self.close_targets(p,p.targets,self.text(opening) if gap else level,index,time,role=role)
+            try:closed=self.close_targets(p,p.targets,self.text(opening) if self.use_open(gap,role) else level,index,time,role=role)
             finally:self._limit_fill=False
             if self.groups:
                 if closed:self.groups.filled(p,quantity,index,time)
@@ -264,16 +282,31 @@ class LotBroker(Broker):
                 if excursions:
                     held_at_open=set(self.ledger.lots)
                     for lot in self.ledger.lots.values():excursions.observe(lot,opening)
-                self.pending=[];self.shrink(index,time);self.execute_protections(index,time,opening,highest,lowest);filled=False
-                for order in sorted(list(self.entries.values()),key=lambda o:o.sequence):
-                    if self.groups:
-                        current=self.entries.get(order.intent.entry_id)
-                        if current is None or current.order_id!=order.order_id:continue
-                        order=current
+                self.pending=[];self.shrink(index,time);self.execute_protections(index,time,opening,highest,lowest)
+                # Only a verified queue opts into the price path. Preserve
+                # the original source-order OCA winner for unverified OHLC.
+                filled=False
+                high_first=highest-opening < opening-lowest
+                def priority(order):
+                    if not self.limit_verification:
+                        return order.sequence
+                    item=order.intent
+                    level=Decimal(item.stop if order.order_kind=='stop_limit' and order.activated_bar is None
+                                  else item.limit or item.stop or opening)
+                    if item.limit is not None and (order.order_kind!='stop_limit' or order.activated_bar is not None):
+                        level-=self.limit_verification*item.direction
+                    return ((level>opening)!=high_first,abs(level-opening),order.sequence)
+                for candidate in sorted(self.entries.values(),key=priority):
+                    order=self.entries.get(candidate.intent.entry_id)
+                    if order is None or order.order_id!=candidate.order_id:continue
+                    if self.risk and self.risk.blocked:break
                     match=self.crossing(order,index,time,opening,highest,lowest,at_open=False)
                     if match:
-                        if filled:self.event('entry_deferred',{'order_id':order.order_id,'entry_id':order.intent.entry_id,'reason':'unknown_intrabar_entry_order'},index,time)
-                        else:filled=self.open_entry(self.entries[order.intent.entry_id],index,time,*match,'ohlc_touch')
+                        if filled and not self.limit_verification:
+                            self.event('entry_deferred',{'order_id':order.order_id,'entry_id':order.intent.entry_id,
+                                       'reason':'unknown_intrabar_entry_order'},index,time)
+                        else:
+                            filled=self.open_entry(self.entries[order.intent.entry_id],index,time,*match,'ohlc_touch')
                         if self.risk:self.risk.drain(self.risk.last_price or opening,index,time,basis='fill')
                 if excursions:
                     for key,lot in self.ledger.lots.items():
@@ -288,7 +321,9 @@ class LotBroker(Broker):
         old=self.protections.get(intent.exit_id)
         previous=self.exits.records.get(old.order_id) if self.exits and old else None
         self.cancel_exit(intent.exit_id,index,time,'modified')
-        matching=self.ledger.quantity(intent.entry_id);entry=self.entries.get(intent.entry_id)
+        matching=self.ledger.quantity(intent.entry_id or None)
+        entry=(self.entries.get(intent.entry_id) if intent.entry_id else
+               min(self.entries.values(),key=lambda o:o.sequence,default=None))
         if matching:
             wanted=self.selected(intent,self.text(matching));targets=self.bind_lots(intent.entry_id,wanted,reserve=True);direction=self.position['direction']
         elif entry:

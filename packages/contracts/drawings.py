@@ -3,7 +3,7 @@ import math
 from dataclasses import fields, is_dataclass
 
 from .drawing_limits import DEFAULT as LIMIT
-from .model import CallContract, ValueType
+from .model import CallContract, ParameterContract, ValueType
 from .wire import digest
 
 PLURALS = {'label': 'labels', 'line': 'lines', 'box': 'boxes', 'table': 'tables', 'linefill': 'linefills', 'polyline': 'polylines'}
@@ -14,6 +14,12 @@ MUTABLE_ARRAY_PREFIX = 'array.drawing.'
 JOURNALED_KINDS = tuple(PLURALS[base] for base in JOURNALED_BASES)
 EFFECTS = tuple((f'draws_{kind}',) for kind in KINDS)
 EVENT_LIMIT = 1024
+# Pool the former per-field limits across active IDs and across a single bar.
+TEXT_ALLOWANCE = {'label': 8192, 'box': 4096}
+
+
+def text_cost(record):
+    return len(record.get('text', '')) + len(record.get('tooltip', ''))
 
 
 def apis(version, kind, operations, defaults):
@@ -46,6 +52,9 @@ def uses_drawing(value, kind, operations, calls_only):
     operation = getattr(value, 'operation', None) or getattr(contract, 'operation', None)
     if operation and (operation in operations or operation == kind + '.copy'):
         return True
+    if not calls_only and isinstance(value, ParameterContract) and type(value.annotation) is str:
+        # Unused declarations have no instantiated argument ValueType in the IR.
+        value = ValueType(value.annotation, 'series')
     if not calls_only and type(value) is ValueType:
         return value.base in (kind, 'array.' + kind) or (
             kind in BASES and (value.base in (MUTABLE_ARRAY_PREFIX + kind, 'matrix.' + kind)
@@ -78,3 +87,5 @@ def validate_snapshot(values, next_id, kind, validate, *, capacity=LIMIT):
         if not previous < value['id'] < next_id:
             raise ValueError(f'Invalid {kind} identity order.')
         previous = value['id']
+    if kind in TEXT_ALLOWANCE and sum(map(text_cost, values)) > max(capacity, LIMIT) * TEXT_ALLOWANCE[kind]:
+        raise ValueError(f'Live {kind} text exceeds the shared budget.')

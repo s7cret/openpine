@@ -24,12 +24,19 @@ class TradingExecution:
         if policy.profile_id in ('openpine.trailing-broker.1','openpine.economics-broker.1','openpine.risk-broker.1','openpine.performance-broker.1') and policy.language_version!=evaluation.program.identity.language_version:
             raise ValueError('Trailing policy belongs to another language version.')
         self.evaluation=evaluation;self.broker=(LotBroker if policy.profile_id in (LOT_PROFILE,'openpine.order-group-broker.1','openpine.trailing-broker.1','openpine.economics-broker.1','openpine.risk-broker.1','openpine.performance-broker.1') else PendingEntryBroker if policy.profile_id==PENDING_PROFILE else PartialBroker if policy.profile_id==PARTIAL_PROFILE else ProtectiveBroker if policy.profile_id==PROFILE else Broker)(policy,program_hash(evaluation.program))
+        from packages.contracts.strategy_queries import queue_ticks
+        from decimal import Decimal
+        ticks = queue_ticks(evaluation.program.statements[0])
+        if ticks:
+            self.broker.limit_verification = Decimal(policy.settings.tick_size) * ticks
         self.orders_start_ms=orders_start_ms
         self.fill_alerts = None
         self.sites={node.call_site_id for node in strategy_nodes(evaluation.program)}
         if policy.profile_id in ('openpine.order-group-broker.1','openpine.trailing-broker.1','openpine.economics-broker.1','openpine.risk-broker.1','openpine.performance-broker.1'):
             from packages.contracts.strategy_ir import group_site_rules
             self.sites=group_site_rules(evaluation.program)
+            self.broker.all_exit_sites=frozenset(site for site,rule in self.sites.items()
+                                                 if rule['command']=='exit' and rule['entry_id']=='')
         from packages.contracts.strategy_queries import uses_queries, account_currency
         if uses_queries(evaluation.program):
             evaluation.strategy_query = self.strategy_query
@@ -84,6 +91,9 @@ class TradingExecution:
         cash_rate = self.cash_rate(time) if broker.policy.quantity_mode == 'cash' else 1.0
         if cash_rate is None:
             return None
+        instrument = getattr(self.evaluation.environment, 'instrument', None)
+        if instrument and instrument.pointvalue != '1':
+            value = Decimal(str(value)) * Decimal(instrument.pointvalue)
         return float(economics.quantities.resolve(None,value,equity,cash_rate=cash_rate)['quantity'])
 
     def close(self):
@@ -174,10 +184,19 @@ class TradingExecution:
             value['execution_model']={'economics':economics_policy(self.evaluation.program.identity.language_version),'exits':value['execution_model']}
         if getattr(self.broker,'risk',None):
             from packages.contracts.risk import risk_policy
-            value['execution_model']={'risk':risk_policy(self.evaluation.program.identity.language_version),'economics':value['execution_model']}
+            risk=risk_policy(self.evaluation.program.identity.language_version)
+            if any(getattr(n,'overload_id','').endswith('+settings') for n in self.evaluation.program.statements):
+                risk.update(declarations='global_once_per_kind_frozen_at_launch',
+                            messages='bounded_frozen_journal_metadata_no_alert_transport')
+            value['execution_model']={'risk':risk,'economics':value['execution_model']}
         if getattr(self.broker,'performance',None):
             from packages.contracts.performance import policy
             value['execution_model']={'performance':policy(self.evaluation.program.identity.language_version),'broker':value['execution_model']}
+        if self.broker.limit_verification:
+            value['execution_model']['limit_verification']={
+                'price_distance':str(self.broker.limit_verification),
+                'fill_price':'limit',
+                'lot_entry_order':'nearest_extreme_first_then_distance_then_sequence'}
         if hasattr(self,'cycle'):value['calculation_cycle']=self.cycle.summary()
         return value
 
