@@ -1,3 +1,5 @@
+[Приёмка 495 перегрузок стратегий, коллекций, графики, настроек, строк, чисел и календаря](../qualification/DEPTH_BATCH_ACCEPTANCE.md). SHA 30d96e00, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
+
 [Приёмка стратегий, коллекций, графики, настроек и запросов данных](../qualification/TRADING_BATCH_ACCEPTANCE.md). SHA b4b7374f, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
 
 [Приёмка времени, тикеров, графики, строк и настроек](../qualification/ENVIRONMENT_BATCH_ACCEPTANCE.md). SHA 13b9373c, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
