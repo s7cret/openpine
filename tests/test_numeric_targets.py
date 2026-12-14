@@ -128,7 +128,10 @@ class NumericTargetTests(unittest.TestCase):
         contexts=context_inputs(ROOT/'examples/numeric-targets/contexts.json')
         result=self.session.execute(p,data=read_bars(ROOT/'examples/numeric-targets/b1.json'),**contexts)
         self.assertEqual(result.outputs[0].values,(None,11.,11.,21.,21.,31.,31.,41.))
-        with self.assertRaises(OpenPineError):self.session.compile(code(6,request(6,body='true ? math.sqrt(close) : str.length("a")')))
+        typed=self.session.compile(code(6,request(6,tf='"2"',body='close>20 ? math.sqrt(close) : str.length("a")')))
+        values=self.session.execute(typed,data=read_bars(ROOT/'examples/numeric-targets/b1.json'),**contexts).outputs[0].values
+        self.assertEqual(values,(None,1.,1.,1.,1.,30.**0.5,30.**0.5,40.**0.5))
+        with self.assertRaises(OpenPineError):self.session.compile(code(6,request(6,body='true ? math.sqrt(close) : str.length(1)')))
     def test_runtime_nested_numeric_and_string_calls_share_budget(self):
         from packages.marketdata import read_bars
         from tools.specification import ROOT

@@ -168,7 +168,16 @@ plot(strategy.default_entry_qty(close))'''
                 driver=HistoricalDriver(self.session.validate_program(ordered).prepare(ordered),src,
                                         simulation_policy=source_policy(ordered,src))
                 driver.run()
-                self.assertEqual(driver.finish(data_identity(data)).outputs[-1].values,(0,qty))
+                # The quantity query ignores funding. The v6 broker requires
+                # collateral of price * pointvalue * units at execution.
+                funded = v==5 or qty*100*5<=1000
+                result = driver.finish(data_identity(data))
+                self.assertEqual(result.outputs[-1].values,(0,qty if funded else 0))
+                rejected = [e for e in result.simulation['events']
+                            if e['kind']=='ignored' and e['value']['reason']=='insufficient_margin']
+                self.assertEqual(len(rejected),int(not funded))
+                if not funded:
+                    self.assertEqual(float(rejected[0]['value']['required']),qty*100*5)
 
     def test_primary_simple_limit_and_no_series_leakage(self):
         for v in (5,6):

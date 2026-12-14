@@ -52,12 +52,12 @@ class MagnifierTests(unittest.TestCase):
         lines=[]
         for branch,direction in (('if strategy.position_size>0','strategy.short'),('else','strategy.long')):
             lines.append(branch);lines.extend(f'    strategy.entry("L{i}",{direction})' for i in range(16))
-        text=source(body='\n'.join(lines)+'\nplot(strategy.equity)',extra=',pyramiding=16,process_orders_on_close=true')
+        text=source(body='\n'.join(lines)+'\nplot(strategy.equity)',extra=',pyramiding=16,process_orders_on_close=true,margin_long=0,margin_short=0')
         a=HistoricalData('primary','TEST:MAGNIFIER','2',tuple(candle(i*120000,100,100,100,100,2) for i in range(5)),schema_version='openpine.historical-bars.2')
         b=HistoricalData('lower','TEST:MAGNIFIER','1',tuple(candle(i*60000,100,100,100,100) for i in range(10)),schema_version='openpine.historical-bars.2')
         full,_=self.driver(text,data=(a,b));full.run();self.assertEqual(full.simulation.broker.order_count,672)
         other,_=self.driver(text,data=(a,b));other.restore(loads(canonical(full.checkpoint())));self.assertEqual(other.checkpoint(),full.checkpoint())
-        text=source(body='strategy.risk.max_drawdown(30,strategy.cash)\n'+'\n'.join(lines)+'\nplot(strategy.equity)',extra=',pyramiding=16,process_orders_on_close=true')
+        text=source(body='strategy.risk.max_drawdown(30,strategy.cash)\n'+'\n'.join(lines)+'\nplot(strategy.equity)',extra=',pyramiding=16,process_orders_on_close=true,margin_long=0,margin_short=0')
         a=HistoricalData('primary','TEST:MAGNIFIER','120',tuple(candle(i*7200000,100,100,100,100,120) for i in range(2)),schema_version='openpine.historical-bars.2')
         b=HistoricalData('lower','TEST:MAGNIFIER','1',tuple(candle(i*60000,100,100,100,100) for i in range(240)),schema_version='openpine.historical-bars.2')
         full,_=self.driver(text,data=(a,b));full.run()

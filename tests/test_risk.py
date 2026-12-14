@@ -98,7 +98,8 @@ class RiskTests(unittest.TestCase):
   second=self.driver(code,market);second.restore(saved[0]);second.run();r=second.finish(data_identity(market))
   self.assertEqual((r.simulation['statistics']['cash_exact'],r.simulation['statistics']['risk']['filled_orders']),('958',1));self.assertFalse(r.simulation['statistics']['risk']['blocked'])
  def test_percentage_insolvency_is_permanent_across_period_resets(self):
-  code=source(rules='strategy.risk.max_intraday_loss(100,strategy.percent_of_equity)\n',body='if bar_index==0 or bar_index==3\n    strategy.entry("L",strategy.long,qty=10)\n')
+  # Isolate the permanent risk halt from the v6 default collateral call.
+  code=source(header=',margin_long=0',rules='strategy.risk.max_intraday_loss(100,strategy.percent_of_equity)\n',body='if bar_index==0 or bar_index==3\n    strategy.entry("L",strategy.long,qty=10)\n')
   market=data((FLAT,(100,101,0.5,1),(.01,.02,.005,.01),FLAT),[0,60000,120000,DAY])
   r=self.run_code(code,market,EconomicsSettings('0.01','1'));st=r.simulation['statistics']
   self.assertEqual(st['cash_exact'],'-1.9');self.assertTrue(st['risk']['halt']['permanent']);self.assertEqual(st['fills'],2)

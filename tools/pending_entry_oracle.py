@@ -5,7 +5,7 @@ def expected(family,part=8,count=400):
     q=Decimal(part);position=[];equity=[];prices=[]
     net={'limit':Decimal('19.8')*q-Decimal('68.5'),'stop':Decimal('19.8')*q-120,'stop-limit':Decimal('14.85')*q-Decimal('99.8')}[family]
     for i in range(count):
-        cycle,phase=divmod(i,5);value=Decimal(1000)+net*cycle;qty=0;price=None
+        cycle,phase=divmod(i,5);value=Decimal(2000)+net*cycle;qty=0;price=None
         if family in ('limit','stop'):
             if phase==1:
                 qty=10;price=95 if family=='limit' else 105;value+=Decimal('40.5') if family=='limit' else Decimal('-.5')

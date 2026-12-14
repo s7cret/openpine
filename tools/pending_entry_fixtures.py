@@ -16,8 +16,8 @@ def bars(rows,short=False,count=None):
         data.append({'time':i*60000,'open':float(o),'high':float(h),'low':float(l),'close':float(c),'volume':1.})
     return {'schema_version':'openpine.historical-bars.2','context_id':'entry','symbol':'TEST:ENTRY','timeframe':'1','bars':data}
 
-def source(version,body,fee=0,*,plots=True,default_qty=10,title='Pending entries'):
-    text=f'//@version={version}\nstrategy("{title}",default_qty_type=strategy.fixed,default_qty_value={default_qty},initial_capital=1000,commission_type=strategy.commission.percent,commission_value={fee})\n{body}\n'
+def source(version,body,fee=0,*,plots=True,default_qty=10,title='Pending entries',capital=1000):
+    text=f'//@version={version}\nstrategy("{title}",default_qty_type=strategy.fixed,default_qty_value={default_qty},initial_capital={capital},commission_type=strategy.commission.percent,commission_value={fee})\n{body}\n'
     return text+('plot(strategy.position_size,title="Position")\nplot(strategy.equity,title="Equity")\n' if plots else '')
 
 def stats(gross=0,entry_fee=0,exit_fee=0,*,orders=3,fills=3,trades=2,closed=1,entries=None):
@@ -50,6 +50,12 @@ def prepare():
     market=fixture('market',[(100,101,99,100),(100,106,99,105),(110,111,109,110),(90,91,89,90)])
     pending=fixture('pending',[(100,101,99,100),(100,106,99,104),(110,111,109,110),(110,111,109,110)])
     def add(v,name,body,data,positions,equity,statistics,fee=0,pending_names=None):
+        # Ten units at 103, 105 or 110 exceed the 1000 quote-unit
+        # balance under the default full collateral of v4 and v6.
+        if v in (4,6) and name in ('limit-short','stop-long','stop-limit-long','stop-gap','stop-limit-open'):
+            positions,equity=[0.]*len(positions),[1000.]*len(positions)
+            statistics=stats(orders=2 if name in ('stop-gap','stop-limit-open') else 3,
+                             fills=0,trades=0,closed=0)
         filename=f'v{v}-{name}.pine';files['conformance/pending-entries/'+filename]=source(v,body,fee).encode()
         cases.append({'case_id':f'v{v}-{name}','language_version':v,'source':filename,'bars':data,
             'expected':{'status':'executed','title':'Pending entries','shorttitle':'','overlay':False,'observation_count':len(positions),'qualifiers':['series','series'],
@@ -97,7 +103,7 @@ def prepare():
             cases.append({'case_id':f'v{v}-reject-{name}','language_version':v,'source':filename,'bars':'flat.json','expected':{'status':'rejected','category':category,'code':code}})
         for family in CYCLES:
             make='input.int' if v>=5 else 'input';body=f'part={make}(8,title="First take",minval=1,maxval=9)\n'+family_body(v,family,quantity='part',repeat=True)
-            files[f'examples/pending-entries/{family}-v{v}.pine']=(source(v,body,1)+ 'plot(strategy.position_avg_price,title="Entry price")\n').encode()
+            files[f'examples/pending-entries/{family}-v{v}.pine']=(source(v,body,1,capital=2000)+ 'plot(strategy.position_avg_price,title="Entry price")\n').encode()
     files['conformance/pending-entries/cases.json']=encode({'schema_version':'openpine.conformance.cases.1','implementation_profile_id':'openpine.historical-bars.1',
         'oracle':{'kind':'independent_manual_expectations','basis':'Hand-authored OHLC entry/exit prices, quantities, phase deferral and Decimal fee arithmetic. Pending semantics exclude execution hashes/call-site IDs; no broker-generated expectations.','external_pine_execution':False},'rule_refs':[],'assertion_refs':[],'cases':cases})
     files['examples/pending-entries/contexts.json']=encode({'schema_version':'openpine.context-inputs.1','contexts':[],

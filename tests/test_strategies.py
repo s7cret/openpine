@@ -32,11 +32,11 @@ def data(count=4):
         float(11+2*i),float(10+2*i),1.) for i in range(count)),schema_version='openpine.historical-bars.2')
 
 
-def source(version=6,body=None,extra=''):
+def source(version=6,body=None,extra='',*,capital=1000):
     if body is None:
         direction='true' if version==1 else 'strategy.long'
         body=f'if bar_index==0\n    strategy.entry("L",{direction})\nif bar_index==2\n    strategy.close("L")\nplot(strategy.equity)\nplot(strategy.position_size)\nplot(strategy.position_size[1])'
-    return f'//@version={version}\nstrategy("market",default_qty_type=strategy.fixed,initial_capital=1000,commission_value=1{extra})\n{body}'
+    return f'//@version={version}\nstrategy("market",default_qty_type=strategy.fixed,initial_capital={capital},commission_value=1{extra})\n{body}'
 
 
 def request(manager,version=6,*,text=None,bars=None,settings=None):
@@ -221,7 +221,7 @@ class StrategyWorkerTests(unittest.TestCase):
 
     def test_real_worker_and_coordinator_crashes_resume_without_duplicate_fills(self):
         from packages.contracts.storage import ResourcePolicy
-        text=source(body='''if bar_index%2==0
+        text=source(capital=1000000,body='''if bar_index%2==0
     strategy.entry("L",strategy.long)
 else
     strategy.close("L")

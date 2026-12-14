@@ -764,6 +764,14 @@ def main(argv=None):
         if cases_path in (VERSION_CASES, LANGUAGE_CASES, SERIES_CASES, FUNCTION_CASES,CONTEXT_CASES,STRATEGY_CASES,INPUT_CASES,EXIT_CASES,TECHNICAL_CASES,COMPOSITE_CASES):
             matrix = {key: {"series.ema" if op == "series.ema.sma_seed" else op.removesuffix('.population') for op in values}
                       for key, values in report["operations_by_version"].items()}
+            if cases_path == CONTEXT_CASES:
+                # The two archived security signatures widen the index to float.
+                # Typed v3+ expressions retain int through the market boundary.
+                for version in range(1,7):
+                    values = matrix[str(version)]
+                    if ('conversion.int.float' in values) != (version <= 2):
+                        raise SystemExit('Expected context integer widening only in v1-v2.')
+                    values.discard('conversion.int.float')
             if cases_path == TECHNICAL_CASES:
                 # The two-series RSI contract was removed in v5. Prove the exact
                 # version split before comparing operations common to all versions.
