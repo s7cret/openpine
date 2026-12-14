@@ -2801,7 +2801,7 @@
 | [optional-symbols](../conformance/optional-symbols/cases.json) | 11 | 16 |
 | [order-groups](../conformance/order-groups/cases.json) | 134 | 52 |
 | [partial-exits](../conformance/partial-exits/cases.json) | 60 | 24 |
-| [pending-entries](../conformance/pending-entries/cases.json) | 94 | 26 |
+| [pending-entries](../conformance/pending-entries/cases.json) | 95 | 25 |
 | [performance](../conformance/performance/cases.json) | 50 | 14 |
 | [pivot-levels](../conformance/pivot-levels/cases.json) | 8 | 12 |
 | [pivots](../conformance/pivots/cases.json) | 14 | 8 |
