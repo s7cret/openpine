@@ -9,6 +9,8 @@ from packages.contracts.contexts import (ContextBinding,ContextBoxRunResult,Cont
     RequestIdentity)
 from packages.contracts.calendar import aligned,next_open,requestable
 from packages.contracts.context_ir import request_nodes,request_flags,request_expression,missing_request
+from packages.contracts.request_results import graph as request_graph, packet_cost
+from packages.contracts.arrays import MAX_CELLS
 from packages.contracts.heikin_ashi import CANDLE_TYPE, transforms
 from packages.contracts.synthetic_tickers import CandleView, requires_pinned_routes, resolved_view
 from packages.contracts.wire import digest
@@ -27,6 +29,12 @@ def validate_source(context,source):
 
 class ValueSink:
     def __init__(self):self.last=None
+    @property
+    def last(self):return self._last
+    @last.setter
+    def last(self,value):
+        self._last=value
+        self.cells=packet_cost(value)
     def emit(self,site,title,value_type,value,index,timestamp):self.last=value
 
 
@@ -45,6 +53,12 @@ def expression_program(program,expression,runtime,request_span=None,*,raw=False)
         from packages.contracts.context_ir import ir_nodes
         used={n.type_id for n in ir_nodes(result.statements) if isinstance(n,ObjectIR)}
         if used:
+            from packages.contracts.objects import is_object
+            for _ in range(len(program.object_types)):
+                previous=len(used)
+                used.update(f.base for t in program.object_types if t.type_id in used
+                            for f in t.fields if is_object(f.base))
+                if previous==len(used):break
             result=ObjectProgramIR(result.identity,result.statements,result.bindings,result.language_policy,result.functions,
                                    object_types=tuple(t for t in program.object_types if t.type_id in used))
         from packages.contracts.environment import uses_environment
@@ -53,12 +67,14 @@ def expression_program(program,expression,runtime,request_span=None,*,raw=False)
         if uses_prepared(result):
             return seal_schema(replace(result,schema_version='openpine.typed-ir.11'))
         from packages.contracts.arrays import uses_arrays
-        if uses_arrays(result):
+        from packages.contracts.loops import uses_loops
+        if uses_arrays(result) or uses_loops(result) or used:
             return seal_schema(replace(result,schema_version=base_schema(result)))
         return seal_schema(replace(result,schema_version='openpine.typed-ir.10') if uses_environment(result) else result)
     declaration=program.statements[0]
     from packages.contracts.script_operations import header_history
-    if declaration.operation in STRATEGY_DECLARATIONS or header_history(declaration) is not None:
+    if (declaration.operation in STRATEGY_DECLARATIONS or header_history(declaration) is not None
+            or len(declaration.arguments)>3):
         declaration=call('harness.indicator',(LiteralIR('',ValueType('string'),declaration.span),
             LiteralIR('',ValueType('string'),declaration.span),LiteralIR(False,ValueType('bool'),declaration.span)),declaration.span)
     else:
@@ -68,7 +84,7 @@ def expression_program(program,expression,runtime,request_span=None,*,raw=False)
         declaration=replace(declaration,arguments=tuple(replace(a,expression=LiteralIR(
             defaults[a.expression.value_type.base],ValueType(a.expression.value_type.base),a.expression.span)) for a in declaration.arguments))
     inputs,bindings,functions=request_expression(program,expression)
-    if raw or isinstance(expression.value_type,TupleType) or expression.value_type.base in ('bool','string','color'):
+    if raw or isinstance(expression.value_type,TupleType) or expression.value_type.base in ('int','bool','string','color') or request_graph(expression.value_type):
         result=ProgramIR(program.identity,(declaration,*inputs,EvaluateIR(expression,expression.span)),
             bindings=bindings,functions=functions,language_policy=program.language_policy,
             schema_version='openpine.typed-ir.7' if isinstance(expression.value_type,TupleType) else 'openpine.typed-ir.5')
@@ -90,7 +106,14 @@ def prepare_expression(program,node,runtime,sink,settings=None,*,raw=False):
     from packages.contracts import TupleType
     from packages.contracts.nested_requests import private_expression
     private=expression_program(program,private_expression(node.arguments[2].expression),runtime,node.span,raw=raw)
-    evaluation=(runtime.prepare_expression(private,sink,settings=settings) if raw or isinstance(node.value_type,TupleType) or node.value_type.base in ('bool','string','color')
+    if settings and 'random_seed' in settings:
+        # A private expression can exclude all random sites in its owning chart.
+        from packages.contracts.inputs import definitions, settings_for
+        sites=[]
+        definitions(private,random_sites=sites)
+        if not sites:
+            settings=settings_for(private,settings['values'])
+    evaluation=(runtime.prepare_expression(private,sink,settings=settings) if raw or isinstance(node.value_type,TupleType) or node.value_type.base in ('int','bool','string','color') or request_graph(node.value_type)
         else runtime.prepare(private,output_sink=sink,settings=settings))
     evaluation.storage_owner='request '+node.call_site_id
     return evaluation
@@ -252,10 +275,10 @@ class Group:
                     self.source.verify_cursor(end, evaluation.last_time)
                 from packages.contracts import TupleType
                 value=row['last']
-                if isinstance(node.value_type,TupleType):
+                if isinstance(node.value_type,TupleType) and not request_graph(node.value_type):
                     if type(value) not in (tuple,list):raise ValueError('Invalid requested tuple encoding.')
                     value=tuple(value)
-                if not evaluation.matches(value,node.value_type):raise ValueError("Invalid requested last value.")
+                if not evaluation.matches_request(value,node.value_type):raise ValueError("Invalid requested last value.")
                 sink.last=value
             elif row["runtime"] is not None or row["last"] is not None:raise ValueError("Empty context has runtime state.")
         self.cursor,self.last_time=cursor,state["last_time"]
@@ -546,13 +569,18 @@ class ContextScheduler:
                     available_at=primary_time if group.mode=='on' and not group.inner_lookahead
                     and not isinstance(group,SyntheticGroup) else available_at,
                     lookahead=group.mode)
+        if self.graph_cells()>MAX_CELLS:invalid("Requested value graphs exceed the shared cell budget.")
         return values
+
+    def graph_cells(self):
+        return sum(getattr(sink,"cells",0) for group in self.groups.values() for _,_,sink in group.records.values())
 
     def checkpoint(self,*,streaming=False):return {key:group.checkpoint(streaming=streaming) for key,group in self.groups.items()}
 
     def restore(self,state):
         if type(state) is not dict or state.keys()!=self.groups.keys():raise ValueError("Checkpoint context graph differs.")
         for key,group in self.groups.items():group.restore(state[key])
+        if self.graph_cells()>MAX_CELLS:raise ValueError("Oversized requested value graphs.")
 
     def validate_boundary(self,primary_time):
         self.validate_available(primary_time,next_open(primary_time,self.primary.timeframe))

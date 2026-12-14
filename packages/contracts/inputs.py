@@ -208,9 +208,14 @@ def validate_value(definition,value,*,version=4):
     return value
 
 
-def definitions(program):
+def definitions(program, *, random_sites=None):
+    from .model import CallIR
+    from .script_operations import RANDOM
     found=[]
     def walk(value):
+        if (random_sites is not None and isinstance(value, CallIR) and value.operation == RANDOM
+                and len(value.arguments)==3 and value.arguments[2].origin=='default'):
+            random_sites.append(value.call_site_id)
         if isinstance(value,InputIR):found.append(validate_definition(value.definition,program.identity.language_version));return
         if is_dataclass(value):
             for f in fields(value):walk(getattr(value,f.name))
@@ -281,13 +286,23 @@ def input_display(program, settings):
     return result
 
 
-def settings_for(program,overrides=None):
-    rows=definitions(program)
+def settings_for(program,overrides=None,*,random_seed=None):
+    """Freeze a fresh launch stream, or reconstruct the settings for a saved run."""
+    random_sites=[]
+    rows=definitions(program,random_sites=random_sites)
+    if random_sites:
+        if random_seed is None:
+            from secrets import token_hex
+            random_seed=token_hex(16)
+        if type(random_seed) is not str or not re.fullmatch('[0-9a-f]{32}',random_seed):
+            invalid('Expected a canonical 128-bit launch seed.')
+    elif random_seed is not None:
+        invalid('Launch seed requires a random() call with omitted seed.')
     if overrides is None:overrides={}
     if type(overrides) is not dict or len(overrides)>MAX_INPUTS:invalid('Input overrides require an object with at most 64 values.')
     if not rows:
         if overrides:invalid('This program declares no configurable inputs.')
-        return None
+        if not random_sites:return None
     known={d.input_id:d for d in rows};aliases={d.name:d.input_id for d in rows};supplied={}
     for key,value in overrides.items():
         identifier=key if key in known else aliases.get(key)
@@ -302,13 +317,22 @@ def settings_for(program,overrides=None):
         return validate_value(d,value,version=program.identity.language_version)
     values={d.input_id:selected(d) for d in rows}
     payload={'schema_version':'openpine.execution-settings.1','input_schema_sha256':input_schema(program)['sha256'],'values':values}
+    if random_sites:
+        payload.update(schema_version='openpine.execution-settings.2',random_seed=random_seed)
     return {**payload,'sha256':digest(payload)}
 
 
 def validate_settings(value):
-    if (type(value) is not dict or value.keys()!={'schema_version','input_schema_sha256','values','sha256'}
-            or value['schema_version']!='openpine.execution-settings.1' or type(value['values']) is not dict
-            or not 1<=len(value['values'])<=MAX_INPUTS or any(type(k) is not str or not k.startswith('input:') for k in value['values'])
+    seeded = type(value) is dict and value.get('schema_version') == 'openpine.execution-settings.2'
+    keys = {'schema_version','input_schema_sha256','values','sha256'}
+    if seeded:
+        keys.add('random_seed')
+        seed = value.get('random_seed')
+        if type(seed) is not str or not re.fullmatch('[0-9a-f]{32}',seed):
+            invalid('Invalid frozen launch seed.')
+    if (type(value) is not dict or value.keys()!=keys
+            or (not seeded and value['schema_version']!='openpine.execution-settings.1') or type(value['values']) is not dict
+            or not (0 if seeded else 1)<=len(value['values'])<=MAX_INPUTS or any(type(k) is not str or not k.startswith('input:') for k in value['values'])
             or any(type(value[k]) is not str or not re.fullmatch('[0-9a-f]{64}',value[k]) for k in ('input_schema_sha256','sha256'))
             or digest({k:v for k,v in value.items() if k!='sha256'})!=value['sha256']):invalid('Invalid frozen execution settings.')
     for item in value['values'].values():
@@ -320,7 +344,7 @@ def validate_settings(value):
 def admitted_settings(program,settings=None):
     if settings is not None:
         validate_settings(settings)
-        expected=settings_for(program,settings['values'])
+        expected=settings_for(program,settings['values'],random_seed=settings.get('random_seed'))
         if expected!=settings:invalid('Execution settings differ from this program input schema.')
         return expected
     return settings_for(program)

@@ -138,6 +138,13 @@ def fixtures():
                     observation_count=4, qualifiers=['series'],
                     outputs=[dict(title='', type='float', values=[10., 20., 30., 40.])])
 
+    def flat_strategy(capital):
+        return dict(status='executed', title='Alerts', shorttitle='', overlay=False, observation_count=4,
+                    qualifiers=[], outputs=[], pending_entries=['L'],
+                    simulation_statistics=dict(cash=str(capital),equity=str(capital),position_size='0',
+                        position_avg_price=None,gross_realized='0',unrealized='0',commission='0',
+                        orders=4,fills=0,trades=0))
+
     add(1, 'condition-version', 'alertcondition(close > 10)', rejected('ALERT_VERSION'))
     for version in (2, 3):
         add(version, 'call-version', 'alert("message")', rejected('ALERT_VERSION'))
@@ -158,7 +165,7 @@ def fixtures():
     add(4, 'disable-fill-version', 'strategy.close("L", disable_alert=true)',
         rejected('FILL_ALERT_VERSION'), strategy=True)
     add(6, 'fill-message-history', 'strategy.close("L", alert_message=str.tostring(close[1]))',
-        rejected('FILL_ALERT_EXPRESSION', 'PROFILE_UNCOVERED'), strategy=True)
+        flat_strategy(100000), strategy=True)
     add(3, 'order-fill-message-version', 'strategy.order("L", strategy.long, alert_message="Fill")',
         rejected('FILL_ALERT_VERSION'), strategy=True)
     add(4, 'close-all-disable-version', 'strategy.close_all(disable_alert=true)',
@@ -171,7 +178,7 @@ def fixtures():
         '    strategy.entry("L", strategy.long, alert_message=text)',
         rejected('FILL_ALERT_EXPRESSION', 'PROFILE_UNCOVERED'), strategy=True)
     add(5, 'fill-aliased-history', 'price = close[1]\nstrategy.close("L", alert_message=str.tostring(price))',
-        rejected('FILL_ALERT_EXPRESSION', 'PROFILE_UNCOVERED'), strategy=True)
+        flat_strategy(1000000), strategy=True)
     add(6, 'fill-mutable-ordinary', 'price = close\nprice := low\n'
         'strategy.exit("X", "L", stop=8, alert_loss=str.tostring(price))',
         rejected('FILL_ALERT_EXPRESSION', 'PROFILE_UNCOVERED'), strategy=True)

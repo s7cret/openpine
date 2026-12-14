@@ -5,7 +5,8 @@ from packages.contracts.partial_exits import PartialCloseIntent
 
 
 class Margin:
-    def __init__(self, broker, percentages, site):
+    def __init__(self, broker, percentages, site, *, implicit=False):
+        self.implicit = implicit
         self.broker = broker
         self.rates = {side: Decimal(str(rate)) / 100 for side, rate in zip((1, -1), percentages, strict=True)}
         self.site = site
@@ -24,7 +25,7 @@ class Margin:
         held, equity = self.exposure(price)
         direction = order.intent.direction
         change = direction*Decimal(order.intent.quantity)
-        target = held+change if b.groups.is_net(order) or held*direction >= 0 else change
+        target = held+change if b.groups and b.groups.is_net(order) or held*direction >= 0 else change
         if not target or target*held > 0 and abs(target) <= abs(held):
             return True
         required = abs(target)*price*b.pointvalue*self.rates[1 if target > 0 else -1]

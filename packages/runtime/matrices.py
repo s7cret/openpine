@@ -87,8 +87,9 @@ def publish(e,node,ref,rows,columns,bytes_,build,*,out_size=None,out_bytes=0,res
         if scratch:scratch.close()
 
 def array(e,node,t,n,bytes_,build):
-    heap=e.heap;heap.charge(n+bytes_//64+1,e,node)
+    heap=e.heap
     heap.capacity(len(heap.objects)+1,heap.cells+n,n,heap.bytes+bytes_,node)
+    heap.charge(n+bytes_//64+1,e,node)
     if heap.next_id+1>=2**63:heap.error('MATRIX_STORAGE','Reference identity space exhausted.',node)
     scratch=Allocation(heap.account) if heap.account is not None else None
     try:
@@ -225,6 +226,8 @@ def evaluate(e,node):
         publish(e,node,ref,r,c,bytes_,build);return None
     if op=='copy':return publish(e,node,None,r,c,obj.string_bytes,obj.items.copy)
     if op=='transpose':
+        if not n:
+            return publish(e,node,None,c,r,0,list)
         heap.charge(r+c+1,e,node)
         return publish(e,node,None,c,r,obj.string_bytes,lambda:[obj.items[i*c+j] for j in range(c) for i in range(r)])
     if op=='reshape':
@@ -270,6 +273,7 @@ def evaluate(e,node):
         nr,nc=(r+1,width) if byrow else (width,c+1)
         v=missing(t,heap.version)
         extra_bytes = 0 if source is None else source.string_bytes
+        if not shape(nr,nc):heap.error('MATRIX_SHAPE','Insertion exceeds the matrix dimensions or product limit.',node)
         heap.charge(width+1,e,node)
         def build():
             values=list(source.items) if source is not None else [v]*width

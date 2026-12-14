@@ -58,8 +58,8 @@ def prepare():
             put(f'examples/trailing/{family}-v{v}.pine',source(v,body(v,family),True))
             for d in (2,3):
                 for short in (False,True):
-                    total=cycle_totals(family,d,short);total.pop('exit_price')
-                    add(v,f'{family}-{d}'+('-short' if short else '-long'),body(v,family,str(d),False,short),family+('-short' if short else '')+'.json',expected(family,d,1,short),statistics(**total))
+                    total=cycle_totals(family,d,short,version=v);total.pop('exit_price')
+                    add(v,f'{family}-{d}'+('-short' if short else '-long'),body(v,family,str(d),False,short),family+('-short' if short else '')+'.json',expected(family,d,1,short,version=v),statistics(**total))
         # Repeated identical exits must retain activation/extrema, rather than
         # restarting a trailing stop at each source close.
         for short in (False,True):

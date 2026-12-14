@@ -25,7 +25,7 @@ def preview(manager, predecessor):
         selected={**request,'input_ref':ref}
         if request.get('settings'):
             from packages.contracts.inputs import settings_for
-            selected['settings']=settings_for(program,request['settings']['values'])
+            selected['settings']=settings_for(program,request['settings']['values'],random_seed=request['settings'].get('random_seed'))
         selected=manager.preparation.freeze(selected)
         policy=ResourcePolicy(workers=1,threads_per_worker=old.threads,memory_mb_per_worker=old.memory_mb,
                               total_memory_mb=old.memory_mb,max_attempts=old.max_attempts,heartbeat_timeout=old.heartbeat_timeout)

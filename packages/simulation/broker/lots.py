@@ -17,6 +17,7 @@ from .order_helpers import units,quantity,selected,validate_partial_intent,entry
 class LotBroker(Broker):
     margin = None
     path_enabled = False
+    ordered_trails = frozenset()
     PROFILE_ID=PROFILE
     STATE_SCHEMA='openpine.broker-state.5'
     units=units;quantity=quantity;selected=selected;crossing=entry_crossing
@@ -166,6 +167,9 @@ class LotBroker(Broker):
                 self.groups.filled(order,total,index,time);self.cancel_entry(order.intent.entry_id,index,time,'risk_close_only')
                 return True
         if self.economics and not self.economics.before_entry(order,index,time,price,limit):return False
+        if self.margin and not self.economics:
+            actual=Decimal(price) if limit else self.price(self.text(Decimal(price)), order.intent.direction)
+            if not self.margin.admit(order,actual,index,time):return False
         if self.groups and self.groups.is_net(order):return self.groups.execute_net(order,index,time,price,limit,basis)
         same=self.position and self.position['direction']==order.intent.direction
         if same and len(self.ledger.lots)>=max(1,self.policy.pyramiding):
@@ -231,7 +235,9 @@ class LotBroker(Broker):
                 if self.groups:self.groups.removed(p)
                 if self.exits:self.exits.removed(p)
                 continue
-            self.protections[name]=replace(p,direction=order.intent.direction,targets=targets,eligible_bar=index if basis=='open_crossing' else index+1)
+            path_trail = self.exits and self.exits.records[p.order_id]['configuration']['call_site_id'] in self.ordered_trails
+            self.protections[name]=replace(p,direction=order.intent.direction,targets=targets,
+                                           eligible_bar=index if basis=='open_crossing' or path_trail else index+1)
             if pending_all and self.groups:
                 record=self.groups.records[p.order_id]
                 record['original_quantity']=self.text(max(Decimal(record['original_quantity']),
@@ -300,16 +306,21 @@ class LotBroker(Broker):
                     for lot in self.ledger.lots.values():excursions.observe(lot,opening)
                 self.pending=[];self.shrink(index,time)
                 # Fixed brackets compete with entries and collateral along the same path.
-                # Trailing stops keep their own activation and next-bar eligibility.
+                # Legacy exit sites retain the deferred activation profile.
                 ordered = self.limit_verification or self.path_enabled or self.margin is not None
-                path = (self.path_enabled and self.protections and (self.entries or self.margin)
-                        and not (self.exits and any(r['configuration'].get('trail_offset') is not None
-                                                    for r in self.exits.records.values())))
+                moving = [r['configuration']['call_site_id'] for r in self.exits.records.values()
+                          if r['configuration'].get('trail_offset') is not None] if self.exits else []
+                follow = bool(moving) and all(site in self.ordered_trails for site in moving)
+                path = self.path_enabled and self.protections and (follow or not moving and (self.entries or self.margin and not self.margin.implicit))
                 if not path:
                     self.execute_protections(index,time,opening,highest,lowest)
+                cursor = opening
                 def protect_to(extreme):
+                    nonlocal cursor
                     if path and self.protections:
-                        self.execute_protections(index,time,opening,max(opening,extreme),min(opening,extreme))
+                        start = cursor if follow else opening
+                        self.execute_protections(index,time,start,max(start,extreme),min(start,extreme))
+                    cursor = extreme
                 protect_to(opening)
                 filled=False
                 high_first=highest-opening < opening-lowest
@@ -362,9 +373,9 @@ class LotBroker(Broker):
                     protect_to(turn)
                     if self.margin:self.margin.check(turn,index,time,'first_extreme')
                 protect_to(end)
-                if self.margin:
-                    self.margin.check(end,index,time,'second_extreme')
-                    self.margin.check(closing,index,time,'close')
+                if self.margin:self.margin.check(end,index,time,'second_extreme')
+                if follow:protect_to(closing)
+                if self.margin:self.margin.check(closing,index,time,'close')
                 if self.risk:
                     self.mark=closing;self.risk.observe(closing,'close',index,time);self.risk.drain(closing,index,time,basis='close',defer=True)
                 return self.views()

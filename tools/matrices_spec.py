@@ -6,7 +6,7 @@ from packages.contracts.wire import read_json,digest,canonical
 
 def profile():
     lock=read_json(ROOT/'spec/lock.json');refs={v:read_json(ROOT/lock['snapshot']/f'reference/v{v}.json') for v in range(1,7)}
-    return {'schema_version':'openpine.matrices-spec.1','release':'pine-matrices-20261211.1','source_lock_sha256':digest(lock),
+    return {'schema_version':'openpine.matrices-spec.1','release':'pine-matrices-20261214.1','source_lock_sha256':digest(lock),
         'versions':{str(v):{'policy':policy(v),'reference_sha256':digest(refs[v])} for v in refs},
         'evidence':{str(v):[{k:e[k] for k in ('entry_id','source_record_sha256','sources','parameters','result_type_spellings')} for e in refs[v]['entries'] if e['name'].startswith('matrix.')] for v in refs},
         'review':{'external_execution_verified':False,'primary_sources':['https://www.tradingview.com/pine-script-docs/v5/language/matrices/','https://www.tradingview.com/pine-script-docs/language/matrices/'],
@@ -26,14 +26,14 @@ def profile():
                 'Float pseudoinverse uses scaled one-sided Jacobi SVD; cutoff is largest singular value times max dimension times machine epsilon. Full-rank squares reuse inverse.',
                 'Integer pseudoinverse requires integral orthogonal projectors; invert the supported coordinate block exactly and scatter it into the transposed shape.',
                 'Real eigensystems are sorted by increasing eigenvalue. Integer eigenvalues and primitive integer basis columns are exact. Complex spectra and incomplete eigenbases have explicit diagnostics.',
-                'Dense row-major buffers share existing heap IDs and global quotas; each dimension is bounded by100000, product by100000. Zero dimensions are retained.',
+                'Dense row-major buffers share existing heap IDs and global quotas; the product cannot exceed 100000. Empty matrices retain their nonnegative signed int64 extents without allocating empty rows or columns.',
                 'Only0x0 infers the opposite extent from an inserted array. Omitted vectors insert typed missing, bool false in v6.',
                 'Remove defaults to the last valid index. Frozen Wiki v5 spells rows/columns, which would be out of bounds; see ADR0003.',
                 'Row/col/copy/transpose have independent containers and shallow shared object or drawing references; remove returns an independent array. Drawing inventories can supply inserted values and remain read-only.',
                 'Iteration snapshots shape/row count, reads an independent row immediately before each iteration, and fails next iteration after shape changes. This is a bounded interpretation.',
                 'Mutations stage the whole buffer. Remove preflights the final buffer and returned vector together; existing work/memory/storage/cancellation limits apply.',
                 'Matrix programs use typed-ir.18/runtime-state.11/array-heap.4 with packed UDT IDs; imported bundles and old program formats remain unchanged.'],
-            'test_refs':['tests/test_matrices.py','tests/test_trading_collections.py','conformance/matrices/cases.json']}}
+            'test_refs':['tests/test_matrices.py','tests/test_gap_text.py','tests/test_trading_collections.py','conformance/matrices/cases.json']}}
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');a=p.parse_args(argv)

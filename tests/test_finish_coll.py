@@ -97,7 +97,7 @@ z.set(1,1,1e200)
 q=z.eigenvectors()
 plot(q.rank())
 """,list(enumerate([1,1,0,0,100000,2])))
-            self.reject(v,'a=matrix.new<int>(100001,0)','MATRIX_SHAPE')
+            self.reject(v,'a=matrix.new<int>(100001,0)\na.add_col()','MATRIX_SHAPE')
 
     def test_cancellation_and_singular_pairs(self):
         for v in (5,6):

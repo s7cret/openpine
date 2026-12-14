@@ -9,12 +9,14 @@ from packages.contracts.model import default_dynamic_requests
 def normalize_declaration(binder, call):
     """Bind positional and named mode declarations to the same pinned fields."""
     version = binder.catalog.language_version
-    if version < 5 and call.name != 'study' or version >= 5 and call.name == 'study':
+    if version < 5 and call.name != 'study' and not (version == 4 and call.name == 'strategy') or version >= 5 and call.name == 'study':
         return call
     indicator = call.name in ('study', 'indicator')
-    first = (5 if version < 4 else 6) if indicator else 31
+    first = (5 if version < 4 else 6) if indicator else 1
     positional = len(call.arguments) > first and call.arguments[first].name is None
     options = {'dynamic_requests'}
+    if not indicator and version >= 5:
+        options.update(('risk_free_rate','calc_bars_count','fill_orders_on_standard_ohlc'))
     if indicator:
         options.add('max_bars_back')
         if version in (3,4):
@@ -40,10 +42,8 @@ def normalize_declaration(binder, call):
             defaults.update(resolution='', resolution_gaps=True)
         if version >= 5:
             defaults.update(timeframe='', timeframe_gaps=True)
-    else:
-        defaults.update(shorttitle='', backtest_fill_limits_assumption=0, risk_free_rate=2,
-                        fill_orders_on_standard_ohlc=False, margin_long=100 if version == 6 else 0,
-                        margin_short=100 if version == 6 else 0)
+    elif version >= 5:
+        defaults.update(risk_free_rate=2, fill_orders_on_standard_ohlc=False)
     args = []
     seen = set()
     named = False

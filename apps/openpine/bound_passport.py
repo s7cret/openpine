@@ -55,7 +55,7 @@ def validate(service,key,expected=None):
         config=service.repository.get(key)['config']
         from packages.contracts.inputs import settings_for
         if (config['input_ref']!=plan.input_ref or config['timeout_seconds']!=plan.timeout_seconds
-                or settings_for(program,config['inputs'])!=plan.settings
+                or settings_for(program,config['inputs'],random_seed=(plan.settings or {}).get('random_seed'))!=plan.settings
                 or config.get('broker_settings')!=prepared['request'].get('broker_settings')
                 or config.get('magnifier')!=plan.magnifier):raise ValueError('Selected launch configuration differs from the prepared inputs.')
         # Normalization already happened once in Preparation. Reuse its closed

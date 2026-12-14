@@ -263,7 +263,7 @@ class Preparation:
         # A conservative routing check avoids loading the compiler for ordinary
         # indicator inputs. Candidate strategies still go through the real
         # parser, binder and IR validation; this does not accept any syntax.
-        if 'source' in content and any(term in content['source'] for term in ('strategy','input','security','dividends','splits','earnings','financial','economic','currency_rate')):
+        if 'source' in content and any(term in content['source'] for term in ('strategy','input','random','security','dividends','splits','earnings','financial','economic','currency_rate')):
             from packages.execution.session import Session
             from packages.execution.artifacts import export_program
             from packages.contracts import HISTORICAL_PROFILE_ID
@@ -279,7 +279,8 @@ class Preparation:
                 from packages.contracts.prepared_requests import uses_prepared
                 from packages.contracts.footprint import requests as footprint_requests
                 from packages.contracts.corporate import requests as action_requests
-                if action_requests(program) or action_requests(program,rates=True) or program.statements[0].operation in STRATEGY_DECLARATIONS or definitions(program) or uses_prepared(program) or footprint_requests(program) or any(n.operation=='context.lower_tf' or has_symbol_option(n) for n in request_nodes(program)):
+                random_sites=[]
+                if action_requests(program) or action_requests(program,rates=True) or program.statements[0].operation in STRATEGY_DECLARATIONS or definitions(program, random_sites=random_sites) or random_sites or uses_prepared(program) or footprint_requests(program) or any(n.operation=='context.lower_tf' or has_symbol_option(n) for n in request_nodes(program)):
                     content={'artifact_ref':self.objects.put(export_program(program)),'source_ref':self.objects.put(content)}
         if "artifact" in content:
             content = {"artifact_ref": self.objects.put(content["artifact"])}

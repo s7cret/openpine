@@ -4,7 +4,7 @@ from packages.contracts.optional_symbols import has_symbol_option
 from dataclasses import fields,is_dataclass,replace
 from .model import (CallIR,ReferenceIR,ValueType,LiteralIR,ConditionalIR,BinaryIR,IfIR,UserCallIR,StoreIR,
     Diagnostic,OpenPineError,LoadIR,InputIR,ConvertIR,UnaryIR,NAIR,HistoryIR,BlockIR,UnpackIR,EvaluateIR)
-from .model import TupleIR,TupleType,ForIR,WhileIR,ForInIR,ArrayIR,MapIR,MatrixIR,ObjectIR
+from .model import TupleIR,TupleType,ForIR,WhileIR,ForInIR,ArrayIR,MapIR,MatrixIR,ObjectIR,LoopControlIR
 from .composite import COMPOSITE_OPERATIONS
 from .contexts import request_policy
 from .calendar import timeframe as validate_timeframe
@@ -48,6 +48,10 @@ from .tick_price import ROUND as ROUND_TO_TICK
 REQUEST_OPERATIONS |= frozenset('environment.'+n for n in (*PARTS,'timestamp5','timestamp6'))
 REQUEST_OPERATIONS |= {*ZONED_PARTS.values(), ZONED_TIMESTAMP}
 REQUEST_OPERATIONS |= {ROUND_TO_TICK}
+REQUEST_OPERATIONS |= frozenset('colors.'+kind for kind in ('is_na','cast','new','rgb','gradient','r','g','b','t'))
+from .scalar_functions import OPERATIONS as SCALAR_OPERATIONS
+from .script_operations import RANDOM
+REQUEST_OPERATIONS |= SCALAR_OPERATIONS | {RANDOM}
 REQUEST_SLOTS=frozenset(('bar_index','open','high','low','close','volume',*(('environment.'+n) for n in ('time','time_close',*PARTS,'syminfo.mintick','syminfo.pointvalue','timeframe.multiplier'))))
 REQUEST_SLOTS |= frozenset(CHART_CLOCK_SLOTS.values()) | frozenset(SESSION_FLAG_SLOTS.values()) | {EXECUTION_TIME_SLOT}
 
@@ -74,16 +78,20 @@ def request_expression(program,root):
     def fail(message,node):
         raise OpenPineError(Diagnostic('PROFILE_UNCOVERED','REQUEST_SCOPE',message,node.span,
             'rule.context.request',program.identity.language_version))
-    scalar=('int','float','bool','string','color') if program.identity.language_version>=5 else ('int','float','bool')
-    flat_types={t.type_id for t in getattr(program,'object_types',()) if all(f.base in scalar for f in t.fields)}
+    from .request_results import supported, graph
+    version=program.identity.language_version
+    scalar=tuple(base for base in ('int','float','bool','string','color') if supported(base,version))
+    exporting=graph(root.value_type)
+    flat_types={t.type_id for t in getattr(program,'object_types',()) if all(
+        f.base in scalar or exporting and supported(f.base,version) for f in t.fields)}
     dynamic_selector = getattr(root,'operation',None)=='context.request' and root.overload_id.endswith('.dynamic')
     captured_types = (*scalar,'string') if dynamic_selector else scalar
     from .primary_targets import TARGET_SLOTS
     slots = REQUEST_SLOTS | TARGET_SLOTS.keys() if dynamic_selector or program.identity.language_version>=5 else REQUEST_SLOTS
     def result_type(typ):
-        return (all(e.base in scalar for e in typ.elements) and 2<=len(typ.elements)<=16
-            if isinstance(typ,TupleType) else typ.base in scalar)
-    if not result_type(root.value_type):fail('Requested result components must be supported scalars.',root)
+        return (all(supported(e.base,version) for e in typ.elements) and 2<=len(typ.elements)<=16
+            if isinstance(typ,TupleType) else supported(typ.base,version))
+    if not result_type(root.value_type):fail('Unsupported requested result type in this language version.',root)
     declarations={}
     for node in program.statements:
         if isinstance(node,StoreIR) and node.declaration:declarations[node.binding.binding_id]=node
@@ -92,12 +100,22 @@ def request_expression(program,root):
     modified={n.binding.binding_id for n in ir_nodes(program.statements) if isinstance(n,StoreIR) and not n.declaration}
     functions={f.function_id:f for f in program.functions}
     chosen=set();active=set();heights={};local=set();used_functions=set();count=0
+    def fresh_reference(binding):
+        # Replay a fresh global constructor only when it could not have escaped
+        # to another alias or mutator before this expression. Never copy chart IDs.
+        from .objects import is_reference
+        base = binding.value_type.base
+        return (exporting and is_reference(base) and supported(base,version)
+                and not any(isinstance(n,LoadIR) and n.binding_id==binding.binding_id
+                            and n.span.start<root.span.start for n in ir_nodes(program.statements)))
+
     def dependency(key,node,allow_bar_index=False):
         declaration=declarations.get(key)
         binding=next((b for b in program.bindings if b.binding_id==key),None)
         if (declaration is None or binding is None or binding.scope_id!='scope:root'
-                or binding.namespace or binding.mode!='bar' or key in modified or binding.value_type.base not in captured_types):
-            fail('Requested captures require immutable unconditional global numeric/bool declarations.',node)
+                or binding.namespace or binding.mode!='bar' or key in modified
+                or binding.value_type.base not in captured_types and not fresh_reference(binding)):
+            fail('Requested captures require immutable global values or fresh constructors.',node)
         identity=id(declaration);cache_key=(identity,allow_bar_index)
         if identity in active:fail('Requested dependencies contain a cycle.',node)
         if cache_key in heights:return heights[cache_key]
@@ -111,7 +129,7 @@ def request_expression(program,root):
         if count>policy['max_expression_nodes']:fail('Requested expression exceeds its bounded size/depth.',node)
         children=[];height=1;index_children=()
         if isinstance(node,TupleIR):
-            if not result_type(node.value_type):fail('Requested tuple elements must be supported scalars.',node)
+            if not result_type(node.value_type):fail('Unsupported requested tuple member in this language version.',node)
             children=list(node.elements)
         elif isinstance(node,(LiteralIR,NAIR)):
             if node.value_type.base not in captured_types:fail('Requested literal has an unsupported type.',node)
@@ -122,7 +140,7 @@ def request_expression(program,root):
         elif isinstance(node,LoadIR):
             if node.binding_id not in local:height+=dependency(node.binding_id,node,allow_bar_index)
         elif isinstance(node,ConvertIR):
-            if not result_type(node.value_type):fail('Requested conversion result must be numeric/bool.',node)
+            if not result_type(node.value_type):fail('Unsupported requested conversion result.',node)
             children=[node.operand]
         elif isinstance(node,UnaryIR):
             if node.operator not in ('+','-','not'):fail('Unsupported requested unary operator.',node)
@@ -143,7 +161,7 @@ def request_expression(program,root):
                     return height
                 return 1+max(admit(a.expression,allow_bar_index=True) for a in node.arguments[:2])
             if node.operation not in REQUEST_OPERATIONS or not result_type(node.value_type):
-                fail('Requested calls require registered pure numeric/bool/TA kernels; nested requests and effects are excluded.',node)
+                fail('Requested calls require registered private kernels.',node)
             children=[a.expression for a in node.arguments]
             if node.operation in DYNAMIC_WINDOW_OPERATIONS|BOLLINGER|{'series.sma'}:index_children=(1,)
             if node.operation in DYNAMIC_SIGNAL_OPERATIONS:index_children=(len(node.arguments)-1,)
@@ -169,22 +187,36 @@ def request_expression(program,root):
             children=[*node.statements,node.result]
             private_function=True
         elif isinstance(node,BlockIR):children=[*node.statements,node.result]
+        elif private_function and isinstance(node,(ForIR,WhileIR,ForInIR)):
+            if isinstance(node,ForIR):
+                local.add(node.counter.binding_id)
+                children=[node.initial,node.final,node.step]
+            elif isinstance(node,ForInIR):
+                local.update(t.binding_id for t in node.targets if t)
+                children=[node.collection]
+            else:
+                children=[node.condition]
+            children.extend(node.statements)
+            if node.result is not None:children.append(node.result)
+        elif private_function and isinstance(node,LoopControlIR):
+            pass
         elif isinstance(node,StoreIR):
-            private_array=private_function and node.binding.value_type.base in ('array.int','array.float','array.bool')
+            private_array=private_function and supported(node.binding.value_type.base,version)
             private_object=private_function and node.binding.value_type.base in flat_types
             if node.binding.scope_id=='scope:root' or not (private_array or private_object or node.binding.value_type.base in captured_types):
-                fail('Requested functions can write only their private scalar locals.',node)
+                fail('Requested functions can write only supported private locals.',node)
             local.add(node.binding.binding_id);children=[node.expression]
-        elif isinstance(node,ArrayIR) and private_function and node.element in scalar:
+        elif (isinstance(node,(ArrayIR,MatrixIR,MapIR)) and (private_function or exporting)
+                and (node.element in scalar or node.element in flat_types)):
             children=[a.expression for a in node.arguments]
-        elif isinstance(node,ObjectIR) and private_function and node.type_id in flat_types:
+        elif isinstance(node,ObjectIR) and (private_function or exporting) and node.type_id in flat_types:
             children=[a.expression for a in node.arguments]
         elif isinstance(node,UnpackIR):
             local.update(b.binding_id for b in node.bindings if b is not None)
             children=[node.expression]
         elif isinstance(node,IfIR):children=[node.condition,*node.body,*node.otherwise]
         elif isinstance(node,EvaluateIR):children=[node.expression]
-        else:fail('Requested expression excludes loops, collections, strings and external effects.',node)
+        else:fail('Unsupported dependency or external effect in a requested expression.',node)
         if children:height=max(height,1+max(admit(child,allow_input=allow_input and isinstance(node,ConvertIR),allow_bar_index=allow_bar_index or i in index_children,private_function=private_function) for i,child in enumerate(children)))
         if height>policy['max_expression_depth']:fail('Requested expression exceeds its bounded size/depth.',node)
         return height
@@ -197,6 +229,8 @@ def request_expression(program,root):
         if isinstance(node,StoreIR):binding_ids.add(node.binding.binding_id)
         elif isinstance(node,UnpackIR):binding_ids.update(b.binding_id for b in node.bindings if b is not None)
         elif isinstance(node,UserCallIR):binding_ids.update(p.binding_id for p in node.parameters)
+        elif isinstance(node,ForIR):binding_ids.add(node.counter.binding_id)
+        elif isinstance(node,ForInIR):binding_ids.update(t.binding_id for t in node.targets if t)
     return dependencies,tuple(b for b in program.bindings if b.binding_id in binding_ids),tuple(
         replace(f,captures=tuple(key for key in f.captures if key in binding_ids))
         for f in program.functions if f.function_id in used_functions)

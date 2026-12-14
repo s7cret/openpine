@@ -76,9 +76,13 @@ class DynamicRequestDeclarationTests(unittest.TestCase):
                 with self.assertRaises(OpenPineError) as caught:
                     self.compile(version, header, prefix + ',true,dynamic_requests=false')
                 self.assertEqual(caught.exception.diagnostic.code, 'DUPLICATE_ARGUMENT')
+            period = headers[0][1].replace('timeframe.period', '"240"')
+            program = self.compile(version, headers[0][0], period + ',true')
+            self.assertTrue(program.identity.dynamic_requests_enabled)
+            self.session.validate_program(import_program(export_program(program)))
             with self.assertRaises(OpenPineError) as caught:
-                self.compile(version, headers[0][0], headers[0][1].replace('timeframe.period', '"240"') + ',true')
-            self.assertEqual(caught.exception.diagnostic.code, 'DECLARATION_OPTION')
+                self.compile(version, headers[0][0], period.replace('"240"', '240') + ',true')
+            self.assertEqual(caught.exception.diagnostic.code, 'INDICATOR_PERIOD')
 
     def test_disabled_mode_rejects_series_in_target_slots(self):
         for version, option in ((5, ''), (5, ',dynamic_requests=false'), (6, ',dynamic_requests=false')):

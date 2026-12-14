@@ -135,12 +135,12 @@ def mode_report(session,program,requirements,settings,contexts,mode,options,*,us
     except (OpenPineError,ValueError) as error:
         result.update(status='rejected_configuration',issues=[issue(error,mode)]);return result
 
-def describe(program,*,session=None,inputs=None,primary_context=None,options=None):
+def describe(program,*,session=None,inputs=None,primary_context=None,options=None,random_seed=None):
     options=validate_options(options);session=session or Session(profile_id=HISTORICAL_PROFILE_ID)
     session.validate_program(program)
-    selected=settings_for(program,inputs);identity=program_hash(program)
+    selected=settings_for(program,inputs,random_seed=random_seed);identity=program_hash(program)
     from .launches import requirements_for
-    requirements=requirements_for(program,identity,inputs,primary_context=primary_context)
+    requirements=requirements_for(program,identity,settings=selected,primary_context=primary_context)
     contexts=contexts_for(requirements,primary_context)
     nodes=list(ir_nodes(program.statements))
     from .capability_operations import operations as operation_features

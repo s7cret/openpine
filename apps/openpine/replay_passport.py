@@ -26,7 +26,8 @@ def inspect(service,key,*,check=False,expected=None):
         session=Session(profile_id=HISTORICAL_PROFILE_ID,memory_mb=config['memory_mb'])
         options={'execution_mode':'replay',**{k:config[k] for k in ('broker_settings','environments','event_profile','broker_profile','calculation_profile','cycle_settings','lower_tf','order_fill_alerts','alert_condition_profile') if k in config}}
         inputs=transport_values(config['settings']['values']) if config.get('settings') else {}
-        report=describe(program,session=session,inputs=inputs,primary_context=asdict(primary),options=options)
+        report=describe(program,session=session,inputs=inputs,primary_context=asdict(primary),options=options,
+                        random_seed=(config.get('settings') or {}).get('random_seed'))
         engine=ReplayEngine(session,program,contexts,config['primary_id'],EmptySink(),
             broker_settings=BrokerSettings.from_payload(config['broker_settings']) if config['broker_settings'] else None,
             profile=config['event_profile'],settings=config.get('settings'),environments=config.get('environments'),

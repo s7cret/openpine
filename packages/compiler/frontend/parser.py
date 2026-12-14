@@ -203,8 +203,13 @@ class LibraryImport:
 
 
 @dataclass(frozen=True)
+class LibraryConstant(Declaration):
+    pass
+
+
+@dataclass(frozen=True)
 class LibraryExport:
-    definition: Function | ObjectType
+    definition: Function | ObjectType | EnumType | LibraryConstant
     span: SourceSpan
 
 
@@ -894,7 +899,7 @@ class Parser:
                 title=value.value
             members.append(EnumMember(member.text,title,self.source.span(member.start,end)))
             if len(members)>64:self.source.fail('PROFILE_UNCOVERED','ENUM_LIMIT','At most 64 enum members.',start.start,end)
-            if self.current.kind!='NEWLINE':self.source.fail('LANGUAGE_INVALID','ENUM_MEMBERS','Expected the end of an enum member.',self.current.start,self.current.end)
+            if self.current.kind not in ('NEWLINE','DEDENT'):self.source.fail('LANGUAGE_INVALID','ENUM_MEMBERS','Expected the end of an enum member.',self.current.start,self.current.end)
             self.newlines()
         self.expect_kind_dedent()
         if not members:self.source.fail('LANGUAGE_INVALID','ENUM_MEMBERS','An enum requires members.',start.start,name.end)
@@ -928,12 +933,27 @@ class Parser:
             self.take()
             if self.current.text == 'type':
                 definition = self.object_type()
+            elif self.current.text == 'enum':
+                definition = self.enum_type()
+            elif self.current.text == 'const' and self.version == 6:
+                start = self.take()
+                annotation = self.take()
+                name = self.take()
+                if (annotation.text not in ('int','float','bool','string','color') or name.kind != 'NAME'
+                        or not re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*',name.text)):
+                    self.source.fail('LANGUAGE_INVALID','LIBRARY_CONSTANT','Expected a fundamental type and identifier.',start.start,name.end)
+                self.expect('=')
+                value = self.expression()
+                if self.current.kind not in ('NEWLINE','EOF'):
+                    self.source.fail('LANGUAGE_INVALID','LIBRARY_CONSTANT','Expected the end of the exported constant.',start.start,self.current.end)
+                self.newlines()
+                definition = LibraryConstant(name.text,annotation.text,'bar',value,self.source.span(start.start,value.span.end))
             elif self.current.text == 'method':
                 definition = self.function(method=True)
             elif self.function_ahead():
                 definition = self.function()
             else:
-                self.source.fail('PROFILE_UNCOVERED','LIBRARY_EXPORT','Expected an exported function, method or object type.',token.start,token.end)
+                self.source.fail('PROFILE_UNCOVERED','LIBRARY_EXPORT','Expected an exported function, method, enum or object type.',token.start,token.end)
             return LibraryExport(definition,self.source.span(token.start,definition.span.end))
         if token.text == 'library' and self.version >= 5 and not self.block_depth and self.peek().text == '(':
             statement = self.expression()

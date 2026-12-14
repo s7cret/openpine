@@ -74,7 +74,7 @@ def candidates(program, space, *, method, budget, seed, inputs=None):
         values = dict(base['values']); cursor = index
         for key in reversed(keys):
             cursor, slot = divmod(cursor, len(axes[key])); values[key] = axes[key][slot]
-        settings=settings_for(program, values);settings_bytes+=len(canonical(settings))
+        settings=settings_for(program, values, random_seed=base.get('random_seed'));settings_bytes+=len(canonical(settings))
         if settings_bytes>2*1024*1024:raise ValueError('Frozen candidate settings exceed the 2 MiB preparation budget.')
         variants.append(settings)
     return {'algorithm': ALGORITHM, 'method': method, 'seed': seed, 'budget': budget,

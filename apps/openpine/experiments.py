@@ -94,7 +94,7 @@ class Experiments:
                     identifier=key if key in known else aliases.get(key)
                     if identifier is None or identifier in supplied:raise ValueError('Unknown/duplicate input axis: '+str(key))
                     supplied.add(identifier);values[identifier]=value
-                settings=settings_for(program,values)
+                settings=settings_for(program,values,random_seed=base_settings.get('random_seed'))
                 if settings['sha256'] in seen:raise ValueError('Experiment variants normalize to duplicate settings.')
                 seen.add(settings['sha256']);configured={**base_request,'settings':settings};configured.pop('inputs',None)
                 request=self.manager.preparation.freeze(configured)

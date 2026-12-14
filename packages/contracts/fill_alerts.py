@@ -3,7 +3,8 @@ from dataclasses import replace
 
 from .alerts import valid_message
 from .numeric_functions import NEW_OPERATIONS
-from .context_ir import ir_nodes
+from .context_ir import ir_nodes, REQUEST_OPERATIONS
+from .model import HistoryIR, UserCallIR
 from .model import BinaryIR, CallIR, ConditionalIR, ConvertIR, InputIR, LiteralIR, LoadIR, NAIR, ReferenceIR, StoreIR, UnaryIR
 from .trading import STRATEGY_DECLARATIONS
 
@@ -30,6 +31,15 @@ CONVERSIONS = ('scalar.tostring', 'scalar.tostring.format', 'strings.format', 's
                'numeric.abs', 'numeric.floor', 'numeric.ceil', 'numeric.round', 'numeric.sqrt',
                'numeric.min', 'numeric.max', 'numeric.pow', 'numeric.sign')
 CONVERSIONS = frozenset(CONVERSIONS) | NEW_OPERATIONS
+CLOSE_OPERATIONS = ('simulation.close', 'simulation.close_partial', 'simulation.close_all')
+
+
+def sampled(expression):
+    """A close message using history needs a private view of the calculation."""
+    return any(isinstance(n,(HistoryIR,UserCallIR)) or isinstance(n,CallIR) and n.operation not in CONVERSIONS
+               for n in ir_nodes(expression))
+
+
 SCALARS = frozenset(('int', 'float', 'bool', 'string'))
 
 
@@ -76,7 +86,7 @@ def validate(node, version, bindings):
             if not matches:
                 raise ValueError('Order fill alert default differs from its contract.')
         if name != DISABLE:
-            bindings.resolve(expr)
+            bindings.resolve(expr, close=node.operation in CLOSE_OPERATIONS)
 
 
 class MessageBindings:
@@ -104,8 +114,9 @@ class MessageBindings:
         self.used = True
         return store
 
-    def resolve(self, expression):
+    def resolve(self, expression, *, close=False):
         remaining = 256
+        local = set()
 
         def expand(node, depth=1, active=()):
             nonlocal remaining
@@ -123,6 +134,25 @@ class MessageBindings:
                     return node
                 case InputIR(definition=definition) if definition.input_type in SCALARS or definition.input_type in ('time', 'session'):
                     return node
+                case HistoryIR(operand=source, offset=offset) if close and node.value_type.base in SCALARS:
+                    return replace(node,operand=expand(source,deeper,active),offset=expand(offset,deeper,active))
+                case UserCallIR() if close and node.value_type.base in SCALARS:
+                    args = tuple(replace(a,expression=expand(a.expression,deeper,active)) for a in node.arguments)
+                    added = {p.binding_id for p in node.parameters}
+                    local.update(added)
+                    body = []
+                    for stmt in node.statements:
+                        if (not isinstance(stmt,StoreIR) or not stmt.declaration or stmt.binding.mode!='bar'
+                                or stmt.binding.value_type.base not in SCALARS):
+                            raise ValueError('Fill function requires local scalar calculations.')
+                        body.append(replace(stmt,expression=expand(stmt.expression,deeper,active)))
+                        local.add(stmt.binding.binding_id)
+                        added.add(stmt.binding.binding_id)
+                    result=expand(node.result,deeper,active)
+                    local.difference_update(added)
+                    return replace(node,arguments=args,statements=tuple(body),result=result)
+                case LoadIR(binding_id=key) if key in local:
+                    return node
                 case LoadIR(binding_id=key):
                     store = self.declaration(key)
                     if store.binding.mode == 'var':
@@ -139,7 +169,8 @@ class MessageBindings:
                                    when_true=expand(yes, deeper, active), when_false=expand(no, deeper, active))
                 case ConvertIR(operand=operand) | UnaryIR(operand=operand):
                     return replace(node, operand=expand(operand, deeper, active))
-                case CallIR(operation=operation, arguments=args) if operation in CONVERSIONS:
+                case CallIR(operation=operation, arguments=args) if operation in CONVERSIONS or (
+                        close and operation in REQUEST_OPERATIONS and node.value_type.base in SCALARS):
                     return replace(node, arguments=tuple(replace(arg, expression=expand(arg.expression, deeper, active))
                                                          for arg in args))
                 case _:

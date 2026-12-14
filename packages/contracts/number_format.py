@@ -40,13 +40,13 @@ def core_id(overload_id):
 def formatting_arguments(call):
     from .strategy_queries import CURRENCY_SUFFIX, QUEUE_SUFFIX, MARGIN_SUFFIX
     start = (len(core_arguments(call)) + (HISTORY_SUFFIX in call.overload_id) + (CURRENCY_SUFFIX in call.overload_id) +
-             (QUEUE_SUFFIX in call.overload_id) + 2*(MARGIN_SUFFIX in call.overload_id))
+             ('+caption' in call.overload_id) + (QUEUE_SUFFIX in call.overload_id) + 2*(MARGIN_SUFFIX in call.overload_id))
     return call.arguments[start:start + len(fields(call.overload_id))]
 
 
 def core_arguments(call):
     from .strategy_queries import CURRENCY_SUFFIX, QUEUE_SUFFIX, MARGIN_SUFFIX
-    tail = ((HISTORY_SUFFIX in call.overload_id) + 2*(MARGIN_SUFFIX in call.overload_id) + (QUEUE_SUFFIX in call.overload_id) + (CURRENCY_SUFFIX in call.overload_id) + len(fields(call.overload_id)) + chart_scale.present(call.overload_id)
+    tail = (('+caption' in call.overload_id) + (HISTORY_SUFFIX in call.overload_id) + 2*(MARGIN_SUFFIX in call.overload_id) + (QUEUE_SUFFIX in call.overload_id) + (CURRENCY_SUFFIX in call.overload_id) + len(fields(call.overload_id)) + chart_scale.present(call.overload_id)
             + len(visual_order.fields(call.overload_id)) + len(drawing_limits.fields(call.overload_id)))
     return call.arguments[:len(call.arguments) - tail]
 

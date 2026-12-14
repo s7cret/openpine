@@ -600,7 +600,8 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
             if node.operation in ('context.request','context.lower_tf'):
                 from packages.contracts.objects import private_request_function
                 for i,arg in enumerate(node.arguments):
-                    if i==2 and private_request_function(arg.expression,UserCallIR):continue
+                    from packages.contracts.request_results import graph
+                    if i==2 and (private_request_function(arg.expression,UserCallIR) or graph(arg.expression.value_type)):continue
                     if uses_objects(arg):fail('IR_OBJECT_REQUEST','Requested objects must belong to a private scalar function.',node)
             contract = runtime.contracts.get(node.overload_id)
             if contract is None and runtime.identity.implementation_profile_id == HISTORICAL_PROFILE_ID:
@@ -971,5 +972,5 @@ def admit_program(runtime, program, fail, value_matches, *, expression=False):
         isinstance(node, CallIR) and node.operation in ("harness.indicator",'simulation.strategy','simulation.strategy_lots','simulation.strategy_economics','simulation.strategy_intrabar','simulation.strategy_cycle','simulation.strategy_magnifier') for node in program.statements
     ) != 1 or not strategy and not expression and not has_outputs:
         fail("IR_PROGRAM_SHAPE", "One declaration followed by global output is required.")
-    if expression and (not isinstance(program.statements[-1],EvaluateIR) or program.statements[-1].expression.value_type.base not in ('int','float','bool','tuple','string','color')):
+    if expression and (not isinstance(program.statements[-1],EvaluateIR) or (program.statements[-1].expression.value_type.base not in ('int','float','bool','tuple','string','color') and not is_reference(program.statements[-1].expression.value_type.base))):
         fail('IR_PROGRAM_SHAPE','Private expression requires a final scalar or tuple evaluation.')

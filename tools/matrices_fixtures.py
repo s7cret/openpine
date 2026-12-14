@@ -362,7 +362,7 @@ def fixtures():
         for name,body,code,category in [
             ('shape','m=matrix.new<int>(-1,2)','MATRIX_SHAPE','RUNTIME_ERROR'),
             ('product','m=matrix.new<int>(1000,1000)','MATRIX_SHAPE','RUNTIME_ERROR'),
-            ('dimension','m=matrix.new<int>(100001,0)','MATRIX_SHAPE','RUNTIME_ERROR'),
+            ('dimension','m=matrix.new<int>(100001,0)',None,None),
             ('index','m=matrix.new<int>(1,1)\nm.get(-1,0)','MATRIX_INDEX','RUNTIME_ERROR'),
             ('reshape','m=matrix.new<int>(1,1)\nm.reshape(1,2)','MATRIX_SHAPE','RUNTIME_ERROR'),
             ('vector','m=matrix.new<int>(2,2)\nm.add_row(array_id=array.from(1))','MATRIX_ARRAY_SIZE','RUNTIME_ERROR'),
@@ -375,7 +375,13 @@ def fixtures():
             ('named','matrix.new<int>(wrong=1)','UNKNOWN_ARGUMENT','LANGUAGE_INVALID'),
             ('operator','m=matrix.new<int>()\nplot(m==m)','MATRIX_OPERATOR','PROFILE_UNCOVERED'),
             ('drawing-varip','varip m=matrix.new<line>()','MATRIX_DRAWING_SCOPE','PROFILE_UNCOVERED'),
-        ]:add(v,'reject-'+name,body+'\nplot(1)',code=code,category=category)
+        ]:
+            if name=='dimension':
+                # Retain the archived case and source IDs as the empty shape becomes executable.
+                add(v,'reject-'+name,body+'\nplot(1)',[[1]*4])
+                cases[-1]['expected']['qualifiers']=['const']
+            else:
+                add(v,'reject-'+name,body+'\nplot(1)',code=code,category=category)
         add(v,'reject-drawing-function','read(matrix<line> m) => m.rows()\nplot(1)',[[1]*4],
             graphics={'labels': [], 'lines': []})
         cases[-1]['expected']['qualifiers'] = ['const']

@@ -119,7 +119,7 @@ class OrderIntent:
 class StrategyDeclaration:
     title: str
     overlay: bool
-    shorttitle: str = field(default='',init=False)
+    shorttitle: str = field(default='',kw_only=True)
     kind: str = field(default='strategy',init=False)
 
 

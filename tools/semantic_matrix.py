@@ -538,6 +538,27 @@ def _environment_contract(group, version, entry, scope):
     return ('FULL' if gap is None else 'PARTIAL'), ' · '.join(parts)
 
 
+def _gap_contract(group, version, entry, scope):
+    from tools import gap_strategy, gap_random, gap_text, gap_context
+    reviewer = {'strategy':gap_strategy,'context':gap_context,'random':gap_random,'text':gap_text}[group]
+    decision = reviewer.verdict(version, entry)
+    pieces = scope.split(' · ')
+    stale = {'часть типов expression вне профиля','локальные массивы и плоский UDT внутри скалярной функции'}
+    if sum(s.startswith('IMPLEMENTATION_GAP — ') for s in pieces) != 1:
+        raise ValueError(entry['entry_id'])
+    parts = []
+    for item in pieces:
+        if item.startswith('IMPLEMENTATION_GAP — '):
+            if decision is not None:
+                code, reason = decision
+                if code != 'IMPLEMENTATION_GAP' or not reason.strip():
+                    raise ValueError(entry['entry_id'])
+                parts.append(f'{code} — {reason}')
+        elif item not in stale:
+            parts.append(item)
+    return ('FULL' if decision is None else 'PARTIAL'), ' · '.join((*parts,'[Проверка](GAP_BATCH.md)'))
+
+
 def _finish_contract(group, version, entry, scope):
     from tools import finish_coll, finish_num, finish_trading, finish_ui, all_trading
     reviewer = {'coll': finish_coll, 'str': finish_coll, 'num': finish_num, 'strategy': finish_trading,
@@ -707,6 +728,11 @@ def matrix():
                 if status != 'PARTIAL' or selected != group:
                     raise ValueError(entry['entry_id'])
                 status, scope = _finish_contract(selected,version,entry,scope)
+            from tools.gap_batch import family as gap_family
+            if selected := gap_family(version,entry):
+                if status != 'PARTIAL':
+                    raise ValueError(entry['entry_id'])
+                status, scope = _gap_contract(selected,version,entry,scope)
             receiver, _, member = entry['name'].partition('.')
             if status != 'MISSING' and drawing_method(catalog, receiver, member):
                 scope += ' · вызов через объект'

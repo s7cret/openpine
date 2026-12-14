@@ -9,10 +9,10 @@ from packages.compiler.frontend import parser
 
 def install(catalog):
     catalog.account_currency_calls = {}
-    if catalog.language_version < 5:
+    if catalog.language_version < 4:
         return
     rows = catalog.snapshot.references[catalog.language_version]['entries']
-    for operation in OPERATIONS:
+    for operation in (OPERATIONS if catalog.language_version>=5 else ()):
         name = 'strategy.' + operation.split('.')[1]
         evidence, = (r for r in rows if r['category'] == 'functions' and r['name'] == name)
         parameter = 'fill_price' if operation == QUANTITY else 'value'
@@ -62,6 +62,13 @@ def install_queue(catalog):
                 parameter_types=(*base.parameter_types,('float',),('float',)),
                 qualifier_limits=(*base.qualifier_limits,'const','const'))
 
+            base = catalog.contracts[oid]
+            oid += '+caption'
+            catalog.contracts[oid] = replace(base, overload_id=oid, assertion_id=base.assertion_id+'+caption',
+                signature_sha256=digest({'base':base.signature_sha256,'caption':1}),
+                parameter_ids=(*base.parameter_ids,f'parameter.{oid}.shorttitle'),
+                parameter_types=(*base.parameter_types,('string',)),qualifier_limits=(*base.qualifier_limits,'const'))
+
 
 def required(name, identity):
     return {'name':name,'parameter_id':identity,'requiredness':{'state':'required'},'default':{'kind':'none'}}
@@ -75,13 +82,16 @@ def select(binder, call, signature, contract):
         contract=binder.catalog.contracts[contract.overload_id+QUEUE_SUFFIX]
         signature={**signature,'parameters':[*signature['parameters'],required(QUEUE,contract.parameter_ids[-1])]}
     from packages.contracts.strategy_queries import MARGIN_SUFFIX, MARGIN
-    if call.name=='strategy' and binder.catalog.language_version>=4 and any(a.name in MARGIN for a in call.arguments):
+    if call.name=='strategy' and binder.catalog.language_version>=4 and any(a.name in (*MARGIN,'shorttitle') for a in call.arguments):
         contract=binder.catalog.contracts[contract.overload_id+MARGIN_SUFFIX]
-        default = 100.0 if binder.catalog.language_version==6 else 0.0
+        default = 0.0 if binder.catalog.language_version==5 else 100.0
         params = [{**required(name, pid),'requiredness':{'state':'optional'},
                    'default':{'kind':'literal','value':default}}
                   for name,pid in zip(MARGIN,contract.parameter_ids[-2:],strict=True)]
         signature={**signature,'parameters':[*signature['parameters'],*params]}
+        if any(a.name=='shorttitle' for a in call.arguments):
+            contract=binder.catalog.contracts[contract.overload_id+'+caption']
+            signature={**signature,'parameters':[*signature['parameters'],required('shorttitle',contract.parameter_ids[-1])]}
     return call, signature, contract
 
 

@@ -29,7 +29,7 @@ def register(binder,statements):
         if any(m.name in RESERVED for m in n.members):binder.fail('LANGUAGE_INVALID','ENUM_MEMBER','Enum member name is reserved.',n.span)
         if not unique_members(n.members):binder.fail('LANGUAGE_INVALID','ENUM_DUPLICATE_TITLE','Member names and titles must not collide with another member.',n.span)
         if any(len(m.title)>4096 for m in n.members):binder.fail('PROFILE_UNCOVERED','ENUM_TITLE','Enum title exceeds 4096 characters.',n.span)
-        definitions[n.name]=EnumTypeContract(type_id(n.span,len(n.members)),n.name,tuple(EnumMemberContract(m.name,m.title,m.span) for m in n.members),n.span)
+        definitions[n.name]=EnumTypeContract(type_id(n.span,len(n.members),n.name),n.name,tuple(EnumMemberContract(m.name,m.title,m.span) for m in n.members),n.span)
     binder.shared['enum_definitions']=definitions
     binder.shared['namespace_prefixes'].update(definitions)
     for n in statements:
@@ -45,7 +45,9 @@ def member(binder,node):
             from packages.contracts.array_order import order_type,order_value
             return BoundLiteral(order_value(binder.catalog.language_version,node.name=='order.ascending'),ValueType(order_type(binder.catalog.language_version)),node.span)
         return None
-    if node.span.start<n.span.start:binder.fail('LANGUAGE_INVALID','ENUM_DECLARATION_ORDER','Declare the enum before use.',node.span)
+    from packages.contracts.libraries import GENERATED_PREFIX
+    imported = n.name.startswith(GENERATED_PREFIX) and n.span.source != node.span.source
+    if not imported and node.span.start<n.span.start:binder.fail('LANGUAGE_INVALID','ENUM_DECLARATION_ORDER','Declare the enum before use.',node.span)
     i=next((i for i,m in enumerate(n.members) if m.name==field),None)
     if i is None:binder.fail('LANGUAGE_INVALID','ENUM_UNKNOWN_MEMBER','Unknown enum member.',node.span)
     return BoundLiteral(token(n.type_id,i),ValueType(n.type_id,member_qualifier(binder.catalog.language_version)),node.span)

@@ -10,7 +10,7 @@ PREDICATES = ('is_square', *NUMERIC_PREDICATES)
 ARITHMETIC = ('sum','diff','mult','kron','pow')
 NUMERIC_STATISTICS = ('min','max','avg','median','mode','trace','det','rank')
 OPERATIONS=('new','get','set','fill','rows','columns','elements_count','copy','row','col','add_row','add_col','remove_row','remove_col','swap_rows','swap_columns','reshape','transpose','submatrix','concat','reverse','sort','inv','pinv','eigenvalues','eigenvectors','is_na',*NUMERIC_STATISTICS,*ARITHMETIC,*PREDICATES)
-MAX_DIMENSION=100000
+MAX_DIMENSION = (1 << 63) - 1
 
 def element(base):return base[7:] if type(base) is str and base.startswith('matrix.') else None
 def base(element):return 'matrix.'+element
@@ -152,15 +152,15 @@ def validate(node,version,nominal,object_types=()):
 def policy(v):
     from .footprint import TYPES
     return {'profile_id':PROFILE if v>=5 else None,'available':v>=5,'language_version':v,'elements':['int','float','bool','string','color','enum','flat_udt','chart.point',*DRAWING_BASES,*(TYPES if v==6 else ())] if v>=5 else [],
-        'operations':list(OPERATIONS) if v>=5 else [],'methods':v>=5,'max_elements':100000,'max_dimension':MAX_DIMENSION,
+        'operations':list(OPERATIONS) if v>=5 else [],'methods':v>=5,'max_elements':100000,'max_dimension':MAX_DIMENSION if v>=5 else 100000,
         'indices':'defined_nonnegative_in_both_versions','empty_shape':'zero_dimensions_retained;only_0x0_infers_opposite_dimension_on_insert',
         'defaults':'new_0_0_typed_missing;bool_v6_false;insert_at_end;remove_last;fill_full_extent;omitted_array_fills_missing',
         'copies':'independent_shape_and_slots;shallow_object_and_drawing_aliases','iteration':'row_count_and_shape_at_entry;independent_row_copy_read_before_iteration;shape_change_fails_next_iteration',
         'storage':'shared_heap;row_major_dense_buffer;matrix_to_flat_record_edges;no_cycles',
         'mutation':'full_buffer_staging;remove_and_returned_array_preflight_together;atomic_publication;existing_limits',
         'checkpoint':'typed-ir.18;runtime-state.11;array-heap.4;packed_udt_ids;legacy_programs_unchanged',
-        'excluded':['drawing_matrices_in_varip','nested_collections','reference_udt_fields','matrix_requests','matrix_tuple_results'],
-        'external_execution_verified':False,'limits_increased':False}
+        'excluded':['drawing_matrices_in_varip','nested_collections','reference_udt_fields'],
+        'external_execution_verified':False,'limits_increased':v>=5,'heap_limits_increased':False}
 
 def admit(root,snapshot,v):
     value=read_json(root/'spec/matrices-profile.json')

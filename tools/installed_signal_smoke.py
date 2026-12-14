@@ -99,7 +99,7 @@ key = close < 5 and ticker.standard(sym)=="TEST:A" ? "L" : "later"
 if bar_index == 0
     strategy.entry(key,strategy.long,qty=lots+5,alert_message=str.format("Fill {{0}}",close))
 if bar_index == 1
-    strategy.close(key)
+    strategy.close(key,alert_message=str.tostring(close[1]))
 plot(strategy.position_size,title="size")
 plot(strategy.closedtrades.profit(0),title="profit")
 """, encoding='utf8')
@@ -130,7 +130,7 @@ plot(strategy.closedtrades.profit(0),title="profit")
         indicator = work / f'v{version}-trading-preview.pine'
         indicator.write_text(f'//@version={version}\nindicator("Trading preview")\n' + common, encoding='utf8')
         _verify_resume_and_replay(http, cli, work, indicator, bars, expected, {'total': 8.5, 'previous': 4.})
-    return {'trading_batch_resume_and_rollback': True, 'depth_limit_and_text': True, 'margin_and_ticker': True, 'strategy_history': True}
+    return {'trading_batch_resume_and_rollback': True, 'depth_limit_and_text': True, 'margin_and_ticker': True, 'strategy_history': True, 'history_close': True}
 
 
 def verify_environment_batch(http, cli, work):

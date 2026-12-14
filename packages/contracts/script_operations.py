@@ -23,6 +23,10 @@ def named_scalar(base, version):
 
 
 def reference_argument(contract, position, base):
+    if contract.operation in ('context.request','context.lower_tf') and position == 2:
+        from .request_results import REFERENCE
+        from .objects import is_reference
+        return REFERENCE in contract.parameter_types[2] and is_reference(base)
     if (contract.operation != HISTORY_RESERVE or position != 0
             or contract.parameter_types[0] != (HISTORY_REFERENCE,)):
         return False
@@ -38,7 +42,7 @@ def header_history(call):
     from .trading import STRATEGY_DECLARATIONS
     from .number_format import core_arguments
     from .strategy_queries import MARGIN_SUFFIX, QUEUE_SUFFIX, CURRENCY_SUFFIX
-    index = (len(core_arguments(call)) + (QUEUE_SUFFIX in call.overload_id)
+    index = (len(core_arguments(call)) + ('+caption' in call.overload_id) + (QUEUE_SUFFIX in call.overload_id)
              + (CURRENCY_SUFFIX in call.overload_id) + 2 * (MARGIN_SUFFIX in call.overload_id))
     value = call.arguments[index].expression
     if (call.operation not in (*STRATEGY_DECLARATIONS, 'harness.indicator') or type(value) is not LiteralIR

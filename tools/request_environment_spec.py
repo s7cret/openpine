@@ -33,7 +33,7 @@ def fixtures():
         mapping=[0,0,1,1,1,1,2,2] if v<3 else [None,0,0,1,1,1,1,2]
         def add(name,prefix,expression,values=None,reject=None):
             file=f'v{v}-{name}.pine';files[file]=(f'//@version={v}\n{decl}("Requested environment")\n'+prefix+f'plot({api}("TEST:ENVREQUEST","2",{expression}))\n').encode()
-            expected=({'status':'rejected','category':reject[0],'code':reject[1]} if reject else {'status':'executed','title':'Requested environment','shorttitle':'','overlay':False,'observation_count':8,'outputs':[{'title':'','type':'float','values':values}],'qualifiers':['series']})
+            expected=({'status':'rejected','category':reject[0],'code':reject[1]} if reject else {'status':'executed','title':'Requested environment','shorttitle':'','overlay':False,'observation_count':8,'outputs':[{'title':'','type':'int' if v>=3 else 'float','values':[int(x) if x is not None and v>=3 else x for x in values]}],'qualifiers':['series']})
             cases.append({'case_id':f'v{v}-{name}','language_version':v,'source':file,'bars':'bars.json','context_inputs':'contexts.json','expected':expected})
         add('counter','','bar_index',[None if i is None else float(i) for i in mapping])
         add('capture','n=bar_index+2\nf(x) => x+n\n','f(bar_index)',[None if i is None else float(2*i+2) for i in mapping])
@@ -57,7 +57,7 @@ def context_transitions():
         values=([float(i) for i in range(4) for _ in range(12)] if v<3
                 else [None]*11+[float(i) for i in range(3) for _ in range(12)]+[3.])
         case['expected']={'status':'executed','title':f'Contexts v{v}','shorttitle':'','overlay':False,
-            'observation_count':48,'outputs':[{'title':'','type':'float','values':values}],'qualifiers':['series']}
+            'observation_count':48,'outputs':[{'title':'','type':'int' if v>=3 else 'float','values':[int(x) if x is not None and v>=3 else x for x in values]}],'qualifiers':['series']}
     return (json.dumps(value,ensure_ascii=False,indent=2)+'\n').encode()
 
 def main(argv=None):

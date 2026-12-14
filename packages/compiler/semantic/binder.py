@@ -1806,6 +1806,8 @@ class Binder:
                     from .arrays import bind as bind_array
                     value = bind_array(self, node.expression, declared=self.type_base(node.annotation))
                 else:value = self.expression(node.expression)
+                if isinstance(node,parser.LibraryConstant) and (value.value_type.qualifier!='const' or info.mutable):
+                    self.fail('LANGUAGE_INVALID','LIBRARY_CONSTANT','Exported constants require immutable constant expressions.',node.span)
                 if value.value_type.base in DISPLAY_TYPES:
                     self.fail('PROFILE_UNCOVERED','VISUAL_DISPLAY_MODE','Use a display mode directly in the display argument.',node.span)
                 if value.value_type.base == CHART_SCALE_TYPE:

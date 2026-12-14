@@ -27,8 +27,8 @@ def verify(http,cli,work):
             if launch['status']!='ready':raise AssertionError(launch)
             key=http('/api/launches/'+launch['launch_id']+'/start',{})['job_id'];jobs.append(key)
             finish('/api/jobs/'+key,'paused');http('/api/jobs/'+key+'/resume',{});state=finish('/api/jobs/'+key)
-            result=http('/api/jobs/'+key+'/result')['result'];totals=cycle_totals(family)
-            if state['resumed_from_bar']!=cut or [o['values'] for o in result['outputs']]!=[list(s) for s in expected(family)]:raise AssertionError('Trailing outputs differ from closed-form oracle.')
+            result=http('/api/jobs/'+key+'/result')['result'];totals=cycle_totals(family,version=version)
+            if state['resumed_from_bar']!=cut or [o['values'] for o in result['outputs']]!=[list(s) for s in expected(family,version=version)]:raise AssertionError('Trailing outputs differ from closed-form oracle.')
             stats=result['simulation']['statistics']
             if result['simulation']['schema_version']!='openpine.simulation.7' or stats['exit_states']!=[]:raise AssertionError('Final trailing state differs.')
             for name in ('orders','fills','trades','closed_lots','closed_positions'):
@@ -43,7 +43,7 @@ def verify(http,cli,work):
             if family=='points':
                 mark=next(e for e in chart['protection']['events'] if e['kind']=='mark' and e['bar_index']==3)
                 t=mark['value']['exit_states'][0]['targets'][0]
-                if (t['activation'],t['extreme'],t['effective_stop'],t['trail_stop'],t['stop_eligible_bar'])!=('105','112','107','109',4):raise AssertionError('Current/next trailing stop differs.')
+                if (t['activation'],t['extreme'],t['effective_stop'],t['trail_stop'],t['stop_eligible_bar'])!=(('105','112','109','109',3) if version>=3 else ('105','112','107','109',4)):raise AssertionError('Current/next trailing stop differs.')
             configuration=http(f'/api/jobs/{key}/configuration')['plan']
             if configuration['settings']['values']['input:distance']!=3:raise AssertionError('Trailing distance is not pinned.')
             if version==6 and family=='points':base=launch['base']

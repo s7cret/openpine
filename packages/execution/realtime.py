@@ -18,6 +18,8 @@ from packages.contracts.chart_clock import validate_history_position
 from packages.contracts.context_ir import request_nodes, request_flags
 from packages.contracts.realtime import MarketEvent, PROFILE, policy
 from packages.contracts.live import RECEIVED_PROFILE, REQUEST_HISTORY, event_policy
+from packages.contracts.request_results import packet_cost
+from packages.contracts.arrays import MAX_CELLS as REQUEST_CELLS
 from packages.contracts.strategy_ir import broker_policy
 from packages.contracts.wire import digest, read_json
 from packages.execution.identity import ROOT
@@ -83,7 +85,7 @@ def captured(sink):
 
 
 def decoded_request(value,typ):
-    if isinstance(typ,TupleType):
+    if isinstance(typ,TupleType) and type(value) is not dict:
         if type(value) not in (tuple,list):raise ValueError('Invalid requested tuple encoding.')
         return tuple(value)
     return value
@@ -254,7 +256,7 @@ class ReplayEngine:
             from packages.contracts.observed_broker import promote
             from packages.execution.observed_trading import ObservedTrading
             selected=promote(selected,program.identity.language_version,self.contexts[primary_id].timeframe)
-            self.simulation=ObservedTrading(self.evaluation,selected)
+            self.simulation=ObservedTrading(self.evaluation,selected,trade_history_factory=getattr(sink,'trade_history_factory',None) or session.trade_history_factory)
         else:self.simulation = TradingExecution(self.evaluation, selected) if selected else None
         from packages.contracts.alerts import nodes as alert_nodes
         from packages.contracts.fill_alerts import configuration as fill_alert_configuration
@@ -513,7 +515,7 @@ class ReplayEngine:
         primary_alerts = self.alerts is not None and event.context_id == self.primary_id
         observed_alerts = primary_alerts and self.phase(event) != 'historical'
         if primary_alerts and self.order_fill_alerts:
-            self.alerts.start(self.evaluation, observed=observed_alerts)
+            self.alerts.start(self.evaluation, observed=observed_alerts, frame=frame(event,bar_index))
         if self.evaluation.observer:self.evaluation.observer.cursor(primary_bar=self.evaluation.count,mode='replay',event=event.payload())
         member = self.members[event.context_id]
         first = member['active'] is None
@@ -544,7 +546,13 @@ class ReplayEngine:
                     if self.calculation:self.calculation.request_close_after(site)
                     record['history'].append({'time':event.time,'end':next_open(event.time,self.contexts[event.context_id].timeframe),
                         'count':member['count']+1,'value':record['last']})
-                    if len(record['history'])>REQUEST_HISTORY:del record['history'][:-REQUEST_HISTORY]
+                    if len(record['history'])>REQUEST_HISTORY:
+                        removed=record['history'].pop(0)
+                        record['graph_cells']=record.get('graph_cells',0)-packet_cost(removed['value'])
+                    if type(record['last']) is dict:
+                        record['graph_cells']=record.get('graph_cells',0)+packet_cost(record['last'])
+                        if sum(r.get('graph_cells',0) for r in self.requests.values())>REQUEST_CELLS:
+                            raise ValueError('Requested replay graphs exceed the shared cell budget.')
             member['count'] += 1
             member['last_closed'] = event.time
             member['active'] = None
@@ -731,7 +739,7 @@ class ReplayEngine:
                         or prior is not None and item['time']<prior):raise ValueError('Invalid requested-value history boundary.')
                 from packages.contracts import ValueType
                 item['value']=decoded_request(item['value'],record['node'].value_type)
-                if not record['evaluation'].matches(item['value'],record['node'].value_type):raise ValueError('Invalid requested historical value.')
+                if not record['evaluation'].matches_request(item['value'],record['node'].value_type):raise ValueError('Invalid requested historical value.')
                 prior=item['end']
             if history and (history[-1]['time']!=member['last_closed'] or history[-1]['value']!=row['last']):raise ValueError('Requested history differs from its committed cursor.')
             if row['runtime'] is not None:
@@ -740,9 +748,12 @@ class ReplayEngine:
                 if (evaluation.count, evaluation.last_time, evaluation.context_id) != (evaluated, member['last_closed'], record['context_id']):
                     raise ValueError('Requested runtime differs from its confirmed context.')
                 from packages.contracts import ValueType
-                if not evaluation.matches(row['last'],record['node'].value_type): raise ValueError('Invalid requested last value.')
+                if not evaluation.matches_request(row['last'],record['node'].value_type): raise ValueError('Invalid requested last value.')
             elif row['last'] is not None: raise ValueError('Empty requested context has a last value.')
             record['last'], record['primary_cursor'],record['history'] = row['last'], row['primary_cursor'],history
+            record['graph_cells']=sum(packet_cost(item['value']) for item in history)
+        if sum(r.get('graph_cells',0) for r in self.requests.values())>REQUEST_CELLS:
+            raise ValueError('Restored request graphs exceed the shared cell budget.')
         if self.lower:self.lower.restore(state['lower_tf'],state)
         self.broker_boundary = state['broker_boundary']
         if self.simulation:

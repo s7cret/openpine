@@ -158,10 +158,19 @@ def register_prepared(catalog,contract):
 
 
 def install_launch_counts(catalog):
-    if catalog.language_version < 5:
+    if catalog.language_version < 3:
         return
     for base in tuple(catalog.contracts.values()):
         if base.operation not in ('context.lower_tf','context.request'):
+            continue
+        from packages.contracts.request_results import REFERENCE
+        types = list(base.parameter_types)
+        types[2] = tuple(dict.fromkeys((*types[2], 'int', 'color', *(('string',REFERENCE) if catalog.language_version>=4 else ()))))
+        oid = 'overload.market-result.' + base.overload_id
+        catalog.contracts[oid] = replace(base, overload_id=oid, parameter_types=tuple(types),
+            assertion_id=base.assertion_id+'.market-result',
+            signature_sha256=value_sha({'base':base.signature_sha256,'result':'market-value.1','types':types[2]}))
+        if catalog.language_version < 5:
             continue
         oid = 'overload.scalar-request.' + base.overload_id
         types = list(base.parameter_types)
@@ -181,10 +190,15 @@ def install_launch_counts(catalog):
 
 
 def launch_count(binder, call, expressions, contract):
-    if binder.catalog.language_version >= 5:
+    version = binder.catalog.language_version
+    if version >= 3:
         for i, (arg, bound) in enumerate(zip(call.arguments, expressions, strict=True)):
             if arg.name == 'expression' or arg.name is None and i == 2:
-                if bound.value_type.base in ('string', 'color'):
+                from packages.contracts.request_results import graph, supported
+                if (graph(bound.value_type) or bound.value_type.base == 'int' and contract.operation == 'context.request'
+                        or version < 5 and bound.value_type.base in ('string','color') and supported(bound.value_type.base,version)):
+                    contract=binder.catalog.contracts['overload.market-result.'+contract.overload_id]
+                elif version>=5 and bound.value_type.base in ('string', 'color'):
                     contract=binder.catalog.contracts['overload.scalar-request.'+contract.overload_id]
                 break
     if contract.operation == 'context.request' and 'counted' not in contract.overload_id.split('.'):
@@ -307,7 +321,9 @@ def validate_object_arguments(binder,call,expressions):
     from .binder import BoundUserCall
     from packages.contracts.objects import private_request_function,uses_objects
     for i,(arg,expr) in enumerate(zip(call.arguments,expressions,strict=True)):
-        if (arg.name=='expression' or (arg.name is None and i==2)) and private_request_function(expr,BoundUserCall):continue
+        from packages.contracts.request_results import graph
+        if (arg.name=='expression' or (arg.name is None and i==2)) and (
+                private_request_function(expr,BoundUserCall) or graph(expr.value_type)):continue
         if uses_objects(expr):binder.fail('PROFILE_UNCOVERED','UDT_REQUEST','Requested objects must belong to a scalar function evaluated in the selected market.',call.span)
 
 def select_contract(call,expressions,contract,version,binder):
@@ -329,7 +345,13 @@ def select_contract(call,expressions,contract,version,binder):
     if uses_linefills(expressions):
         binder.fail('PROFILE_UNCOVERED', 'LINEFILL_REQUEST', 'Linefill values and effects are outside request targets.', call.span)
     validate_object_arguments(binder,call,expressions)
-    if version >= 5 and any(e.value_type == ValueType('string','series') for i,(arg,e) in
+    # Parameters of local calls are materialized on the caller's clock.
+    # Even a simple symbol parameter needs that call's binding at execution.
+    from .binder import BoundLoad
+    if version >= 5 and any((e.value_type == ValueType('string','series')
+                             or isinstance(e,BoundLoad) and e.binding.mode=='parameter'
+                             and e.value_type.base=='string')
+                            for i,(arg,e) in
                             enumerate(zip(call.arguments,expressions,strict=True))
                             if arg.name in ('symbol','timeframe') or arg.name is None and i < 2):
         from packages.contracts.dynamic_requests import SUFFIX as dynamic_suffix

@@ -64,6 +64,7 @@ def expand(program, call, settings=None, *, primary=None, shape_only=False):
         raise ValueError('Dynamic request targets require an enabled declaration.')
     from .context_ir import ir_nodes
     bindings = {}
+    parameters = set()
     mutated = set()
     for node in ir_nodes(program.statements):
         if isinstance(node, StoreIR):
@@ -74,6 +75,7 @@ def expand(program, call, settings=None, *, primary=None, shape_only=False):
         elif isinstance(node, UserCallIR):
             for parameter, arg in zip(node.parameters, node.arguments, strict=True):
                 bindings[parameter.binding_id] = arg.expression
+                parameters.add(parameter.binding_id)
     for binding_id in mutated:
         bindings.pop(binding_id, None)
     resolved = {}
@@ -110,6 +112,8 @@ def expand(program, call, settings=None, *, primary=None, shape_only=False):
             return {(invoke(node.operation, arguments), guards) for arguments, guards in choices}
         if isinstance(node, ConvertIR) and node.value_type.qualifier == 'series' and kind == 'component':
             return {(float(value), guards) for value, guards in values(node.operand, seen, kind, local)}
+        if isinstance(node, LoadIR) and node.binding_id in parameters and node.binding_id not in seen:
+            return values(bindings[node.binding_id], seen | {node.binding_id}, kind, {})
         if kind == 'component' and node.value_type.qualifier != 'series':
             value, _ = evaluate(program, node, settings, allow_primary=True, primary=metadata(primary),
                                 shape_only=shape_only, allow_functions=True, allow_scalars=True,

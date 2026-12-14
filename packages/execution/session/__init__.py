@@ -135,6 +135,8 @@ class Session:
 
     def stream_driver(self,program,source,sink,*,primary_context=None,context_sources=(),simulation_policy=None,settings=None,evaluation_window=None,magnifier=None,lower_source=None,execution_time_ms=None,visible_range=None,corporate_actions=None,fx_rates=None):
         runtime=self.validate_program(program)
+        from packages.contracts.inputs import admitted_settings
+        settings=admitted_settings(program,settings)
         contexts=self.context_scheduler(program,runtime,source,primary_context,context_sources,settings=settings,
                                         execution_time_ms=execution_time_ms)
         from packages.execution.environment import source_policy

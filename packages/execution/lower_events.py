@@ -6,6 +6,7 @@ from packages.contracts.calendar import floor_open,next_open,aligned
 from packages.contracts.lower_tf import OPERATION,ClosedWindow,options,requestable
 from packages.contracts.lower_events import PROFILE
 from packages.contracts.arrays import MAX_LENGTH,MAX_CELLS
+from packages.contracts.request_results import packet_cost
 
 class LowerEvents:
     def __init__(self,engine):
@@ -18,7 +19,7 @@ class LowerEvents:
             if not valid and not ignore:raise ValueError('Lower replay requires a smaller divisible UTC minute interval.')
             seed=engine.lower_config['warmup'].get(cid,{'count':0,'end_ms':0})
             self.sites[site]={'empty':not valid,'skip':max(0,seed['count']-count),'seed':seed,
-                'rows':deque(),'windows':{},'width':len(r['node'].value_type.elements) if isinstance(r['node'].value_type,TupleType) else 1}
+                'rows':deque(),'windows':{},'graph_cells':0,'width':len(r['node'].value_type.elements) if isinstance(r['node'].value_type,TupleType) else 1}
 
     def is_lower(self,site):return site in self.sites
 
@@ -65,9 +66,10 @@ class LowerEvents:
         rows=v['rows'];bucket=v['windows'].setdefault(parent,[])
         if len(bucket)>=MAX_LENGTH:raise ValueError('Lower event window exceeds its array budget.')
         typ=r['node'].arguments[2].expression.value_type
-        if not selected.matches(r['last'],typ):raise ValueError('Lower event result differs from its expression type.')
+        if not selected.matches_request(r['last'],typ):raise ValueError('Lower event result differs from its expression type.')
         row={'time':event.time,'end':boundary,'count':count,'value':r['last'],'received_at':event.event_time,'sequence':event.sequence}
         rows.append(row);bucket.append(r['last'])
+        v['graph_cells']+=packet_cost(r['last'])
         if self.pending_cells()>MAX_CELLS:raise ValueError('Lower event pending windows exceed the shared cell budget.')
 
     def note_event(self,event):
@@ -89,10 +91,10 @@ class LowerEvents:
             if active and next_open(active['time'],e.contexts[cid].timeframe)<=end:self.incomplete_count+=1
         for s,v in self.sites.items():
             while v['rows'] and v['rows'][0]['end']<=end:
-                row=v['rows'].popleft();v['windows'].pop(floor_open(row['time'],tf),None)
+                row=v['rows'].popleft();v['graph_cells']-=packet_cost(row['value']);v['windows'].pop(floor_open(row['time'],tf),None)
             e.requests[s]['primary_cursor']=e.members[e.requests[s]['context_id']]['count']
 
-    def pending_cells(self):return sum(len(v['rows'])*v['width'] for v in self.sites.values())
+    def pending_cells(self):return sum(v['graph_cells']+len(v['rows'])*v['width'] for v in self.sites.values())
 
     def summary(self):
         e=self.engine;active=e.members[e.primary_id]['active']
@@ -127,7 +129,7 @@ class LowerEvents:
         if actual:
             r['evaluation'].restore(row['runtime']);last=decoded_request(row['last'],typ)
             if (r['evaluation'].count!=actual or r['evaluation'].context_id!=r['context_id'] or r['evaluation'].last_time!=member['last_closed']
-                    or not r['evaluation'].matches(last,typ)):raise ValueError('Lower event runtime differs from its closed cursor.')
+                    or not r['evaluation'].matches_request(last,typ)):raise ValueError('Lower event runtime differs from its closed cursor.')
             r['last']=last
         elif row['last'] is not None:raise ValueError('Unstarted lower runtime contains a value.')
         prior=None;count=v['skip'];seq=-1;end=self.committed_end();tf=e.contexts[r['context_id']].timeframe
@@ -139,9 +141,10 @@ class LowerEvents:
                     or type(raw['received_at']) is not int or not raw['end']<=raw['received_at']<=state['event_time']
                     or prior is not None and raw['time']<prior or end is not None and raw['end']<=end):raise ValueError('Invalid lower event window cursor.')
             value=decoded_request(raw['value'],typ)
-            if not r['evaluation'].matches(value,typ):raise ValueError('Invalid lower event window value.')
+            if not r['evaluation'].matches_request(value,typ):raise ValueError('Invalid lower event window value.')
             parent=floor_open(raw['time'],e.contexts[e.primary_id].timeframe);bucket=v['windows'].setdefault(parent,[])
             if len(bucket)>=MAX_LENGTH:raise ValueError('Lower event restored window exceeds budget.')
+            v['graph_cells']+=packet_cost(value)
             bucket.append(value);v['rows'].append({**raw,'value':value});prior=raw['end'];count=raw['count'];seq=raw['sequence']
         if v['rows'] and (v['rows'][-1]['count']!=member['count'] or v['rows'][-1]['value']!=r['last']):raise ValueError('Lower event tail differs from runtime.')
         if v['empty'] and (row['history'] or actual):raise ValueError('Invalid timeframe has lower event values.')

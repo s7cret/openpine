@@ -30,16 +30,22 @@ class TradingExecution:
         header=evaluation.program.statements[0]
         if isinstance(self.broker,LotBroker):
             self.broker.path_enabled=evaluation.program.identity.language_version>=3
+            self.broker.ordered_trails=frozenset(n.call_site_id for n in strategy_nodes(evaluation.program)
+                                                  if '.openpine.path-trailing.' in n.overload_id)
         if getattr(self.broker,'economics',None):
             instrument=getattr(getattr(evaluation,'environment',None),'instrument',None)
             if instrument and instrument.pointvalue!='1':
                 self.broker.pointvalue=self.broker.ledger.pointvalue=Decimal(instrument.pointvalue)
                 from packages.contracts.wire import digest
                 self.broker.identity=digest({'program':self.broker.identity,'pointvalue':instrument.pointvalue})
-            rates=margins(header)
-            if rates is not None:
+        rates=margins(header)
+        default_margin=evaluation.program.identity.language_version in (4,6)
+        if isinstance(self.broker,LotBroker):
+            if rates is not None or default_margin:
                 from packages.simulation.broker.margin import Margin
-                self.broker.margin=Margin(self.broker,rates,header.call_site_id)
+                self.broker.margin=Margin(self.broker,rates or (100,100),header.call_site_id,implicit=rates is None)
+        else:
+            self.broker.default_margin=default_margin
         ticks = queue_ticks(header)
         if ticks:
             self.broker.limit_verification = Decimal(policy.settings.tick_size) * ticks
@@ -121,6 +127,9 @@ class TradingExecution:
             from packages.contracts.protection import PROFILE
             extra={'high':bar.high,'low':bar.low} if self.broker.policy.profile_id in (PROFILE,'openpine.partial-broker.1','openpine.pending-entry-broker.1','openpine.lot-broker.1','openpine.order-group-broker.1','openpine.trailing-broker.1','openpine.economics-broker.1','openpine.risk-broker.1','openpine.performance-broker.1') else {}
             self.evaluation.strategy_values=self.broker.begin(self.evaluation.count,bar.time,bar.open,bar.close,**extra)
+            if self.broker.default_margin and self.broker.position:
+                self.broker.settle_collateral(bar,self.evaluation.count,self.evaluation.program.statements[0].call_site_id)
+                self.evaluation.strategy_values=self.broker.views()
         except ValueError as error:raise OpenPineError(Diagnostic('INPUT_INVALID','STRATEGY_BARS',str(error),
             language_version=self.evaluation.program.identity.language_version)) from error
 
@@ -143,6 +152,7 @@ class TradingExecution:
         evaluation.immediate_closes.clear()
         first_order = self.broker.order_count
         if self.fill_alerts is not None:
+            self.fill_alerts.samples = evaluation.close_samples
             self.fill_alerts.submitting_disabled = evaluation.disabled_fill_alert_sites
         try:
             events = self.broker.commit(intents, index, time, **options)
@@ -192,6 +202,12 @@ class TradingExecution:
         if self.broker.policy.profile_id in ('openpine.trailing-broker.1','openpine.economics-broker.1','openpine.risk-broker.1','openpine.performance-broker.1'):
             from packages.contracts.trailing import trailing_policy
             value['execution_model']=trailing_policy(self.evaluation.program.identity.language_version)
+            if self.broker.ordered_trails:
+                value['execution_model'].update(
+                    intrabar='ordered_extrema_or_observed_prices',
+                    intrabar_activation='ratchet_on_arrival_effective_on_next_leg',
+                    ambiguous='ordered_legs_stop_before_limit_on_same_touch',
+                    ordered_sites=sorted(self.broker.ordered_trails))
             value['exit_states']=self.broker.exits.statistics()
         if self.broker.policy.profile_id in ('openpine.economics-broker.1','openpine.risk-broker.1','openpine.performance-broker.1'):
             from packages.contracts.economics import economics_policy

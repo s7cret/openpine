@@ -33,6 +33,51 @@ class Broker:
         self.count=0;self.last_time=None;self.mark=None;self.phase='ready';self.events=[]
         self.on_fill = None
 
+    default_margin = False
+
+    def settle_collateral(self,bar,index,site):
+        """Simple accounts hold one indivisible position. Protect pending entries from lookahead."""
+        if not self.position or not self.default_margin:
+            return
+        with localcontext() as context:
+            context.prec=80
+            position=self.position
+            qty=Decimal(position['quantity'])
+            prices=[]
+            if position['bar_index']<index:
+                prices.append(('open',bar.open))
+            if position['bar_index']<index or not hasattr(self,'entries'):
+                prices.append(('adverse_extreme',bar.high if position['direction']<0 else bar.low))
+            prices.append(('close',bar.close))
+            for basis,value in prices:
+                if value is None:
+                    continue
+                price=Decimal(decimal_text(value,positive=True))
+                required=qty*price*self.pointvalue
+                equity=self.cash+required*position['direction']
+                if required<=equity:
+                    continue
+                intent=OrderIntent(site,'close',position['entry_id'],0,None)
+                order=MarketOrder(self.identifier('order',self.order_count),self.order_count,index,bar.time,intent)
+                self.order_count+=1
+                self.event('margin_call',{'order_id':order.order_id,'basis':basis,'price':self.text(price),
+                    'deficit':self.text(required-equity),'quantity':self.text(qty)},index,bar.time)
+                self.close_position(order,self.text(price),index,bar.time)
+                return
+
+    def funded(self,order,opening,index,time):
+        if not self.default_margin:
+            return True
+        price=self.price(opening,order.intent.direction)
+        held=Decimal(self.position['quantity'])*self.position['direction'] if self.position else Decimal(0)
+        equity=self.cash+held*price*self.pointvalue
+        required=Decimal(order.intent.quantity)*price*self.pointvalue
+        if equity>=required:
+            return True
+        self.event('ignored',{'order_id':order.order_id,'reason':'insufficient_margin',
+                              'required':self.text(required),'equity':self.text(equity)},index,time)
+        return False
+
     def money(self,value):
         return value.quantize(Decimal(1).scaleb(-self.policy.settings.money_decimals),rounding=ROUND_HALF_EVEN)
 
@@ -97,7 +142,7 @@ class Broker:
                     else:self.close_position(order,open_price,index,time)
                 elif self.position is not None and self.position['direction']==intent.direction:
                     self.event('ignored',{'order_id':order.order_id,'reason':'pyramiding_disabled'},index,time)
-                else:
+                elif self.funded(order,open_price,index,time):
                     if self.position is not None:self.close_position(order,open_price,index,time)
                     fill=self.fill(order,intent.direction,Decimal(intent.quantity),open_price,index,time)
                     self.position=asdict(fill)

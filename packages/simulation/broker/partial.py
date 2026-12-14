@@ -108,6 +108,9 @@ class PartialBroker(Broker):
         if self.position and self.position['direction']==intent.direction:
             self.cancel_target(order.order_id,index,time,'target_not_filled')
             self.event('ignored',{'order_id':order.order_id,'reason':'pyramiding_disabled'},index,time);return False
+        if not self.funded(order,price,index,time):
+            self.cancel_target(order.order_id,index,time,'target_not_filled')
+            return False
         if self.position:self.close_position(order,price,index,time)
         fill=Broker.fill(self,order,intent.direction,Decimal(intent.quantity),price,index,time)
         self.entry_count+=1;self.entry_fees+=Decimal(fill.commission)

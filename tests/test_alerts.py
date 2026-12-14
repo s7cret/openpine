@@ -40,6 +40,13 @@ class Alerts:
 
 
 class Output(Sink):
+    def __init__(self):
+        super().__init__()
+        self.cleanups = []
+
+    def simulation_prefix_events(self):
+        return iter(self.events)
+
     def emit(self, site, title, value_type, value, index, timestamp, *, presentation=None):
         super().emit(site, title, value_type, value, index, timestamp)
 
@@ -66,7 +73,7 @@ class AlertTests(unittest.TestCase):
 
     def test_versioned_fixtures_and_compile_metadata(self):
         report = run_cases(self.session, cases_path=ALERT_CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (13, 17))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (15, 15))
         source = '''//@version=6
 indicator("Alerts")
 title = "Break" + "out"

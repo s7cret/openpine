@@ -10,12 +10,12 @@
 
 | Pine | FULL | PARTIAL | MISSING |
 | --- | ---: | ---: | ---: |
-| v1 | 82 | 27 | 1 |
-| v2 | 82 | 34 | 0 |
-| v3 | 106 | 7 | 0 |
-| v4 | 257 | 12 | 0 |
-| v5 | 691 | 28 | 0 |
-| v6 | 686 | 33 | 0 |
+| v1 | 83 | 26 | 1 |
+| v2 | 83 | 33 | 0 |
+| v3 | 108 | 5 | 0 |
+| v4 | 264 | 5 | 0 |
+| v5 | 703 | 16 | 0 |
+| v6 | 697 | 22 | 0 |
 
 ## Pine v1
 
@@ -94,7 +94,7 @@
 | `rsi` | — | FULL | `rsi` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `sar` | — | FULL | `sar` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `second` | — | FULL | `environment.second` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `security` | — | PARTIAL | `context.request` · выражение ограничено подтверждёнными числовыми и логическими рядами и их кортежами · IMPLEMENTATION_GAP — есть текст и цвет в v5–v6, сохраняются ограничения на возвращаемые коллекции и вложенные объекты · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `security` | — | FULL | `context.request` · выражение ограничено подтверждёнными числовыми и логическими рядами и их кортежами · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `sign` | — | FULL | `numeric.sign` · [Профиль](NUMERIC_BATCH.md) |
 | `sin` | — | FULL | `numeric.sin` · [Профиль](NUMERIC_BATCH.md) |
 | `sma` | — | FULL | `sma` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
@@ -213,7 +213,7 @@
 | `rsi` | — | FULL | `rsi` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `sar` | — | FULL | `sar` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `second` | — | FULL | `environment.second` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `security` | — | PARTIAL | `context.request` · выражение ограничено подтверждёнными числовыми и логическими рядами и их кортежами · IMPLEMENTATION_GAP — есть текст и цвет в v5–v6, сохраняются ограничения на возвращаемые коллекции и вложенные объекты · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `security` | — | FULL | `context.request` · выражение ограничено подтверждёнными числовыми и логическими рядами и их кортежами · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `sign` | — | FULL | `numeric.sign` · [Профиль](NUMERIC_BATCH.md) |
 | `sin` | — | FULL | `numeric.sin` · [Профиль](NUMERIC_BATCH.md) |
 | `sma` | — | FULL | `sma` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
@@ -332,7 +332,7 @@
 | `rsi` | 0 | FULL | `rsi` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `sar` | 0 | FULL | `sar` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `second` | 0 | FULL | `environment.second` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `security` | 0 | PARTIAL | `context.request` · выражение ограничено подтверждёнными числовыми и логическими рядами и их кортежами · IMPLEMENTATION_GAP — есть текст и цвет в v5–v6, сохраняются ограничения на возвращаемые коллекции и вложенные объекты · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `security` | 0 | FULL | `context.request` · выражение ограничено подтверждёнными числовыми и логическими рядами и их кортежами · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `sign` | 0 | FULL | `numeric.sign` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `sin` | 0 | FULL | `numeric.sin` · [Профиль](NUMERIC_BATCH.md) |
 | `sma` | 0 | FULL | `sma` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
@@ -345,7 +345,7 @@
 | `strategy.close` | 0 | FULL | `simulation.close` · [Проверка](TRADING_BATCH.md) |
 | `strategy.close_all` | 0 | FULL | `simulation.close_all` · [Проверка](TRADING_BATCH.md) |
 | `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · TV_VERIFICATION — после внутрисвечной активации stop-limit лимит доступен со следующей свечи, нужна сверка фазы исполнения · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · IMPLEMENTATION_GAP — общий выход следует за первым фактическим входом, пересчёт трейлинг-стопа внутри одного шага отложен · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `strategy.exit` | 0 | FULL | `simulation.exit_extended` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `strategy.order` | 0 | PARTIAL | `simulation.order` · TV_VERIFICATION — после внутрисвечной активации stop-limit лимит доступен со следующей свечи, нужна сверка фазы исполнения · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `strategy.risk.allow_entry_in` | 0 | FULL | `simulation.risk_allow_entry_in` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `strategy.risk.max_cons_loss_days` | 0 | FULL | `simulation.risk_max_cons_loss_days` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
@@ -564,7 +564,7 @@
 | `pointfigure` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — при отсутствии сделок для hl выбран приоритет продолжения, требуется сверка с архивом наблюдений · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `pow` | 0 | FULL | `numeric.pow` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `quandl` | 0 | FULL | [Профиль](LIBRARY_ARCHIVES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `random` | 0 | PARTIAL | `script.random` · [Профиль](NUMERIC_BATCH.md) · IMPLEMENTATION_GAP — Без явного seed OpenPine повторяет поток при каждом запуске. Архив требует новый поток. Для восстановления нужен seed запуска в плане задания. · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `random` | 0 | FULL | `script.random` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `range` | 0 | FULL | `range` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `renko` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — порядок OHLC и тени без сделок моделируются по свече, максимум 4096 кирпичей за шаг · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `rising` | 0 | FULL | `rising` · [Профиль](NUMERIC_BATCH.md) |
@@ -575,7 +575,7 @@
 | `rsi` | 0 | FULL | `rsi` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `sar` | 0 | FULL | `sar` · [Профиль](NUMERIC_BATCH.md) |
 | `second` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
-| `security` | 0 | PARTIAL | `context.request` · выражение ограничено подтверждёнными числовыми и логическими рядами и их кортежами · IMPLEMENTATION_GAP — есть текст и цвет в v5–v6, сохраняются ограничения на возвращаемые коллекции и вложенные объекты · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `security` | 0 | FULL | `context.request` · выражение ограничено подтверждёнными числовыми и логическими рядами и их кортежами · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `sign` | 0 | FULL | `numeric.sign` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `sin` | 0 | FULL | `numeric.sin` · [Профиль](NUMERIC_BATCH.md) |
 | `sma` | 0 | FULL | `sma` · [Профиль](NUMERIC_BATCH.md) |
@@ -587,13 +587,13 @@
 | `str.length` | 0 | FULL | `scalar.length` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `str.replace_all` | 0 | FULL | `scalar.replace_all` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `str.split` | 0 | FULL | [массивы строк, объединение чисел, ограничения размера и работы](ARRAY_TEXT.md) · [Проверка](ENVIRONMENT_BATCH.md) |
-| `strategy` | 0 | PARTIAL | `simulation.strategy_cycle` · IMPLEMENTATION_GAP — проверка залога на экстремумах требует явной ставки, остаётся ограничение на совмещение настроек декларации · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `strategy` | 0 | FULL | `simulation.strategy_cycle` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `strategy.cancel` | 0 | FULL | `simulation.cancel` · [Проверка](TRADING_BATCH.md) |
 | `strategy.cancel_all` | 0 | FULL | `simulation.cancel_all` · [Проверка](TRADING_BATCH.md) |
-| `strategy.close` | 0 | PARTIAL | `simulation.close_partial` · IMPLEMENTATION_GAP — alert_message при исполнении поддерживает чистые выражения и сохранённые значения, исключает вызовы с изменением состояния · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `strategy.close_all` | 0 | PARTIAL | `simulation.close_all` · IMPLEMENTATION_GAP — alert_message при исполнении поддерживает чистые выражения и сохранённые значения, исключает вызовы с изменением состояния · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `strategy.close` | 0 | FULL | `simulation.close_partial` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
+| `strategy.close_all` | 0 | FULL | `simulation.close_all` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · TV_VERIFICATION — после внутрисвечной активации stop-limit лимит доступен со следующей свечи, нужна сверка фазы исполнения · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · IMPLEMENTATION_GAP — общий выход следует за первым фактическим входом, пересчёт трейлинг-стопа внутри одного шага отложен · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `strategy.exit` | 0 | FULL | `simulation.exit_extended` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `strategy.order` | 0 | PARTIAL | `simulation.order` · TV_VERIFICATION — после внутрисвечной активации stop-limit лимит доступен со следующей свечи, нужна сверка фазы исполнения · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `strategy.risk.allow_entry_in` | 0 | FULL | `simulation.risk_allow_entry_in` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `strategy.risk.max_cons_loss_days` | 0 | FULL | `simulation.risk_max_cons_loss_days` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
@@ -602,7 +602,7 @@
 | `strategy.risk.max_intraday_loss` | 0 | FULL | `simulation.risk_max_intraday_loss` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `strategy.risk.max_position_size` | 0 | FULL | `simulation.risk_max_position_size` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `string` | 0 | FULL | `cast.string` · [Версии, типы и пропуски](SCALAR_CASTS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
-| `study` | 0 | PARTIAL | `harness.indicator` · IMPLEMENTATION_GAP — Отдельный период реализован для прямых plot с фиксированным оформлением. Нет общего переноса состояния и динамического оформления на другой период. · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `study` | 0 | FULL | `harness.indicator` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `sum` | 0 | FULL | `signals.sum` · [Профиль](NUMERIC_BATCH.md) |
 | `supertrend` | 0 | FULL | `supertrend` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `swma` | 0 | FULL | `swma` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
@@ -822,7 +822,7 @@
 | `hline` | 0 | FULL | `bands.hline` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `hour` | 0 | FULL | `environment.hour` · [Проверка](ENVIRONMENT_BATCH.md) |
 | `hour` | 1 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
-| `indicator` | 0 | PARTIAL | `harness.indicator` · [Профиль](DYNAMIC_REQUESTS.md) · IMPLEMENTATION_GAP — Отдельный период реализован для прямых plot с фиксированным оформлением. Нет общего переноса состояния и динамического оформления на другой период. · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `indicator` | 0 | FULL | `harness.indicator` · [Профиль](DYNAMIC_REQUESTS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `input` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `input` | 1 | FULL | [Настройки](INPUTS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `input` | 2 | FULL | [Настройки](INPUTS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
@@ -870,7 +870,7 @@
 | `label.set_xy` | 0 | FULL | [label.set_xy](DRAWING_CORE.md) · вызов через объект |
 | `label.set_y` | 0 | FULL | [label.set_y](DRAWING_CORE.md) · вызов через объект |
 | `label.set_yloc` | 0 | FULL | [label.set_yloc](DRAWING_CORE.md) · вызов через объект |
-| `library` | 0 | PARTIAL | [Профиль](LIBRARY_ARCHIVES.md) · IMPLEMENTATION_GAP — Экспорт функций, UDT и их методов работает. Нет экспорта перечислений и методов встроенных типов. · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `library` | 0 | FULL | [Профиль](LIBRARY_ARCHIVES.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `line` | 0 | FULL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `line.copy` | 0 | FULL | [line.copy](DRAWING_CORE.md) · вызов через объект |
 | `line.delete` | 0 | FULL | [line.delete](DRAWING_CORE.md) · вызов через объект |
@@ -983,7 +983,7 @@
 | `math.pow` | 1 | FULL | [numeric.pow](MATH_SCALARS.md) |
 | `math.pow` | 2 | FULL | [numeric.pow](MATH_SCALARS.md) |
 | `math.pow` | 3 | FULL | [numeric.pow](MATH_SCALARS.md) |
-| `math.random` | 0 | PARTIAL | `script.random` · [Профиль](NUMERIC_BATCH.md) · IMPLEMENTATION_GAP — Без явного seed OpenPine повторяет поток при каждом запуске. Архив требует новый поток. Для восстановления нужен seed запуска в плане задания. · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `math.random` | 0 | FULL | `script.random` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `math.round` | 0 | FULL | [numeric.round](MATH_SCALARS.md) |
 | `math.round` | 1 | FULL | [numeric.round](MATH_SCALARS.md) |
 | `math.round` | 2 | FULL | [numeric.round](MATH_SCALARS.md) |
@@ -1060,7 +1060,7 @@
 | `matrix.mult` | 1 | FULL | [Профиль](MATRICES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `matrix.mult` | 2 | FULL | [matrix.mult](MATRICES.md) |
 | `matrix.mult` | 3 | FULL | [Профиль](MATRICES.md) · [Проверка](TRADING_BATCH.md) |
-| `matrix.new<type>` | 0 | PARTIAL | [Профиль](MATRICES.md) · IMPLEMENTATION_GAP — профиль ограничивает каждую ось 100 000 даже при нулевой длине второй оси · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `matrix.new<type>` | 0 | FULL | [Профиль](MATRICES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `matrix.pinv` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `matrix.pinv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · SPEC_GAP — контракт matrix<int> не задаёт поведение при дробных элементах результата, профиль требует точного представления · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `matrix.pow` | 0 | FULL | [Профиль](MATRICES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) |
@@ -1119,8 +1119,8 @@
 | `request.economic` | 0 | FULL | [макроданные](ECONOMIC_DATA.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `request.financial` | 0 | FULL | [периоды и публикации](FINANCIAL.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `request.quandl` | 0 | FULL | [Профиль](LIBRARY_ARCHIVES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `request.security` | 0 | PARTIAL | `context.request` · часть типов expression вне профиля · gaps ограничен const · lookahead ограничен const · ignore_invalid_symbol ограничен const · currency ограничен const · calc_bars_count по фактическим свечам, пересчёт цен по закреплённой валютной паре · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · локальные массивы и плоский UDT внутри скалярной функции · [Примеры](CONTEXT_GRAPH.md) · calc_bars_count из настроек запуска · IMPLEMENTATION_GAP — есть текст и цвет в v5–v6, сохраняются ограничения на возвращаемые коллекции и вложенные объекты · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `request.security_lower_tf` | 0 | PARTIAL | `context.lower_tf` · часть типов expression вне профиля · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · calc_bars_count из настроек запуска · IMPLEMENTATION_GAP — есть текст и цвет в v5–v6, сохраняются ограничения на возвращаемые коллекции и вложенные объекты · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `request.security` | 0 | FULL | `context.request` · gaps ограничен const · lookahead ограничен const · ignore_invalid_symbol ограничен const · currency ограничен const · calc_bars_count по фактическим свечам, пересчёт цен по закреплённой валютной паре · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · [Примеры](CONTEXT_GRAPH.md) · calc_bars_count из настроек запуска · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
+| `request.security_lower_tf` | 0 | FULL | `context.lower_tf` · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · calc_bars_count из настроек запуска · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `request.seed` | 0 | PARTIAL | [Профиль](LIBRARY_ARCHIVES.md) · DATA_DEPENDENCY — дневные закреплённые снимки, переход между незагруженными версиями архива невозможен · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `request.splits` | 0 | FULL | [корпоративные события](CORPORATE_ACTIONS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `runtime.error` | 0 | FULL | `diagnostic.error` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
@@ -1141,8 +1141,8 @@
 | `str.lower` | 0 | FULL | [scalar.lower](STRING_SCALARS.md) |
 | `str.lower` | 1 | FULL | [scalar.lower](STRING_SCALARS.md) |
 | `str.lower` | 2 | FULL | [scalar.lower](STRING_SCALARS.md) |
-| `str.match` | 0 | PARTIAL | `scalar.match` · [Профиль](STRING_MATCH.md) · IMPLEMENTATION_GAP — есть группы, обратные ссылки и проверки контекста, нет категорий Unicode и встроенных переключателей режима · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `str.match` | 1 | PARTIAL | `scalar.match` · [Профиль](STRING_MATCH.md) · IMPLEMENTATION_GAP — есть группы, обратные ссылки и проверки контекста, нет категорий Unicode и встроенных переключателей режима · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `str.match` | 0 | FULL | `scalar.match` · [Профиль](STRING_MATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
+| `str.match` | 1 | FULL | `scalar.match` · [Профиль](STRING_MATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `str.pos` | 0 | FULL | [Профиль](STRING_SCALARS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `str.pos` | 1 | FULL | [Профиль](STRING_SCALARS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `str.pos` | 2 | FULL | [Профиль](STRING_SCALARS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) |
@@ -1180,12 +1180,12 @@
 | `str.upper` | 0 | FULL | [scalar.upper](STRING_SCALARS.md) |
 | `str.upper` | 1 | FULL | [scalar.upper](STRING_SCALARS.md) |
 | `str.upper` | 2 | FULL | [scalar.upper](STRING_SCALARS.md) |
-| `strategy` | 0 | PARTIAL | `simulation.strategy_magnifier` · [Профиль](DYNAMIC_REQUESTS.md) · IMPLEMENTATION_GAP — проверка залога на экстремумах требует явной ставки, остаётся ограничение на совмещение настроек декларации · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `strategy` | 0 | PARTIAL | `simulation.strategy_magnifier` · [Профиль](DYNAMIC_REQUESTS.md) · IMPLEMENTATION_GAP — остаются нестандартные risk_free_rate и положительный calc_bars_count стратегии · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `strategy.cancel` | 0 | FULL | `simulation.cancel` · [Проверка](TRADING_BATCH.md) |
 | `strategy.cancel_all` | 0 | FULL | `simulation.cancel_all` · [Проверка](TRADING_BATCH.md) |
-| `strategy.close` | 0 | PARTIAL | `simulation.close_partial` · IMPLEMENTATION_GAP — alert_message при исполнении поддерживает чистые выражения и сохранённые значения, исключает вызовы с изменением состояния · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `strategy.close_all` | 0 | PARTIAL | `simulation.close_all` · IMPLEMENTATION_GAP — alert_message при исполнении поддерживает чистые выражения и сохранённые значения, исключает вызовы с изменением состояния · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `strategy.close_all` | 1 | PARTIAL | `simulation.close_all` · IMPLEMENTATION_GAP — alert_message при исполнении поддерживает чистые выражения и сохранённые значения, исключает вызовы с изменением состояния · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `strategy.close` | 0 | FULL | `simulation.close_partial` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
+| `strategy.close_all` | 0 | FULL | `simulation.close_all` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
+| `strategy.close_all` | 1 | FULL | `simulation.close_all` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `strategy.closedtrades.commission` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
 | `strategy.closedtrades.entry_bar_index` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
 | `strategy.closedtrades.entry_comment` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
@@ -1208,7 +1208,7 @@
 | `strategy.convert_to_symbol` | 0 | FULL | `trade.convert_to_symbol` · [Количество и валютные курсы](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
 | `strategy.default_entry_qty` | 0 | FULL | `trade.default_entry_qty` · [Количество и валютные курсы](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · TV_VERIFICATION — после внутрисвечной активации stop-limit лимит доступен со следующей свечи, нужна сверка фазы исполнения · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · IMPLEMENTATION_GAP — общий выход следует за первым фактическим входом, пересчёт трейлинг-стопа внутри одного шага отложен · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `strategy.exit` | 0 | FULL | `simulation.exit_extended` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `strategy.opentrades.commission` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
 | `strategy.opentrades.entry_bar_index` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
 | `strategy.opentrades.entry_comment` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
@@ -1554,7 +1554,7 @@
 | `footprint.val` | 0 | FULL | [Профиль](FOOTPRINT.md) · [Проверка](TRADING_BATCH.md) |
 | `hline` | 0 | FULL | `bands.hline` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `hour` | 0 | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) |
-| `indicator` | 0 | PARTIAL | `harness.indicator` · [Профиль](DYNAMIC_REQUESTS.md) · IMPLEMENTATION_GAP — Отдельный период реализован для прямых plot с фиксированным оформлением. Нет общего переноса состояния и динамического оформления на другой период. · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `indicator` | 0 | FULL | `harness.indicator` · [Профиль](DYNAMIC_REQUESTS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `input` | 0 | FULL | [Настройки](INPUTS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `input` | 1 | FULL | [Настройки](INPUTS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `input` | 2 | FULL | [Настройки](INPUTS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
@@ -1603,7 +1603,7 @@
 | `label.set_xy` | 0 | FULL | [label.set_xy](DRAWING_CORE.md) · вызов через объект |
 | `label.set_y` | 0 | FULL | [label.set_y](DRAWING_CORE.md) · вызов через объект |
 | `label.set_yloc` | 0 | FULL | [label.set_yloc](DRAWING_CORE.md) · вызов через объект |
-| `library` | 0 | PARTIAL | [Профиль](LIBRARY_ARCHIVES.md) · IMPLEMENTATION_GAP — Экспорт функций, UDT и их методов работает. Нет экспорта перечислений и методов встроенных типов. · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `library` | 0 | FULL | [Профиль](LIBRARY_ARCHIVES.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `line` | 0 | FULL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `line.copy` | 0 | FULL | [line.copy](DRAWING_CORE.md) · вызов через объект |
 | `line.delete` | 0 | FULL | [line.delete](DRAWING_CORE.md) · вызов через объект |
@@ -1716,7 +1716,7 @@
 | `math.pow` | 1 | FULL | [numeric.pow](MATH_SCALARS.md) |
 | `math.pow` | 2 | FULL | [numeric.pow](MATH_SCALARS.md) |
 | `math.pow` | 3 | FULL | [numeric.pow](MATH_SCALARS.md) |
-| `math.random` | 0 | PARTIAL | `script.random` · [Профиль](NUMERIC_BATCH.md) · IMPLEMENTATION_GAP — Без явного seed OpenPine повторяет поток при каждом запуске. Архив требует новый поток. Для восстановления нужен seed запуска в плане задания. · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `math.random` | 0 | FULL | `script.random` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `math.round` | 0 | FULL | [numeric.round](MATH_SCALARS.md) |
 | `math.round` | 1 | FULL | [numeric.round](MATH_SCALARS.md) |
 | `math.round` | 2 | FULL | [numeric.round](MATH_SCALARS.md) |
@@ -1791,7 +1791,7 @@
 | `matrix.mult` | 1 | FULL | [Профиль](MATRICES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `matrix.mult` | 2 | FULL | [matrix.mult](MATRICES.md) |
 | `matrix.mult` | 3 | FULL | [Профиль](MATRICES.md) · [Проверка](TRADING_BATCH.md) |
-| `matrix.new<type>` | 0 | PARTIAL | [Профиль](MATRICES.md) · IMPLEMENTATION_GAP — профиль ограничивает каждую ось 100 000 даже при нулевой длине второй оси · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `matrix.new<type>` | 0 | FULL | [Профиль](MATRICES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `matrix.pinv` | 0 | FULL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `matrix.pinv` | 1 | PARTIAL | [закрытый набор типов и лимиты коллекции](MATRICES.md) · SPEC_GAP — контракт matrix<int> не задаёт поведение при дробных элементах результата, профиль требует точного представления · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `matrix.pow` | 0 | FULL | [Профиль](MATRICES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) |
@@ -1840,8 +1840,8 @@
 | `request.financial` | 0 | FULL | [периоды и публикации](FINANCIAL.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `request.footprint` | 0 | PARTIAL | [Профиль](FOOTPRINT.md) · DATA_DEPENDENCY — для минут без ленты объём относится к закрытию, предел 4096 уровней · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `request.quandl` | 0 | FULL | [Профиль](LIBRARY_ARCHIVES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `request.security` | 0 | PARTIAL | `context.request` · часть типов expression вне профиля · gaps ограничен const · lookahead ограничен const · ignore_invalid_symbol ограничен const · currency ограничен const · calc_bars_count по фактическим свечам, пересчёт цен по закреплённой валютной паре · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · локальные массивы и плоский UDT внутри скалярной функции · [Примеры](CONTEXT_GRAPH.md) · calc_bars_count из настроек запуска · IMPLEMENTATION_GAP — есть текст и цвет в v5–v6, сохраняются ограничения на возвращаемые коллекции и вложенные объекты · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `request.security_lower_tf` | 0 | PARTIAL | `context.lower_tf` · часть типов expression вне профиля · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · calc_bars_count из настроек запуска · IMPLEMENTATION_GAP — есть текст и цвет в v5–v6, сохраняются ограничения на возвращаемые коллекции и вложенные объекты · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `request.security` | 0 | FULL | `context.request` · gaps ограничен const · lookahead ограничен const · ignore_invalid_symbol ограничен const · currency ограничен const · calc_bars_count по фактическим свечам, пересчёт цен по закреплённой валютной паре · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · [Примеры](CONTEXT_GRAPH.md) · calc_bars_count из настроек запуска · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
+| `request.security_lower_tf` | 0 | FULL | `context.lower_tf` · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · calc_bars_count из настроек запуска · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `request.seed` | 0 | PARTIAL | [Профиль](LIBRARY_ARCHIVES.md) · DATA_DEPENDENCY — дневные закреплённые снимки, переход между незагруженными версиями архива невозможен · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `request.splits` | 0 | FULL | [корпоративные события](CORPORATE_ACTIONS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `runtime.error` | 0 | FULL | `diagnostic.error` · [Границы исторического профиля](SCRIPT_OPERATIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
@@ -1861,8 +1861,8 @@
 | `str.lower` | 0 | FULL | [scalar.lower](STRING_SCALARS.md) |
 | `str.lower` | 1 | FULL | [scalar.lower](STRING_SCALARS.md) |
 | `str.lower` | 2 | FULL | [scalar.lower](STRING_SCALARS.md) |
-| `str.match` | 0 | PARTIAL | `scalar.match` · [Профиль](STRING_MATCH.md) · IMPLEMENTATION_GAP — есть группы, обратные ссылки и проверки контекста, нет категорий Unicode и встроенных переключателей режима · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `str.match` | 1 | PARTIAL | `scalar.match` · [Профиль](STRING_MATCH.md) · IMPLEMENTATION_GAP — есть группы, обратные ссылки и проверки контекста, нет категорий Unicode и встроенных переключателей режима · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `str.match` | 0 | FULL | `scalar.match` · [Профиль](STRING_MATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
+| `str.match` | 1 | FULL | `scalar.match` · [Профиль](STRING_MATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `str.pos` | 0 | FULL | [scalar.pos](STRING_SCALARS.md) |
 | `str.pos` | 1 | FULL | [scalar.pos](STRING_SCALARS.md) |
 | `str.pos` | 2 | FULL | [scalar.pos](STRING_SCALARS.md) |
@@ -1898,11 +1898,11 @@
 | `str.upper` | 0 | FULL | [scalar.upper](STRING_SCALARS.md) |
 | `str.upper` | 1 | FULL | [scalar.upper](STRING_SCALARS.md) |
 | `str.upper` | 2 | FULL | [scalar.upper](STRING_SCALARS.md) |
-| `strategy` | 0 | PARTIAL | `simulation.strategy_magnifier` · [Профиль](DYNAMIC_REQUESTS.md) · IMPLEMENTATION_GAP — проверка залога на экстремумах требует явной ставки, остаётся ограничение на совмещение настроек декларации · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `strategy` | 0 | PARTIAL | `simulation.strategy_magnifier` · [Профиль](DYNAMIC_REQUESTS.md) · IMPLEMENTATION_GAP — остаются нестандартные risk_free_rate и положительный calc_bars_count стратегии, а также calc_on_every_history_tick · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `strategy.cancel` | 0 | FULL | `simulation.cancel` · [Проверка](TRADING_BATCH.md) |
 | `strategy.cancel_all` | 0 | FULL | `simulation.cancel_all` · [Проверка](TRADING_BATCH.md) |
-| `strategy.close` | 0 | PARTIAL | `simulation.close_partial` · IMPLEMENTATION_GAP — alert_message при исполнении поддерживает чистые выражения и сохранённые значения, исключает вызовы с изменением состояния · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `strategy.close_all` | 0 | PARTIAL | `simulation.close_all` · IMPLEMENTATION_GAP — alert_message при исполнении поддерживает чистые выражения и сохранённые значения, исключает вызовы с изменением состояния · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `strategy.close` | 0 | FULL | `simulation.close_partial` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
+| `strategy.close_all` | 0 | FULL | `simulation.close_all` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `strategy.closedtrades.commission` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
 | `strategy.closedtrades.entry_bar_index` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
 | `strategy.closedtrades.entry_comment` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
@@ -1925,7 +1925,7 @@
 | `strategy.convert_to_symbol` | 0 | FULL | `trade.convert_to_symbol` · [Количество и валютные курсы](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) |
 | `strategy.default_entry_qty` | 0 | FULL | `trade.default_entry_qty` · [Количество и валютные курсы](PERFORMANCE.md) · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `strategy.entry` | 0 | PARTIAL | `simulation.entry_group` · TV_VERIFICATION — после внутрисвечной активации stop-limit лимит доступен со следующей свечи, нужна сверка фазы исполнения · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `strategy.exit` | 0 | PARTIAL | `simulation.exit_extended` · IMPLEMENTATION_GAP — общий выход следует за первым фактическим входом, пересчёт трейлинг-стопа внутри одного шага отложен · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
+| `strategy.exit` | 0 | FULL | `simulation.exit_extended` · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `strategy.opentrades.commission` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
 | `strategy.opentrades.entry_bar_index` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
 | `strategy.opentrades.entry_comment` | 0 | FULL | `trade.read` · [Проверка](TRADING_BATCH.md) |
@@ -2725,7 +2725,7 @@
 
 | Профиль | Исполнения | Ожидаемые отказы |
 | --- | ---: | ---: |
-| [alerts](../conformance/alerts/cases.json) | 13 | 17 |
+| [alerts](../conformance/alerts/cases.json) | 15 | 15 |
 | [array-operations](../conformance/array-operations/cases.json) | 84 | 72 |
 | [array-order](../conformance/array-order/cases.json) | 69 | 69 |
 | [array-scalars](../conformance/array-scalars/cases.json) | 8 | 6 |
@@ -2787,7 +2787,7 @@
 | [maps](../conformance/maps/cases.json) | 60 | 41 |
 | [market-tickers](../conformance/market-tickers/cases.json) | 11 | 1 |
 | [math-scalars](../conformance/math-scalars/cases.json) | 8 | 6 |
-| [matrices](../conformance/matrices/cases.json) | 92 | 42 |
+| [matrices](../conformance/matrices/cases.json) | 94 | 40 |
 | [methods](../conformance/methods/cases.json) | 20 | 24 |
 | [momentum](../conformance/momentum/cases.json) | 16 | 14 |
 | [numeric-aggregates](../conformance/numeric-aggregates/cases.json) | 21 | 3 |

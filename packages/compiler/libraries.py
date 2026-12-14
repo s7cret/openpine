@@ -47,6 +47,9 @@ def link(statements, source, catalog, payload, implementation_profile):
     pins = {}
     modules = {}
     type_names = set()
+    enum_names = set()
+    constant_names = set()
+    request_modes = {}
     linked = []
     active = []
     next_offset = len(source.text)+1
@@ -86,6 +89,9 @@ def link(statements, source, catalog, payload, implementation_profile):
         if not is_dataclass(value):
             return value
         def nominal(name):
+            if name.startswith(('array<','matrix<','map<','array.new<','matrix.new<','map.new<')) and name.endswith('>'):
+                family,_,elements=name.partition('<')
+                return family+'<'+','.join(nominal(element.strip()) for element in elements[:-1].split(','))+'>'
             if name in local_types:
                 return prefix+name
             alias,_,member = name.partition('.')
@@ -99,12 +105,11 @@ def link(statements, source, catalog, payload, implementation_profile):
         local_types = frozenset(n for n in functions if prefix+n in type_names)
         annotation = getattr(value,'annotation',None)
         if annotation:
-            if annotation.startswith('array<'):
-                annotation = 'array<'+nominal(annotation[6:-1])+'>'
-            else:
-                annotation = nominal(annotation)
-            value = replace(value,annotation=annotation)
+            value = replace(value,annotation=nominal(annotation))
         if isinstance(value,parser.Call):
+            if value.name.startswith(('array.new<','matrix.new<','map.new<')) and value.name.endswith('>'):
+                name=nominal(value.name)
+                return replace(value,name=name,arguments=rewrite(value.arguments),span=rewrite(value.span))
             typename,_,member_name = value.name.rpartition('.')
             if member_name in ('new','copy') and (typename in local_types or typename.partition('.')[0] in aliases and '.' in typename):
                 return parser.Call(nominal(typename)+'.'+member_name,rewrite(value.arguments),rewrite(value.span))
@@ -123,8 +128,17 @@ def link(statements, source, catalog, payload, implementation_profile):
             if prefix and not isinstance(value,parser.MemberCall) and (
                     value.name not in catalog.signatures and value.name.split('.',1)[0] not in namespaces):
                 fail('LIBRARY_SCOPE',f'Unknown function in library scope: {value.name}.',value.span)
-            if prefix and value.name.startswith(('request.','strategy.','input.')):
-                fail('LIBRARY_EFFECT','The local library profile admits calculation functions without external requests or strategy effects.',value.span)
+            if prefix and value.name.startswith(('strategy.','input.')):
+                fail('LIBRARY_EFFECT','Library functions cannot submit orders or configure inputs.',value.span)
+            if prefix and value.name.startswith('request.'):
+                if not request_modes[prefix]:
+                    fail('LIBRARY_EFFECT','Enable dynamic_requests in the library to make local requests.',value.span)
+                for i,arg in enumerate(value.arguments):
+                    if arg.name=='expression' or arg.name is None and i==2 and value.name in (
+                            'request.security','request.security_lower_tf','request.seed'):
+                        if any(isinstance(item,parser.Reference) and item.name.partition('.')[0] in parameters
+                               for item in tree(arg.expression)):
+                            fail('LIBRARY_REQUEST_DEPENDENCY','The requested expression cannot depend on parameters.',arg.span)
             if (prefix and isinstance(value,parser.MemberCall) and value.qualified
                     and isinstance(value.receiver,parser.Reference) and alias in namespaces
                     and alias not in local and alias not in parameters):
@@ -132,7 +146,15 @@ def link(statements, source, catalog, payload, implementation_profile):
                                arguments=rewrite(value.arguments),span=rewrite(value.span))
         if isinstance(value,parser.Reference):
             if value.name.split('.',1)[0] in aliases:
-                fail('LIBRARY_EXPORT','This profile exposes callable function exports.',value.span)
+                alias,_,field=value.name.partition('.')
+                if aliases[alias].get(field) in constant_names:
+                    return replace(value,name=aliases[alias][field],span=rewrite(value.span))
+                typename,_,member=value.name.rpartition('.')
+                if '.' in typename:
+                    resolved=nominal(typename)
+                    if resolved in enum_names:
+                        return replace(value,name=resolved+'.'+member,span=rewrite(value.span))
+                fail('LIBRARY_EXPORT','Expected an exported enum member or a callable library function.',value.span)
             if prefix and value.name.partition('.')[0] not in parameters and (value.name in local or value.name not in builtin_values):
                 return replace(value,name=prefix+value.name,span=rewrite(value.span))
         if prefix and isinstance(value,(parser.Declaration,parser.Reassignment)) and value.name in local:
@@ -178,12 +200,16 @@ def link(statements, source, catalog, payload, implementation_profile):
             fail('LIBRARY_TITLE','library(title) must match the pinned import path.',head.span)
         definitions = [node.definition if isinstance(node,parser.LibraryExport) else node for node in declarations[1:]]
         exported = [node.definition for node in declarations if isinstance(node,parser.LibraryExport)]
-        if not exported or any(not isinstance(node,(parser.Function,parser.ObjectType)) for node in definitions):
-            fail('LIBRARY_BODY','Use typed functions, object types and methods in a local library.',head.span)
-        types = {node.name for node in exported if isinstance(node,parser.ObjectType)}
+        if not exported or any(not isinstance(node,(parser.Function,parser.ObjectType,parser.EnumType,parser.LibraryConstant)) for node in definitions):
+            fail('LIBRARY_BODY','Use typed functions, object types, enums and methods in a local library.',head.span)
+        from packages.contracts.methods import RECEIVERS
+        types = {node.name for node in exported if isinstance(node,(parser.ObjectType,parser.EnumType))}
         for node in definitions:
-            if isinstance(node,parser.Method) and (node not in exported or not node.parameters or node.parameters[0].annotation not in types):
-                fail('LIBRARY_METHOD','Methods require a public receiver type from the same library.',node.span)
+            if isinstance(node,parser.Method):
+                receiver=node.parameters[0].annotation if node.parameters else None
+                if (node not in exported or not receiver or receiver not in types and receiver not in RECEIVERS
+                        and not receiver.startswith(('array<','matrix<','map<'))):
+                    fail('LIBRARY_METHOD','Methods require a built-in or exported receiver type.',node.span)
         for node in exported:
             if isinstance(node,parser.Function) and any(parameter.annotation is None for parameter in node.parameters):
                 fail('LIBRARY_PARAMETER','Every exported parameter requires an explicit type.',node.span)
@@ -204,9 +230,13 @@ def link(statements, source, catalog, payload, implementation_profile):
             fail('LIBRARY_SOURCE_LIMIT','Combined linked source exceeds 64 KiB.',span)
         prefix = GENERATED_PREFIX+sha256(path.encode('utf-8')).hexdigest()[:16]+'_'
         functions = frozenset(visibility)
-        type_names.update(prefix+n.name for n in definitions if isinstance(n,parser.ObjectType))
+        from packages.contracts.model import default_dynamic_requests
+        request_modes[prefix]=header.get('dynamic_requests',default_dynamic_requests(version))
+        enum_names.update(prefix+n.name for n in definitions if isinstance(n,parser.EnumType))
+        constant_names.update(prefix+n.name for n in definitions if isinstance(n,parser.LibraryConstant))
+        type_names.update(prefix+n.name for n in definitions if isinstance(n,(parser.ObjectType,parser.EnumType)))
         for node in definitions:
-            if isinstance(node,parser.ObjectType):
+            if isinstance(node,(parser.ObjectType,parser.EnumType,parser.LibraryConstant)):
                 rewritten = transform(node,aliases,prefix=prefix,functions=functions,offset=offset)
                 linked.append(replace(rewritten,name=prefix+node.name))
                 continue

@@ -71,6 +71,16 @@ def install(catalog):
     install_queue(catalog)
     from .order_arguments import install as install_order_arguments
     install_order_arguments(catalog)
+    if version>=3:
+        from packages.contracts.trailing import OPERATION
+        for base in tuple(catalog.contracts.values()):
+            if base.operation != OPERATION:
+                continue
+            oid=base.overload_id.replace('.openpine.trailing.', '.openpine.path-trailing.')
+            if oid == base.overload_id:
+                raise ValueError('Unexpected trailing ABI.')
+            catalog.contracts[oid]=replace(base,overload_id=oid,assertion_id=base.assertion_id+'.path',
+                signature_sha256=value_sha({'base':base.signature_sha256,'path':'ordered-extrema.1'}))
 
 
 def bind(binder,call,signature,contract,top_level):
@@ -96,6 +106,11 @@ def bind(binder,call,signature,contract,top_level):
             a.name=='from_entry' or (i==1 and a.name is None) for i,a in enumerate(call.arguments)):
         all_lots=parser.Argument('from_entry',parser.Literal('',call.span),call.span)
         call=replace(call,arguments=(*call.arguments,all_lots))
+    if call.name=='strategy' and version==6 and not any(a.name=='default_qty_type' for a in call.arguments):
+        args=[parser.Argument('default_qty_type',parser.Reference('strategy.percent_of_equity',call.span),call.span)]
+        if not any(a.name=='default_qty_value' for a in call.arguments):
+            args.append(parser.Argument('default_qty_value',parser.Literal(100.,call.span),call.span))
+        call=replace(call,arguments=(*call.arguments,*args))
     if call.name=='strategy' and binder.catalog.lot_header:
         pyramiding=next((a.expression for a in call.arguments if a.name=='pyramiding'),None)
         if any(a.name=='close_entries_rule' for a in call.arguments) or isinstance(pyramiding,parser.Literal) and type(pyramiding.value) is int and pyramiding.value>0:
@@ -104,7 +119,7 @@ def bind(binder,call,signature,contract,top_level):
         for argument in call.arguments:
             expression=argument.expression
             value=expression.name.rsplit('.',1)[-1] if isinstance(expression,parser.Reference) else expression.value if isinstance(expression,parser.Literal) else None
-            if (argument.name in ('margin_long','margin_short') and version>=4
+            if (argument.name in ('margin_long','margin_short','shorttitle') and version>=4
                     or argument.name=='default_qty_type' and value in ('cash','percent_of_equity') or argument.name=='commission_type' and value in ('cash_per_contract','cash_per_order')):
                 signature,contract=binder.catalog.economics_header;break
     if call.name=='strategy' and any(a.name=='calc_on_every_tick' for a in call.arguments):
@@ -129,6 +144,9 @@ def bind(binder,call,signature,contract,top_level):
     from .fill_alerts import select as fill_alert_signature
     signature,contract=fill_alert_signature(binder,call,signature,contract)
     contract=select(binder,call,signature,contract)
+    if version>=3 and call.name=='strategy.exit' and any(a.name in ('trail_price','trail_points','trail_offset')
+                                                         for a in call.arguments):
+        contract=binder.catalog.contracts[contract.overload_id.replace('.openpine.trailing.', '.openpine.path-trailing.')]
     max_positional=3 if call.name in ('strategy.entry','strategy.order') else 2 if call.name=='strategy.exit' else 0 if call.name in ('strategy.cancel_all','strategy.close_all') else 1
     if sum(a.name is None for a in call.arguments)>max_positional:
         binder.fail('PROFILE_UNCOVERED','STRATEGY_POSITIONAL','Optional strategy arguments require their version-specific names.',call.span)

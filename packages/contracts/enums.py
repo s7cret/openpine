@@ -23,7 +23,13 @@ def is_enum(base):
 
 def is_enum_array(base):return type(base) is str and base.startswith('array.') and is_enum(base[6:])
 
-def type_id(span,count):return f'enum:{span.line}:{span.column}:{count}'
+def type_id(span,count,name=''):
+    # Global line and column can repeat across modules. Library declarations
+    # have disjoint spans in the linked syntax tree. Reserve line 0 for them.
+    from .libraries import GENERATED_PREFIX
+    if name.startswith(GENERATED_PREFIX):
+        return f'enum:0:{span.start}:{count}'
+    return f'enum:{span.line}:{span.column}:{count}'
 
 def token(base,index):
     if not is_enum(base) or type(index) is not int or not 0<=index<int(base.rsplit(':',1)[1]):raise ValueError('Invalid enum member identity.')
@@ -59,7 +65,8 @@ def policy(version):
         'title_qualifier':'const_for_const_series_for_series_otherwise_simple' if version==6 else 'existing_tostring_series_if_series_otherwise_simple',
         'containers':['flat_udt_fields','arrays'],'input':'input.enum_frozen_member_selection',
         'v5_namespace_shadowing':'admitted_if_unambiguous','v6_namespace_shadowing':'forbidden',
-        'excluded':['libraries','maps','matrices','enum_dependent_requests','enum_tuples'],
+        'linked_identity':'linked_source_offset_and_member_count' if version>=5 else None,
+        'excluded':['maps','matrices','enum_dependent_requests','enum_tuples'],
         'external_execution_verified':False}
 
 def admit(root,snapshot,version):

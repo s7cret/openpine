@@ -139,15 +139,16 @@ class TrailingExits:
             b.groups.filled(order,quantity,index,time,retain=bool(left))
             b.event('cancelled',{'order_id':order_id,'exit_id':name,'reason':'bracket_peer_filled','target_ids':list(batch['ids']),'remaining_targets':len(left)},index,time)
             if b.risk:b.risk.drain(b.risk.last_price,index,time,basis='fill')
-        # No high/low from a bar may tighten a stop and then retroactively fill
-        # that newly tightened stop on an unknown earlier low/high of that bar.
+        # A path segment can tighten a stop only for later segments. A legacy
+        # whole-bar high/low still cannot trigger its own newly tightened stop.
         for order in sorted(b.protections.values(),key=lambda p:p.sequence):
             if order.eligible_bar>index+bool(getattr(self.broker,'sampled_commands',False)):continue
             for state in self.records[order.order_id]['states'].values():
                 if state['kind']!='lot' or state['activation'] is None:continue
                 extreme=highest if order.direction==1 else lowest
                 if state['activated_bar'] is not None or (extreme>=Decimal(state['activation']) if order.direction==1 else extreme<=Decimal(state['activation'])):
-                    self.update(order,state,extreme,index,time,'intrabar')
+                    self.update(order,state,extreme,index,time,
+                                'path' if order.intent.call_site_id in b.ordered_trails else 'intrabar')
 
     def checkpoint(self):
         orders=sorted(self.broker.protections.values(),key=lambda p:p.sequence)
@@ -196,7 +197,8 @@ class TrailingExits:
                     require(type(state['activated_time']) is int and lot['time']<=state['activated_time']<=last_time)
                     require(type(state['extreme_bar']) is int and state['activated_bar']<=state['extreme_bar']<count)
                     require(type(state['extreme_time']) is int and state['activated_time']<=state['extreme_time']<=last_time)
-                    require(state['extreme_basis'] in ('open','intrabar') and type(state['stop_eligible_bar']) is int and state['stop_eligible_bar']==state['extreme_bar']+(state['extreme_basis']=='intrabar'))
+                    allowed=('open','path') if i.call_site_id in self.broker.ordered_trails else ('open','intrabar')
+                    require(state['extreme_basis'] in allowed and type(state['stop_eligible_bar']) is int and state['stop_eligible_bar']==state['extreme_bar']+(state['extreme_basis']=='intrabar'))
                     for name in ('extreme','trail_stop'):
                         v=state[name];require(type(v) is str and decimal_text(v,positive=True)==v and Decimal(v)%Decimal(self.broker.policy.settings.tick_size)==0)
                     extreme=Decimal(state['extreme']);activation=Decimal(state['activation']);require(extreme>=activation if long else extreme<=activation)

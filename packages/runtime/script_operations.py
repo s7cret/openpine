@@ -11,6 +11,16 @@ from packages.runtime.series import KernelError
 from packages.runtime.string_format import kernel as format_message
 
 
+def launch_streams(program, seed):
+    """One reproducible stream per written site, even for a delayed first call."""
+    from packages.contracts.context_ir import ir_nodes
+    key=bytes.fromhex(seed)
+    return {n.call_site_id:int.from_bytes(hashlib.blake2b(n.call_site_id.encode(),key=key,
+                digest_size=8,person=b'openpine-site').digest(),'big',signed=True)
+            for n in ir_nodes(program.statements) if getattr(n,'operation',None)==RANDOM
+            and n.arguments[2].origin=='default'}
+
+
 class RandomState:
     def __init__(self):
         self.count = 0

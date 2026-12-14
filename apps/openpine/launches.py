@@ -33,12 +33,12 @@ class Launches:
         self.session.validate_program(program)
         return program
 
-    def requirements(self,input_ref,inputs=None,*,settings=None,primary_context=None,explain=False,mode_options=None):
+    def requirements(self,input_ref,inputs=None,*,settings=None,primary_context=None,explain=False,mode_options=None,random_seed=None):
         program=self.program(input_ref)
         if not explain:return requirements_for(program,input_ref,inputs,settings=settings,primary_context=primary_context)
         from apps.openpine.passport import explain as passport
         if settings is not None:raise ValueError('Passport accepts explicit input overrides, not internal settings.')
-        report=passport(program,session=self.session,inputs=inputs,primary_context=primary_context,options=mode_options)
+        report=passport(program,session=self.session,inputs=inputs,primary_context=primary_context,options=mode_options,random_seed=random_seed)
         if report['status']=='rejected':
             return {'schema_version':'openpine.launch-requirements.3','status':'rejected','input_ref':input_ref,'contexts':[],'passport':report,'passport_json':canonical(report).decode('utf-8')}
         return {**report['requirements'],'input_ref':input_ref,'passport':report,'passport_json':canonical(report).decode('utf-8')}
@@ -53,11 +53,14 @@ class Launches:
             if config.get('magnifier'):
                 child=self.manager.market.manifest(config['magnifier']['snapshot_id'])
                 d=child['identity'];options.update(magnifier=config['magnifier'],lower_context=asdict(MarketContext(d['context_id'],d['symbol'],d['timeframe'],child['provenance']['provider'])))
-            report=self.requirements(config['input_ref'],config['inputs'],primary_context=primary,explain=True,mode_options=options)['passport']
+            prepared=self.manager.objects.get(state['prepared_ref']) if state.get('prepared_ref') else None
+            frozen=(prepared['plan'].get('settings') or {}) if prepared else {}
+            report=self.requirements(config['input_ref'],config['inputs'],primary_context=primary,explain=True,
+                                     mode_options=options,random_seed=frozen.get('random_seed'))['passport']
             from packages.execution.identity import plan_identity
             bound={'launch_id':key,'status':state['status'],'data_validation_recorded':False,'data_checked_now':False,'resources_reserved':False}
             if state.get('prepared_ref'):
-                prepared=self.manager.objects.get(state['prepared_ref']);plan=prepared['plan'];execution,spec=plan_identity()
+                plan=prepared['plan'];execution,spec=plan_identity()
                 compatible=plan['execution_sha256']==execution and plan['spec_lock_sha256']==spec
                 bound.update(data_validation_recorded=True,plan_compatible=compatible,
                     validation_scope='saved_preparation_coverage_and_plan; live resources and worker admission remain unchecked',

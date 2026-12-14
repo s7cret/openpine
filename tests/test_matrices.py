@@ -386,6 +386,7 @@ class MatrixTests(unittest.TestCase):
                   'plot(m.get(0,0))\nplot(m.pow(0).trace())\nplot(m.pow(5).get(0,0))\n'
                   'z=matrix.new<int>(0,2)\nplot(z.kron(m).columns())\nplot(matrix.new<int>().pow(0).rows())')
             self.assertEqual([o[0] for o in self.values(body,v)],[0.5,2.,0.5,4,0])
+            self.assertEqual(self.values('plot(matrix.new<int>(100000,0).kron(matrix.new<int>(2,0)).rows())',v),[(200000,)*4])
             self.assertEqual(self.values('m=matrix.new<float>(1,1)\nplot(m.pow(2).get(0,0))\nplot(m.kron(m).get(0,0))',v),[(None,)*4]*2)
             for body,code in [
                     ('matrix.new<int>(2,1).pow(1)','MATRIX_SHAPE'),
@@ -395,7 +396,7 @@ class MatrixTests(unittest.TestCase):
                     ('matrix.kron(matrix.new<int>(),1)','MATRIX_ARGUMENT_TYPE'),
                     ('matrix.new<int>(1,1,3037000500).pow(2)','MATRIX_NUMERIC'),
                     ('matrix.new<float>(1,1,1e308).kron(matrix.new<int>(1,1,2))','MATRIX_NUMERIC'),
-                    ('matrix.new<int>(100000,0).kron(matrix.new<int>(2,0))','MATRIX_SHAPE')]:
+                    ('matrix.new<int>(9223372036854775807,0).kron(matrix.new<int>(2,0))','MATRIX_SHAPE')]:
                 self.reject(body,code,v)
 
     def test_power_product_atomic_work_and_cancellation(self):
@@ -755,7 +756,7 @@ class MatrixTests(unittest.TestCase):
 
     def test_rejections(self):
         for body,code in [
-            ('m=matrix.new<int>(-1,2)','MATRIX_SHAPE'),('m=matrix.new<int>(100001,0)','MATRIX_SHAPE'),
+            ('m=matrix.new<int>(-1,2)','MATRIX_SHAPE'),('m=matrix.new<int>(100001,1)','MATRIX_SHAPE'),
             ('m=matrix.new<int>(1000,1000)','MATRIX_SHAPE'),('m=matrix.new<int>(na,2)','MATRIX_SHAPE'),
             ('m=matrix.new<int>(1,1)\nm.get(-1,0)','MATRIX_INDEX'),('m=matrix.new<int>(1,1)\nm.get(0,na)','MATRIX_INDEX'),
             ('m=matrix.new<int>()\nm.remove_row()','MATRIX_INDEX'),('m=matrix.new<int>(1,1)\nm.reshape(1,2)','MATRIX_SHAPE'),

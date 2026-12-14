@@ -32,9 +32,9 @@ class TrailingPipelineTests(unittest.TestCase):
                     for short in (False,True):
                         with self.subTest(v=v,family=family,distance=distance,short=short):
                             p,r=self.session.run(source(v,body(v,family,str(distance),False,short)),data=from_payload(bars(rows,short=short)),broker_settings=BrokerSettings.from_payload(TICK))
-                            self.assertEqual(tuple(o.values for o in r.outputs),expected(family,distance,1,short))
+                            self.assertEqual(tuple(o.values for o in r.outputs),expected(family,distance,1,short,version=v))
                             self.assertEqual(r.simulation['schema_version'],'openpine.simulation.7');self.assertIn(f'openpine.trailing.v{v}.1',p.identity.semantic_profile_id.split('+'))
-                            totals=cycle_totals(family,distance,short);stats=r.simulation['statistics']
+                            totals=cycle_totals(family,distance,short,version=v);stats=r.simulation['statistics']
                             for n in ('orders','fills','trades','closed_lots','closed_positions'):self.assertEqual(stats[n],totals[n])
                             self.assertEqual(stats['entry_commission'],text(totals['entry_fee']));self.assertEqual(stats['exit_commission'],text(totals['exit_fee']))
                             self.assertEqual(stats['gross_realized_exact'],text(totals['gross']));self.assertEqual(stats['exit_states'],[])
@@ -59,13 +59,13 @@ class TrailingPipelineTests(unittest.TestCase):
                         cut=4 if family=='points' else 2
                         key=manager.submit(request(manager,v,family),pause_after=cut)['job_id'];environment.wait(manager,key,'paused');manager.resume(key)
                         state=environment.wait(manager,key);self.assertEqual(state['resumed_from_bar'],cut)
-                        response=manager.result(key)['result'];self.assertEqual(tuple(tuple(o['values']) for o in response['outputs']),expected(family))
+                        response=manager.result(key)['result'];self.assertEqual(tuple(tuple(o['values']) for o in response['outputs']),expected(family,version=v))
                         self.assertEqual(manager.plan(key).simulation_policy.settings.tick_size,'1')
                         chart=manager.chart(key,start=0,limit=8);self.assertEqual(chart['schema_version'],'openpine.chart-window.7');self.assertLessEqual(chart['protection']['event_bytes'],chart['protection']['event_byte_budget'])
                         if family=='points':
                             mark=next(e for e in chart['protection']['events'] if e['kind']=='mark' and e['bar_index']==3)
                             target=mark['value']['exit_states'][0]['targets'][0]
-                            self.assertEqual((target['activation'],target['extreme'],target['effective_stop'],target['trail_stop'],target['stop_eligible_bar']),('105','112','107','109',4))
+                            self.assertEqual((target['activation'],target['extreme'],target['effective_stop'],target['trail_stop'],target['stop_eligible_bar']),('105','112','109','109',3) if v>=3 else ('105','112','107','109',4))
                             self.assertTrue(any(e['kind']=='trailing_activated' for e in chart['protection']['events']))
 
     def test_backup_restores_both_current_and_next_bar_stop(self):

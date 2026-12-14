@@ -49,7 +49,7 @@ def restore(broker,state,*,count,last_time,sites,observation=None):
             # One price can have after-fill, regular and after-close-fill passes.
             # Their command budgets are independent of the market cursor.
             passes=3 if getattr(broker,'sampled_commands',False) else 1
-            require(state['order_count']<=(16 + int(bool(broker.risk)) + 2*int(bool(broker.margin)))*passes*(observations or count) and state['event_count']>=count+state['order_count']+state['fill_count']+state['trade_count'])
+            require(state['order_count']<=(16 + int(bool(broker.risk)) + 4*int(bool(broker.margin)))*passes*(observations or count) and state['event_count']>=count+state['order_count']+state['fill_count']+state['trade_count'])
             ledger=LotLedger.restore(state['ledger'],broker.policy,count=count,last_time=last_time,fill_count=state['fill_count'],order_count=state['order_count'],trade_count=state['trade_count'],identifier=broker.identifier,observations=observations or None,pointvalue=broker.pointvalue)
             position=ledger.position();require(state['position']==position)
             principal=Decimal(position['cost_basis'])*position['direction']*broker.pointvalue if position else Decimal(0)

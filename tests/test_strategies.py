@@ -170,7 +170,7 @@ plot(strategy.position_size)''')
             source(body='strategy.entry("L","long")'),
             source(body='id=1\nstrategy.entry(id,strategy.long)'),
             source(extra=',pyramiding=17'),
-            '//@version=6\nstrategy("bad")',
+            '//@version=6\nstrategy("bad",default_qty_value=101)',
             '//@version=6\nindicator("bad")\nstrategy.entry("L",strategy.long)\nplot(close)',
             source(body='plot(strategy.entry("L",strategy.long))')]
         for text in bad:

@@ -25,7 +25,7 @@ class ScalarTargetTests(unittest.TestCase):
             ('bid=12.50 ask=13.75',r'\d+[.]\d+','12.50'),
             ('xxaaab','a+a?b','aaab'),('aaab','a*ab','aaab'),
             ('baaa','a*',''),('xaab','^a+',''),('xaab','a+b$','aab'),
-            ('x\nY','x.Y',''),('end\n','end$',''),('12A','[^0-9]+','A'),
+            ('x\nY','x.Y',''),('end\n','end$','end'),('end\n',r'end\z',''),('12A','[^0-9]+','A'),
             ('A9-','[A-Z0-9-]+','A9-'),('a.b',r'\.','.'),
             ('bb','a?b','b'),('aaa','a{2}','aa'),('xaab','a{1,3}b','aab'),('xaab','a{2,}b','aab'),('😀9','..','😀9'),('١',r'\d',''),('','^$',''),
         ]

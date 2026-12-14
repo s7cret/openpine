@@ -104,8 +104,9 @@ def fixtures():
         row = dict(case_id=name, source=f'{name}.pine', bars=bars, language_version=version,
                    expected=dict(status='executed', title=TITLE, shorttitle='', overlay=False,
                                  observation_count=count, qualifiers=['series']*len(outputs),
-                                 outputs=[dict(title=label, type='float',
-                                               values=[None if value is None else float(value) for value in values])
+                                 outputs=[dict(title=label, type='int' if label=='Brick index' else 'float',
+                                               values=list(values) if label=='Brick index' else
+                                               [None if value is None else float(value) for value in values])
                                           for label, values in outputs.items()], **extra))
         if contexts:
             row['context_inputs'] = contexts

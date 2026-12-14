@@ -51,12 +51,12 @@ class SemanticMatrixTests(unittest.TestCase):
         for version in (5,6):
             rows = {(name, overload):(status,detail) for name,overload,status,detail in self.rows[version]}
             status,detail = rows['request.security','0']
-            self.assertEqual(status,'PARTIAL')
+            self.assertEqual(status,'FULL')
             self.assertIn('ignore_invalid_symbol',detail)
             self.assertIn('calc_bars_count по фактическим свечам',detail)
             self.assertIn('пересчёт цен по закреплённой валютной паре',detail)
             lower_status,lower_detail=rows['request.security_lower_tf','0']
-            self.assertEqual(lower_status,'PARTIAL')
+            self.assertEqual(lower_status,'FULL')
             self.assertIn('пересчёт цены на закрытии каждой младшей свечи',lower_detail)
             for description in (detail, lower_detail):
                 self.assertIn('до 32 рынков', description)
@@ -96,8 +96,8 @@ class SemanticMatrixTests(unittest.TestCase):
             self.assertEqual(rows['timestamp', '0'][0], 'FULL')  # Constant string overload.
             self.assertEqual(rows['input.price', '0'][0], 'FULL')
             self.assertEqual(rows['input.text_area', '0'][0], 'FULL')
-            self.assertEqual(rows['library', '0'][0], 'PARTIAL')
-            self.assertIn('Нет экспорта перечислений', rows['library', '0'][1])
+            self.assertEqual(rows['library', '0'][0], 'FULL')
+            self.assertIn('GAP_BATCH.md', rows['library', '0'][1])
 
     def test_arrows_are_admitted_across_versions_and_window_is_in_covered_slice(self):
         for version, rows in self.rows.items():
@@ -166,11 +166,10 @@ class SemanticMatrixTests(unittest.TestCase):
             for name, _, status, detail in self.rows[version]:
                 if name not in ('strategy.close_all', 'strategy.exit', 'strategy.order'):
                     continue
-                self.assertEqual(status, 'PARTIAL', (version, name))
-                if name == 'strategy.close_all':
-                    self.assertIn('alert_message при исполнении', detail)
-                else:
-                    self.assertNotIn('alert_message', detail, (version, name))
+                self.assertEqual(status, 'PARTIAL' if name == 'strategy.order' else 'FULL', (version, name))
+                if name != 'strategy.order':
+                    self.assertIn('GAP_BATCH.md', detail)
+                self.assertNotIn('alert_message', detail, (version, name))
                 if version >= 5:
                     for parameter in ('disable_alert', 'alert_profit', 'alert_loss', 'alert_trailing'):
                         self.assertNotIn(parameter, detail, (version, name))

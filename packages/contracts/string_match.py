@@ -1,50 +1,10 @@
 """Bounded leftmost matching of ordered alternatives and repeated groups."""
 import re
 
+from .regex_characters import PatternError, case_mode, char_atom, character_class, predicate, skip_verbose, word
 from .scalar_functions import MAX_STRING, ScalarError
 
 MAX_PATTERN = 256
-META = frozenset(r'\.^$[](){}*+?|-')
-
-class PatternError(ScalarError):
-    code = 'REGEX_PATTERN'
-
-
-def character(pattern, index):
-    char = pattern[index]
-    if char != '\\':
-        return re.escape(char), index + 1
-    if index + 1 == len(pattern):
-        raise PatternError('Trailing escape in regex.')
-    char = pattern[index + 1]
-    if char in 'dDsSwWnrt':
-        return chr(92) + char, index + 2
-    if char not in META:
-        raise PatternError('Unsupported regex escape.')
-    return re.escape(char), index + 2
-
-
-def character_class(pattern, index):
-    start = index
-    index += 1
-    negate = pattern.startswith('^', index)
-    index += int(negate)
-    items = []
-    while index < len(pattern) and pattern[index] != ']':
-        if pattern[index] == '[':
-            raise PatternError('Nested regex character classes are unsupported.')
-        atom, index = character(pattern, index)
-        if pattern.startswith('-', index) and index + 1 < len(pattern) and pattern[index + 1] != ']':
-            end, index = character(pattern, index + 1)
-            atom += '-' + end
-        items.append(atom)
-    if not items or index == len(pattern):
-        raise PatternError('Empty or unclosed regex character class.')
-    try:
-        matcher = re.compile('[' + ('^' if negate else '') + ''.join(items) + ']', re.ASCII)
-    except re.error as error:
-        raise PatternError('Invalid regex character range.') from error
-    return matcher.fullmatch, index + 1, index - start
 
 
 class Pattern:
@@ -57,6 +17,10 @@ class Pattern:
         self.named = {}
         self.references = set()
         self.extended = False
+        self.flags = frozenset()
+
+    def space(self):
+        self.index = skip_verbose(self.text,self.index,self.flags)
 
     def accept(self, token):
         if not self.text.startswith(token, self.index):
@@ -70,9 +34,14 @@ class Pattern:
         alternatives = []
         while True:
             sequence = []
-            while self.index < len(self.text) and self.text[self.index] not in ')|':
+            while True:
+                self.space()
+                if self.index==len(self.text) or self.text[self.index] in ')|':
+                    break
                 atom = self.atom(depth)
-                sequence.append(self.quantified(atom))
+                if atom is not None:
+                    self.space()
+                    sequence.append(self.quantified(atom))
             alternatives.append(('sequence', sequence))
             if not self.accept('|'):
                 break
@@ -90,9 +59,18 @@ class Pattern:
     def atom(self, depth):
         char = self.text[self.index]
         if self.accept('('):
-            mode = next((token for token in ('?:', '?=', '?!', '?<=', '?<!', '?>') if self.accept(token)), None)
+            outer = self.flags
+            options = re.match(r'\?([idmsuxU]*)(?:-([idmsuxU]+))?([:)])',self.text[self.index:])
+            if options and (options[1] or options[2]):
+                self.index += len(options[0])
+                self.flags = (outer | frozenset(options[1])) - frozenset(options[2] or '')
+                if options[3]==')':
+                    return None
+                mode = '?:'
+            else:
+                mode = next((token for token in ('?:', '?=', '?!', '?<=', '?<!', '?>') if self.accept(token)), None)
             if mode is None:
-                if self.accept('?<'):
+                if self.accept('?<') or self.accept('?P<'):
                     name = self.group_name()
                     if name in self.named:
                         raise PatternError('Duplicate group name.')
@@ -104,6 +82,7 @@ class Pattern:
             node = self.parse(depth + 1)
             if not self.accept(')'):
                 raise PatternError('Unclosed group.')
+            self.flags = outer
             if mode is None:
                 return ('group', group, node)
             if mode == '?:':
@@ -114,35 +93,39 @@ class Pattern:
             name = self.group_name()
             if name not in self.named:
                 raise PatternError('Unknown group name.')
-            number = self.named[name]
-            self.references.add(number)
-            self.extended = True
-            return ('reference', number)
+            return self.reference(self.named[name])
         if char == '\\' and self.index + 1 < len(self.text) and self.text[self.index+1] in '123456789':
             self.index += 1
             start = self.index
             while self.index < len(self.text) and self.text[self.index] in '0123456789':
                 self.index += 1
-            number = int(self.text[start:self.index])
-            self.references.add(number)
-            self.extended = True
-            return ('reference', number)
+            return self.reference(int(self.text[start:self.index]))
         if char in '^$':
             self.index += 1
-            return ('anchor', char)
-        if self.accept(r'\b'):
-            return ('anchor', 'boundary')
-        if self.accept(r'\B'):
-            return ('anchor', 'interior')
+            return ('anchor', (char,self.flags))
+        if char=='\\' and self.index+1<len(self.text) and self.text[self.index+1] in 'bBAzZG':
+            self.index += 2
+            return ('anchor', (self.text[self.index-1],self.flags))
         if char == '[':
-            test, self.index, cost = character_class(self.text, self.index)
+            test, self.index, cost = character_class(self.text,self.index,self.flags)
             return ('consume', test, cost)
         if self.accept('.'):
-            return ('consume', lambda c: c != '\n', 1)
+            excluded = '' if 's' in self.flags else '\n' if 'd' in self.flags else '\r\n\x85\u2028\u2029'
+            return ('consume', lambda c: c not in excluded, 1)
+        if self.accept(r'\R'):
+            self.extended = True
+            pair = ('sequence',[('consume','\r'.__eq__,1),('consume','\n'.__eq__,1)])
+            single = ('consume',lambda c: c in '\n\v\f\r\x85\u2028\u2029',1)
+            return ('atomic','?>',('alternatives',[pair,single]))
         if char in ']*+?{}':
             raise PatternError('Unexpected metacharacter or repeated quantifier.')
-        literal, self.index = character(self.text, self.index)
-        return ('consume', re.compile(literal, re.ASCII).fullmatch, 1)
+        atom, self.index = char_atom(self.text,self.index,self.flags)
+        return ('consume',predicate(atom,self.flags),1)
+
+    def reference(self, number):
+        self.references.add(number)
+        self.extended = True
+        return ('reference', number, case_mode(self.flags))
 
     def quantified(self, atom):
         if self.accept('?'):
@@ -164,7 +147,13 @@ class Pattern:
             return atom
         if atom[0] in ('anchor', 'check'):
             raise PatternError('Cannot repeat a zero-width assertion.')
-        return ('repeat', atom, lower, upper, self.accept('?'))
+        self.space()
+        lazy = self.accept('?')
+        node = ('repeat', atom, lower, upper, lazy)
+        if not lazy and self.accept('+'):
+            self.extended = True
+            return ('atomic','?>',node)
+        return node
 
 
 def max_width(node):
@@ -252,17 +241,45 @@ def compile_states(root, references=()):
 
 
 def assertion(token, source, pos):
-    if token == '^':
-        return pos == 0
-    if token == '$':
-        return pos == len(source)
+    kind, flags = token
+    if kind in ('A','G'):
+        return pos==0
+    if kind=='z':
+        return pos==len(source)
+    if kind in ('^','$','Z'):
+        if kind=='^' and pos==0 or kind!='^' and pos==len(source):
+            return True
+        if 'm' not in flags:
+            if kind=='^':
+                return False
+            kind='Z'
+        if 'd' not in flags and 0<pos<len(source) and source[pos-1:pos+1]=='\r\n':
+            return False
+        endings = '\n' if 'd' in flags else '\n\r\x85\u2028\u2029'
+        if kind=='^':
+            return pos<len(source) and source[pos-1] in endings
+        if kind=='Z':
+            return ((len(source)-pos==1 and source[pos] in endings)
+                    or 'd' not in flags and len(source)-pos==2 and source.endswith('\r\n'))
+        return source[pos] in endings
+    unicode = 'U' in flags
+    left = pos>0 and word(source[pos-1],unicode)
+    right = pos<len(source) and word(source[pos],unicode)
+    return (left != right) == (kind=='b')
 
-    def word(char):
-        return char.isascii() and (char.isalnum() or char == '_')
 
-    left = pos > 0 and word(source[pos - 1])
-    right = pos < len(source) and word(source[pos])
-    return (left != right) == (token == 'boundary')
+def repeated_capture(source, start, end, pos, mode):
+    if pos+end-start>len(source):
+        return False
+    if not mode:
+        return source.startswith(source[start:end],pos)
+    # Compare by code point. Case folding can change string length.
+    for i in range(end-start):
+        a,b = source[start+i],source[pos+i]
+        if a!=b and (mode & re.ASCII and not (a.isascii() and b.isascii())
+                     or a.casefold()!=b.casefold()):
+            return False
+    return True
 
 
 def contextual(source, states, first, references, budget):
@@ -316,7 +333,7 @@ def contextual(source, states, first, references, budget):
                             if span is not None and span[1] is not None:
                                 start, end = span
                                 budget.charge(end-start)
-                                if source.startswith(source[start:end], pos):
+                                if repeated_capture(source,start,end,pos,rest[0]):
                                     if end != start:
                                         seen.clear()
                                     pc, pos = tail, pos + end-start
@@ -357,10 +374,32 @@ def contextual(source, states, first, references, budget):
     return None
 
 
+def quote_literals(text):
+    """Expand quoted regions to escaped atoms without reinterpreting escaped backslashes."""
+    if r'\Q' not in text:
+        return text
+    result = []
+    cursor = 0
+    while cursor < len(text):
+        if text.startswith(r'\Q',cursor):
+            cursor += 2
+            end = text.find(r'\E',cursor)
+            if end<0:
+                end = len(text)
+            for ch in text[cursor:end]:
+                result.append(ch if ch.isalnum() else '\\'+ch)
+            cursor = end+2
+        else:
+            end = cursor+(2 if text[cursor]=='\\' else 1)
+            result.append(text[cursor:end])
+            cursor = end
+    return ''.join(result)
+
+
 def search(source, pattern, budget, *, limit=MAX_STRING):
     if len(pattern) > MAX_PATTERN:
         raise ScalarError('Regex exceeds 256 code points.')
-    parser = Pattern(pattern)
+    parser = Pattern(quote_literals(pattern))
     states, first, cost = compile_states(parser.parse(), parser.references)
     if parser.extended:
         budget.charge(cost)

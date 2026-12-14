@@ -71,7 +71,7 @@ from packages.contracts.visual_display import (DESTINATION_TOKENS, DESTINATION_T
 from packages.runtime.visual_display import resolve_program as resolve_displays
 from packages.contracts.number_format import core_arguments as format_core_arguments, core_id as format_core_id
 from packages.contracts.strategy_queries import OPERATIONS as STRATEGY_QUERIES
-from packages.contracts.script_operations import HISTORY_RESERVE,LOG_OPERATIONS,RUNTIME_ERROR
+from packages.contracts.script_operations import HISTORY_RESERVE,LOG_OPERATIONS,RANDOM,RUNTIME_ERROR
 from packages.contracts.fill_alerts import DISABLE, fields as fill_alert_fields
 from packages.runtime.number_format import formatting as resolve_number_format
 from packages.contracts import chart_scale
@@ -189,6 +189,10 @@ class Evaluation:
         self.evaluate = self._evaluate
         self.storage_owner='primary'
         self.input_settings=admitted_settings(program,settings)
+        self.random_seeds={}
+        if self.input_settings and 'random_seed' in self.input_settings:
+            from .script_operations import launch_streams
+            self.random_seeds=launch_streams(program,self.input_settings['random_seed'])
         self.visual_displays = resolve_displays(program, self.input_settings)
         self.states = {}
         self.outputs = {}
@@ -222,6 +226,16 @@ class Evaluation:
         self.order_intents = []
         self.order_comments = {}
         self.immediate_closes = set()
+        self.close_samples = {}
+        self.sampled_sites = set()
+        if program.statements[0].operation in STRATEGY_DECLARATIONS:
+            from packages.contracts.fill_alerts import CLOSE_OPERATIONS, MESSAGE, MessageBindings, argument, sampled
+            from packages.contracts.context_ir import ir_nodes as message_nodes
+            bindings = MessageBindings(program)
+            for order in message_nodes(program.statements):
+                if isinstance(order,CallIR) and order.operation in CLOSE_OPERATIONS and MESSAGE in fill_alert_fields(order):
+                    if sampled(bindings.resolve(argument(order,MESSAGE),close=True)):
+                        self.sampled_sites.add(order.call_site_id)
         self.persistent = {}
         self.values = {}
         from packages.contracts.array_slice import uses_slice
@@ -283,7 +297,7 @@ class Evaluation:
             if isinstance(self.declaration, StrategyDeclaration):
                 kind = (ScaledFormattedStrategyDeclaration if len(options) == 2 else
                         FormattedStrategyDeclaration if number_format is not None else ScaledStrategyDeclaration)
-                self.declaration = kind(self.declaration.title, self.declaration.overlay, *options)
+                self.declaration = kind(self.declaration.title, self.declaration.overlay, *options, shorttitle=self.declaration.shorttitle)
             else:
                 kind = (ScaledFormattedIndicatorDeclaration if len(options) == 2 else
                         FormattedIndicatorDeclaration if number_format is not None else ScaledIndicatorDeclaration)
@@ -314,6 +328,10 @@ class Evaluation:
         self.observer=observer
         self.evaluate=type(self).evaluate.__get__(self) if observer is not None else self._evaluate
 
+    def matches_request(self, value, value_type):
+        from .request_results import matches
+        return matches(self,value,value_type)
+
     def matches(self, value, value_type):
         if isinstance(value_type,TupleType):
             return type(value) is tuple and len(value)==len(value_type.elements) and all(self.matches(v,t) for v,t in zip(value,value_type.elements,strict=True))
@@ -342,7 +360,9 @@ class Evaluation:
             raise LoopTransfer(node.action, node.loop_id)
         elif isinstance(node, EvaluateIR):
             value=self.evaluate(node.expression)
-            if self.expression_sink is not None and node is self.program.statements[-1]:self.expression_sink.last=value
+            if self.expression_sink is not None and node is self.program.statements[-1]:
+                from .request_results import freeze
+                self.expression_sink.last=freeze(self,node.expression,value)
         elif isinstance(node,UnpackIR):
             values=self.evaluate(node.expression)
             if not self.matches(values,node.expression.value_type):fail('UNPACK_VALUE','Tuple result differs from its type.',node)
@@ -478,9 +498,15 @@ class Evaluation:
                     if arg.origin=='source':
                         value=self.evaluate(arg.expression)
                         if value is not None:comments[names[position-len(arguments)]]=value
+                elif position == len(node.arguments)-len(alert_fields) and node.call_site_id in self.sampled_sites:
+                    # Run inline series kernels exactly once on this calculation pass.
+                    self.close_samples[node.call_site_id] = self.evaluate(node.arguments[position].expression)
                 elif position == disabled_position and self.evaluate(node.arguments[position].expression):
                     self.disabled_fill_alert_sites.add(node.call_site_id)
-            if node.operation in STRATEGY_DECLARATIONS:return StrategyDeclaration(arguments[0],arguments[1])
+            if node.operation in STRATEGY_DECLARATIONS:
+                caption = next((self.evaluate(a.expression) for a in node.arguments
+                                if a.parameter_id.endswith('.shorttitle')), '') if '+caption' in node.overload_id else ''
+                return StrategyDeclaration(arguments[0],arguments[1],shorttitle=caption)
             def order_fail(code,message,category='RUNTIME_ERROR'):
                 raise OpenPineError(Diagnostic(category,code,str(message),node.span,language_version=self.program.identity.language_version))
             if not self.strategy_values:order_fail('BROKER_REQUIRED','Strategy broker was not scheduled.','INPUT_UNAVAILABLE')
@@ -585,18 +611,30 @@ class Evaluation:
                             and value == missing_request(node.value_type,self.program.identity.language_version)):
                         return value
                     fail('REQUEST_VALUE','Missing closed lower window.',node)
+                from packages.contracts.request_results import graph
+                result_type = node.arguments[2].expression.value_type
+                if graph(result_type):
+                    from .request_results import transfer
+                    rows = [transfer(self,item,result_type,node) for item in value.snapshot()]
+                    value=ClosedWindow(rows,len(rows))
                 value=value.arrays(node.value_type)
                 def materialize(items,typ):
                     if isinstance(typ,TupleType):
                         if type(items) not in (tuple,list) or len(items)!=len(typ.elements):fail('REQUEST_VALUE','Invalid lower tuple.',node)
                         return tuple(materialize(v,t) for v,t in zip(items,typ.elements,strict=True))
                     element=typ.base.removeprefix('array.')
-                    if type(items) not in (tuple,list) or not all(value_matches(v,ValueType(element),self.program.identity.language_version,missing_string=True) for v in items):
+                    if type(items) not in (tuple,list) or not all(self.matches(v,ValueType(element,'series')) for v in items):
                         fail('REQUEST_VALUE','Invalid lower array elements.',node)
                     self.heap.capacity(len(self.heap.objects)+1,self.heap.cells+len(items),len(items),self.heap.bytes,node)
                     self.heap.charge(len(items),self,node)
-                    return self.heap.create(element,list(items),0,self,node)
+                    from .arrays import string_bytes
+                    return self.heap.create(element,list(items),sum(map(string_bytes,items)),self,node)
                 value=materialize(value,node.value_type);self.lower_arrays[site]=value
+            elif type(value) is dict:
+                if site in self.lower_arrays:return self.lower_arrays[site]
+                from .request_results import transfer
+                value=transfer(self,value,node.value_type,node)
+                self.lower_arrays[site]=value
             if not self.matches(value,node.value_type):fail("REQUEST_VALUE","Invalid requested value.",node)
             return value
         if isinstance(node, (BlockIR, UserCallIR)):
@@ -691,6 +729,8 @@ class Evaluation:
             for position in node.evaluation_order:
                 if position < len(arguments):
                     arguments[position] = self.evaluate(node.arguments[position].expression)
+            if node.operation == RANDOM and node.arguments[2].origin=='default':
+                arguments[2]=self.random_seeds[node.call_site_id]
             if node.operation == 'strings.format' and '.array.' in node.overload_id:
                 from .string_format import prepare_arrays
                 prepare_arrays(self, node, arguments)
@@ -794,6 +834,7 @@ class Evaluation:
         self.pine_log_count = 0
         self.disabled_fill_alert_sites = set()
         self.immediate_closes = set()
+        self.close_samples = {}
         self.lower_arrays={}
         if self.work:self.work.reset()
         from packages.contracts.scalar_functions import ScalarBudget
