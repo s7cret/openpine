@@ -1,3 +1,5 @@
+[Приёмка аудита Pine Wiki 2.0](../qualification/wiki-review-f18c4a0c.md). SHA f18c4a0c, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
+
 [Приёмка 36 пробелов реализации](../qualification/GAP_BATCH_ACCEPTANCE.md). SHA 37fb3083, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
 
 [Приёмка 254 перегрузок рыночных данных, стратегий, коллекций, графики, настроек, строк, чисел и календаря](../qualification/FINISH_BATCH_ACCEPTANCE.md). SHA 41580b7d, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
