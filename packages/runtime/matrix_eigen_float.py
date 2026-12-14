@@ -95,7 +95,7 @@ def pair(a,b,c,d):
     return (large,(a*d-b*c)/large) if large else (0.,0.)
 
 
-def qr_block(h,work,fail):
+def qr_block(h,work,fail,solve_pair):
     pending = [h]
     roots = []
     while pending:
@@ -104,20 +104,23 @@ def qr_block(h,work,fail):
         if n==1:
             roots.append(a[0][0])
             continue
+        if n==2:
+            # A tiny subdiagonal can still change either root or its reality.
+            # Evaluate the discriminant before any numerical deflation.
+            roots.extend(solve_pair((*a[0], *a[1])))
+            continue
         for step in range(MAX_STEPS):
-            work(n)
-            cut = next((i for i in range(1,n) if abs(a[i][i-1])<=
-                        EPS*(abs(a[i-1][i-1])+abs(a[i][i]))),None)
+            work(2*n)
+            # Separate independent blocks before discarding small entries.
+            cut = next((i for i in range(1,n) if a[i][i-1] == 0),None)
+            if cut is None:
+                cut = next((i for i in range(1,n) if abs(a[i][i-1])<=
+                            EPS*(abs(a[i-1][i-1])+abs(a[i][i]))),None)
             if cut is not None:
                 pending.extend(([r[:cut] for r in a[:cut]],[r[cut:] for r in a[cut:]]))
                 break
             x,y,z,t = a[-2][-2],a[-2][-1],a[-1][-2],a[-1][-1]
             tail = pair(x,y,z,t)
-            if n==2:
-                if tail is None:
-                    fail('MATRIX_COMPLEX','Spectrum contains a complex conjugate pair.')
-                roots.extend(tail)
-                break
             work(8*n**3)
             if step%16==15 or tail is not None:
                 shift = t+abs(z) if step%16==15 else min(tail,key=lambda v:abs(v-t))
@@ -140,10 +143,10 @@ def qr_block(h,work,fail):
     return roots
 
 
-def spectrum(a,symmetric,work,fail):
+def spectrum(a,symmetric,work,fail,solve_pair):
     n = len(a)
     h = [row.copy() for row in a]
     hessenberg(h,work)
     if symmetric:
         return sorted(ql([h[i][i] for i in range(n)],[h[i+1][i] for i in range(n-1)]+[0.],work,fail))
-    return sorted(qr_block(h,work,fail))
+    return sorted(qr_block(h,work,fail,solve_pair))

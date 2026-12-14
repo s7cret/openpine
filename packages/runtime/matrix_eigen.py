@@ -150,10 +150,12 @@ def eigen(e,node,matrix):
                     return [data[i*n+i] for i in indices]
                 one,zero = (1,0) if integer else (1.,0.)
                 return [one if i==j else zero for i in range(n) for j in indices]
-            if not integer and n==2:
+            def solve_pair(coefficients, roots_only=True):
                 if scratch:
-                    scratch.reserve(32768,label,'byte')
-                return pair_spectrum(data, values_only, work, fail)
+                    scratch.resize(32768,label+' / pair','byte')
+                return pair_spectrum(coefficients, roots_only, work, fail)
+            if not integer and n==2:
+                return solve_pair(data, values_only)
             scale = 1 if integer else max(map(abs,data))
             a = [data[i:i+n] for i in range(0,n*n,n)]
             symmetric = all(a[i][j]==a[j][i] for i in range(n) for j in range(i))
@@ -163,7 +165,7 @@ def eigen(e,node,matrix):
                 a = [[x/scale for x in row] for row in a]
                 if any(x and a[i//n][i%n]==0 for i,x in enumerate(data)):
                     fail('MATRIX_NUMERIC','Scaling would discard a nonzero matrix element.')
-                roots = floating.spectrum(a,symmetric,work,fail)
+                roots = floating.spectrum(a,symmetric,work,fail,solve_pair)
             if values_only:
                 result = [r*scale for r in roots]
             else:

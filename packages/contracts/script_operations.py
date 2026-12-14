@@ -41,8 +41,8 @@ def header_history(call):
     from .history_storage import HORIZON
     from .trading import STRATEGY_DECLARATIONS
     from .number_format import core_arguments
-    from .strategy_queries import MARGIN_SUFFIX, QUEUE_SUFFIX, CURRENCY_SUFFIX
-    index = (len(core_arguments(call)) + ('+caption' in call.overload_id) + (QUEUE_SUFFIX in call.overload_id)
+    from .strategy_queries import MARGIN_SUFFIX, QUEUE_SUFFIX, CURRENCY_SUFFIX, calculation_size
+    index = (len(core_arguments(call)) + calculation_size(call) + ('+caption' in call.overload_id) + (QUEUE_SUFFIX in call.overload_id)
              + (CURRENCY_SUFFIX in call.overload_id) + 2 * (MARGIN_SUFFIX in call.overload_id))
     value = call.arguments[index].expression
     if (call.operation not in (*STRATEGY_DECLARATIONS, 'harness.indicator') or type(value) is not LiteralIR

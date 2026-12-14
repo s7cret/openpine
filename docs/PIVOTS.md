@@ -2,7 +2,8 @@
 
 | Pine | Имена | Плечи окна |
 | --- | --- | --- |
-| v1–v2 | `pivothigh`, `pivotlow` | Позиционные аргументы, `simple int`, реконструированный профиль |
+| v1 | `pivothigh`, `pivotlow` | Короткая форма с позиционными `series int`, по умолчанию 2 и 1. Явный источник с `simple int` остаётся реконструкцией. [Основание](REMAINDER_HISTORY.md) |
+| v2 | `pivothigh`, `pivotlow` | Позиционные аргументы, `simple int`, реконструированный профиль |
 | v3–v4 | `pivothigh`, `pivotlow` | `series int`, позиционные и именованные аргументы |
 | v5–v6 | `ta.pivothigh`, `ta.pivotlow` | `series int` и `series float`, позиционные и именованные аргументы |
 

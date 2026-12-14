@@ -70,6 +70,20 @@ def install_queue(catalog):
                 parameter_types=(*base.parameter_types,('string',)),qualifier_limits=(*base.qualifier_limits,'const'))
 
 
+    from packages.contracts.strategy_queries import CALC_SUFFIX, CALC_FIELDS
+    if catalog.language_version >= 5:
+        fields = CALC_FIELDS[:2] if catalog.language_version == 5 else CALC_FIELDS
+        for base in tuple(catalog.contracts.values()):
+            if base.operation not in STRATEGY_DECLARATIONS:
+                continue
+            oid = base.overload_id + CALC_SUFFIX
+            catalog.contracts[oid] = replace(base, overload_id=oid, assertion_id=base.assertion_id+CALC_SUFFIX,
+                signature_sha256=digest({'base':base.signature_sha256,'calculation':fields}),
+                parameter_ids=(*base.parameter_ids, *(f'parameter.{oid}.{name}' for name, _, _ in fields)),
+                parameter_types=(*base.parameter_types, *((kind,) for _, kind, _ in fields)),
+                qualifier_limits=(*base.qualifier_limits, *('const',)*len(fields)))
+
+
 def required(name, identity):
     return {'name':name,'parameter_id':identity,'requiredness':{'state':'required'},'default':{'kind':'none'}}
 
@@ -92,6 +106,15 @@ def select(binder, call, signature, contract):
         if any(a.name=='shorttitle' for a in call.arguments):
             contract=binder.catalog.contracts[contract.overload_id+'+caption']
             signature={**signature,'parameters':[*signature['parameters'],required('shorttitle',contract.parameter_ids[-1])]}
+    from packages.contracts.strategy_queries import CALC_SUFFIX, CALC_FIELDS
+    if call.name == 'strategy' and binder.catalog.language_version >= 5:
+        fields = CALC_FIELDS[:2] if binder.catalog.language_version == 5 else CALC_FIELDS
+        if any(a.name in {f[0] for f in fields} for a in call.arguments):
+            contract = binder.catalog.contracts[contract.overload_id+CALC_SUFFIX]
+            params = [{**required(name, pid), 'requiredness':{'state':'optional'},
+                       'default':{'kind':'literal','value':default}}
+                      for (name, _, default), pid in zip(fields, contract.parameter_ids[-len(fields):], strict=True)]
+            signature = {**signature, 'parameters':[*signature['parameters'], *params]}
     return call, signature, contract
 
 

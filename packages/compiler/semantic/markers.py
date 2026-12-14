@@ -19,7 +19,7 @@ def install(catalog):
         c=registered[a['id']];catalog.contracts[c.overload_id]=c
         if v <= 2 and a['name']=='bgcolor':
             from packages.contracts.legacy_colors import bind
-            a,c = bind(a,c,catalog.language_version)
+            a,c = bind(a,c,catalog)
             catalog.contracts[c.overload_id] = c
         if v <= 2 and a['name'] in ('plotchar','plotshape','plotarrow'):
             from dataclasses import replace

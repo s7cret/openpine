@@ -17,9 +17,43 @@ class SemanticMatrixTests(unittest.TestCase):
         self.assertTrue(all('implementation' not in row for row in evidence.values()))
         self.assertTrue(evidence[6, 'request.security', '0']['observed'])
         self.assertFalse(evidence[6, 'array.get', '0']['observed'])
-        self.assertIn('CONFLICT', summary(self.rows))
+        self.assertNotIn('CONFLICT', summary(self.rows))
+        self.assertEqual(sum(r['conflict'] for r in evidence.values()),6)
         with self.assertRaises(ValueError):
             summary({6: self.rows[6]})
+
+    def test_remainder_covers_exact_baseline_and_conflicts(self):
+        from collections import Counter
+        from tools.specification import ROOT, read_json, value_sha
+        releases = ROOT/'spec/reviews'
+        prior = read_json(releases/'pine-review-20261214.1/review.json')['entries']
+        current = read_json(releases/'pine-review-20261214.2/review.json')['entries']
+        conflicts = {k for k,r in prior.items() if r['conflict']}
+        remaining = {k for k,r in current.items() if r['conflict']}
+        self.assertEqual(len(conflicts),31)
+        self.assertEqual(len(remaining),6)
+        self.assertEqual({k for k in prior if prior[k]!=current[k]},conflicts-remaining)
+        self.assertTrue(all(any(x['rule'].startswith('resolved.') for x in current[k]['rules'])
+                            for k in conflicts-remaining))
+        inventory = set(conflicts)
+        outcomes = Counter()
+        for v,ref in load_snapshot().references.items():
+            decisions = {(n,o):(s,t) for n,o,s,t in self.rows[v]}
+            for e in ref['entries']:
+                if e['category']!='functions':
+                    continue
+                key = e['entry_id']
+                status,detail = decisions[e['name'],key.partition(':overload:')[2] or '—']
+                if 'REMAINDER_' in detail and status!='MISSING':
+                    inventory.add(key)
+                    outcomes[status] += 1
+                if status=='PARTIAL':
+                    self.assertIn('REMAINDER_',detail)
+                if key in remaining:
+                    self.assertEqual(status,'PARTIAL')
+        self.assertEqual(value_sha(sorted(inventory)),
+                         '24cef14caf91e44549555d6c3e4de36e85a49665485749cabefdb1b8949c3e98')
+        self.assertEqual(outcomes,dict(FULL=43,PARTIAL=87))
 
     def test_wiki_review_rejects_modified_payload(self):
         import tempfile
@@ -28,7 +62,7 @@ class SemanticMatrixTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for path in ['spec/lock.json', 'spec/evidence.lock.json',
-                         'spec/reviews/pine-review-20261214.1/manifest.json']:
+                         'spec/reviews/pine-review-20261214.2/manifest.json']:
                 dest = root/path
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes((ROOT/path).read_bytes())
@@ -88,7 +122,7 @@ class SemanticMatrixTests(unittest.TestCase):
                 self.assertIn('до 32 рынков', description)
                 self.assertNotIn('symbol ограничен simple', description)
                 self.assertNotIn('timeframe ограничен simple', description)
-            self.assertEqual(rows['request.seed','0'][0],'PARTIAL')
+            self.assertEqual(rows['request.seed','0'][0],'FULL')
             self.assertIn('дневные закреплённые снимки',rows['request.seed','0'][1])
 
     def test_each_pinned_function_overload_has_a_row(self):
@@ -147,7 +181,7 @@ class SemanticMatrixTests(unittest.TestCase):
             rows = {overload: (status, detail) for name, overload, status, detail in entries if name == 'fill'}
             if version < 5:
                 (status, detail), = rows.values()
-                self.assertEqual(status, 'PARTIAL' if version < 3 else 'FULL')
+                self.assertEqual(status, 'PARTIAL' if version == 2 else 'FULL')
                 self.assertIn('bands.fill_plot', detail)
                 self.assertIn('bands.fill_hline', detail)
                 if version>=3:

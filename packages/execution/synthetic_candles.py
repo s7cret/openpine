@@ -2,7 +2,7 @@
 
 from collections import deque
 from dataclasses import replace
-from decimal import Decimal, localcontext
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 from math import isfinite
 
 from packages.contracts import Diagnostic, OpenPineError
@@ -135,6 +135,11 @@ class SyntheticCandles:
                 self.origin, self.tip, self.direction = self.tip, price, direction
                 return (completed,)
             return ()
+        if len(points) == 2 and self.direction:
+            # HL tests continuation first. A gap through the reversal threshold
+            # must extend to the opposite extreme, not the nearer edge.
+            near, far = points
+            points = (near,) if (near-self.tip)*self.direction >= amount else (far,)
         for price in points:
             change = price - self.tip
             if not change:
@@ -162,7 +167,7 @@ class SyntheticCandles:
             return float(self.origin),float(self.tip)
         return None
 
-    def advance(self, frame, *, visible_at, prints=None):
+    def advance(self, frame, *, visible_at, prints=None, lower=None):
         # Local precision keeps box arithmetic independent of process context.
         with localcontext() as context:
             context.prec = 50
@@ -174,14 +179,30 @@ class SyntheticCandles:
             points = samples(self.view.source, opening, high, low, close, self.direction)
             detailed = (prints and self.ha != 'before' and self.view.kind in ('renko','pointfigure')
                         and self.view.source in ('ohlc','hl'))
+            groups = None
             if detailed:
                 points = tuple(Decimal(str(row[1])) for row in prints)
+            elif lower and self.ha != 'before' and self.view.kind in ('renko','pointfigure','kagi'):
+                # Preserve the parent clock and ATR. An HL child can either
+                # continue or reverse a column, never two operations at once.
+                def child_samples():
+                    for row in lower:
+                        values = (Decimal(str(x)) for x in row[1:5])
+                        yield samples(self.view.source, *values, self.direction)
+                groups = child_samples()
+                points = next(groups)
+                detailed = True
             if self.view.wicks and not detailed:
                 top, bottom = (high, low) if self.view.source == 'ohlc' else (points[-1], points[-1])
                 self.wick_high = max(top, self.wick_high) if self.wick_high is not None else top
                 self.wick_low = min(bottom, self.wick_low) if self.wick_low is not None else bottom
             if self.tip is None:
-                self.origin = self.tip = points[0]
+                first = points[0]
+                if self.view.kind == 'renko' and self.view.style == 'Traditional':
+                    # Fixed boxes live on a zero-based grid. Choose the closest
+                    # boundary for the initial observation, including negative prices.
+                    first = (first / distance).to_integral_value(rounding=ROUND_HALF_UP) * distance
+                self.origin = self.tip = first
                 if not detailed:
                     return ()
             if not distance:
@@ -189,12 +210,19 @@ class SyntheticCandles:
             tails = {}
             if detailed:
                 segments = []
-                for price in points:
+                from itertools import chain
+                parts = (points,) if groups is None else chain((points,), groups)
+                if self.view.kind == 'pointfigure' and groups is None:
+                    parts = ((price,) for price in points)
+                if self.view.kind == 'renko':
+                    parts = ((price,) for price in chain.from_iterable(parts))
+                for part in parts:
+                    price = part[0]
                     if self.view.wicks:
                         self.wick_high = max(price,self.wick_high) if self.wick_high is not None else price
                         self.wick_low = min(price,self.wick_low) if self.wick_low is not None else price
                     new = (tuple(self.renko(price,distance,MAX_BRICKS_PER_CANDLE-len(segments)))
-                           if self.view.kind == 'renko' else self.swing((price,),distance))
+                           if self.view.kind == 'renko' else self.swing(part,distance))
                     if new and self.view.wicks:
                         tails[len(segments)] = self.wick_low,self.wick_high
                         self.wick_low = self.wick_high = None

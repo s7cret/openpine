@@ -94,10 +94,11 @@ def bind(binder, call, top_level):
         parser.Argument('gaps',gaps,gaps.span),
     ]
     if 'ignore_invalid_symbol' in values or 'calc_bars_count' in values:
-        ignore = parser.Literal(literal('ignore_invalid_symbol',bool,False),call.span)
+        ignore = (values['ignore_invalid_symbol'] if seed and 'ignore_invalid_symbol' in values else
+                  parser.Literal(literal('ignore_invalid_symbol',bool,False),call.span))
         arguments.append(parser.Argument('ignore_invalid_symbol',ignore,ignore.span))
     if 'calc_bars_count' in values:
         count = values['calc_bars_count']
         arguments.append(parser.Argument('calc_bars_count',count,count.span))
     signature, contract = binder.catalog.signatures[policy['name']][0]
-    return requests.bind(binder,parser.Call(policy['name'],tuple(arguments),call.span),signature,contract,top_level)
+    return requests.bind(binder,parser.Call(policy['name'],tuple(arguments),call.span),signature,contract,top_level,seed=seed)

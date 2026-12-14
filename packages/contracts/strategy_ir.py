@@ -119,7 +119,9 @@ def strategy_nodes(program):
     program_rules(program,validate=True)
     if len(orders)>64:invalid('At most 64 written order sites are admitted.',header)
     if strategy:
-        from .strategy_queries import queue_ticks, margins
+        from .strategy_queries import queue_ticks, margins, calculation
+        if calculation(header)[2] and not cycle:
+            invalid('Historical ticks require the strategy cycle.', header, 'STRATEGY_CALCULATION')
         queue_ticks(header)
         margins(header)
         values=[literal(a.expression) for a in core_arguments(header)]

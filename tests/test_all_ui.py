@@ -154,9 +154,10 @@ plot(na(old)?0:old.price)''')
                 outputs = self.execute(v,'\n'.join(body)).outputs
                 self.assertEqual([o.style for o in outputs[:3]],styles)
                 if v<=2:
-                    self.assertEqual([o.colors[0] for o in outputs[3:6]],['#ABCDEFFF','#ABCDEF1A','#2196F31A'])
+                    default_area = '#0000801A' if v == 1 else '#2196F31A'
+                    self.assertEqual([o.colors[0] for o in outputs[3:6]],['#ABCDEFFF','#ABCDEF1A',default_area])
                     self.assertEqual([o.bars[1].close for o in outputs[6:8]],[4,4])
-                    self.assertEqual([o.colors[0] for o in outputs[10:12]],['#2196F31A','#1234567E'])
+                    self.assertEqual([o.colors[0] for o in outputs[10:12]],[default_area,'#1234567E'])
                 if v<=3:
                     self.assertEqual([o.values for o in outputs[-3:]],[(2,4,6,8),(1,)*4,(1,)*4])
 

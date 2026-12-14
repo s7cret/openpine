@@ -109,6 +109,11 @@ def select_offsets(binder, expression, arguments, candidates):
             positional.append(argument)
     start = next((i for i in range(1, min(4, len(positional)))
                   if arguments[i].value_type.base == 'int'), None)
+    if binder.catalog.language_version == 6:
+        names = {arg.name for arg in expression.arguments}
+        if 'timezone' in names and 'session' not in names and (len(positional) < 2 or start == 1):
+            binder.fail('LANGUAGE_INVALID', 'TIMEZONE_SESSION',
+                        'An explicit timezone requires a session argument.', expression.span, 'rule.environment')
     explicit = any(argument.name in OFFSET_PARAMETERS for argument in expression.arguments)
     if start is None and not explicit:
         return expression, candidates

@@ -23,6 +23,32 @@ def drawing_method(catalog, receiver, member):
     return None
 
 
+def resolve_prepared(headers, intrinsic, names, prepared, version):
+    types = tuple(e.value_type for e in prepared)
+    try:
+        return resolve(headers, intrinsic, names, types, version)
+    except ValueError as error:
+        if (str(error) != 'METHOD_NO_MATCH' or intrinsic is None
+                or intrinsic.function_id not in ('builtin.matrix.add_row', 'builtin.matrix.add_col')
+                or intrinsic.types[0] != 'matrix.float'):
+            raise
+        # A fresh vector can take the matrix's element type, just as in the
+        # namespace call. Prefer an exact user overload before widening.
+        from .binder import BoundArray, BoundMatrix
+        from packages.contracts.matrices import wider_result
+        positions, reason = bind_positions(intrinsic, names)
+        if reason or 2 not in positions:
+            raise
+        index = positions[2]
+        vector = prepared[index]
+        target = ValueType('array.float', 'series')
+        if not (isinstance(vector, BoundArray) and vector.operation == 'from' and vector.element == 'int'
+                or isinstance(vector, BoundMatrix) and wider_result(vector.operation, types[index]) == target):
+            raise
+        # Matrix binding performs the actual coercion on the existing expression.
+        return resolve((), intrinsic, names, (*types[:index], target, *types[index+1:]), version)
+
+
 def bind(binder,node):
     v=binder.catalog.language_version
     if v<5:binder.fail('LANGUAGE_INVALID','METHOD_VERSION','Methods require Pine v5 or v6.',node.span)
@@ -71,7 +97,7 @@ def bind(binder,node):
                 qualifier = 'series' if is_reference(expected) or expected in DRAWING_BASES else 'const'
                 fixed[i]=BoundNA(ValueType(expected,qualifier),expression.span)
         prepared=tuple(fixed)
-    try:chosen=resolve(matching,intrinsic,names,tuple(e.value_type for e in prepared),v)
+    try:chosen=resolve_prepared(matching,intrinsic,names,prepared,v)
     except ValueError as e:binder.fail('LANGUAGE_INVALID',str(e),'No unique method matches the receiver and arguments.',node.span)
     if chosen.function_id.startswith('builtin.'):
         if is_matrix(receiver.value_type.base):

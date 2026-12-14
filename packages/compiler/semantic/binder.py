@@ -2003,6 +2003,9 @@ class Binder:
             uses_labels, uses_lines, uses_boxes, uses_tables, uses_linefills, uses_polylines))
         if not strategy and not has_drawings and not any(isinstance(statement.expression if isinstance(statement,BoundStore) else statement,BoundCall) and "emits_plot" in (statement.expression if isinstance(statement,BoundStore) else statement).contract.effects for statement in bound):
             self.fail("LANGUAGE_INVALID", "OUTPUT_REQUIRED", "An indicator requires an output call.", span, "rule.grammar")
+        if strategy and self.catalog.language_version == 2:
+            from .risk import combine_v2_fill_limits
+            return combine_v2_fill_limits(bound)
         return bound
 
     def validate_functions(self):

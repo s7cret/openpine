@@ -176,7 +176,7 @@ def reference(evaluation, node):
         if env.mode == 'historical':
             if env.dataset_last_ms is None:
                 fail('LAST_BAR_DATASET_END', 'This program needs the frozen last candle of the dataset.')
-            return env.dataset_last_ms if slot == LAST_TIME else env.count - 1
+            return env.dataset_last_ms if slot == LAST_TIME else env.count - 1 - getattr(evaluation, 'calculation_start', 0)
         if evaluation.environment_phase == 'historical':
             if slot == LAST_TIME:
                 return env.history_last_ms
@@ -215,12 +215,12 @@ def reference(evaluation, node):
         flag=slot.removeprefix('barstate.');phase=evaluation.environment_phase
         historical=phase=='historical';confirmed=historical or phase in ('close','close_first')
         if flag=='isfirst':return frame.bar_index==0
-        if flag=='islast':return not historical or (env.count is not None and frame.bar_index==env.count-1)
+        if flag=='islast':return not historical or (env.count is not None and frame.bar_index==env.count-1-getattr(evaluation, 'calculation_start', 0))
         if flag=='ishistory':return historical
         if flag=='isrealtime':return not historical
         if flag=='isnew':return historical or phase in ('open','close_first')
         if flag=='isconfirmed':return confirmed
-        if flag=='islastconfirmedhistory':return historical and (frame.time==env.history_last_ms if env.mode=='observed' else frame.bar_index==env.count-1)
+        if flag=='islastconfirmedhistory':return historical and (frame.time==env.history_last_ms if env.mode=='observed' else frame.bar_index==env.count-1-getattr(evaluation, 'calculation_start', 0))
     return frozen_reference(env, node, evaluation.program.identity.language_version)
 
 

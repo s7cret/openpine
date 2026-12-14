@@ -189,7 +189,33 @@ def install_launch_counts(catalog):
             signature_sha256=value_sha({'base':base.signature_sha256,'count':'frozen-at-launch.1'}))
 
 
+    # Freeze input flags per launch, including counted and prepared targets.
+    if catalog.language_version >= 5:
+        for base in tuple(catalog.contracts.values()):
+            parts = base.overload_id.split('.')
+            if base.operation != 'context.request' or 'optional_symbol' not in parts or 'fx' in parts:
+                continue
+            oid = 'overload.launch-ignore.' + base.overload_id
+            limits = list(base.qualifier_limits)
+            limits[5] = 'input'
+            catalog.contracts[oid] = replace(base, overload_id=oid,
+                assertion_id=base.assertion_id+'.launch-ignore',
+                qualifier_limits=tuple(limits),
+                signature_sha256=value_sha({'base':base.signature_sha256,'ignore':'frozen-at-launch.1'}))
+
+
 def launch_count(binder, call, expressions, contract):
+    contract = _launch_count(binder, call, expressions, contract)
+    if contract.operation == 'context.request':
+        for arg, bound in zip(call.arguments, expressions, strict=True):
+            if arg.name == 'ignore_invalid_symbol' and not isinstance(arg.expression, parser.Literal):
+                if bound.value_type.base != 'bool' or bound.value_type.qualifier not in ('input','const'):
+                    binder.fail('LANGUAGE_INVALID','REQUEST_FLAG','Expected a frozen boolean flag.',arg.span)
+                return binder.catalog.contracts['overload.launch-ignore.'+contract.overload_id]
+    return contract
+
+
+def _launch_count(binder, call, expressions, contract):
     version = binder.catalog.language_version
     if version >= 3:
         for i, (arg, bound) in enumerate(zip(call.arguments, expressions, strict=True)):
@@ -243,7 +269,7 @@ def fixed_option(binder, expression):
     return expression
 
 
-def bind(binder,call,signature,contract,top_level):
+def bind(binder,call,signature,contract,top_level, *, seed=False):
     policy=request_policy(binder.catalog.language_version);positions={n:i for i,n in enumerate(policy["parameters"])}
     optional = binder.catalog.language_version >= 4 and (
         any(arg.name == "ignore_invalid_symbol" for arg in call.arguments)
@@ -285,7 +311,7 @@ def bind(binder,call,signature,contract,top_level):
         elif currency_slot and index==6:
             expression=normalize_currency(binder,expression,argument.span)
         elif optional and index == 5:
-            if not isinstance(expression,parser.Literal) or type(expression.value) is not bool:
+            if not seed and (not isinstance(expression,parser.Literal) or type(expression.value) is not bool):
                 binder.fail("PROFILE_UNCOVERED","REQUEST_FLAG","ignore_invalid_symbol requires a literal bool.",argument.span)
         elif index>=3:
             family="gaps" if index==3 else "lookahead"

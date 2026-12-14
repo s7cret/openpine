@@ -7,6 +7,21 @@ from packages.contracts.wire import digest
 LIMITS = dict.fromkeys(('id', 'from_entry', 'long', 'direction', 'oca_name'), 'series')
 LIMITS['oca_type'] = 'input'
 
+# June 2015 client registrations. The trailing condition maps onto the
+# broker's existing when slot. The two spellings cannot be combined.
+ARCHIVE_SHA256 = '0af755bdb1db4ff2c9c62486b0c860ec5ee54e22309f6c56935dbb65e82b7c0c'
+ENTRY = ('id', 'long', 'qty', 'limit', 'stop', 'oca_name', 'oca_type', 'comment', 'condition')
+ARCHIVE_POSITIONS = {
+    'strategy.entry': ENTRY,
+    'strategy.order': ENTRY,
+    'strategy.exit': ('id', 'from_entry', 'qty', 'qty_percent', 'profit', 'limit', 'loss', 'stop',
+                      'trail_price', 'trail_points', 'trail_offset', 'oca_name', 'comment', 'condition'),
+    'strategy.close': ('id', 'condition'),
+    'strategy.cancel': ('id', 'condition'),
+    'strategy.close_all': ('condition',),
+    'strategy.cancel_all': ('condition',),
+}
+
 
 def install(catalog):
     catalog.order_positions = {}
@@ -22,6 +37,23 @@ def install(catalog):
             names = tuple(p['name'] for p in row['parameters'] if version != 5 or p['name'] != 'when')
             if len(names) >= len(catalog.order_positions.get(name, ())):
                 catalog.order_positions[name] = names
+    if version == 1:
+        from .trade_comments import add_comments
+        catalog.order_positions.update(ARCHIVE_POSITIONS)
+        for name, positions in ARCHIVE_POSITIONS.items():
+            if 'comment' not in positions:
+                continue
+            evidence = dict(archive_sha256=ARCHIVE_SHA256, name=name,
+                            parameters=[dict(name=field) for field in positions])
+            variants = {contract.overload_id: (signature, contract) for signature, contract in (
+                *catalog.signatures[name], *(mapping[name] for mapping in
+                    (catalog.pending_entries, catalog.partial_exits, catalog.order_groups, catalog.trailing)
+                    if name in mapping))}
+            for signature, base in variants.values():
+                add_comments(catalog, name, signature, base, evidence)
+    elif version == 2:
+        # The v2 Partial exit demo passes quantity as the third argument.
+        catalog.order_positions['strategy.exit'] = ('id', 'from_entry', 'qty')
     for base in tuple(catalog.contracts.values()):
         if 'emits_order' not in base.effects:
             continue
@@ -53,6 +85,8 @@ def normalize(binder, call):
             binder.fail('LANGUAGE_INVALID', 'TOO_MANY_ARGUMENTS', 'Too many order arguments.', arg.span)
         else:
             arg = replace(arg, name=names[index])
+        if binder.catalog.language_version == 1 and arg.name == 'condition':
+            arg = replace(arg, name='when')
         args.append(arg)
     return replace(call, arguments=tuple(args))
 

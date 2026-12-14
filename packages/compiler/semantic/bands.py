@@ -16,7 +16,7 @@ def install(catalog):
         c=registered[a['id']];catalog.contracts[c.overload_id]=c
         if catalog.language_version <= 2 and a['name']=='fill':
             from packages.contracts.legacy_colors import bind
-            a,c = bind(a,c,catalog.language_version)
+            a,c = bind(a,c,catalog)
             catalog.contracts[c.overload_id] = c
         pair=(signature(a,c),c)
         if register_variant(catalog,c,pair):continue

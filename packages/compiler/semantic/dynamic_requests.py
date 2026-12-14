@@ -35,7 +35,7 @@ def normalize_declaration(binder, call):
     # These options currently have only their omitted behavior in the engine.
     # Project a literal default only; a non-default must reach a diagnostic.
     defaults = {'max_bars_back': 0}
-    if version >= 5:
+    if version >= 5 and indicator:
         defaults['calc_bars_count'] = 0
     if indicator:
         if version == 4:
@@ -43,7 +43,7 @@ def normalize_declaration(binder, call):
         if version >= 5:
             defaults.update(timeframe='', timeframe_gaps=True)
     elif version >= 5:
-        defaults.update(risk_free_rate=2, fill_orders_on_standard_ohlc=False)
+        defaults.update(fill_orders_on_standard_ohlc=False)
     args = []
     seen = set()
     named = False
@@ -56,6 +56,8 @@ def normalize_declaration(binder, call):
             if index >= len(parameters):
                 binder.fail('LANGUAGE_INVALID', 'TOO_MANY_ARGUMENTS', 'Too many declaration arguments.', arg.span)
             name = parameters[index]['name']
+            if name == 'calc_on_every_history_tick':
+                binder.fail('LANGUAGE_INVALID', 'HISTORY_TICK_NAMED', 'calc_on_every_history_tick requires a named argument.', arg.span)
         else:
             named = True
         if name in seen:
@@ -77,7 +79,7 @@ def normalize_declaration(binder, call):
             if name == 'timeframe' and isinstance(node, parser.Reference) and node.name == 'timeframe.period':
                 continue
             if (isinstance(node, parser.Literal) and node.value == default
-                    and (type(node.value) is type(default) or name in ('margin_long', 'margin_short', 'risk_free_rate')
+                    and (type(node.value) is type(default) or name in ('margin_long', 'margin_short')
                          and type(node.value) is float)):
                 continue
             if not indicator and name in ('margin_long','margin_short','backtest_fill_limits_assumption'):

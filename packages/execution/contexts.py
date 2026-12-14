@@ -292,6 +292,8 @@ class SyntheticGroup(Group):
                          execution_time_ms=execution_time_ms)
         from packages.contracts.market_prints import index
         self.prints = index(getattr(source,'manifest',{}).get('provenance',{}))
+        from packages.contracts import intrabar_windows
+        self.lower = intrabar_windows.index(getattr(source,'manifest',{}).get('provenance',{}))
         self.candles = SyntheticCandles(view)
         for _, evaluation, _ in self.records.values():
             evaluation.confirmed_synthetic_frames = True
@@ -324,7 +326,12 @@ class SyntheticGroup(Group):
         if prints:
             from packages.contracts.market_prints import checked
             checked(bar, prints, tf)
-        for observation in self.candles.advance(frame, visible_at=self.visibility_time(bar.time), prints=prints):
+        lower = self.lower.get(bar.time)
+        if lower:
+            from packages.contracts.intrabar_windows import checked as check_lower
+            check_lower(bar, lower, tf)
+        for observation in self.candles.advance(frame, visible_at=self.visibility_time(bar.time),
+                                                 prints=prints, lower=lower):
             if cancelled and cancelled():
                 raise OpenPineError(Diagnostic('EXECUTION_CANCELLED', 'CANCELLED', 'Execution cancelled.'))
             for site, (_, evaluation, sink) in self.records.items():

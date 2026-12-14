@@ -44,11 +44,17 @@ def checked(bar, rows, timeframe):
 
 
 def validate(data, provenance):
+    from . import intrabar_windows
     windows = index(provenance)
+    lower = intrabar_windows.index(provenance)
+    if windows.keys() & lower.keys():
+        raise ValueError('Choose trades or intrabar OHLCV per window.')
     for bar in data.bars:
-        if not windows:
+        if rows := lower.pop(bar.time, None):
+            intrabar_windows.checked(bar, rows, data.timeframe)
+        if not windows and not lower:
             return
         if rows := windows.pop(bar.time, None):
             checked(bar,rows,data.timeframe)
-    if windows:
+    if windows or lower:
         raise ValueError('Trade observations outside the snapshot.')

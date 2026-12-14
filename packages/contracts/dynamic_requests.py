@@ -100,6 +100,23 @@ def expand(program, call, settings=None, *, primary=None, shape_only=False):
                     raise ValueError('Dynamic target helper requires immutable local declarations.')
                 frame[statement.binding.binding_id] = statement.expression
             return values(node.result, seen, kind, frame)
+        # request.seed lowers to prefix + repository + "/" + feed. Expand
+        # only this exact shape and keep the guards shared by both axes.
+        from .legacy_data import SEED_PREFIX, seed_symbol
+        from .model import BinaryIR
+        if (kind == 'symbol' and isinstance(node, BinaryIR) and node.operator == '+'
+                and isinstance(node.left, BinaryIR) and node.left.operator == '+'
+                and isinstance(node.left.right, LiteralIR) and node.left.right.value == '/'
+                and isinstance(node.left.left, BinaryIR) and node.left.left.operator == '+'
+                and isinstance(node.left.left.left, LiteralIR) and node.left.left.left.value == SEED_PREFIX):
+            repos = values(node.left.left.right, seen, 'component', local)
+            feeds = values(node.right, seen, 'component', local)
+            combinations = set()
+            for (repo, a), (feed, b) in product(repos, feeds):
+                if (guards := merge_guards(a, b)) is not None:
+                    combinations.add((seed_symbol(repo, feed), guards))
+                    check_market_count(len(combinations), program)
+            return combinations
         if isinstance(node, CallIR) and node.operation in TICKER_OPERATIONS:
             options = [values(a.expression, seen, 'component', local) for a in node.arguments]
             if shape_only:

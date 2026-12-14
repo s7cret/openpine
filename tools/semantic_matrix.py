@@ -738,6 +738,8 @@ def matrix():
                 scope += ' · вызов через объект'
             suffix = entry['entry_id'].partition(':overload:')[2]
             rows[version].append((entry['name'], suffix or '—', status, scope))
+    from tools import remainder, wiki_review
+    remainder.apply(rows, wiki_review.verify())
     return rows, availability
 
 

@@ -267,7 +267,18 @@ def request_nodes(program, *, local_sites=None, nested_sites=None, settings=None
                 fail("This request profile requires unconditional global requests.",value)
             if local and local_sites is not None:
                 local_sites.add(value.call_site_id)
-            if value.overload_id.startswith('overload.launch-count.'):
+            if value.overload_id.startswith('overload.launch-ignore.'):
+                from .computed_targets import evaluate
+                if len(value.arguments) < 6 or value.operation != 'context.request':
+                    fail('Missing frozen symbol option.', value)
+                arg = value.arguments[5]
+                flag, _ = evaluate(program, arg.expression, settings, allow_value=True)
+                if type(flag) is not bool:
+                    fail('ignore_invalid_symbol must be boolean at launch.', value)
+                literal = LiteralIR(flag, ValueType('bool'), arg.expression.span)
+                value = replace(value, arguments=(*value.arguments[:5], replace(arg, expression=literal),
+                                                   *value.arguments[6:]))
+            if 'launch-count' in value.overload_id.split('.'):
                 from .computed_targets import evaluate
                 if not value.arguments:
                     fail('Missing frozen request count.', value)

@@ -133,8 +133,10 @@ def fixtures():
         'New': (10,113,16,115,12,109,8,113,16,112,7,114),
         'HA': (9.75,112.75,15.75,114.75,11.75,108.75,7.75,112.75,15.75,111.75,6.75,113.75),
         'Standard': (10,113,16,115,12,109,8,113,16,112,7,114),
-        'Modify': (None,None,16,114,12,114,8,114,16,114,8,114),
-        'Inherit': (None,None,16,14,12,14,8,14,16,14,8,14),
+        # Size four starts at 112 (B) or 12 (A). The first completed
+        # brick reaches 116, then the opposite thresholds are 108 and 116.
+        'Modify': (None,None,16,116,12,116,8,108,16,116,8,108),
+        'Inherit': (None,None,16,16,12,16,8,8,16,16,8,8),
         'Line Break': (None,113,16,116,16,109,8,108,16,108,7,114),
         'Kagi': (None,None,None,None,16,116,16,108,8,116,16,107),
         'Kagi styled': (None,None,None,None,16,116,16,108,8,116,16,107),
@@ -157,8 +159,10 @@ plot(request.security(r,"2",close,lookahead=barmerge.lookahead_on),"Confirmed")
 plot(request.security(r,"2",close,gaps=barmerge.gaps_on),"Gaps")
 '''
     case('v6-no-early-visibility', 6, higher, {
-        'Confirmed': (None,None,None,15,15,9,9,13,13,13,13,13),
-        'Gaps': (None,None,None,15,None,9,None,13,None,None,None,None)},
+        # First close 13 anchors at 14. The next 15 stays inside a box.
+        # Close 9 confirms 10, and only the final 14 confirms a reversal.
+        'Confirmed': (None,None,None,None,None,10,10,10,10,10,10,14),
+        'Gaps': (None,None,None,None,None,10,None,None,None,None,None,14)},
          contexts='higher-inputs.json')
     save('strategy.pine', STRATEGY)
     save('cases.json', dict(schema_version='openpine.conformance.cases.1',

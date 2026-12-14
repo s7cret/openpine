@@ -212,6 +212,7 @@ class Evaluation:
         self.confirmed_synthetic_frames = False
         self.context_id = None
         self.count = 0
+        self.calculation_start = 0
         self.closed = False
         self.at_boundary = True
         self.pending_outputs = []
@@ -461,7 +462,7 @@ class Evaluation:
                     observations = getattr(self,'linked_plots',{}).get(selected)
                     if observations is None:
                         fail('INPUT_PLOT','A linked plot requires its pinned chart output.',node,'INPUT_UNAVAILABLE')
-                    value = observations[self.frame.bar_index]
+                    value = observations[self.frame.bar_index + self.calculation_start]
                     return float(value) if value is not None else None
                 return source_value(self.frame, selected)
             return selected
@@ -478,7 +479,10 @@ class Evaluation:
             if self.trade_reader is None:fail('BROKER_REQUIRED','Trade reader requires the primary historical strategy.',node,'INPUT_UNAVAILABLE')
             try:
                 group,field=node.overload_id.split('.')[-2:]
-                return self.trade_reader(group,field,self.evaluate(node.arguments[0].expression))
+                value = self.trade_reader(group,field,self.evaluate(node.arguments[0].expression))
+                if self.calculation_start and value is not None and field in ('entry_bar_index', 'exit_bar_index'):
+                    value -= self.calculation_start
+                return value
             except ValueError as error:fail('TRADE_READ_BUDGET',str(error),node,'RUNTIME_ERROR')
         if isinstance(node,CallIR) and node.operation.startswith('simulation.'):
             from packages.contracts.risk import OPERATIONS as RISK_OPERATIONS
@@ -847,6 +851,11 @@ class Evaluation:
             self.last_time = frame.time
             if self.output_sink is None:
                 self.times.append(frame.time)
+        if self.calculation_start and self.count >= self.calculation_start:
+            from dataclasses import replace
+            frame = replace(frame, bar_index=self.count - self.calculation_start)
+            if frame.bar_index == 0:
+                self.previous_time = None
         self.frame = frame
         self.pending_outputs.clear()
         self.values = dict(self.persistent)
@@ -855,8 +864,12 @@ class Evaluation:
                 from .time_offsets import new_history
                 self.time_offsets = new_history(self.program, self.input_settings, self.environment,
                                                 self.budget, self.storage_owner)
-            for statement in self.program.statements[1:]:
-                self.execute(statement)
+            if self.count < self.calculation_start:
+                from .strategy_window import padding
+                padding(self)
+            else:
+                for statement in self.program.statements[1:]:
+                    self.execute(statement)
             if render_alerts is not None and self.alert_intents:
                 self.alert_intents = render_alerts(self.alert_intents, self.pending_outputs)
             if getattr(self,'deferred_commit',False):return
@@ -871,8 +884,12 @@ class Evaluation:
 
     def _finish_step(self,frame):
         self.history.owner=self.storage_owner
-        self.history.commit(frame, self.values,self.strategy_values,self.evaluate)
-        if self.time_offsets is not None:
+        if self.count < self.calculation_start:
+            for ring in self.history.buffers.values():
+                ring.append(None)
+        else:
+            self.history.commit(frame, self.values,self.strategy_values,self.evaluate)
+        if self.time_offsets is not None and self.count >= self.calculation_start:
             from .time_offsets import commit
             commit(self.time_offsets, frame.time, self.environment.market_schedule)
         if self.heap:
@@ -952,6 +969,8 @@ class Evaluation:
     def checkpoint(self,*,streaming=False):
         from packages.runtime.checkpoints import export_state
         state = export_state(self,streaming=streaming)
+        if self.calculation_start:
+            state['calculation_start'] = self.calculation_start
         if self.corporate is not None:
             if self.corporate.sha256:
                 state['corporate_snapshot_id'] = self.corporate.sha256
@@ -974,6 +993,10 @@ class Evaluation:
 
     def restore(self, state):
         from packages.runtime.checkpoints import restore_state
+        if self.calculation_start:
+            if type(state.get('calculation_start')) is not int or state['calculation_start'] != self.calculation_start:
+                raise ValueError('Checkpoint belongs to another strategy calculation window.')
+            state = {k:v for k,v in state.items() if k != 'calculation_start'}
         if self.corporate is not None:
             if state.get('corporate_snapshot_id') != self.corporate.sha256:
                 raise ValueError('Corporate-action checkpoint snapshot differs.')

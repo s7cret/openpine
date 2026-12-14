@@ -132,24 +132,26 @@ def event_rows(objects,journal,start=0,limit=None,*,bar_start=None,bar_end=None,
                     remaining-=1
 
 
-def prefix_events(sink):
-    """Stream committed journal parts and the bounded unsealed tail for index rebuilding."""
+def prefix_events(sink, *, marks=False):
+    """Stream trades for index rebuilding or equity marks for monthly statistics."""
+    selected = 'mark' if marks else 'trade'
+    indexed = sink.indexed and not marks
     if sink.stream:sink.stream.flush()
     for part in sink.files:
         closed=0
-        for event in event_rows(sink.objects,{'records':part['rows'],'parts':[part]},part['first_sequence'],kinds=('trade',)):
-            if sink.indexed and event['value'].get('closed_index')!=part['closed_start']+closed:raise ValueError('Closed trade part index differs from its rows.')
+        for event in event_rows(sink.objects,{'records':part['rows'],'parts':[part]},part['first_sequence'],kinds=(selected,)):
+            if indexed and event['value'].get('closed_index')!=part['closed_start']+closed:raise ValueError('Closed trade part index differs from its rows.')
             closed+=1;yield event
-        if sink.indexed and closed!=part['closed_rows']:raise ValueError('Closed trade part count differs from its rows.')
+        if indexed and closed!=part['closed_rows']:raise ValueError('Closed trade part count differs from its rows.')
     if sink.rows:
         with _CSV_LIMIT_LOCK,(sink.directory/'journal.csv').open(newline='',encoding='utf-8') as stream:
             previous=csv.field_size_limit();csv.field_size_limit(2*MAX_EVENT_BYTES)
             try:
                 closed=0
                 for sequence,bar,time,kind,raw in csv.reader(stream):
-                    if kind=='trade':
+                    if kind==selected:
                         value=loads(raw)
-                        if sink.indexed and value.get('closed_index')!=sink.closed_start+closed:raise ValueError('Closed trade tail index differs from its rows.')
+                        if indexed and value.get('closed_index')!=sink.closed_start+closed:raise ValueError('Closed trade tail index differs from its rows.')
                         closed+=1;yield {'sequence':int(sequence),'bar_index':int(bar),'time':int(time),'kind':kind,'value':value}
-                if sink.indexed and closed!=sink.closed_records-sink.closed_start:raise ValueError('Closed trade tail count differs from its rows.')
+                if indexed and closed!=sink.closed_records-sink.closed_start:raise ValueError('Closed trade tail count differs from its rows.')
             finally:csv.field_size_limit(previous)

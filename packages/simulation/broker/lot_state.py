@@ -74,8 +74,12 @@ def restore(broker,state,*,count,last_time,sites,observation=None):
                 require(intent.call_site_id in sites and intent.entry_id not in entries and raw['sequence']>previous);previous=raw['sequence'];boundary(raw)
                 o=EntryOrder(**{**raw,'intent':intent});activation=(o.activated_bar,o.activated_time,o.activation_basis)
                 if activation!=(None,None,None):
-                    require(o.order_kind=='stop_limit' and type(o.activated_bar) is int and o.created_bar<o.activated_bar<count)
-                    require(type(o.activated_time) is int and o.created_time<o.activated_time<=last_time and o.activation_basis in ('open_crossing','ohlc_touch'))
+                    require(o.order_kind=='stop_limit' and type(o.activated_bar) is int and type(o.activated_time) is int)
+                    if observations and o.created_bar == o.activated_bar:
+                        require(o.created_time == o.activated_time and o.activation_basis == 'open_crossing')
+                    else:
+                        require(o.created_bar<o.activated_bar<count and o.created_time<o.activated_time<=last_time
+                                and o.activation_basis in ('open_crossing','ohlc_touch'))
                 if o.order_kind=='market':require(o.created_bar==count-1 and o.created_time==last_time)
                 entries[intent.entry_id]=o;entry_targets[o.order_id]=o
             def targets(raw,intent,direction,*,allow_pending,global_close=False):

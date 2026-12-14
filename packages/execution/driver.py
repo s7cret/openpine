@@ -56,10 +56,29 @@ def pin_visible_range(source, value=None, *, language_version=None):
 class HistoricalDriver:
     def __init__(self,evaluation,source,contexts=None,simulation_policy=None,evaluation_window=None,*,trade_history_factory=None,magnifier=None,lower_source=None,execution_time_ms=None,visible_range=None,corporate_actions=None,fx_rates=None):
         self.evaluation,self.source=evaluation,source
-        if magnifier:
+        from packages.contracts.strategy_queries import CALC_SUFFIX, calculation
+        self.history_ticks = False
+        header = evaluation.program.statements[0]
+        if CALC_SUFFIX in getattr(header, 'overload_id', ''):
+            _, depth, self.history_ticks = calculation(header)
+            if depth:
+                evaluation.calculation_start = max(0, source.identity.count - depth)
+                if evaluation.calculation_start:
+                    from packages.runtime.strategy_window import padding_statements
+                    evaluation.padding_statements = padding_statements(evaluation.program)
+                    if evaluation.time_offsets is not None:
+                        rows = iter(source.read_from(evaluation.calculation_start))
+                        try:
+                            evaluation.calculation_first_ms = next(rows).time
+                        finally:
+                            if hasattr(rows, 'close'):
+                                rows.close()
+            if self.history_ticks and contexts and any(g.mode == 'on' for g in contexts.groups.values()):
+                raise ValueError('Historical ticks cannot expose lookahead_on prices before close.')
+        if magnifier or self.history_ticks:
             from packages.contracts.footprint import requests as footprint_requests
             if footprint_requests(evaluation.program):
-                raise ValueError('Footprint requires a complete chart bar without Bar Magnifier.')
+                raise ValueError('Footprint requires a complete chart bar without Bar Magnifier or historical ticks.')
         from .corporate import attach, requests as action_requests
         from packages.contracts.strategy_queries import account_currency
         rates = None
@@ -120,7 +139,7 @@ class HistoricalDriver:
             from packages.contracts.strategy_cycle import selected
             if magnifier or selected(evaluation.program):
                 from .strategy_cycle import StrategyCycle
-                self.cycle=StrategyCycle(evaluation,self.simulation,magnifier['cycle_settings'] if magnifier else None,historical=bool(magnifier))
+                self.cycle=StrategyCycle(evaluation,self.simulation,magnifier['cycle_settings'] if magnifier else None,historical=bool(magnifier) or self.history_ticks)
         if magnifier:
             from .magnifier import Magnifier
             self.magnifier=Magnifier(self,lower_source,magnifier)
@@ -189,13 +208,45 @@ class HistoricalDriver:
                 self.contexts.validate_boundary(state["last_time"])
                 self.evaluation.restore(state["primary"])
             else:self.evaluation.restore(state)
-            if self.simulation is not None:self.simulation.restore(simulation,self.count,self.last_time)
-            if self.cycle:self.cycle.restore(cycle_state,count=self.count,sequence=self.count-1,active=None,observations=self.count,fill_count=self.simulation.broker.fill_count)
+            if self.simulation is not None:
+                observation = dict(active=False, bar_time=self.last_time, observations=4*self.count) if self.history_ticks else None
+                self.simulation.restore(simulation, self.count, self.last_time, observation=observation)
+            if self.cycle:
+                observations = self.count * (4 if self.history_ticks else 1)
+                self.cycle.restore(cycle_state, count=self.count, sequence=observations-1, active=None,
+                                   observations=observations, fill_count=self.simulation.broker.fill_count)
         except BaseException:
             self.evaluation.closed=True
             if self.contexts:self.contexts.close()
             raise
         self.phase="committed"
+
+    def _tick_bar(self, bar, cancelled):
+        """Four historical observations, one committed frame and checkpoint cursor."""
+        from .magnifier import events
+        evaluation, simulation = self.evaluation, self.simulation
+        broker = simulation.broker
+        index = evaluation.count
+        identity = self.source.identity
+        from .magnifier_feed import valid
+        try:
+            valid(bar, identity.timeframe)
+        except ValueError as error:
+            raise OpenPineError(Diagnostic('INPUT_INVALID','HISTORICAL_TICKS',
+                'Historical ticks require aligned positive OHLC and nonnegative volume.')) from error
+        anchors = {key:g.observation_count for key, g in self.contexts.groups.items()} if self.contexts else None
+        if broker.risk:
+            broker.risk.enabled = simulation.orders_start_ms is None or bar.time >= simulation.orders_start_ms
+        self.phase = 'executing'
+        for event, _ in events(bar, [bar], True, identity.context_id, 4*index,
+                               identity.timeframe, identity.timeframe, progressive_volume=True):
+            before = broker.fill_count
+            price = event.close
+            broker.begin(index, event.time, price, price, high=price, low=price, continuing=event.revision != 0)
+            requests = self.contexts.advance_available(bar.time, event.event_time, cancelled, before=anchors) if self.contexts else {}
+            frame = BarFrame(identity.context_id, index, bar.time, price, event.open, event.high, event.low, event.volume)
+            self.cycle.run(frame, event.payload(), confirmed=event.kind=='close', filled=broker.fill_count>before,
+                           environment_phase='historical', requests=requests)
 
     def run(self,*,progress=None,cancelled=None,checkpoint=None,interval=0,pause=None,pause_after=None):
         if self.magnifier:return self.magnifier.run(progress=progress,cancelled=cancelled,checkpoint=checkpoint,interval=interval,pause=pause,pause_after=pause_after)
@@ -207,22 +258,25 @@ class HistoricalDriver:
                 if evaluation.observer:evaluation.observer.cursor(primary_bar=evaluation.count,mode='history',time=bar.time)
                 if cancelled and cancelled():
                     raise OpenPineError(Diagnostic("EXECUTION_CANCELLED","CANCELLED","Execution cancelled."))
-                fills_before=self.simulation.broker.fill_count if self.simulation else 0
-                if self.simulation is not None:
-                    self.phase='opening';self.simulation.begin(bar)
-                self.phase='contexts'
-                if self.contexts is not None:self.evaluation.request_values=self.contexts.advance(bar,cancelled)
-                self.phase="executing"
-                frame=BarFrame(self.source.identity.context_id,evaluation.count,bar.time,bar.close,bar.open,bar.high,bar.low,bar.volume)
-                if self.cycle:
-                    from packages.contracts.realtime import MarketEvent
-                    from packages.contracts.calendar import next_open
-                    event=MarketEvent(evaluation.count,frame.context_id,'close',bar.time,next_open(bar.time,self.source.identity.timeframe),0,bar.open,bar.high,bar.low,bar.close,bar.volume)
-                    self.cycle.run(frame,event.payload(),confirmed=True,filled=self.simulation.broker.fill_count>fills_before,environment_phase='historical',requests=evaluation.request_values)
+                if self.history_ticks:
+                    self._tick_bar(bar, cancelled)
                 else:
-                    evaluation.step(frame)
+                    fills_before=self.simulation.broker.fill_count if self.simulation else 0
                     if self.simulation is not None:
-                        self.phase='settling';self.simulation.commit(bar)
+                        self.phase='opening';self.simulation.begin(bar)
+                    self.phase='contexts'
+                    if self.contexts is not None:self.evaluation.request_values=self.contexts.advance(bar,cancelled)
+                    self.phase="executing"
+                    frame=BarFrame(self.source.identity.context_id,evaluation.count,bar.time,bar.close,bar.open,bar.high,bar.low,bar.volume)
+                    if self.cycle:
+                        from packages.contracts.realtime import MarketEvent
+                        from packages.contracts.calendar import next_open
+                        event=MarketEvent(evaluation.count,frame.context_id,'close',bar.time,next_open(bar.time,self.source.identity.timeframe),0,bar.open,bar.high,bar.low,bar.close,bar.volume)
+                        self.cycle.run(frame,event.payload(),confirmed=True,filled=self.simulation.broker.fill_count>fills_before,environment_phase='historical',requests=evaluation.request_values)
+                    else:
+                        evaluation.step(frame)
+                        if self.simulation is not None:
+                            self.phase='settling';self.simulation.commit(bar)
                 self.phase="committed"
                 stopping=(pause and pause()) or (pause_after is not None and evaluation.count>=pause_after)
                 if checkpoint and (stopping or interval and evaluation.count%interval==0):

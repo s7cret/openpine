@@ -66,6 +66,13 @@ def commit(evaluation,candidate):
                         for item in child:reconcile(item)
                     elif isinstance(child,Ring) or type(child) in TECHNICAL_TYPES+COMPOSITE_TYPES:reconcile(child)
         for state in candidate.states.values():reconcile(state)
+    # Timestamp rings advance only on confirmation. Like ordinary history
+    # their next append must charge the selected branch's storage budget.
+    if evaluation.time_offsets is not None:
+        if not evaluation.time_offsets:
+            evaluation.time_offsets = candidate.time_offsets
+        for ring in evaluation.time_offsets.values():
+            ring.budget = candidate.budget
     candidate.history.buffers=evaluation.history.buffers
     for ring in candidate.history.buffers.values():
         ring.budget=candidate.budget

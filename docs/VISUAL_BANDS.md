@@ -13,12 +13,13 @@
 | Именованный `fillgaps` | Недоступен; default `false` реконструирован из v4 | const bool, default false | const bool, default false |
 | `show_last` для `fill(plot, plot, color)` | v1–v2 недоступен, v3 const int | const/input int | const/input int |
 | Именованный `force_overlay` для `plot` | Недоступен | Недоступен | const bool, default false |
-| Именованный `transp` | Да начиная с v3 | Да | v5 да, v6 недоступен |
+| Именованный `transp` | Да для `fill` | Да | v5 да, v6 недоступен |
 
 После двух ссылок и цвета обычная заливка допускает позиционные
 `transp` и `title` в v1–v4, а в v5–v6 четвёртым идёт `title`.
 
-Ранние версии используют уже зафиксированную цветовую палитру/reconstruction.
+В v1 при пропуске цвета `fill` и `bgcolor` используют `#000080` с
+прозрачностью 90. [Архив и ограничения v2](REMAINDER_HISTORY.md).
 Доступность color input проверена отдельно: TradingView объявил её для v4
 [17 сентября 2020](https://www.tradingview.com/blog/en/create-color-inputs-in-pine-20751/);
 в [input v3](https://www.tradingview.com/pine-script-docs/v3/annotations/script-inputs/)

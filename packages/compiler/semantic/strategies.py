@@ -106,6 +106,22 @@ def bind(binder,call,signature,contract,top_level):
             a.name=='from_entry' or (i==1 and a.name is None) for i,a in enumerate(call.arguments)):
         all_lots=parser.Argument('from_entry',parser.Literal('',call.span),call.span)
         call=replace(call,arguments=(*call.arguments,all_lots))
+    if call.name == 'strategy' and version >= 5:
+        from .constant_values import constant
+        from packages.contracts.strategy_queries import CALC_FIELDS
+        options = {name for name, _, _ in (CALC_FIELDS if version == 6 else CALC_FIELDS[:2])}
+        arguments = []
+        for arg in call.arguments:
+            if arg.name in options and not isinstance(arg.expression, parser.Literal):
+                expression = binder.expression(arg.expression)
+                try:
+                    value = constant(binder, expression)
+                except (ValueError, ArithmeticError):
+                    binder.fail('LANGUAGE_INVALID', 'STRATEGY_CALCULATION',
+                                f'{arg.name} requires a constant value.', arg.span)
+                arg = replace(arg, expression=parser.Literal(value, arg.expression.span))
+            arguments.append(arg)
+        call = replace(call, arguments=tuple(arguments))
     if call.name=='strategy' and version==6 and not any(a.name=='default_qty_type' for a in call.arguments):
         args=[parser.Argument('default_qty_type',parser.Reference('strategy.percent_of_equity',call.span),call.span)]
         if not any(a.name=='default_qty_value' for a in call.arguments):
@@ -125,7 +141,9 @@ def bind(binder,call,signature,contract,top_level):
     if call.name=='strategy' and any(a.name=='calc_on_every_tick' for a in call.arguments):
         from .intrabar import header
         signature,contract=header(binder,call)
-    if call.name=='strategy' and any(a.name in ('calc_on_order_fills','process_orders_on_close') for a in call.arguments):
+    if call.name=='strategy' and any(a.name in ('calc_on_order_fills','process_orders_on_close')
+                                       or version == 6 and a.name == 'calc_on_every_history_tick'
+                                       and getattr(a.expression, 'value', None) is True for a in call.arguments):
         from .strategy_cycle import header
         signature,contract=header(binder,call)
     if call.name=='strategy' and any(a.name=='use_bar_magnifier' for a in call.arguments):
@@ -154,4 +172,8 @@ def bind(binder,call,signature,contract,top_level):
         direction=next((a.expression for i,a in enumerate(call.arguments) if a.name=='direction' or a.name is None and i==1),None)
         if not direction_expression(direction):
             binder.fail('PROFILE_UNCOVERED','STRATEGY_DIRECTION','Use strategy.long or strategy.short for this Pine version.',call.span)
-    return binder.call(call,tuple(binder.expression(a.expression) for a in call.arguments),signature,contract,top_level)
+    expressions = tuple(binder.expression(a.expression) for a in call.arguments)
+    if version == 1 and call.name in binder.catalog.order_positions:
+        expressions = tuple(binder.condition(expr) if arg.name == 'when' else expr
+                            for arg, expr in zip(call.arguments, expressions, strict=True))
+    return binder.call(call,expressions,signature,contract,top_level)

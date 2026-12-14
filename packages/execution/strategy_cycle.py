@@ -24,7 +24,10 @@ class StrategyCycle:
     def __init__(self,evaluation,simulation,selected,*,historical=False):
         qualify(evaluation.program)
         self.evaluation,self.simulation=evaluation,simulation;self.settings=settings(evaluation.program,selected)
+        from packages.contracts.strategy_queries import calculation
         self.historical=historical
+        self.skipped = 0
+        self.history_ticks = historical and calculation(evaluation.program.statements[0])[2]
         self.memory=IntrabarMemory();self.count=0;self.observations=0;self.last=None;self.last_pass=None
         self.counts={name:0 for name in ('regular','after_fill','after_close_fill')};self.recent=[];self.candidate=None;self.outputs=None
         simulation.broker.sampled_commands=True;simulation.cycle=self
@@ -54,9 +57,17 @@ class StrategyCycle:
     def run(self,bar,event,*,confirmed,filled,environment_phase,requests):
         self.observations+=1;self.recent=[];self.candidate=None;self.outputs=None
         self.alert_intents = []
+        if self.evaluation.count < self.evaluation.calculation_start:
+            self.skipped += 1
+            if confirmed:
+                self.evaluation.step(bar)
+            if confirmed or self.simulation.broker.events:
+                self.simulation.publish_events(self.simulation.broker.commit(
+                    [], bar.bar_index, bar.time, confirmed=confirmed, preserve_pending=True))
+            return
         before=self.simulation.broker.fill_count
         if filled and self.settings[FLAGS[1]]:self.calculate(bar,'after_fill',event,1,environment_phase,requests)
-        if confirmed or self.settings[FLAGS[0]] and not self.historical:self.calculate(bar,'regular',event,len(self.recent)+1,environment_phase,requests)
+        if confirmed or self.history_ticks or self.settings[FLAGS[0]] and not self.historical:self.calculate(bar,'regular',event,len(self.recent)+1,environment_phase,requests)
         if confirmed and self.settings[FLAGS[2]]:
             if self.evaluation.observer:self.evaluation.observer.pass_phase='close_processing';self.evaluation.observer.pass_ordinal=None
             if self.simulation.fill_alerts is not None:
@@ -74,7 +85,8 @@ class StrategyCycle:
 
     def summary(self):
         return {'profile_id':PROFILE,'mode':'strategy_phases','settings':self.settings,'observations':self.observations,
-            'passes':self.count,**({'synthetic_tick_calculations':False} if self.historical else {}),'phase_counts':dict(self.counts),'last_pass':copy.deepcopy(self.last_pass),'recent_passes':copy.deepcopy(self.recent)}
+            **({'skipped_observations':self.skipped} if self.evaluation.calculation_start else {}),
+            'passes':self.count,**({'synthetic_tick_calculations':self.history_ticks} if self.historical else {}),'phase_counts':dict(self.counts),'last_pass':copy.deepcopy(self.last_pass),'recent_passes':copy.deepcopy(self.recent)}
 
     def checkpoint(self,*,streaming=False):
         return {**self.summary(),'schema_version':'openpine.strategy-cycle-state.1','last_event':copy.deepcopy(self.last),
@@ -83,13 +95,22 @@ class StrategyCycle:
     def restore(self,value,*,count,sequence,active,observations,fill_count):
         names={'schema_version','profile_id','mode','settings','observations','passes','phase_counts','last_pass','recent_passes','last_event','variables'}
         if self.historical:names.add('synthetic_tick_calculations')
-        if (type(value) is not dict or value.keys()!=names or self.historical and value.get('synthetic_tick_calculations') is not False or value['schema_version']!='openpine.strategy-cycle-state.1'
+        start = self.evaluation.calculation_start
+        calculated = max(0, count - start)
+        if start:
+            names.add('skipped_observations')
+            skipped = value.get('skipped_observations') if type(value) is dict else None
+            if (type(skipped) is not int or not min(count, start) <= skipped <= observations - calculated
+                    or count + bool(active) <= start and skipped != observations):
+                raise ValueError('Invalid skipped observation count.')
+            self.skipped = skipped
+        if (type(value) is not dict or value.keys()!=names or self.historical and value.get('synthetic_tick_calculations') is not self.history_ticks or value['schema_version']!='openpine.strategy-cycle-state.1'
                 or value['profile_id']!=PROFILE or value['mode']!='strategy_phases' or value['settings']!=self.settings
                 or type(value['observations']) is not int or value['observations']!=observations
-                or not count<=observations<=sequence+1 or type(value['passes']) is not int or not count<=value['passes']<=observations*MAX_PASSES):raise ValueError('Invalid strategy phase cursor.')
+                or not count<=observations<=sequence+1 or type(value['passes']) is not int or not calculated<=value['passes']<=(observations-self.skipped)*MAX_PASSES):raise ValueError('Invalid strategy phase cursor.')
         counts=value['phase_counts']
         if (type(counts) is not dict or counts.keys()!=self.counts.keys() or any(type(v) is not int or v<0 for v in counts.values())
-                or sum(counts.values())!=value['passes'] or counts['regular']!=(observations if self.settings[FLAGS[0]] and not self.historical else count)
+                or sum(counts.values())!=value['passes'] or counts['regular']!=(observations-self.skipped if self.history_ticks or self.settings[FLAGS[0]] and not self.historical else calculated)
                 or counts['after_fill']>observations or counts['after_close_fill']>count
                 or counts['after_fill']+counts['after_close_fill']>fill_count
                 or not self.settings[FLAGS[1]] and (counts['after_fill'] or counts['after_close_fill'])

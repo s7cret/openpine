@@ -18,18 +18,21 @@ class MagnifierTrading(ObservedTrading):
     def summary(self):
         return {**TradingExecution.summary(self),'bar_magnifier':self.magnifier.summary()}
 
-def events(parent,rows,fallback,context_id,start_sequence,child_tf,parent_tf):
+def events(parent,rows,fallback,context_id,start_sequence,child_tf,parent_tf,*,progressive_volume=False):
     high=low=opening=None;volume=0.;revision=0
     for child in rows:
         duration=next_open(child.time,parent_tf if fallback else child_tf)-child.time
         for point,price in enumerate(path(child)):
             if opening is None:opening=high=low=price
             high=max(high,price);low=min(low,price)
-            if point==3:volume+=child.volume
+            visible_volume = volume + child.volume * ((point + 1) / 4) if progressive_volume else volume
+            if point==3:
+                volume += child.volume
+                visible_volume = volume
             at=child.time+(0,duration//3,2*duration//3,duration)[point]
             final=child is rows[-1] and point==3
             event=MarketEvent(start_sequence+revision,context_id,'close' if final else 'open' if revision==0 else 'update',
-                parent.time,at,revision,opening,high,low,price,parent.volume if final else volume)
+                parent.time,at,revision,opening,high,low,price,parent.volume if final else visible_volume)
             yield event,{'parent_time':parent.time,'child_time':child.time,'child_timeframe':parent_tf if fallback else child_tf,
                 'point':point,'price':price,'available_at':at,'fallback':fallback,'sequence':event.sequence}
             revision+=1
@@ -101,7 +104,7 @@ class Magnifier:
             finally:feed.close()
             if start!=cursor['group_start'] or end!=cursor['child_cursor'] or not 0<cursor['within']<len(rows)*4:raise ValueError('Invalid inside-parent path cursor.')
             expected=None
-            for index,pair in enumerate(events(parent,rows,fallback,state['context_id'],cursor['observations']-cursor['within'],self.lower.identity.timeframe,d.source.identity.timeframe),1):
+            for index,pair in enumerate(events(parent,rows,fallback,state['context_id'],cursor['observations']-cursor['within'],self.lower.identity.timeframe,d.source.identity.timeframe,progressive_volume=d.cycle.history_ticks),1):
                 if index==cursor['within']:expected=pair;break
             if expected[0].payload()!=last_event or expected[1]!=cursor['last_point']:raise ValueError('Model cursor differs from pinned input path.')
         elif event.kind!='close' or event.time!=state['last_time'] or cursor['group_start']!=cursor['child_cursor']:
@@ -143,7 +146,7 @@ class Magnifier:
             for parent in iterator:
                 rows,fallback,start,end=feed.group(parent);skip=self.within;start_sequence=self.observations-skip
                 if not skip:self.request_start={k:g.cursor for k,g in d.contexts.groups.items()} if d.contexts else None
-                for index,(event,metadata) in enumerate(events(parent,rows,fallback,d.source.identity.context_id,start_sequence,self.lower.identity.timeframe,d.source.identity.timeframe),1):
+                for index,(event,metadata) in enumerate(events(parent,rows,fallback,d.source.identity.context_id,start_sequence,self.lower.identity.timeframe,d.source.identity.timeframe,progressive_volume=d.cycle.history_ticks),1):
                     if index<=skip:continue
                     if cancelled and cancelled():raise OpenPineError(Diagnostic('EXECUTION_CANCELLED','CANCELLED','Execution cancelled.'))
                     final=event.kind=='close';d.phase='executing';d.simulation.model_point=metadata

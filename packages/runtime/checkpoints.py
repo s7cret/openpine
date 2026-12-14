@@ -376,8 +376,13 @@ def _restore_state(evaluation,state,budget,heap=None):
                 if key == CHART:
                     return floor_open(stamp, chart)
                 return bucket_open(stamp, period, evaluation.environment.market_schedule)
-            earliest, latest = opened(first), opened(last)
-            require(1 <= restored.count <= count and (key != CHART or restored.count == count),
+            calculated = max(0, count - evaluation.calculation_start)
+            if not calculated:
+                require(restored.count == 0, 'Uncalculated strategy prefix retains time offsets.')
+                time_offsets[key] = restored
+                continue
+            earliest, latest = opened(getattr(evaluation, 'calculation_first_ms', first)), opened(last)
+            require(1 <= restored.count <= calculated and (key != CHART or restored.count == calculated),
                     'Checkpoint time offset history count differs from the confirmed prefix.')
             ordered = [restored.ago(i) for i in reversed(range(min(restored.count, capacity)))]
             require(all(type(t) is int and t < MAX_TIME for t in ordered)

@@ -232,6 +232,21 @@ class TradingExecution:
                 'fill_price':'limit',
                 'lot_entry_order':'nearest_extreme_first_then_distance_then_sequence'}
         if hasattr(self,'cycle'):value['calculation_cycle']=self.cycle.summary()
+        from packages.contracts.strategy_queries import CALC_SUFFIX, calculation
+        header = self.evaluation.program.statements[0]
+        if CALC_SUFFIX in header.overload_id:
+            from packages.simulation.broker.returns import monthly_ratios
+            rate, count, ticks = calculation(header)
+            if self.sink is not None and hasattr(self.sink, 'simulation_marks'):
+                marks = self.sink.simulation_marks()
+            else:
+                events = self.events if self.sink is None else self.sink.events
+                marks = (event for event in events if event['kind'] == 'mark')
+            start = getattr(self.evaluation, 'calculation_start', 0)
+            value['calculation'] = dict(calc_bars_count=count, first_chart_bar=start,
+                                        calc_on_every_history_tick=ticks, risk_free_rate=rate)
+            value['risk_adjusted_returns'] = monthly_ratios(
+                marks, self.broker.policy.initial_capital, rate, start)
         return value
 
     def decorate(self,result):

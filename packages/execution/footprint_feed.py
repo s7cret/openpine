@@ -24,6 +24,8 @@ class FootprintGroup(Group):
         super().__init__(binding,source,'footprint',(),runtime,program,settings)
         from packages.contracts.market_prints import index
         self.prints = index(getattr(source,'manifest',{}).get('provenance',{}))
+        from packages.contracts import intrabar_windows
+        self.lower = intrabar_windows.index(getattr(source,'manifest',{}).get('provenance',{}))
         self.tick = tick
         self.bars_seen = 0
         self.parent_timeframe = parent_timeframe
@@ -54,7 +56,22 @@ class FootprintGroup(Group):
         if self.last_time is None or bar.time-self.last_time != MINUTE_MS:
             self.previous_close = None
             self.previous_side = 0
-        opening, close = bar.open,bar.close
+        lower = self.lower.get(bar.time)
+        if lower:
+            from packages.contracts.intrabar_windows import checked
+            for _, op, high, low, close, volume in checked(bar, lower, SOURCE_INTERVAL):
+                self.direction(op, close)
+                if self.parent_time <= bar.time < self.end_time:
+                    self.children.append((low, high, close, volume, self.previous_side))
+            if self.parent_time <= bar.time < self.end_time:
+                self.bars_seen += 1
+        else:
+            self.minute(bar)
+        self.cursor += 1
+        self.last_time = bar.time
+        self.next = None
+
+    def direction(self, opening, close):
         if finite(opening) and finite(close):
             if opening != close:
                 self.previous_side = int(close < opening)
@@ -64,6 +81,10 @@ class FootprintGroup(Group):
         else:
             self.previous_close = None
             self.previous_side = 0
+
+    def minute(self, bar):
+        opening, close = bar.open, bar.close
+        self.direction(opening, close)
         if self.parent_time <= bar.time < self.end_time:
             self.bars_seen += 1
             prices = (bar.low,bar.high,opening,close,bar.volume)
@@ -76,9 +97,6 @@ class FootprintGroup(Group):
                     self.children.append((price,price,price,amount,int(side=='sell')))
             else:
                 self.children.append((bar.low,bar.high,close,bar.volume,self.previous_side))
-        self.cursor += 1
-        self.last_time = bar.time
-        self.next = None
 
     def values(self,before,primary_time):
         expected = (self.end_time-self.parent_time)//MINUTE_MS

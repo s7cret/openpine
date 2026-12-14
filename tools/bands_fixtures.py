@@ -265,7 +265,8 @@ def fixtures():
                        2:dict(show_last=3)})
         body=routing(v).split('\n',2)[2].rstrip()
         add(v,'routing',body,[[10.,20.,30.,40.],[12.,22.,32.,42.],[None]*4,[10]*4,[30]*4,[None]*4],['float','float','float','int','int','float'],
-            ['plot','plot','fill','hline','hline','fill'],{2:[0,1],5:[3,4]},[['#2196F3FF']*4,['#2196F3FF']*4,['#12345680']*4,['#2196F3FF']*4,['#2196F3FF']*4,['#12345680']*4],['series','series','series','const','const','series'])
+            ['plot','plot','fill','hline','hline','fill'],{2:[0,1],5:[3,4]},[['#2196F3FF']*4,['#2196F3FF']*4,['#12345680']*4,['#2196F3FF']*4,['#2196F3FF']*4,['#12345680']*4],['series','series','series','const','const','series'],
+            views={2:dict(title='Plots Background'),5:dict(title='Hlines Background')} if v==1 else None)
         add(v,'nz','color c=na\nplot(close,"",nz(c))',[[10.,20.,30.,40.]],['float'],colors=[['#00000000']*4])
         add(v,'mixed','a=plot(close)\nx=hline(10)\nfill(a,x,#123456)',code='NO_MATCHING_OVERLOAD')
         add(v,'dynamic-hline','x=hline(close)',code='ARGUMENT_QUALIFIER')

@@ -38,7 +38,7 @@ def make_snapshot(data, provenance):
     from packages.contracts.legacy_data import validate_binding
     try:
         validate_binding(data.symbol,data.timeframe,provenance)
-        if 'trade_prints' in provenance:
+        if 'trade_prints' in provenance or 'intrabar_ohlcv' in provenance:
             from packages.contracts.market_prints import validate
             validate(data,provenance)
     except ValueError as error:
@@ -87,6 +87,19 @@ def snapshot_from_payload(payload):
 
 def input_snapshot(payload):
     from packages.contracts.legacy_data import QUANDL_SCHEMA, SEED_SCHEMA
+    from .seed_archive import ARCHIVE, decode_csv
+    if type(payload) is dict and payload.get('schema_version') == ARCHIVE:
+        try:
+            payload = decode_csv(payload)
+        except ValueError as error:
+            invalid(str(error))
+    if type(payload) is dict and payload.get('schema_version') == 'openpine.market-input.5':
+        metadata = {'trade_prints','intrabar_ohlcv','market_schedule','symbol_catalog','environment','trading_rules'}
+        if (not {'schema_version','data'} <= payload.keys() <= {'schema_version','data',*metadata}
+                or not {'trade_prints','intrabar_ohlcv'}.intersection(payload)):
+            invalid('Market input 5 requires trade windows or intrabar OHLCV.')
+        return make_snapshot(from_payload(payload['data']), {'provider':'uploaded-file.1','gap_policy':'preserve',
+            **{k:payload[k] for k in metadata if k in payload}})
     if type(payload) is dict and payload.get('schema_version') in (QUANDL_SCHEMA,SEED_SCHEMA):
         from .legacy_data import decode
         try:
