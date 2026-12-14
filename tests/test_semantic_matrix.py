@@ -10,6 +10,32 @@ class SemanticMatrixTests(unittest.TestCase):
     def setUpClass(cls):
         cls.rows, cls.availability = matrix()
 
+    def test_wiki_evidence_is_separate_and_exhaustive(self):
+        from tools.wiki_review import verify, summary
+        evidence = verify()
+        self.assertEqual(len(evidence), 2046)
+        self.assertTrue(all('implementation' not in row for row in evidence.values()))
+        self.assertTrue(evidence[6, 'request.security', '0']['observed'])
+        self.assertFalse(evidence[6, 'array.get', '0']['observed'])
+        self.assertIn('CONFLICT', summary(self.rows))
+        with self.assertRaises(ValueError):
+            summary({6: self.rows[6]})
+
+    def test_wiki_review_rejects_modified_payload(self):
+        import tempfile
+        from pathlib import Path
+        from tools.wiki_review import ROOT, verify
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for path in ['spec/lock.json', 'spec/evidence.lock.json',
+                         'spec/reviews/pine-review-20261214.1/manifest.json']:
+                dest = root/path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes((ROOT/path).read_bytes())
+            dest.with_name('review.json').write_bytes(b'{}')
+            with self.assertRaisesRegex(ValueError, 'payload'):
+                verify(root)
+
     def test_environment_reviews_are_exact_and_explain_partial_verdicts(self):
         from tools.environment_batch import family
         snapshot = load_snapshot()

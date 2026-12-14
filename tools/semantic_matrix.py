@@ -742,6 +742,7 @@ def matrix():
 
 
 def render():
+    from tools.wiki_review import summary
     rows, availability = matrix()
     lines = ['# Покрытие функций Pine в OpenPine', '',
              'Статическая матрица исторического профиля. Источник строк — [закреплённый bundle](../spec/lock.json).',
@@ -751,6 +752,7 @@ def render():
              'Актуальная приёмка и её SHA указаны в [матрице семантики](SEMANTIC_COVERAGE.md).',
              'Сверка с исполнением TradingView учитывается отдельно.',
              'Пометка «вызов через объект» указывает на [методную форму графической операции](METHODS.md#методы-графических-объектов).', '',
+             summary(rows), '',
              '| Pine | FULL | PARTIAL | MISSING |', '| --- | ---: | ---: | ---: |']
     for version, entries in rows.items():
         counts = Counter(row[2] for row in entries)

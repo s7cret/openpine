@@ -8,6 +8,8 @@
 Сверка с исполнением TradingView учитывается отдельно.
 Пометка «вызов через объект» указывает на [методную форму графической операции](METHODS.md#методы-графических-объектов).
 
+Источники для FULL по [аудиту Wiki](WIKI_REVIEW.md) — ARCHIVED 83, CONFLICT 23, INFERRED 82, OBSERVED 3, OFFICIAL 1747.
+
 | Pine | FULL | PARTIAL | MISSING |
 | --- | ---: | ---: | ---: |
 | v1 | 83 | 26 | 1 |
