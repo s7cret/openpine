@@ -30,7 +30,7 @@ def verify(http,cli,work):
         result=http('/api/jobs/'+key+'/result')['result'];reference=expected(4)
         if state['resumed_from_bar']!=2 or [o['values'] for o in result['outputs']]!=list(reference):raise AssertionError('Partial outputs differ from closed-form independent oracle.')
         stats=result['simulation']['statistics']
-        if (stats['equity'],stats['trades'],stats['closed_positions'])!=('91',180,90):raise AssertionError(stats)
+        if (stats['equity'],stats['trades'],stats['closed_positions'])!=('1091',180,90):raise AssertionError(stats)
         artifact=work/f'partial-ir-{version}.json';override=work/f'partial-inputs-{version}.json';override.write_text('{"part":4}')
         cli('compile','--source',path,'--profile','historical','--output',artifact)
         direct=cli('job','--artifact',artifact,'--bars',root/'bars.json','--contexts',root/'contexts.json','--inputs',override,'--state-dir',work/f'partial-cli-{version}')

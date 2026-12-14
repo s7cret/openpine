@@ -39,7 +39,8 @@ def verify(http,cli,work,*,shard=0):
     if http('/api/corpus/runs',payload)['run_id']!=created['run_id']:raise AssertionError('Corpus duplicate was resubmitted.')
     # Windows run 44940652025 reached the final economics case at 1200 s.
     # Both Windows attempts of run 45085836525 reached the final observed case.
-    wait_budget = {'economics': 1500, 'observed': 1800}.get(SHARD_SUITES[shard], 1200)
+    # Windows 49251084991 was still processing signals-routing-v4 at 1200 s.
+    wait_budget = {'economics': 1500, 'observed': 1800, 'numeric': 1800}.get(SHARD_SUITES[shard], 1200)
     started=time.monotonic();deadline=started+wait_budget
     while time.monotonic()<deadline:
         value=http('/api/corpus/runs/'+created['run_id'])

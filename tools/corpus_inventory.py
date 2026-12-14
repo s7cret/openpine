@@ -21,7 +21,7 @@ def inventory():
                 files.update({k:record('conformance/contexts/'+name) for k,name in
                     [('bars','bars.json'),('context_config','inputs.json'),('higher','hourly.json')]})
                 values=([float(i) for i in range(4) for _ in range(12)] if version<3
-                    else [None]*11+[float(i) for i in range(3) for _ in range(12)]+[3.])
+                    else [None]*11+[i for i in range(3) for _ in range(12)]+[3])
                 oracle={'reason':'Original case/source retained; new requested counter admission, independently mapped hourly counter 0..3.', 'outputs':[values]}
             else:
                 files['bars'] = record(f'examples/{directory}/' + ('wave.json' if family == 'strategy' else 'bars.json'))

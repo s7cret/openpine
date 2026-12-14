@@ -48,7 +48,7 @@ class PartialPipelineTests(unittest.TestCase):
                 manager.resume(key);status=environment.wait(manager,key);result=manager.result(key)['result']
                 self.assertEqual(status['resumed_from_bar'],2)
                 for actual,reference in zip(result['outputs'],expected(),strict=True):self.assertEqual(actual['values'],list(reference))
-                statistics=result['simulation']['statistics'];self.assertEqual((statistics['equity'],statistics['trades'],statistics['closed_positions']),('1427.5',180,90))
+                statistics=result['simulation']['statistics'];self.assertEqual((statistics['equity'],statistics['trades'],statistics['closed_positions']),('2427.5',180,90))
                 chart=manager.chart(key,start=1,limit=2);self.assertEqual(chart['schema_version'],'openpine.chart-window.3')
                 self.assertTrue(any(e['kind']=='trade' and e['value']['remaining_quantity']=='5' for e in chart['protection']['events']))
 

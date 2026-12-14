@@ -3,8 +3,8 @@ import argparse
 from decimal import Decimal
 from tools.specification import ROOT,encode
 
-def source(version,body,fee=0):
-    return f'//@version={version}\nstrategy("Partial exits",default_qty_type=strategy.fixed,default_qty_value=10,initial_capital=1000,commission_type=strategy.commission.percent,commission_value={fee})\n{body}\nplot(strategy.position_size,title="Position")\nplot(strategy.equity,title="Equity")\n'
+def source(version,body,fee=0,*,capital=1000):
+    return f'//@version={version}\nstrategy("Partial exits",default_qty_type=strategy.fixed,default_qty_value=10,initial_capital={capital},commission_type=strategy.commission.percent,commission_value={fee})\n{body}\nplot(strategy.position_size,title="Position")\nplot(strategy.equity,title="Equity")\n'
 
 def bars(short=False,count=4):
     rows=[(100,101,99,100),(100,101,89,90),(100,106,99,105),(100,101,99,100)] if short else [(100,101,99,100),(100,111,99,110),(100,101,94,95),(100,101,99,100)]
@@ -66,7 +66,7 @@ def prepare():
         make='input.int' if version>=5 else 'input'
         example=protective('qty=part','qty_percent=100').replace('if bar_index==0','if bar_index%4==0')
         example=f'part={make}(5,title="First take",minval=1,maxval=9)\n'+example
-        files[f'examples/partial-exits/partial-v{version}.pine']=source(version,example,1).encode()
+        files[f'examples/partial-exits/partial-v{version}.pine']=source(version,example,1,capital=2000).encode()
     files['conformance/partial-exits/cases.json']=encode({'schema_version':'openpine.conformance.cases.1','implementation_profile_id':'openpine.historical-bars.1',
         'oracle':{'kind':'independent_manual_expectations','basis':'Hand-authored four-bar long/short fills, remaining quantities and exact Decimal fee arithmetic; no broker-generated expectations.','external_pine_execution':False},
         'rule_refs':[],'assertion_refs':[],'cases':cases})

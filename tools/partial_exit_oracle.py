@@ -6,7 +6,7 @@ def expected(part=5,count=360):
     for i in range(count):
         cycle,phase=divmod(i,4)
         position.append(float(10-part) if phase==1 else 0.)
-        value=Decimal(1000)+net*cycle
+        value=Decimal(2000)+net*cycle
         if phase==1:value+=Decimal(90)-Decimal('1.1')*part
         elif phase>=2:value+=net
         equity.append(float(value))
