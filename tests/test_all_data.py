@@ -75,7 +75,9 @@ plot(ticker.inherit(base,"TEST:B")=="TEST:B~pine~regular.splits.on."?1:0)''')
             self.assertEqual(outputs[0].values,tuple(b.high for b in data.bars))
             self.assertEqual([o.values for o in outputs[1:]],[(1,)*len(data.bars)]*2)
             for ticker,expected in [
-                ('ticker.renko(ticker.heikinashi("TEST:A"),"Traditional",2)',(None,11.75,15.75,15.75,11.75)),
+                # HA closes are 9.75, 12.75, 15.75, 14.75, 11.75. The fixed
+                # grid starts at 10. After 14, reversal requires a close <= 10.
+                ('ticker.renko(ticker.heikinashi("TEST:A"),"Traditional",2)',(None,12.,14.,14.,14.)),
                 ('ticker.heikinashi(ticker.renko("TEST:A","Traditional",2))',(None,11.,15.,15.,13.))]:
                 self.assertEqual(self.series(v,'synthetic-tickers',f'security({ticker},"1",close)')[:5],expected)
 
