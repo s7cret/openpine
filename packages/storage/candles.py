@@ -188,6 +188,21 @@ class CandleStore:
             (snapshot_id, canonical({"object_id": object_id}), time.time()))
         return snapshot_id
 
+    def with_market_profile(self,snapshot_id,metadata,rules,schedule=None):
+        from packages.contracts.market import InstrumentMetadata
+        from packages.contracts.economics import validate_rules
+        from packages.contracts.market_schedule import MarketSchedule
+        original=self.manifest(snapshot_id)
+        identity=original['identity']
+        row=InstrumentMetadata.from_payload(metadata)
+        if row.instrument.pine_symbol!=identity['symbol']:
+            raise ValueError('Snapshot and instrument metadata disagree.')
+        provenance={**original['provenance'],'instrument_metadata':metadata,'trading_rules':validate_rules(rules)}
+        if schedule is not None:
+            provenance['market_schedule']=MarketSchedule.from_payload(schedule,identity['timeframe']).payload()
+        return self._register(original['metadata'],original['parts'],provenance,identity['count'],
+            identity['first_ms'],identity['last_ms'],original['logical_sha256'])
+
     def with_environment(self,snapshot_id,instrument,trading_rules=None):
         from packages.contracts.environment import InstrumentValues
         selected=asdict(InstrumentValues.from_payload(instrument))

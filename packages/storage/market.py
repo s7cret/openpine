@@ -1,56 +1,148 @@
 """Short transactions for instrument discovery and resumable acquisition tasks."""
 
+import re
 import time
 import uuid
-from dataclasses import replace
+from dataclasses import asdict, replace
 
-from packages.contracts.market import InstrumentKey, InstrumentMetadata
+from packages.contracts.market import InstrumentKey, InstrumentMetadata, timestamp
 from packages.contracts.wire import canonical, digest, loads
 
 
 class MarketRepository:
     def __init__(self, database): self.db = database
 
-    def replace_instruments(self, rows):
-        # Validate the entire response before replacing any catalogue row.
-        if any(type(row) is not InstrumentMetadata for row in rows): raise ValueError('Invalid catalogue entry.')
+    def replace_instruments(self, rows, scope='binance/spot/'):
+        """Publish one complete, nonempty market and price-kind observation."""
+        rows = tuple(rows)
+        if not rows or any(type(row) is not InstrumentMetadata for row in rows):
+            raise ValueError('Invalid or empty instrument catalogue.')
+        first = rows[0]
+        kind = first.instrument.price_kind
+        if scope != first.instrument.exchange + '/' + first.instrument.market + '/':
+            raise ValueError('Invalid catalogue scope.')
+        seen = set()
+        for row in rows:
+            key = row.instrument.key
+            if (not key.startswith(scope) or row.instrument.price_kind != kind
+                    or row.observed_at != first.observed_at or key in seen):
+                raise ValueError('Duplicate or mismatched catalogue observation.')
+            seen.add(key)
         with self.db.transaction():
-            old = {key: InstrumentMetadata.from_payload(loads(raw)) for key,raw in self.db.execute('SELECT * FROM market_instruments')}
-            seen = set()
+            old = {key: InstrumentMetadata.from_payload(loads(raw)) for key, raw in
+                   self.db.execute('SELECT instrument_key,metadata FROM market_instruments '
+                                   'WHERE instrument_key>=? AND instrument_key<?',
+                                   (scope, scope[:-1] + '0')) if key.endswith('/' + kind)}
             for row in rows:
-                key = row.instrument.key
-                if key in seen: raise ValueError('Duplicate catalogue identity.')
-                seen.add(key)
-                if key in old: row = replace(row, first_available_ms=old[key].first_available_ms)
-                self.db.execute('INSERT OR REPLACE INTO market_instruments VALUES(?,?)', (key, canonical(row.payload())))
-            for key in old.keys()-seen:
-                self.db.execute('UPDATE market_instruments SET metadata=? WHERE instrument_key=?',
-                    (canonical(replace(old[key],status='UNAVAILABLE').payload()), key))
+                self._publish(row, old.get(row.instrument.key))
+            # Absence is evidence of unavailability as of this poll, not proof
+            # of the actual delisting date. Preserve explicit delisted status.
+            for key in old.keys() - seen:
+                if old[key].status not in ('UNAVAILABLE', 'DELISTED'):
+                    self._publish(replace(old[key], status='UNAVAILABLE',
+                                          observed_at=first.observed_at), old[key])
 
-    def instrument(self, instrument):
-        if type(instrument) is not InstrumentKey: raise ValueError('Invalid instrument identity.')
-        rows = self.db.execute('SELECT metadata FROM market_instruments WHERE instrument_key=?', (instrument.key,))
-        return InstrumentMetadata.from_payload(loads(rows[0][0])) if rows else None
+    def _publish(self, row, previous):
+        key = row.instrument.key
+        if previous is not None:
+            if previous.first_available_ms is not None:
+                row = replace(row, first_available_ms=previous.first_available_ms)
+            if row == previous:
+                return
+            if row.observed_at <= previous.observed_at:
+                raise ValueError('Stale or conflicting instrument observation.')
+            # The current row stays in its original v17 table. Superseded
+            # observations use the existing indexed, backed-up settings store.
+            name = f'market:versions:{key}:{previous.observed_at:019d}'
+            self.db.execute('INSERT INTO settings(name,value) VALUES(?,?)',
+                            (name, canonical(previous.payload())))
+        self.db.execute('INSERT OR REPLACE INTO market_instruments VALUES(?,?)',
+                        (key, canonical(row.payload())))
+
+    def _dated(self, prefix, as_of, limit=1):
+        if as_of is None:
+            as_of = 2**63 - 1
+        if not timestamp(as_of) or type(limit) is not int or not 1 <= limit <= 200:
+            raise ValueError('Invalid dated catalogue lookup.')
+        return [loads(raw) for (raw,) in self.db.execute(
+            'SELECT value FROM settings WHERE name BETWEEN ? AND ? ORDER BY name DESC LIMIT ?',
+            (prefix, prefix + f'{as_of:019d}', limit))]
+
+    def instrument(self, instrument, *, as_of=None):
+        if type(instrument) is not InstrumentKey or as_of is not None and not timestamp(as_of):
+            raise ValueError('Invalid instrument lookup.')
+        with self.db.lock:
+            rows = self.db.execute('SELECT metadata FROM market_instruments WHERE instrument_key=?', (instrument.key,))
+            if not rows:
+                return None
+            row = InstrumentMetadata.from_payload(loads(rows[0][0]))
+            if as_of is None or row.observed_at <= as_of:
+                return row
+            older = self._dated('market:versions:' + instrument.key + ':', as_of)
+            return InstrumentMetadata.from_payload(older[0]) if older else None
+
+    def versions(self, instrument, limit=100):
+        with self.db.lock:
+            current = self.instrument(instrument)
+            older = self._dated('market:versions:' + instrument.key + ':', None, limit)
+            return [current.payload(), *older][:limit] if current else []
+
+    @staticmethod
+    def _alias_prefix(alias):
+        if type(alias) is not str or not re.fullmatch(r'[A-Z][A-Z0-9_]{0,30}:[A-Z0-9][A-Z0-9_.-]{0,63}', alias):
+            raise ValueError('Use an explicit EXCHANGE:ALIAS.')
+        return 'market:aliases:' + alias + ':'
+
+    def bind_alias(self, alias, instrument, observed_at):
+        prefix = self._alias_prefix(alias)
+        with self.db.transaction():
+            if (not timestamp(observed_at) or not self.instrument(instrument, as_of=observed_at)
+                    or alias.split(':')[0] != instrument.exchange.upper()):
+                raise ValueError('Alias must target a known instrument on its exchange.')
+            name = prefix + f'{observed_at:019d}'
+            payload = canonical(asdict(instrument))
+            self.db.execute('INSERT OR IGNORE INTO settings(name,value) VALUES(?,?)', (name, payload))
+            if self.db.execute('SELECT value FROM settings WHERE name=?', (name,)) != [(payload,)]:
+                raise ValueError('Conflicting alias binding.')
+
+    def resolve_alias(self, alias, *, as_of=None):
+        rows = self._dated(self._alias_prefix(alias), as_of)
+        return InstrumentKey.from_payload(rows[0]) if rows else None
 
     def first_available(self, instrument, timestamp):
-        row = self.instrument(instrument)
-        if row is not None:
-            row = replace(row,first_available_ms=timestamp)
-            self.db.execute('UPDATE market_instruments SET metadata=? WHERE instrument_key=?', (canonical(row.payload()),instrument.key))
+        with self.db.transaction():
+            row = self.instrument(instrument)
+            if row is not None:
+                row = replace(row, first_available_ms=timestamp)
+                self.db.execute('UPDATE market_instruments SET metadata=? WHERE instrument_key=?',
+                                (canonical(row.payload()), instrument.key))
 
     def upsert_instrument(self, row):
-        previous = self.instrument(row.instrument)
-        if previous is not None: row = replace(row, first_available_ms=previous.first_available_ms)
-        self.db.execute('INSERT OR REPLACE INTO market_instruments VALUES(?,?)',(row.instrument.key,canonical(row.payload())))
+        if type(row) is not InstrumentMetadata:
+            raise ValueError('Invalid instrument metadata.')
+        with self.db.transaction():
+            self._publish(row, self.instrument(row.instrument))
 
-    def search_instruments(self, query='', limit=100):
-        if type(query) is not str or len(query)>64 or type(limit) is not int or not 1<=limit<=200:
+    def search_instruments(self, query='', limit=100, *, as_of=None):
+        if (type(query) is not str or len(query)>64 or type(limit) is not int or not 1<=limit<=200
+                or as_of is not None and not timestamp(as_of)):
             raise ValueError('Invalid bounded instrument search.')
-        # instr avoids treating user '%' or '_' as wildcard SQL.
-        return [loads(row[0]) for row in self.db.execute(
-            'SELECT metadata FROM market_instruments WHERE instr(upper(instrument_key),?)>0 ORDER BY instrument_key LIMIT ?',
-            (query.upper() if query else '',limit))] if query else [loads(row[0]) for row in self.db.execute(
-            'SELECT metadata FROM market_instruments ORDER BY instrument_key LIMIT ?', (limit,))]
+        # instr treats wildcard characters as literal text. A correlated lookup
+        # can fall back to earlier versions without excluding legacy rows.
+        if as_of is None:
+            return [loads(raw) for (raw,) in self.db.execute(
+                'SELECT metadata FROM market_instruments WHERE instr(upper(instrument_key),?)>0 '
+                'ORDER BY instrument_key LIMIT ?', (query.upper(), limit))]
+        return [loads(raw) for (raw,) in self.db.execute("""
+            WITH candidates AS (
+              SELECT instrument_key, CASE WHEN json_extract(CAST(metadata AS TEXT),'$.observed_at') <= ?
+                  THEN metadata ELSE (SELECT value FROM settings
+                      WHERE name BETWEEN 'market:versions:' || instrument_key || ':'
+                                     AND 'market:versions:' || instrument_key || ':' || ?
+                      ORDER BY name DESC LIMIT 1) END AS payload
+              FROM market_instruments WHERE instr(upper(instrument_key),?)>0)
+            SELECT payload FROM candidates WHERE payload IS NOT NULL ORDER BY instrument_key LIMIT ?
+            """, (as_of, f'{as_of:019d}', query.upper(), limit))]
 
     def submit(self, request):
         key = digest(request)

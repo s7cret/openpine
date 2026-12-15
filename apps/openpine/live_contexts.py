@@ -27,11 +27,11 @@ class LiveContexts:
         for row in explicit:
             if type(row) is not dict or row.keys()!={'context_id','instrument','timeframe','start_ms'}:raise ValueError('Invalid live context binding.')
             key=InstrumentKey.from_payload(row['instrument']);tf=row['timeframe'];context_id=row['context_id']
-            MarketContext(context_id,key.pine_symbol,tf,'binance.spot.arrivals.2')
+            MarketContext(context_id,key.pine_symbol,tf,key.profile+'.arrivals.2')
             if context_id in bindings or (key.pine_symbol,tf) in keys:raise ValueError('Duplicate live context identity.')
             bindings[context_id]={k:row[k] for k in ('instrument','timeframe','start_ms')};keys[key.pine_symbol,tf]=context_id
         from packages.contracts.prepared_requests import resolved_requests
-        requests=resolved_requests(program,payload.get('settings'),primary=MarketContext('primary',primary.pine_symbol,payload['timeframe'],'binance.spot.arrivals.2'))
+        requests=resolved_requests(program,payload.get('settings'),primary=MarketContext('primary',primary.pine_symbol,payload['timeframe'],primary.profile+'.arrivals.2'))
         for node in requests:
             symbol,tf=(node.arguments[i].expression.value for i in (0,1))
             if (symbol,tf) in keys:continue
@@ -43,13 +43,15 @@ class LiveContexts:
         for context_id,binding in bindings.items():
             key=InstrumentKey.from_payload(binding['instrument']);tf=binding['timeframe'];start=binding['start_ms']
             if tf not in EXECUTION or type(start) is not int or start<0 or floor_open(start,tf)!=start:raise ValueError('Unsupported or unaligned live context interval.')
+            from packages.marketdata.registry import validate
+            validate(key,tf,live=True)
             meta=service.history.repository.instrument(key)
             if meta is None or meta.status!='TRADING':raise ValueError('Refresh trading instrument metadata for every live context.')
             binding['instrument_metadata']=meta.payload()
             config={'schema_version':'openpine.live-feed.1','instrument':binding['instrument'],'timeframe':tf,
                 'start_ms':start,'ingestion_sha256':service.mapping_identity}
             feed_configs[context_id]=self.repository.choose_config(config,fresh=payload['fresh_feed'])
-            contexts.append(asdict(MarketContext(context_id,key.pine_symbol,tf,'binance.spot.arrivals.2')))
+            contexts.append(asdict(MarketContext(context_id,key.pine_symbol,tf,key.profile+'.arrivals.2')))
         with service.hub.lock:
             needed={self.repository.feed_id(c) for c in feed_configs.values()}-service.hub.active.keys()
             if connect and len(needed)+len(service.hub.active)>MAX_FEEDS:raise ValueError('Live connection budget is full (eight physical feeds).')
@@ -88,7 +90,7 @@ class LiveContexts:
         service=self.service;config=self.repository.session_config(state['session_id']);state=copy.deepcopy(state)
         if state['warmup_as_of'] is None:
             control=RequestControl(cancelled=lambda:service.stopping.is_set() or self.repository.session(state['session_id'])['desired']!='running',timeout=60)
-            state['warmup_as_of']=service.history.provider.server_time(control)
+            state['warmup_as_of']=min(service.history.resolve(InstrumentKey.from_payload(b['instrument'])).server_time(control) for b in config['bindings'].values())
             self.repository.save_session(state)
         ready=True
         for context_id,source in state['sources'].items():

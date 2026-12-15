@@ -36,7 +36,7 @@ async function waitAcquisition(id,onProgress=()=>{}){
 async function refreshInstruments(){
   const button=$("live-catalog-refresh");button.disabled=true;
   try{
-    const task=await api("/api/market/catalog/refresh",{});
+    const task=await api("/api/market/catalog/refresh",{instrument:marketKey($("live-symbol").value)});
     const state=await waitAcquisition(task.task_id,s=>$("live-summary").textContent=`Каталог: ${labels[s.status]||s.status}`);
     if(state.status!=="succeeded")throw new Error(state.error||"Не удалось загрузить каталог");
     await searchInstruments();$("live-summary").textContent="Каталог обновлён. Можно выбрать инструмент.";
@@ -44,10 +44,10 @@ async function refreshInstruments(){
 }
 
 async function searchInstruments(){
-  const value=$("live-symbol").value.replace(/^BINANCE:/,"");
+  const value=$("live-symbol").value.replace(/^[A-Z]+:/,"").split(".")[0];
   const response=await api(`/api/market/instruments?q=${encodeURIComponent(value)}&limit=50`);
   $("market-instruments").replaceChildren();
-  for(const row of response.instruments){if(row.status!=="TRADING")continue;const option=document.createElement("option");option.value=`BINANCE:${row.instrument.symbol}`;option.label=`${row.base_asset} / ${row.quote_asset}`;$("market-instruments").append(option);}
+  for(const row of response.instruments){if(row.status!=="TRADING")continue;const option=document.createElement("option");option.value=marketName(row.instrument);option.label=`${row.base_asset} / ${row.quote_asset}`;$("market-instruments").append(option);}
 }
 
 function updateLiveStart() {
@@ -78,17 +78,16 @@ async function startLive(){
     const artifact=await compile();if(!artifact||!confirmInputValues())return;
     const alertProfile = selectedLiveAlertProfile();
     const symbol=$("live-symbol").value;
-    if(!/^BINANCE:[\p{L}\p{N}]{2,30}$/u.test(symbol)||symbol!==symbol.toUpperCase())throw new Error("Выберите BINANCE:SYMBOL из каталога Spot");
     const timeframe=$("live-timeframe").value,warmup=Number($("live-warmup").value);
     if(!Number.isInteger(warmup)||warmup<1||warmup>100000)throw new Error("Прогрев: от 1 до 100000 баров");
     const start=liveWarmupStart(timeframe,warmup);
     // Discovery is an explicit background task, never a blocking HTTP fetch.
-    const cached=await api(`/api/market/instruments?q=${encodeURIComponent(symbol.slice(8))}&limit=100`);
-    if(!cached.instruments.some(row=>row.instrument.symbol===symbol.slice(8)&&row.status==="TRADING")){
-      const task=await api("/api/market/catalog/refresh",{}),state=await waitAcquisition(task.task_id);
+    const cached=await api(`/api/market/instruments?q=${encodeURIComponent(marketKey(symbol).symbol)}&limit=100`);
+    if(!cached.instruments.some(row=>marketName(row.instrument)===symbol&&row.status==="TRADING")){
+      const task=await api("/api/market/catalog/refresh",{instrument:marketKey($("live-symbol").value)}),state=await waitAcquisition(task.task_id);
       if(state.status!=="succeeded")throw new Error(state.error||"Каталог недоступен");
     }
-    const value=await api("/api/market/live",{input_ref:compiledRef,...(inputSchema?{inputs:getInputOverrides()}:{}),instrument:{exchange:"binance",market:"spot",symbol:symbol.slice(8),price_kind:"trade"},timeframe,start_ms:start,broker_settings:null,...($("live-paper-orders").checked?{broker_profile:"openpine.observed-broker.1"}:{}),...($("live-calculation-updates").checked?{calculation_profile:"openpine.observed-calculation.1"}:{}),...($("live-calculation-fills").checked||$("live-process-close").checked?{cycle_settings:{...($("live-calculation-fills").checked?{calc_on_order_fills:true}:{}),...($("live-process-close").checked?{process_orders_on_close:true}:{})}}:{}),timeout_seconds:60,gap_policy:$("live-allow-gaps").checked?"allow_with_metadata":"fail",fresh_feed:$("live-fresh-feed").checked,
+    const value=await api("/api/market/live",{input_ref:compiledRef,...(inputSchema?{inputs:getInputOverrides()}:{}),instrument:marketKey(symbol),timeframe,start_ms:start,broker_settings:null,...($("live-paper-orders").checked?{broker_profile:"openpine.observed-broker.1"}:{}),...($("live-calculation-updates").checked?{calculation_profile:"openpine.observed-calculation.1"}:{}),...($("live-calculation-fills").checked||$("live-process-close").checked?{cycle_settings:{...($("live-calculation-fills").checked?{calc_on_order_fills:true}:{}),...($("live-process-close").checked?{process_orders_on_close:true}:{})}}:{}),timeout_seconds:60,gap_policy:$("live-allow-gaps").checked?"allow_with_metadata":"fail",fresh_feed:$("live-fresh-feed").checked,
       ...(alertProfile ? {alert_condition_profile: alertProfile} : {})});
     liveId=value.session_id;liveFollow=true;liveStart=0;
     addLiveSession(value);$("live-session").value=liveId;
@@ -106,7 +105,7 @@ function renderLiveStatus(state){
   $("live-status").dataset.connected=String(state.status==="live");
   $("live-stop").disabled=state.desired!=="running";$("live-resume").disabled=state.desired==="running"||state.status==="failed";
   const configuration=state.configuration||source.last_observation;
-  if(configuration){$("live-symbol").value=`BINANCE:${configuration.instrument.symbol}`;$("live-timeframe").value=configuration.timeframe;if(state.warmup_done)$("live-warmup").value=Math.max(1,state.sources?.primary?.warmup_offset??state.warmup_offset??1);if(configuration.gap_policy)$("live-allow-gaps").checked=configuration.gap_policy==="allow_with_metadata";}
+  if(configuration){$("live-symbol").value=marketName(configuration.instrument);$("live-timeframe").value=configuration.timeframe;if(state.warmup_done)$("live-warmup").value=Math.max(1,state.sources?.primary?.warmup_offset??state.warmup_offset??1);if(configuration.gap_policy)$("live-allow-gaps").checked=configuration.gap_policy==="allow_with_metadata";}
   if(configuration?.fresh_feed!==undefined)$("live-fresh-feed").checked=configuration.fresh_feed;
   for(const id of ['live-symbol','live-timeframe','live-warmup','live-allow-gaps','live-fresh-feed','live-paper-orders','live-calculation-updates','live-calculation-fills','live-process-close','live-start'])$(id).disabled=true;
   const selected=Array.from($("live-session").options).find(o=>o.value===state.session_id);if(selected)selected.textContent=`${state.session_id.slice(0,8)} · ${liveLabels[state.status]||state.status}`;
@@ -283,3 +282,71 @@ $("live-session").onchange=()=>{clearTimeout(liveTimer);liveGeneration++;liveId=
 new ResizeObserver(drawLive).observe($("live-charts"));
 $('live-session').addEventListener('change',()=>{if(!liveId)$('live-contexts').replaceChildren();});
 (async()=>{try{const config=await api("/api/config");token=config.token;await searchInstruments();const sessions=(await api("/api/market/live")).sort((a,b)=>(b.created_at||0)-(a.created_at||0));for(const s of sessions)addLiveSession(s);const saved=localStorage.getItem("openpine.live");const selected=sessions.find(s=>s.session_id===saved)||sessions.find(s=>s.desired==="running")||sessions[0];if(selected){liveId=selected.session_id;$("live-session").value=liveId;await pollLive();}}catch(error){diagnostic(error.message);}})();
+function marketKey(value) {
+  const [venue, name, extra] = value.split(":");
+  if (!name || extra !== undefined || value.toUpperCase() !== value)
+    throw new Error("Укажите биржу и тикер, например OKX:BTC-USDT-SWAP.SWAP");
+  const exchange = venue.toLowerCase(), parts = name.split(".");
+  const price_kind = exchange !== "moex" && parts.length > 1 && ["MARK","INDEX"].includes(parts.at(-1))
+    ? parts.pop().toLowerCase() : "trade";
+  const market = parts.length > 1 && /^[A-Z]+$/.test(parts.at(-1)) ? parts.pop().toLowerCase()
+    : exchange === "moex" ? "equities" : "spot";
+  return {exchange,market,symbol:parts.join("."),price_kind};
+}
+
+function marketName({exchange,market,symbol,price_kind}) {
+  const suffix = market === (exchange === "moex" ? "equities" : "spot") ? "" : "."+market;
+  return (exchange+":"+symbol+suffix+(price_kind === "trade" ? "" : "."+price_kind)).toUpperCase();
+}
+
+async function setupVenueSelector() {
+  const profiles = await api("/api/market/providers");
+  const picker = document.createElement("select"), price = document.createElement("select");
+  const info = document.createElement("small"), events = document.createElement("select");
+  const capture = document.createElement("button"), symbol = $("symbol");
+  capture.type = "button";
+  capture.textContent = "Сохранить срез данных";
+  for (const [select,title] of [[picker,"Биржа и рынок"],[price,"Тип цены"],[events,"Канал данных"]])
+    select.setAttribute("aria-label",title);
+  profiles.forEach((p,i)=>picker.add(new Option(p.exchange.toUpperCase()+" · "+p.market,i)));
+  function choose(rewrite) {
+    const p = profiles[picker.selectedIndex];
+    const native = {binance:"BTCUSDT",bybit:"BTCUSDT",okx:"BTC-USDT",moex:"SBER"};
+    price.replaceChildren(...p.price_kinds.map(k=>new Option(k,k)));
+    events.replaceChildren(...p.events.map(k=>new Option(k,k)));
+    capture.disabled = !p.events.length;
+    historyKind.options[1].disabled = !p.archive;
+    if (!p.archive) historyKind.value = "rest";
+    info.textContent = (p.access==="delayed" ? "С задержкой · " : "")+"Интервалы "+p.timeframes.map(intervalLabel).join(", ");
+    if (rewrite) {
+      const sample = {"moex.bonds":"SU26238RMFS4","moex.index":"IMOEX","okx.swap":"BTC-USDT-SWAP","binance.coinm":"BTCUSD_PERP","bybit.inverse":"BTCUSD","moex.fx":"USD000UTSTOM"};
+      symbol.value = marketName({...p,symbol:sample[p.exchange+"."+p.market] || (["option","options","futures"].includes(p.market) ? "SYMBOL" : native[p.exchange]),price_kind:price.value});
+      symbol.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+  }
+  picker.onchange = ()=>choose(true);
+  price.onchange = ()=>{
+    symbol.value = marketName({...marketKey(symbol.value),price_kind:price.value});
+    symbol.dispatchEvent(new Event("change",{bubbles:true}));
+  };
+  symbol.addEventListener("change",()=>{
+    try {
+      const key = marketKey(symbol.value);
+      const idx = profiles.findIndex(p=>p.exchange===key.exchange && p.market===key.market);
+      if (idx>=0) { picker.selectedIndex=idx;choose(false);price.value=key.price_kind; }
+    } catch { info.textContent="Проверьте символ"; }
+  });
+  capture.onclick = async ()=>{
+    capture.disabled=true;
+    try {
+      const task=await api("/api/market/events",{instrument:{...marketKey(symbol.value),price_kind:"trade"},channel:events.value});
+      const result=await waitAcquisition(task.task_id);
+      info.textContent=result.events ? "Сохранено событий "+result.events.inserted+" · повторов "+result.events.duplicates : result.error || result.status;
+    } catch(error) { info.textContent=error.message; }
+    finally { capture.disabled=false; }
+  };
+  $("binance-fields").prepend(picker,price,info);
+  $("binance-fields").append(events,capture);
+  choose(false);
+}
+setupVenueSelector().catch(error=>diagnostic(error.message));

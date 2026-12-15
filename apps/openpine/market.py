@@ -22,7 +22,7 @@ def live_payload(args,manager,history):
     key=InstrumentKey.from_pine(args.symbol)
     if args.timeframe not in EXECUTION or not 1<=args.warmup_bars<=100000:raise ValueError('Unsupported live interval/warmup count.')
     if history.repository.instrument(key) is None:
-        result=history.wait(history.refresh_catalog()['task_id'],timeout=120)
+        result=history.wait(history.refresh_catalog(asdict(key))['task_id'],timeout=120)
         if result['status']!='succeeded':raise ValueError('Catalogue discovery failed: '+str(result['error']))
     if args.source:
         with args.source.open('rb') as stream:raw=stream.read(65537)
@@ -124,7 +124,7 @@ def main(argv=None):
                     value={'status':'verified','recording_id':sha,'published_events':recording['published_events']}
                 else:raise ValueError('Recording supports export/verify/replay.')
             elif args.area=='catalog':
-                if args.action=='refresh':value=history.wait(history.refresh_catalog()['task_id'])
+                if args.action=='refresh':value=history.wait(history.refresh_catalog(asdict(InstrumentKey.from_pine(args.symbol)))['task_id'])
                 elif args.action=='list':value=history.catalog.search(args.query,min(args.limit,200))
                 else:raise ValueError('Catalogue supports list/refresh.')
             elif args.area=='history':

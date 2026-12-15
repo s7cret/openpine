@@ -48,12 +48,23 @@ class HistoryJobs:
         self.lock=threading.RLock();self.fatal=None
         self.repository.recover()
         self.thread=None
+        self.threads=[]
         if start:
-            self.thread=threading.Thread(target=self._loop,name='openpine-history-io',daemon=True)
-            self.thread.start()
+            from packages.contracts.market import MARKETS
+            for exchange in MARKETS:
+                thread=threading.Thread(target=self._loop,args=(exchange,),name='openpine-history-'+exchange,daemon=True)
+                self.threads.append(thread)
+                thread.start()
+
+    def resolve(self,key):
+        if key.profile=='binance.spot':return self.provider
+        from packages.marketdata.registry import adapter
+        return adapter(key)
 
     def submit(self, payload):
+        from packages.marketdata.registry import validate
         request=HistoryRequest.from_payload(payload);check(request.timeframe)
+        validate(request.instrument,request.timeframe,request.source)
         # Bound work even when an exchange returns no bars over a huge range.
         if request.timeframe.isdigit() and (request.end_ms-request.start_ms)//(int(request.timeframe)*60000)>10000000:
             raise ValueError('Historical range exceeds ten million possible bars.')
@@ -66,7 +77,27 @@ class HistoryJobs:
             'input_ref':self.manager.objects.put(snapshot_payload(snapshot)),'query':asdict(query)})
         self.wake.set();return state
 
-    def refresh_catalog(self):
+    def events(self,instrument,channel):
+        from packages.contracts.market import InstrumentKey
+        from packages.marketdata.registry import channels
+        key=InstrumentKey.from_payload(instrument)
+        if key.price_kind!='trade' or channel not in channels(key.exchange,key.market):
+            raise ValueError('Unsupported event channel.')
+        state=self.repository.submit({'schema_version':'openpine.venue-events.1','instrument':instrument,'channel':channel})
+        self.wake.set()
+        return state
+
+    def event_store(self):
+        from packages.storage.venue_events import EventStore
+        return EventStore(self.manager.market.root)
+
+    def refresh_catalog(self, instrument=None):
+        if instrument is not None:
+            from packages.contracts.market import InstrumentKey
+            key=InstrumentKey.from_payload(instrument)
+            if key.profile!='binance.spot':
+                state=self.repository.submit({'schema_version':'openpine.venue-catalog.1','instrument':instrument})
+                self.wake.set();return state
         state=self.repository.submit({'schema_version':'openpine.catalog-acquisition.1'})
         self.wake.set();return state
 
@@ -112,6 +143,24 @@ class HistoryJobs:
                 control.check()
                 result=self.catalog.refresh(control)
                 state={**state,'status':'succeeded','catalog':result}
+            elif payload['schema_version']=='openpine.venue-events.1':
+                from packages.marketdata.registry import adapter
+                from packages.contracts.market import InstrumentKey
+                key=InstrumentKey.from_payload(payload['instrument'])
+                rows=adapter(key).events(payload['channel'],control)
+                control.check()
+                with background_slot(self.manager.limiter,'prepare',control):
+                    receipt=self.event_store().save(key,payload['channel'],rows,time.time_ns()//1000000)
+                state={**state,'status':'succeeded','events':receipt}
+            elif payload['schema_version']=='openpine.venue-catalog.1':
+                from packages.contracts.market import InstrumentKey
+                key=InstrumentKey.from_payload(payload['instrument'])
+                rows=list(self.resolve(key).discover(control))
+                if not rows or any((r.instrument.exchange,r.instrument.market)!=(key.exchange,key.market) for r in rows):
+                    raise ValueError('Unexpected catalogue scope.')
+                control.check()
+                self.repository.replace_instruments(rows,key.exchange+'/'+key.market+'/')
+                state={**state,'status':'succeeded','catalog':{'instruments':len(rows)}}
             elif payload['schema_version']=='openpine.file-acquisition.1':
                 state=self._file(state,payload,control)
             else: state=self._history(state,HistoryRequest.from_payload(payload),control)
@@ -146,26 +195,34 @@ class HistoryJobs:
         if request.source=='archive':
             from packages.marketdata.archive import ArchiveHistory
             provider=ArchiveHistory(self.provider)
-        else: provider=self.provider
+        else: provider=self.resolve(request.instrument)
         query=DataQuery(request.instrument.pine_symbol,request.timeframe,request.start_ms,request.end_ms)
-        namespace='binance.spot.rest.1' if request.source=='rest' else 'binance.spot.archive.1'
+        namespace=request.instrument.profile+'.'+request.source+'.1'
+        legacy=request.instrument.profile=='binance.spot'
         if state['as_of'] is None:
-            as_of=self.provider.server_time(control)
+            as_of=(self.provider if legacy else provider).server_time(control)
             if request.end_ms>as_of: raise ValueError('Historical range extends beyond exchange time.')
             meta=self.repository.instrument(request.instrument)
+            if not legacy and meta is None:
+                meta=provider.metadata(control)
+                if meta.instrument!=request.instrument: raise ValueError('Unexpected provider instrument.')
+                self.repository.upsert_instrument(meta)
             if meta is None:
                 rows=normalize_exchange_info(self.provider.transport('/api/v3/exchangeInfo',{'symbol':request.instrument.symbol,'showPermissionSets':'false'},control=control),as_of)
                 if len(rows)!=1 or rows[0].instrument!=request.instrument: raise ValueError('Exchange returned a different instrument.')
                 self.repository.upsert_instrument(rows[0]);meta=rows[0]
             first=meta.first_available_ms
-            if first is None:
+            if legacy and first is None:
                 first=self.provider.first_available(request.instrument,as_of,control)
                 if first is not None:self.repository.first_available(request.instrument,first)
             end=min(request.end_ms,floor_open(as_of,request.timeframe))
             ranges=([(request.start_ms,end)] if request.refresh else self.manager.market.missing(namespace,DataQuery(query.symbol,query.timeframe,query.start_ms,end))) if end>request.start_ms else []
             from packages.contracts.environment import spot_instrument
-            state={**state,'instrument_environment':spot_instrument(meta),'trading_rules':{'schema_version':'openpine.trading-rules.1','tick_size':meta.tick_size,'quantity_step':meta.quantity_step,'minimum_quantity':None,'minimum_notional':None},'as_of':as_of,'first_available_ms':first,'ranges':ranges,'range_index':0,
+            state={**state,'instrument_environment':spot_instrument(meta) if request.instrument.market=='spot' else None,'trading_rules':{'schema_version':'openpine.trading-rules.1','tick_size':meta.tick_size,'quantity_step':meta.quantity_step,'minimum_quantity':None,'minimum_notional':None},'as_of':as_of,'first_available_ms':first,'ranges':ranges,'range_index':0,
                 'cursor':ranges[0][0] if ranges else end}
+            if not legacy:state['instrument_metadata']=meta.payload()
+            if request.instrument.exchange=='moex':
+                state['schedule']=provider.schedule(request,control)
             self.repository.save_task(state)
         for index in range(state['range_index'],len(state['ranges'])):
             start,stop=state['ranges'][index]
@@ -202,19 +259,24 @@ class HistoryJobs:
                 if getattr(getattr(error,'diagnostic',None),'code',None)!='DATA_EMPTY': raise
                 snapshot_id=None
             if snapshot_id and state.get('instrument_environment') is not None:snapshot_id=self.manager.market.with_environment(snapshot_id,state['instrument_environment'],state.get('trading_rules'))
+            if snapshot_id and not legacy:
+                snapshot_id=self.manager.market.with_market_profile(snapshot_id,state['instrument_metadata'],
+                    state['trading_rules'],state.get('schedule'))
             rows=self.manager.market.source(snapshot_id).rows() if snapshot_id else ()
             report=coverage_report(query,rows,as_of=state['as_of'],first_available=state['first_available_ms'],
-                unfetched=self.manager.market.missing(namespace,query))
+                unfetched=self.manager.market.missing(namespace,query),market_schedule=state.get("schedule"))
         state={**state,'snapshot_id':snapshot_id,'coverage':report,'status':'succeeded' if snapshot_id else 'empty'}
         if request.gap_policy=='fail' and not report['confirmed_complete']:
             # Keep the diagnostic report, but never publish a partial range as success.
             state={**state,'status':'failed','error':'Confirmed candle coverage is incomplete.'}
         return state
 
-    def _loop(self):
+    def _loop(self,exchange='binance'):
+        # Serialize overlapping refreshes within one exchange, allow independent venues to progress.
         while not self.stopping.is_set():
             try:
-                ready=[s for s in self.repository.tasks('queued') if s.get('retry_at',0)<=time.time()]
+                ready=[s for s in self.repository.tasks('queued') if s.get('retry_at',0)<=time.time()
+                       and self.repository.request(s['task_id']).get('instrument',{}).get('exchange','binance')==exchange]
                 if ready:self.process(ready[-1]['task_id'])
                 else:self.wake.wait(.25);self.wake.clear()
             except Exception as error:
@@ -222,9 +284,9 @@ class HistoryJobs:
 
     def close(self):
         self.stopping.set();self.wake.set()
-        if self.thread:
-            self.thread.join(timeout=15)
-            if self.thread.is_alive(): raise RuntimeError('Acquisition thread did not stop within its network bound.')
+        for thread in self.threads+([self.thread] if self.thread else []):
+            thread.join(timeout=15)
+            if thread.is_alive(): raise RuntimeError('Acquisition thread did not stop within its network bound.')
 
     def __enter__(self):return self
     def __exit__(self,*args):self.close()

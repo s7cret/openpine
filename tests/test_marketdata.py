@@ -35,7 +35,7 @@ class ContractsTests(unittest.TestCase):
         self.assertNotEqual(KEY.key,InstrumentKey('binance','usdm','BTCUSDT').key)
         self.assertEqual(InstrumentKey.from_payload({'exchange':'binance','market':'spot','symbol':'BTCUSDT','price_kind':'trade'}),KEY)
         self.assertEqual(InstrumentKey.from_pine('BINANCE:币安人生USDT').symbol,'币安人生USDT')
-        for value in ('BTCUSDT','BINANCE:BTCUSDT.P','BINANCE:btcusdt','BYBIT:BTCUSDT','BINANCE:BTC/USDT','BINANCE:BTC\u200bUSDT'):
+        for value in ('BTCUSDT','BINANCE:BTCUSDT.P','BINANCE:btcusdt','UNKNOWN:BTCUSDT','BINANCE:BTC/USDT','BINANCE:BTC\u200bUSDT'):
             with self.assertRaises(ValueError): InstrumentKey.from_pine(value)
 
     def test_catalog_steps_status_and_atomic_validation(self):

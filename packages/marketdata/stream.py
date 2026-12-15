@@ -42,9 +42,20 @@ class BinanceSocket:
             from websockets.sync.client import connect
             connector=connect
         url=f'wss://stream.binance.com:9443/ws/{quote(instrument.symbol.lower(),safe="")}@kline_{INTERVALS[timeframe]}'
+        subscribe=None
+        if instrument.profile!='binance.spot':
+            from .registry import adapter,validate
+            validate(instrument,timeframe,live=True)
+            url,subscribe=adapter(instrument).subscription(timeframe)
         self.context=connector(url,open_timeout=10,close_timeout=2,ping_interval=20,ping_timeout=20,
             max_size=65536,max_queue=16,compression=None)
         self.socket=self.context.__enter__()
+        if subscribe is not None:
+            import json
+            try:self.socket.send(json.dumps(subscribe))
+            except Exception:
+                self.context.__exit__(None,None,None)
+                raise
         self.lock,self.closed=threading.Lock(),False
 
     def recv(self,timeout=.5):

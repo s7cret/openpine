@@ -107,18 +107,20 @@ class LiveRepository:
         if not rows or len(rows)<1000 and not force:return
         bars=[HistoricalBar(**loads(raw)) for _,raw in rows]
         config=self.config(identifier);key=config['instrument'];tf=config['timeframe']
-        snapshot_id=store.ingest({'context_id':'binance.spot.'+key['symbol']+'.'+tf,'symbol':'BINANCE:'+key['symbol'],
-            'timeframe':tf,'bar_schema':'openpine.historical-bars.2'},bars,{'provider':'binance.spot.ws.1','feed_id':identifier})
-        query=DataQuery('BINANCE:'+key['symbol'],tf,bars[0].time,next_open(bars[-1].time,tf))
+        from packages.contracts.market import InstrumentKey
+        instrument=InstrumentKey.from_payload(key)
+        snapshot_id=store.ingest({'context_id':instrument.profile+'.'+key['symbol']+'.'+tf,'symbol':instrument.pine_symbol,
+            'timeframe':tf,'bar_schema':'openpine.historical-bars.2'},bars,{'provider':instrument.profile+'.ws.1','feed_id':identifier})
+        query=DataQuery(instrument.pine_symbol,tf,bars[0].time,next_open(bars[-1].time,tf))
         with self.db.transaction():
             start=previous=bars[0].time
             for index,bar in enumerate(bars):
                 if index and next_open(previous,tf)!=bar.time:
-                    store.cover('binance.spot.ws.1',query,start,next_open(previous,tf),snapshot_id);start=bar.time
+                    store.cover(instrument.profile+'.ws.1',query,start,next_open(previous,tf),snapshot_id);start=bar.time
                 self.db.execute('UPDATE live_closed SET bar=NULL,snapshot_id=?,row_offset=? WHERE feed_id=? AND open_time=? AND bar IS NOT NULL',
                     (snapshot_id,index,identifier,bar.time))
                 previous=bar.time
-            store.cover('binance.spot.ws.1',query,start,next_open(previous,tf),snapshot_id)
+            store.cover(instrument.profile+'.ws.1',query,start,next_open(previous,tf),snapshot_id)
 
     def candles(self,store,identifier,start_ms,end_ms,*,offset=0,limit=1000):
         rows=self.db.execute('SELECT open_time,bar,snapshot_id,row_offset,sha256 FROM live_closed '

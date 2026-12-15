@@ -51,7 +51,7 @@ class FeedHub:
                 if not self.repository.sessions(identifier,active=True):stop.set()
             return stop.is_set()
         control=RequestControl(cancelled=cancelled,timeout=3600)
-        as_of=self.history.provider.server_time(control);end=floor_open(as_of,tf)
+        as_of=self.history.resolve(key).server_time(control);end=floor_open(as_of,tf)
         # Re-read the last closed candle too: revisions must never disappear into deduplication.
         start=max(config['start_ms'],state['last_closed_ms'] if state['last_closed_ms'] is not None else config['start_ms'])
         if start>=end:return
@@ -79,8 +79,21 @@ class FeedHub:
 
     def ingest(self,identifier,payload,*,received_at=None):
         config=self.repository.config(identifier);state=self.repository.state(identifier)
-        observation=normalize(payload,InstrumentKey.from_payload(config['instrument']),config['timeframe'],
-            self.clock() if received_at is None else received_at)
+        key=InstrumentKey.from_payload(config['instrument'])
+        now=self.clock() if received_at is None else received_at
+        if key.profile=='binance.spot':
+            observations=(normalize(payload,key,config['timeframe'],now),)
+        else:
+            observations=self.history.resolve(key).decode(payload,config['timeframe'],now)
+        result=None
+        for observation in observations:
+            if observation.instrument!=key or observation.timeframe!=config['timeframe']:
+                raise ValueError('Unexpected stream identity.')
+            result=self._apply(identifier,payload,observation)
+        return result
+
+    def _apply(self,identifier,payload,observation):
+        state=self.repository.state(identifier)
         previous=state['last_observation'];disposition='apply'
         if state['last_closed_ms'] is not None and observation.open_time<=state['last_closed_ms']:
             known=self.repository.closed(identifier,observation) if observation.closed else True

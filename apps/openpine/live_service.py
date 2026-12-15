@@ -61,7 +61,7 @@ class LiveSessions:
         if not instrument_required and not has_alerts:
             return None, {}
         control = RequestControl(cancelled=self.stopping.is_set, timeout=60)
-        as_of = self.history.provider.server_time(control)
+        as_of = min(self.history.resolve(InstrumentKey.from_payload(b['instrument'])).server_time(control) for b in bindings.values())
         environments = {}
         for identifier, binding in bindings.items():
             interval = binding['timeframe']
@@ -84,6 +84,8 @@ class LiveSessions:
         if type(payload['fresh_feed']) is not bool:raise ValueError('fresh_feed requires a strict boolean.')
         key=InstrumentKey.from_payload(payload['instrument']);key.pine_symbol
         tf=payload['timeframe']
+        from packages.marketdata.registry import validate
+        validate(key,tf,live=True)
         if (tf not in EXECUTION or type(payload['start_ms']) is not int or payload['start_ms']<0
                 or floor_open(payload['start_ms'],tf)!=payload['start_ms']):raise ValueError('Live requires an aligned supported UTC interval.')
         with self.lock,self.manager.limiter.slot('prepare'):
@@ -108,7 +110,7 @@ class LiveSessions:
             execution_settings=admitted_settings(program,payload['settings']) if 'settings' in payload else settings_for(program,payload.get('inputs'))
             from packages.contracts.prepared_requests import graph
             from packages.contracts.contexts import MarketContext
-            graph(program,execution_settings,primary=MarketContext('primary',key.pine_symbol,tf,'binance.spot.arrivals.2'))
+            graph(program,execution_settings,primary=MarketContext('primary',key.pine_symbol,tf,key.profile+'.arrivals.2'))
             payload={k:v for k,v in payload.items() if k not in ('inputs','settings')}
             if execution_settings is not None:payload['settings']=execution_settings
             from packages.contracts.intrabar import resolve,source_setting
@@ -122,9 +124,9 @@ class LiveSessions:
             if settings is None and strategy:settings=asdict(BrokerSettings(meta.tick_size,meta.quantity_step))
             if payload.get('contexts') or request_nodes(program):return self.graph.create(payload,program,settings,connect=connect)
             environment_as_of, environment_args = self.replay_environment(program, {'primary': {
-                'timeframe': tf, 'start_ms': payload['start_ms'], 'instrument_metadata': meta,
+                'instrument': asdict(key), 'timeframe': tf, 'start_ms': payload['start_ms'], 'instrument_metadata': meta,
             }})
-            context=MarketContext('primary',key.pine_symbol,tf,'binance.spot.arrivals.1')
+            context=MarketContext('primary',key.pine_symbol,tf,key.profile+'.arrivals.1')
             replay=self.replays.create({'input_ref':payload['input_ref'],'contexts':[asdict(context)],'primary_id':'primary',
                 'broker_settings':settings,'timeout_seconds':payload['timeout_seconds'],'event_profile':RECEIVED_PROFILE,**environment_args,
                 **({'broker_profile':payload['broker_profile']} if payload.get('broker_profile') else {}),
@@ -181,7 +183,7 @@ class LiveSessions:
         if state['warmup_task'] is None:
             config=self.repository.session_config(state['session_id']);key=InstrumentKey.from_payload(config['instrument'])
             control=RequestControl(cancelled=lambda:self.stopping.is_set() or self.repository.session(state['session_id'])['desired']!='running',timeout=60)
-            end=floor_open(config['environment_as_of'] if 'environment_as_of' in config else self.history.provider.server_time(control),config['timeframe'])
+            end=floor_open(config['environment_as_of'] if 'environment_as_of' in config else self.history.resolve(key).server_time(control),config['timeframe'])
             if config['start_ms']>=end:raise ValueError('Warmup must include at least one completed interval before live data.')
             task=self.history.submit(HistoryRequest(key,config['timeframe'],config['start_ms'],end,config.get('gap_policy','fail'),
                 refresh=config.get('fresh_feed',False)).payload())

@@ -60,18 +60,21 @@ class RateGovernor:
 
 
 class HTTPTransport:
+    base = BASE
+    weights = WEIGHTS
+
     def __init__(self, *, governor=None, opener=urllib.request.urlopen, max_retries=3):
         self.governor, self.opener, self.max_retries = governor or RateGovernor(), opener, max_retries
 
     def __call__(self, path, params, *, control=None):
-        if path not in WEIGHTS: raise ValueError('Unsupported public exchange endpoint.')
+        if path not in self.weights: raise ValueError('Unsupported public exchange endpoint.')
         control = control or RequestControl(timeout=60)
-        url = BASE+path+'?'+urllib.parse.urlencode(params)
+        url = self.base+path+'?'+urllib.parse.urlencode(params)
         request = urllib.request.Request(url,headers={'User-Agent':'OpenPine-R6/2','Accept':'application/json'})
         for attempt in range(self.max_retries+1):
-            self.governor.acquire(WEIGHTS[path],control)
+            self.governor.acquire(self.weights[path],control)
             try:
-                max_bytes=16*1024*1024 if path=='/api/v3/exchangeInfo' else 2*1024*1024
+                max_bytes=16*1024*1024 if self.base!=BASE or path=='/api/v3/exchangeInfo' else 2*1024*1024
                 with self.opener(request,timeout=min(10,max(.1,control.deadline-control.clock()))) as response:
                     self.governor.observe(response.headers)
                     raw=response.read(max_bytes+1)

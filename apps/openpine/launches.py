@@ -136,8 +136,8 @@ class Launches:
         for spec in [config['primary'],*config['contexts']]:
             if spec['kind']=='history':
                 history=HistoryRequest.from_payload(spec['request']);check(history.timeframe)
-                if (history.instrument.exchange,history.instrument.market,history.instrument.price_kind)!=('binance','spot','trade'):
-                    raise ValueError('The configured provider serves Binance Spot trade candles.')
+                from packages.marketdata.registry import validate
+                validate(history.instrument,history.timeframe,history.source)
         requirements=self.requirements(config['input_ref'],config['inputs'],primary_context=self.primary_metadata(config['primary']));primary=self._source_pair(config['primary'])
         from packages.contracts.fx import Rates
         from packages.contracts.corporate import fail

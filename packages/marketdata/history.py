@@ -34,7 +34,7 @@ def normalize_rows(rows, request, start, stop, as_of, limit):
         result.append(HistoricalBar(row[0],values[3],values[0],values[1],values[2],values[4]))
     if result:
         if any(b.low<=0 for b in result):raise ValueError('Spot candles require positive prices.')
-        validate_data(HistoricalData('binance.spot.'+request.instrument.symbol+'.'+request.timeframe,
+        validate_data(HistoricalData(request.instrument.profile+'.'+request.instrument.symbol+'.'+request.timeframe,
             request.instrument.pine_symbol,request.timeframe,tuple(result),schema_version='openpine.historical-bars.2'))
     return tuple(result)
 
@@ -77,5 +77,5 @@ class BinanceHistory:
 
 
 def metadata(request):
-    return {'context_id':'binance.spot.'+request.instrument.symbol+'.'+request.timeframe,
+    return {'context_id':request.instrument.profile+'.'+request.instrument.symbol+'.'+request.timeframe,
         'symbol':request.instrument.pine_symbol,'timeframe':request.timeframe,'bar_schema':'openpine.historical-bars.2'}

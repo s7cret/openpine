@@ -10,8 +10,19 @@ def timestamp(value):
     return type(value) is int and 0 <= value < 2**63
 
 
+MARKETS = {
+    'binance': ('spot','usdm','coinm','option'),
+    'bybit': ('spot','linear','inverse','option'),
+    'okx': ('spot','swap','futures','option'),
+    'moex': ('equities','bonds','fx','index','futures','options'),
+}
+DEFAULT_MARKET = {venue: markets[0] for venue,markets in MARKETS.items()}
+
+
 def symbol_text(value):
-    return type(value) is str and 2<=len(value)<=30 and value.isalnum() and value.upper()==value
+    return (type(value) is str and 1 <= len(value) <= 64 and value.upper() == value
+            and value[0].isalnum() and value[-1].isalnum()
+            and all(c.isalnum() or c in '-_' or (c=='.' and value[i-1].isdigit() and value[i+1].isdigit()) for i,c in enumerate(value)))
 
 
 def asset_text(value):
@@ -27,8 +38,8 @@ class InstrumentKey:
 
     def __post_init__(self):
         if (type(self.exchange) is not str or not re.fullmatch(r'[a-z][a-z0-9_]{0,31}', self.exchange)
-                or self.market not in ('spot', 'usdm', 'coinm')
-                or not symbol_text(self.symbol)
+                or self.market not in MARKETS.get(self.exchange, ())
+                or not symbol_text(self.symbol) or self.exchange=='moex' and self.price_kind!='trade'
                 or self.price_kind not in ('trade', 'mark', 'index')):
             raise ValueError('Invalid canonical instrument identity.')
 
@@ -36,10 +47,17 @@ class InstrumentKey:
     def key(self): return '/'.join((self.exchange, self.market, self.symbol, self.price_kind))
 
     @property
+    def profile(self):
+        return self.exchange+'.'+self.market+('' if self.price_kind=='trade' else '.'+self.price_kind)
+
+    @property
     def pine_symbol(self):
-        if (self.exchange, self.market, self.price_kind) != ('binance', 'spot', 'trade'):
-            raise ValueError('This acquisition profile supports Binance Spot trade candles only.')
-        return 'BINANCE:' + self.symbol
+        name=self.exchange.upper()+':'+self.symbol
+        if self.market != DEFAULT_MARKET[self.exchange]:
+            name+='.'+self.market.upper()
+        if self.price_kind!='trade':
+            name+='.'+self.price_kind.upper()
+        return name
 
     @classmethod
     def from_payload(cls, value):
@@ -49,9 +67,17 @@ class InstrumentKey:
 
     @classmethod
     def from_pine(cls, value):
-        if type(value) is not str or not value.startswith('BINANCE:'):
-            raise ValueError('Use an explicit BINANCE:SYMBOL Spot identity.')
-        return cls('binance', 'spot', value[8:])
+        if type(value) is not str or value.count(':') != 1:
+            raise ValueError('Use an explicit EXCHANGE:SYMBOL identity.')
+        exchange, name=value.split(':')
+        exchange=exchange.lower()
+        parts=name.split('.')
+        price=parts.pop().lower() if len(parts)>1 and parts[-1] in ('MARK','INDEX') and exchange!='moex' else 'trade'
+        market=parts.pop().lower() if len(parts)>1 and parts[-1].lower() in MARKETS.get(exchange,()) else DEFAULT_MARKET.get(exchange)
+        result=cls(exchange,market,'.'.join(parts),price)
+        if result.pine_symbol!=value:
+            raise ValueError('Use a canonical qualified instrument.')
+        return result
 
 
 def positive_decimal(value):

@@ -50,8 +50,7 @@ async function prepare(){
     }else{
       const start=Date.parse($("start").value+"Z"),end=Date.parse($("end").value+"Z"),symbol=$("symbol").value;
       if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end)throw new Error("Укажите корректный диапазон UTC");
-      if(!/^BINANCE:[\p{L}\p{N}]{2,30}$/u.test(symbol)||symbol!==symbol.toUpperCase())throw new Error("Укажите BINANCE:SYMBOL для рынка Spot");
-      const task=await api("/api/market/history",{schema_version:"openpine.history-request.1",instrument:{exchange:"binance",market:"spot",symbol:symbol.slice(8),price_kind:"trade"},timeframe:$("timeframe").value,start_ms:start,end_ms:end,gap_policy:$("allow-data-gaps").checked?"allow_with_metadata":"fail",refresh:false,source:$("history-kind").value});
+      const task=await api("/api/market/history",{schema_version:"openpine.history-request.1",instrument:marketKey(symbol),timeframe:$("timeframe").value,start_ms:start,end_ms:end,gap_policy:$("allow-data-gaps").checked?"allow_with_metadata":"fail",refresh:false,source:$("history-kind").value});
       $("cancel-fetch").hidden=false;
       acquisitionTask=task.task_id;
       const state=await waitAcquisition(task.task_id,s=>{$("data-summary").textContent=`${s.bars.toLocaleString("ru")} баров сохранено · ${s.pages} страниц · ${labels[s.status]||s.status}`;});

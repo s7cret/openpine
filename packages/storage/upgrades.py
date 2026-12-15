@@ -8,7 +8,7 @@ from pathlib import Path
 
 from packages.contracts.wire import atomic_json, immutable_json, read_json
 from packages.contracts import OpenPineError
-from .backup import durable_copy, publish_directory
+from .backup import copy_events, durable_copy, event_snapshot, publish_directory, valid_member
 from .database import Database, SCHEMA_VERSION
 from .inspection import ReadDatabase, ReadObjects
 from .lease import Lease
@@ -22,7 +22,7 @@ def verify_backup(root):
         raise ValueError('Invalid upgrade backup.')
     if 'catalog.sqlite3' not in manifest['files']: raise ValueError('Backup has no catalog.')
     for name, sha in manifest['files'].items():
-        if name != 'catalog.sqlite3' and not re.fullmatch(r'objects/[0-9a-f]{2}/[0-9a-f]{64}', name):
+        if not valid_member(name, sha):
             raise ValueError('Invalid backup path.')
         path = root/name
         if not path.resolve().is_relative_to(root) or path.is_symlink() or file_hash(path) != sha:
@@ -48,7 +48,8 @@ def exact_backup(db, root, destination, *, upgrade_id):
     objects = ReadObjects(root/'objects')
     members = sorted(objects.root.glob('[0-9a-f][0-9a-f]/*'))
     members = [p for p in members if re.fullmatch('[0-9a-f]{64}',p.name)]
-    size = sum(p.stat().st_size for p in members) + (root/'catalog.sqlite3').stat().st_size*2
+    events = event_snapshot(root)
+    size = sum(p.stat().st_size for p in events) + sum(p.stat().st_size for p in members) + (root/'catalog.sqlite3').stat().st_size*2
     from .disk import DiskAdmission
     with DiskAdmission(destination.parent).slot(size,kind='upgrade-backup'), tempfile.TemporaryDirectory(prefix='.upgrade-backup-',dir=destination.parent) as temporary:
         target = Path(temporary)
@@ -63,6 +64,7 @@ def exact_backup(db, root, destination, *, upgrade_id):
             durable_copy(original,output)
             if file_hash(output) != path.name: raise ValueError('Backup copy differs.')
             files[name] = path.name
+        copy_events(root, target, events, files)
         immutable_json(target/'backup.json',{'schema_version':'openpine.backup.1','files':files})
         immutable_json(target/'upgrade-origin.json',{'upgrade_id':upgrade_id,'schema':db.version})
         verify_backup(target)
