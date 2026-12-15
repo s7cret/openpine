@@ -40,6 +40,29 @@ class CandleSource:
         self.context_id = self.identity.context_id
         self.threads, self.memory_mb = threads, memory_mb
 
+    def print_windows(self):
+        """Read ordered windows from the same verified Parquet objects as their bars."""
+        from packages.contracts.market_prints import index
+        provenance = self.manifest["provenance"]
+        if not any(part.get("trade_prints") for part in self.manifest["parts"]):
+            return index(provenance)
+        windows = []
+        size = 0
+        with connection(threads=self.threads, memory_mb=self.memory_mb) as db:
+            for part in self.manifest["parts"]:
+                if not part.get("trade_prints"):
+                    continue
+                path = self.objects.verify(part["object_id"])
+                cursor = db.execute("SELECT time,trade_prints FROM read_parquet(?) "
+                    "WHERE time>=? AND time<? AND trade_prints IS NOT NULL ORDER BY time",
+                    [str(path), part["select_start"], part["select_end"]])
+                while row := cursor.fetchone():
+                    size += len(row[1])
+                    if size > 8 * 1024**2:
+                        raise ValueError("Selected trade windows exceed 8 MiB.")
+                    windows.append([row[0], loads(row[1])])
+        return index(dict(trade_prints=windows))
+
     def drawing_positions(self, timestamps):
         from .candle_clock import positions
         return positions(self, timestamps)
@@ -188,6 +211,15 @@ class CandleStore:
             (snapshot_id, canonical({"object_id": object_id}), time.time()))
         return snapshot_id
 
+    def with_contract(self, snapshot_id, contract):
+        original = self.manifest(snapshot_id)
+        identity = original['identity']
+        provenance = dict(original['provenance'], derivative_contract=contract)
+        if len(canonical(provenance)) > 65536:
+            raise ValueError('Reduce the funding window to fit 64 KiB of provenance.')
+        return self._register(original['metadata'], original['parts'], provenance, identity['count'],
+                              identity['first_ms'], identity['last_ms'], original['logical_sha256'])
+
     def with_market_profile(self,snapshot_id,metadata,rules,schedule=None):
         from packages.contracts.market import InstrumentMetadata
         from packages.contracts.economics import validate_rules
@@ -221,6 +253,17 @@ class CandleStore:
         metadata = dict(metadata)
         if metadata.keys() != {"context_id", "symbol", "timeframe", "bar_schema"}:
             raise ValueError("Unknown candle metadata fields.")
+        prints = None
+        if isinstance(provenance, dict) and 'trade_prints' in provenance and len(canonical(provenance)) > 65536:
+            from packages.contracts.market_prints import index, checked
+            from packages.contracts import intrabar_windows
+            if len(canonical(provenance)) > 8 * 1024**2:
+                raise ValueError("Snapshot with ordered trade windows exceeds 8 MiB of provenance.")
+            prints = index(provenance)
+            if prints.keys() & intrabar_windows.index(provenance).keys():
+                raise ValueError("Choose trades or intrabar OHLCV per window.")
+            provenance = dict(provenance)
+            del provenance["trade_prints"]
         if not isinstance(provenance, dict) or not provenance.get("provider") or len(canonical(provenance)) > 65536:
             raise ValueError("Candle provenance requires a provider.")
         if 'environment' in provenance:
@@ -256,16 +299,27 @@ class CandleStore:
                         raw = row_bytes(bar); h.update(raw); block_hash.update(raw)
                         writer.writerow([bar.time, *(getattr(bar, s) for s in SLOTS)])
                 with connection(temporary=temporary) as db:
-                    db.execute(f"COPY (SELECT * FROM read_csv({quoted(csv_path)}, header=false, "
-                        "columns={'time':'BIGINT','open':'DOUBLE','high':'DOUBLE','low':'DOUBLE','close':'DOUBLE','volume':'DOUBLE'})) "
-                        f"TO {quoted(parquet)} (FORMAT PARQUET, COMPRESSION ZSTD)")
+                    query = (f"SELECT * FROM read_csv({quoted(csv_path)}, header=false, "
+                        "columns={'time':'BIGINT','open':'DOUBLE','high':'DOUBLE','low':'DOUBLE','close':'DOUBLE','volume':'DOUBLE'})")
+                    if prints is not None:
+                        windows = [(bar.time, canonical(checked(bar, prints.pop(bar.time), metadata["timeframe"])).decode())
+                                   for bar in batch if bar.time in prints]
+                        db.execute("CREATE TABLE tape AS SELECT unnest(?::BIGINT[]) AS time, "
+                                   "unnest(?::VARCHAR[]) AS trade_prints",
+                                   [[t for t, _ in windows], [w for _, w in windows]])
+                        query += " LEFT JOIN tape USING (time) ORDER BY time"
+                    db.execute(f"COPY ({query}) TO {quoted(parquet)} (FORMAT PARQUET, COMPRESSION ZSTD)")
                 sha = self.objects.publish(parquet)
                 parts.append({"object_id": sha, "logical_sha256": block_hash.hexdigest(), "count": len(batch),
                     "first_ms": batch[0].time, "last_ms": batch[-1].time,
                     "select_start": batch[0].time, "select_end": batch[-1].time + 1})
+                if prints is not None:
+                    parts[-1]["trade_prints"] = True
                 first = batch[0].time if first is None else first
                 last, count = batch[-1].time, count + len(batch)
                 parquet.unlink()
+        if prints:
+            raise ValueError("Trade observations outside the snapshot.")
         if not count:
             invalid("A snapshot must contain at least one candle.")
         return self._register(metadata, parts, provenance, count, first, last, h.hexdigest(), legacy=legacy)
@@ -292,6 +346,9 @@ class CandleStore:
             tuple(self.source(snapshot_id)), schema_version=metadata["bar_schema"])
         provenance = manifest["provenance"] if manifest["legacy"] else {
             **manifest["provenance"], "derived_from_snapshot_id": snapshot_id}
+        if any(part.get("trade_prints") for part in manifest["parts"]):
+            windows = CandleSource(self.objects, manifest).print_windows()
+            provenance = dict(provenance, trade_prints=[[t, rows] for t, rows in windows.items()])
         snapshot = make_snapshot(data, provenance)
         if manifest["legacy"] and snapshot.sha256 != snapshot_id:
             raise ValueError("Legacy snapshot identity mismatch after Parquet roundtrip.")

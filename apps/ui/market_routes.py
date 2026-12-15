@@ -15,6 +15,12 @@ def query(handler,names):
 def get(handler,path):
     server=handler.server
     if path=='/api/market/capabilities':value=capabilities()
+    elif path=='/api/market/resolve':
+        params=query(handler,('symbol','as_of'))
+        value=server.history.scanner.resolve(params['symbol'],int(params['as_of']) if 'as_of' in params else None)
+    elif path=='/api/market/scanner':
+        with server.jobs.limiter.slot('read'):
+            value=server.history.scanner.view(**query(handler,('q','profile','sort','order','limit','watch','resolve')))
     elif path=='/api/market/providers':
         value=server.history.capabilities()
     elif path=='/api/market/streams':
@@ -66,7 +72,18 @@ def get(handler,path):
 
 def post(handler,path,payload):
     server=handler.server
-    if path.startswith('/api/market/maintenance/'):
+    if path.startswith('/api/market/scanner/'):
+        import time
+        scanner=server.history.scanner
+        if type(payload)!=dict:raise ValueError('Expected scanner settings.')
+        if path.endswith('/refresh') and set(payload)=={'profiles'}:
+            value=scanner.refresh(payload['profiles']);status=202
+        elif path.endswith('/watch') and 'symbols' in payload and set(payload)<={'symbols','interval','bars','timeframe'}:
+            value=scanner.configure(**payload);status=200
+        elif path.endswith('/sync') and set(payload)=={'symbols','timeframe','bars'}:
+            value=scanner.sync(**payload,now=time.time_ns()//1000000);status=202
+        else:raise ValueError('Invalid scanner action.')
+    elif path.startswith('/api/market/maintenance/'):
         from apps.openpine.market_maintenance import MarketMaintenance
         maintenance=MarketMaintenance(server.jobs,live=server.live)
         if path=='/api/market/maintenance/rotate':

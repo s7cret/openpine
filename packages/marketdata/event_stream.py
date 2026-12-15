@@ -21,6 +21,10 @@ _OKX = {'trades': 'trades', 'book': 'books', 'premium': 'mark-price', 'funding':
 
 
 def channels(key):
+    if type(key) is InstrumentKey and key.price_kind=='trade':
+        from .registry import module
+        provider=module(key.exchange)
+        if hasattr(provider,'STREAMS'):return provider.STREAMS.get(key.market,())
     if type(key) is InstrumentKey and key.exchange=='deribit' and key.price_kind=='trade':
         return ('trades','book')
     if (type(key) is not InstrumentKey or key.price_kind != 'trade'
@@ -229,6 +233,11 @@ def _frames(socket, key, stop):
 
 
 def _connection(key, channel, stop, resume, connector):
+    from .registry import module
+    provider=module(key.exchange)
+    if hasattr(provider,'connection'):
+        yield from provider.connection(key,channel,stop,resume,connector)
+        return
     if key.exchange=='deribit':
         from .deribit_stream import connection
         yield from connection(key,channel,stop,resume,connector)
@@ -250,9 +259,17 @@ def _connection(key, channel, stop, resume, connector):
 
 def stream(key, channel, stop, *, connector=None):
     """Open one feed. Every reconnect resets depth and deduplicates recent tape IDs."""
+    from .registry import module
+    provider=module(key.exchange)
+    if hasattr(provider,'stream'):
+        if channel not in channels(key):raise ValueError('Unsupported stream.')
+        yield from provider.stream(key,channel,stop)
+        return
     from websockets.exceptions import WebSocketException
     from websockets.sync.client import connect
-    subscription(key, channel)
+    if hasattr(provider,'connection'):
+        if channel not in channels(key):raise ValueError('Unsupported stream.')
+    else:subscription(key,channel)
     failures = 0
     seen = OrderedDict()
     resume = False

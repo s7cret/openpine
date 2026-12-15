@@ -15,7 +15,8 @@ class RegistryTests(unittest.TestCase):
     def test_roundtrip_profiles_and_channel_rejections(self):
         names=set()
         profiles=matrix()
-        self.assertEqual(len(profiles),21)
+        self.assertEqual(len(profiles),38)
+        self.assertEqual(len({p["exchange"] for p in profiles}),12)
         for profile in profiles:
             for price in profile['price_kinds']:
                 key=InstrumentKey(profile['exchange'],profile['market'],'BTC-261225-0.7-C',price)

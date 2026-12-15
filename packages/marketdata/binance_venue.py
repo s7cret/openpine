@@ -216,3 +216,6 @@ class Adapter:
                 event.update(time_ms=self.server_time(control), time_source='observed')
             result.append(event)
         return tuple(sorted(result, key=lambda event: event['time_ms']))
+
+LIVE_MARKETS = ('spot', 'usdm', 'coinm')
+SAMPLE = {'spot': 'BTCUSDT', 'usdm': 'BTCUSDT', 'coinm': 'BTCUSD_PERP', 'option': 'SYMBOL'}

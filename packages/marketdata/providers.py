@@ -60,7 +60,10 @@ def make_snapshot(data, provenance):
         resolutions([], [(data.symbol,data.timeframe)], provenance['symbol_catalog'])
     raw = canonical(provenance)
     if len(raw) > 65536:
-        invalid("Snapshot provenance exceeds 64 KiB.")
+        if len(canonical({k:v for k,v in provenance.items() if k != 'trade_prints'})) > 65536:
+            invalid("Snapshot provenance exceeds 64 KiB.")
+        if len(raw) > 8 * 1024**2:
+            invalid("Snapshot with ordered trade windows exceeds 8 MiB of provenance.")
     body = {"schema_version": "openpine.market-snapshot.1", "data": data_payload(data),
             "data_sha256": data_identity(data).sha256, "provenance": loads(raw)}
     return MarketSnapshot(data, raw, digest(body))

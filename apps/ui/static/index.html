@@ -11,6 +11,27 @@
 <section class="card data-card"><div class="card-title"><h2><span class="step">02</span> Рыночные данные</h2></div><label for="data-source">Источник</label><select id="data-source"><option value="demo">Демонстрационные OHLCV</option><option value="file">Файл OHLCV / снимок</option><option value="binance">Биржи · история</option></select><div id="file-fields" hidden><label for="bars-file">JSON с барами или сохранённый снимок</label><input id="bars-file" type="file" accept=".json,application/json"></div><div id="binance-fields" hidden><div class="field-pair"><div><label for="symbol">Инструмент</label><input id="symbol" value="BINANCE:BTCUSDT"></div><div><label for="timeframe">Таймфрейм</label><select id="timeframe"><option value="1">1 минута</option><option value="5">5 минут</option><option value="15">15 минут</option><option value="60" selected>1 час</option><option value="240">4 часа</option><option value="D">1 день</option><option value="W">1 неделя</option><option value="M">1 месяц</option></select></div></div><label for="start">Начало, UTC (включительно)</label><input type="datetime-local" id="start" value="2024-01-01T00:00"><label for="end">Конец, UTC (исключительно)</label><input type="datetime-local" id="end" value="2024-01-02T00:00"></div><div class="data-actions"><button id="prepare" class="secondary">Подготовить данные</button><button id="download-snapshot" class="text-button" disabled>Сохранить снимок</button></div><div id="data-summary" class="data-summary">Четыре собственных бара для воспроизводимого примера.</div></section>
 </aside>
 <div class="results-column">
+<details id="scanner" class="card">
+<summary>Скринер рынков</summary>
+<div class="scan-grid">
+<label>Рынок<select id="scan-market"><option value="">Все рынки</option></select></label>
+<label>Поиск<input id="scan-query" placeholder="BTC"></label>
+<label>Сортировка<select id="scan-sort"><option value="volume">Объём</option><option value="change_pct">Изменение, %</option><option value="last">Цена</option><option value="bid">Спрос</option><option value="ask">Предложение</option><option value="open_interest">Открытый интерес</option><option value="funding">Финансирование</option><option value="deviation_pct">Отклонение, %</option></select></label>
+<label>Порядок<select id="scan-order"><option value="desc">По убыванию</option><option value="asc">По возрастанию</option></select></label>
+<button id="scan-fetch">Обновить котировки</button><button id="scan-local">Из кэша</button>
+</div>
+<label><input type="checkbox" id="scan-only"> Только сохранённое избранное</label>
+<details><summary>Состояние HTTP-подключений</summary><div id="scan-health"></div></details>
+<p id="scan-message" role="status"></p><div class="scan-table"><table><thead><tr><th>★</th><th>Инструмент</th><th>Цена</th><th>Изм. %</th><th>Объём</th><th>Bid</th><th>Ask</th><th>OI</th><th>Funding</th><th>Δ %</th><th>Получено</th><th>Качество</th></tr></thead><tbody id="scan-body"></tbody></table></div>
+<small>Объёмы указаны в единицах площадок. Для MOEX показатели за сессию. Δ — отклонение от медианы спотовой пары.</small>
+<div class="scan-grid">
+<label>Интервал, мин<input id="scan-tf" type="number" min="1" value="60"></label>
+<label>Свечей<input id="scan-bars" type="number" min="1" max="10000" value="24"></label>
+<label>Синхронизация, с · 0 выкл.<input id="scan-interval" type="number" min="0" value="0"></label>
+<button id="scan-save">Сохранить избранное и расписание</button>
+<button id="scan-sync">Загрузить историю</button><button id="scan-run">История и бэктест</button>
+</div><pre id="scan-log"></pre>
+</details>
 <details id="venue-center" class="card">
 <summary>Маркет-данные <span id="venue-count">Потоки и покрытие</span></summary>
 <div class="venue-content">
@@ -26,7 +47,14 @@
 <p>Диапазон UTC из полей истории. Для сделок учитываются только закрытые интервалы с наблюдениями.</p>
 <label>Сделки<select id="venue-prints"><option value="auto">Один тип в диапазоне</option><option value="individual">Отдельные</option><option value="aggregate">Агрегированные</option></select></label>
 <div class="live-actions"><button id="venue-read">События</button><button id="venue-bars">Свечи из сделок</button><button id="venue-pin">Снимок для Pine</button></div>
-<pre id="venue-preview"></pre></details>
+<div class="scan-grid">
+<label>Контракт<select id="venue-model"><option value="linear">Линейный</option><option value="inverse">Обратный</option></select></label>
+<label>Множитель<input id="venue-scale" type="number" min="0" step="any" value="1"></label>
+<button id="venue-contract">Закрепить funding за текущим снимком</button>
+<label>Завершённое задание<input id="venue-job" placeholder="ID бэктеста"></label>
+<button id="venue-revalue">Переоценить исполнения</button>
+<button id="venue-resolve">Найти аналоги</button>
+</div><pre id="venue-preview"></pre></details>
 <details><summary>Хранилище канала</summary>
 <div class="venue-fields"><label>Квота, МиБ<input type="number" id="venue-quota" min="1" max="1024" placeholder="Общая"></label>
 <label>Хранить дней<input type="number" id="venue-days" min="1" placeholder="Бессрочно"></label></div>

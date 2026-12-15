@@ -136,3 +136,6 @@ class Adapter(Windowed):
                          for r in reversed(rows))
         return tuple(dict(time_ms=observed, iv=number(r['markIv'], zero=True),
                           **{k: signed(r[k]) for k in ('delta', 'gamma', 'vega', 'theta')}) for r in rows)
+
+LIVE_MARKETS = ('spot', 'linear', 'inverse')
+SAMPLE = {'spot': 'BTCUSDT', 'linear': 'BTCUSDT', 'inverse': 'BTCUSD', 'option': 'SYMBOL'}

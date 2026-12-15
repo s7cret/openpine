@@ -231,6 +231,8 @@ class TradingExecution:
                 'price_distance':str(self.broker.limit_verification),
                 'fill_price':'limit',
                 'lot_entry_order':'nearest_extreme_first_then_distance_then_sequence'}
+        if hasattr(self.broker, 'contract_model'):
+            value['execution_model'] = self.broker.contract_model()
         if hasattr(self,'cycle'):value['calculation_cycle']=self.cycle.summary()
         from packages.contracts.strategy_queries import CALC_SUFFIX, calculation
         header = self.evaluation.program.statements[0]

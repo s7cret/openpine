@@ -73,13 +73,15 @@ class HTTPTransport:
         control = control or RequestControl(timeout=60)
         url = self.base+path+'?'+urllib.parse.urlencode(params)
         request = urllib.request.Request(url,headers={'User-Agent':'OpenPine-R6/2','Accept':'application/json'})
-        if self.base=='https://www.deribit.com':
+        if self.base=='https://api.gateio.ws':
+            request.add_header('X-Gate-Size-Decimal','1')
+        if self.base!=BASE:
             request.add_header('Accept-Encoding','gzip')
         for attempt in range(self.max_retries+1):
             self.governor.acquire(self.weights[path],control)
             try:
                 max_bytes=16*1024*1024 if self.base!=BASE or path=='/api/v3/exchangeInfo' else 2*1024*1024
-                with self.opener(request,timeout=min(10,max(.1,control.deadline-control.clock()))) as response:
+                with self.opener(request,timeout=min(30 if self.base!=BASE else 10,max(.1,control.deadline-control.clock()))) as response:
                     self.governor.observe(response.headers)
                     raw=response.read(max_bytes+1)
                     if len(raw)>max_bytes:

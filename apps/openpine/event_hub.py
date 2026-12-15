@@ -1,4 +1,4 @@
-"""One cancellable physical stream per instrument/channel. Subscribers share durable batches."""
+"""Multiplexed spot trades and bounded dedicated venue streams. Subscribers share durable batches."""
 from collections import OrderedDict
 from queue import Empty, Full, Queue
 import threading
@@ -7,6 +7,7 @@ import uuid
 
 from packages.contracts.market import InstrumentKey, timestamp
 from packages.contracts.wire import canonical, loads
+from packages.marketdata.pool import Admission, Pool, supported
 from packages.marketdata.tape import trade
 
 
@@ -15,7 +16,11 @@ def now_ms():
 
 
 class EventHub:
-    def __init__(self, history, *, factory=None, capacity=100):
+    def __init__(self, history, *, factory=None, capacity=1000, connector=None):
+        self.connector=connector
+        self.admission=Admission()
+        self.pools=[]
+        self.writer=None
         self.history=history
         self.factory=factory
         self.capacity=capacity
@@ -44,13 +49,18 @@ class EventHub:
             factory=self.factory
         identity=(key,channel)
         with self.lock:
-            if self.closed or len(self.clients)>=1024:
+            if self.closed or len(self.clients)>=5000:
                 raise ValueError('Subscription admission closed.')
             feed=self.feeds.get(identity)
             if feed is None:
                 if len(self.feeds)>=self.capacity:
                     raise ValueError('Physical stream budget exhausted.')
-                feed=Feed(self.history.event_store(),key,channel,factory)
+                pooled=self.factory is None and supported(key,channel)
+                if not pooled and sum(f.pool is None for f in self.feeds.values())>=100:
+                    raise ValueError('Dedicated stream budget exhausted.')
+                if pooled and self.writer is None:
+                    self.writer=Writer()
+                feed=Feed(self.history.event_store(),key,channel,factory,self.writer if pooled else None)
             client=restore_id or uuid.uuid4().hex
             if persistent:
                 self.history.manager.db.execute('INSERT INTO settings(name,value) VALUES(?,?)',
@@ -60,7 +70,18 @@ class EventHub:
                 if restore_id:
                     stamp=now_ms()
                     feed.queue.put((stamp,dict(kind='gap',time_ms=stamp,reason='coordinator_restart')))
-                feed.start()
+                if pooled:
+                    feed.schedule()
+                    for pool in self.pools:
+                        if pool.exchange==key.exchange and pool.add(feed):
+                            break
+                    else:
+                        pool=Pool(key.exchange,self.connector,self.admission)
+                        pool.add(feed)
+                        self.pools.append(pool)
+                    feed.pool=pool
+                else:
+                    feed.start()
             self.clients[client]=identity
             return dict(subscription=client,**feed.view())
 
@@ -72,13 +93,21 @@ class EventHub:
             identity=self.clients.pop(client)
             feed=self.feeds[identity]
             if identity not in self.clients.values():
-                feed.close()
+                self.retire(feed)
                 del self.feeds[identity]
             return feed.view()
 
+    def retire(self,feed):
+        if feed.pool and feed.pool.remove(feed):
+            self.pools.remove(feed.pool)
+        feed.close()
+
     def status(self):
         with self.lock:
-            return [dict(**f.view(),subscribers=list(self.clients.values()).count(k),subscriptions=[c for c,v in self.clients.items() if v==k])
+            clients={k:[] for k in self.feeds}
+            for client,key in self.clients.items():
+                clients[key].append(client)
+            return [dict(**f.view(),subscribers=len(clients[k]),subscriptions=clients[k])
                     for k,f in self.feeds.items()]
 
     def close(self):
@@ -87,13 +116,49 @@ class EventHub:
             for f in self.feeds.values():
                 f.stop.set()
             for f in self.feeds.values():
-                f.close()
+                self.retire(f)
+            if self.writer:
+                self.writer.close()
+                self.writer=None
             self.feeds.clear()
             self.clients.clear()
 
 
+class Writer:
+    """One ready entry per feed, round-robin batches under the store's single writer lease."""
+    def __init__(self):
+        self.ready=Queue()
+        self.thread=threading.Thread(target=self.run,daemon=True,name='pooled-event-writer')
+        self.thread.start()
+
+    def run(self):
+        while (feed:=self.ready.get()) is not None:
+            batch=[]
+            while len(batch)<128:
+                try:batch.append(feed.queue.get_nowait())
+                except Empty:break
+            try:
+                if batch:feed.write(batch)
+            except Exception as error:
+                feed.fail(error)
+                feed.done.set()
+                continue
+            with feed.pending:
+                feed.scheduled=False
+                feed.schedule()
+
+    def close(self):
+        self.ready.put(None)
+        self.thread.join(20)
+        if self.thread.is_alive():raise TimeoutError('Pooled writer did not drain.')
+
+
 class Feed:
-    def __init__(self,store,key,channel,factory):
+    def __init__(self,store,key,channel,factory,shared=None):
+        self.pool=None
+        self.shared=shared
+        self.pending=threading.RLock()
+        self.scheduled=False
         self.store,self.key,self.channel,self.factory=store,key,channel,factory
         self.stop=threading.Event()
         self.done=threading.Event()
@@ -103,8 +168,32 @@ class Feed:
         self.previous=None
         self.metrics=dict(status='connecting',error=None,received=0,written=0,duplicates=0,
                           gaps=0,rejected=0,outliers=0,lag_ms=None,high_water=0,latest=None)
+        if shared:return
         self.reader=threading.Thread(target=self.receive,daemon=True,name='market-event-reader')
         self.writer=threading.Thread(target=self.persist,daemon=True,name='market-event-writer')
+
+    def schedule(self):
+        with self.pending:
+            if self.scheduled or self.done.is_set():return
+            if not self.queue.empty():
+                self.scheduled=True
+                self.shared.ready.put(self)
+            elif self.stop.is_set():
+                self.done.set()
+
+    def push(self,row):
+        with self.pending:
+            if self.stop.is_set():return
+            try:
+                if len(canonical(row))>32768:raise ValueError('Stream frame exceeds 32 KiB.')
+                self.queue.put_nowait((now_ms(),row))
+            except Full:
+                self.fail(BufferError('Pooled queue exhausted. Resubscribe to resume.'))
+            except ValueError as error:
+                self.fail(error)
+            with self.lock:
+                self.metrics['high_water']=max(self.metrics['high_water'],self.queue.qsize())
+            self.schedule()
 
     def start(self):
         self.writer.start()
@@ -162,6 +251,26 @@ class Feed:
         self.metrics.update(lag_ms=stamp-row['time_ms'],latest=row)
         return True
 
+    def write(self,batch):
+        valid,bad=[],[]
+        with self.lock:
+            for stamp,row in batch:
+                self.metrics['received']+=1
+                try:
+                    if self.inspect(row,stamp):valid.append(row)
+                except ValueError as exc:
+                    bad.append(dict(time_ms=stamp,reason=str(exc),raw=row))
+                    self.metrics['rejected']+=1
+        # A batch cannot be visible before its last arrival.
+        stamp=max(t for t,_ in batch)
+        if bad:self.store.save(self.key,'quarantine_'+self.channel,tuple(bad),stamp)
+        if valid:
+            result=self.store.save(self.key,self.channel,tuple(valid),stamp)
+            with self.lock:
+                self.metrics['written']+=result['inserted']
+                self.metrics['duplicates']+=result['duplicates']
+                if not self.metrics['error']:self.metrics['status']='live'
+
     def persist(self):
         try:
             while not self.done.is_set() or not self.queue.empty():
@@ -171,24 +280,7 @@ class Feed:
                 while len(batch)<128 and not self.done.is_set():
                     try:batch.append(self.queue.get(timeout=max(0,deadline-time.monotonic())))
                     except Empty:break
-                valid,bad=[],[]
-                with self.lock:
-                    for stamp,row in batch:
-                        self.metrics['received']+=1
-                        try:
-                            if self.inspect(row,stamp):valid.append(row)
-                        except ValueError as exc:
-                            bad.append(dict(time_ms=stamp,reason=str(exc),raw=row))
-                            self.metrics['rejected']+=1
-                # A batch cannot be visible before its last arrival.
-                stamp=max(t for t,_ in batch)
-                if bad:self.store.save(self.key,'quarantine_'+self.channel,tuple(bad),stamp)
-                if valid:
-                    result=self.store.save(self.key,self.channel,tuple(valid),stamp)
-                    with self.lock:
-                        self.metrics['written']+=result['inserted']
-                        self.metrics['duplicates']+=result['duplicates']
-                        if not self.metrics['error']:self.metrics['status']='live'
+                self.write(batch)
         except Exception as exc:
             self.fail(exc)
         finally:
@@ -197,6 +289,12 @@ class Feed:
 
     def close(self):
         self.stop.set()
+        if self.shared:
+            self.schedule()
+            if not self.done.wait(120):raise TimeoutError('Pooled feed did not drain.')
+            with self.lock:
+                if not self.metrics['error']:self.metrics['status']='stopped'
+            return
         self.reader.join(15)
         self.writer.join(20)
         if self.reader.is_alive() or self.writer.is_alive():

@@ -66,8 +66,8 @@ MARKETS = tuple(BOARDS)
 INTERVALS = {'1': 1, '60': 60, 'D': 24}
 TIMEFRAMES = tuple(INTERVALS)
 CHANNELS = {market: ('quotes', 'trades') for market in MARKETS}
-CHANNELS['equities'] += ('dividends', 'auctions')
-CHANNELS['bonds'] += ('bond_terms',)
+CHANNELS['equities'] += ('dividends', 'auctions', 'splits')
+CHANNELS['bonds'] += ('bond_terms', 'coupons', 'amortizations')
 CHANNELS['futures'] += ('expiry',)
 CHANNELS['options'] += ('expiry',)
 CHANNELS['index'] = ('quotes',)
@@ -336,6 +336,29 @@ class Adapter:
             if row.get('stepprice') is not None:
                 result['step_price'] = _number(row['stepprice'])
             return (result,)
+        if channel == 'splits':
+            data = self._fetch('/iss/statistics/engines/stock/splits', channel, control)
+            rows = _rows(data, channel, 'secid', 'tradedate', 'before', 'after')
+            result = []
+            for row in rows:
+                if row['secid'] != self.instrument.symbol:
+                    continue
+                if any(type(row[k]) != int or row[k] <= 0 for k in ('before','after')):
+                    raise ValueError('Invalid split ratio.')
+                result.append(dict(time_ms=_stamp(row['tradedate'],True),date_kind='trade_date',
+                                   before=row['before'],after=row['after']))
+            return tuple(sorted(result,key=lambda r:r['time_ms']))
+        if channel in ('coupons','amortizations'):
+            data = self._fetch('/iss/securities/'+self.instrument.symbol+'/bondization',channel,control)
+            field = 'coupondate' if channel == 'coupons' else 'amortdate'
+            result = []
+            for row in _rows(data,channel,'secid',field,'faceunit','value'):
+                if row['secid'] != self.instrument.symbol:
+                    raise ValueError('Mismatched bond schedule.')
+                result.append(dict(time_ms=_stamp(row[field],True),date_kind=field,currency=row['faceunit'],
+                                   value=_number(row['value']) if row['value'] is not None else None,
+                                   record_date=row.get('recorddate'),scheduled=True))
+            return tuple(sorted(result,key=lambda r:r['time_ms']))
         if channel == 'dividends':
             data = self._fetch('/iss/securities/' + self.instrument.symbol + '/dividends',
                                'dividends', control)
@@ -377,3 +400,6 @@ class Adapter:
                            'price': _number(row['price']), 'quantity': quantity, 'quantity_unit': 'lots',
                            'side': {'B': 'buy', 'S': 'sell'}.get(side)})
         return tuple(sorted(result, key=lambda item: (item['time_ms'], int(item['trade_id']))))
+
+LIVE_MARKETS = ()
+SAMPLE = {'equities': 'SBER', 'index': 'IMOEX', 'bonds': 'SU26238RMFS4', 'fx': 'USD000UTSTOM', 'futures': 'SYMBOL', 'options': 'SYMBOL'}

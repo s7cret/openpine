@@ -96,15 +96,18 @@ class Broker:
         if value<=0:raise ValueError('Slippage produces a nonpositive execution price.')
         return value
 
+    def unit_value(self,price):
+        return price
+
     def fill(self,order,direction,quantity,open_price,index,time,*,role=None):
         price=self.price(open_price,direction)
         economic=getattr(self,'economics',None)
         already_paid=economic is not None and order.order_id in economic.commissions.paid
-        fee=economic.commissions.fee(order,quantity,price) if economic else self.money(abs(quantity*price)*Decimal(self.policy.commission_percent)/100)
+        fee=economic.commissions.fee(order,quantity,price) if economic else self.money(abs(quantity*self.unit_value(price))*Decimal(self.policy.commission_percent)/100)
         fill=Fill(self.identifier('fill',self.fill_count),order.order_id,order.intent.entry_id,direction,
             self.text(quantity),self.text(price),self.text(fee),index,time)
         self.fill_count+=1;self.fees+=fee
-        self.cash-=direction*quantity*price*self.pointvalue+fee
+        self.cash-=direction*quantity*self.unit_value(price)*self.pointvalue+fee
         if economic:self.event('commission_calculated',{'fill_id':fill.fill_id,'order_id':order.order_id,'kind':self.policy.commission.kind,'policy_value':self.policy.commission.value,'quantity':self.text(quantity),'price':self.text(price),'amount':self.text(fee),'basis':'already_charged_order' if already_paid else 'first_order_fill' if self.policy.commission.kind=='cash_per_order' else 'actual_fill'},index,time)
         self.event('fill',asdict(fill),index,time)
         if self.on_fill is not None:
@@ -115,7 +118,7 @@ class Broker:
     def close_position(self,order,open_price,index,time):
         entry=self.position;quantity=Decimal(entry['quantity']);direction=entry['direction']
         exit=self.fill(order,-direction,quantity,open_price,index,time)
-        gross=(Decimal(exit.price)-Decimal(entry['price']))*quantity*direction
+        gross=(self.unit_value(Decimal(exit.price))-self.unit_value(Decimal(entry['price'])))*quantity*direction
         commission=Decimal(entry['commission'])+Decimal(exit.commission)
         trade=Trade(self.identifier('trade',self.trade_count),entry['fill_id'],exit.fill_id,entry['entry_id'],direction,
             entry['quantity'],entry['price'],exit.price,self.text(self.money(gross)),self.text(commission),
@@ -246,11 +249,11 @@ class Broker:
         with localcontext() as context:
             context.prec=80
             if state['fill_count']!=2*state['trade_count']+(1 if position else 0):raise ValueError('Position differs from the fill/trade counters.')
-            principal=Decimal(position['quantity'])*Decimal(position['price'])*position['direction'] if position else Decimal(0)
+            principal=Decimal(position['quantity'])*self.unit_value(Decimal(position['price']))*position['direction'] if position else Decimal(0)
             if Decimal(state['cash'])!=Decimal(self.policy.initial_capital)+Decimal(state['realized'])-Decimal(state['fees'])-principal:
                 raise ValueError('Broker cash violates the accounting identity.')
             if position and (position['fill_id']!=self.identifier('fill',state['fill_count']-1)
-                    or Decimal(position['commission'])!=self.money(Decimal(position['quantity'])*Decimal(position['price'])*Decimal(self.policy.commission_percent)/100)):
+                    or Decimal(position['commission'])!=self.money(abs(Decimal(position['quantity'])*self.unit_value(Decimal(position['price'])))*Decimal(self.policy.commission_percent)/100)):
                 raise ValueError('Saved position fill identity/fee differs.')
             for name in ('cash','fees','realized','mark'):setattr(self,name,Decimal(state[name]))
         for name in ('order_count','fill_count','trade_count','event_count','count','last_time'):setattr(self,name,state[name])

@@ -55,13 +55,15 @@ def _depth(row):
     return sides
 
 
-def replay(orders, books, funding, *, inverse=False, multiplier=1, fee_rate=0, as_of=2**63-1):
+def replay(orders, books, funding, *, inverse=False, multiplier=1, fee_rate=0, as_of=2**63-1, fixed_fills=False):
     """Retrospective ledger. Orders may only use depth already received at that cut.
 
+    Fixed Pine executions keep their original price and quantity. They never
+    consume book liquidity. The valuation fee is independent of broker fees.
     For a missing settlement reference price use the latest observed midpoint,
     explicitly flagged in the ledger. A missing event cannot be inferred.
     """
-    if type(inverse) is not bool or not timestamp(as_of):
+    if type(inverse) is not bool or type(fixed_fills) is not bool or not timestamp(as_of):
         raise ValueError('Invalid valuation profile.')
     scale, fee = _decimal(multiplier, positive=True), _decimal(fee_rate)
     if not 0 <= fee < 1:
@@ -85,6 +87,7 @@ def replay(orders, books, funding, *, inverse=False, multiplier=1, fee_rate=0, a
         qty = basis = realized = costs = financing = Decimal(0)
         fills, payments = [], []
         latest, depth, mid = None, None, None
+        mark = mark_source = None
         for cut, kind, row in timeline:
             if kind == 0:
                 seq = row.get('sequence',row.get('update_id',0))
@@ -98,27 +101,36 @@ def replay(orders, books, funding, *, inverse=False, multiplier=1, fee_rate=0, a
                         raise ValueError('Ambiguous book revision.')
                     continue
                 latest, prior, depth = identity, row, _depth(row)
-                mid = (depth[0][0][0]+depth[1][0][0])/2
+                mark = mid = (depth[0][0][0]+depth[1][0][0])/2
+                mark_source = 'book_mid'
                 continue
             if kind == 1:
                 if not qty:
                     continue
                 rate = _decimal(row['rate'])
                 price = _decimal(row['price'], positive=True) if 'price' in row else mid
+                if price is None:
+                    raise ValueError('Missing settlement price and observed midpoint.')
                 notional = scale / price if inverse else scale * price
                 amount = -qty * notional * rate
                 payments.append(dict(time_ms=cut, position=str(qty), rate=str(rate), price=str(price),
                                      source='provided' if 'price' in row else 'book_mid', amount=str(amount)))
                 financing += amount
                 continue
-            if depth is None:
+            if not fixed_fills and depth is None:
                 raise ValueError('No observed depth before order.')
             wanted = _decimal(row['quantity'])
             if not wanted:
                 raise ValueError('Zero-size order.')
             sign = 1 if wanted > 0 else -1
             remaining = abs(wanted)
-            for level in depth[1 if sign > 0 else 0]:
+            if fixed_fills:
+                mark = _decimal(row['price'], positive=True)
+                mark_source = 'last_fill'
+                levels = [[mark, remaining]]
+            else:
+                levels = depth[1 if sign > 0 else 0]
+            for level in levels:
                 price, size = level
                 if not size:
                     continue
@@ -135,16 +147,19 @@ def replay(orders, books, funding, *, inverse=False, multiplier=1, fee_rate=0, a
                 costs += charge
                 level[1] -= count
                 remaining -= count
-                fills.append(dict(time_ms=cut, book_ms=latest[0], price=str(price),
+                fills.append(dict(time_ms=cut, book_ms=None if fixed_fills else latest[0], price=str(price),
                                   quantity=str(sign*count), fee=str(charge), position=str(qty)))
+                if fixed_fills:
+                    fills[-1]['fill_id'] = row['fill_id']
                 if len(fills) > 50000:
                     raise ValueError('Too many execution levels.')
                 if not remaining:
                     break
             if remaining:
                 raise ValueError('Insufficient observed liquidity for order.')
-        unrealized = qty * ((-scale/mid if inverse else scale*mid)-basis) if qty else Decimal(0)
-        return dict(schema_version='openpine.derivative-replay.1', inverse=inverse,
+        unrealized = qty * ((-scale/mark if inverse else scale*mark)-basis) if qty else Decimal(0)
+        extra = dict(execution='pine_fills', mark_source=mark_source, mark_price=str(mark)) if fixed_fills else {}
+        return dict(**extra, schema_version='openpine.derivative-replay.1', inverse=inverse,
                     settlement_unit='base' if inverse else 'quote', position=str(qty), realized=str(realized),
                     unrealized=str(unrealized), fees=str(costs), funding=str(financing),
                     net=str(realized+unrealized-costs+financing), fills=fills, payments=payments,

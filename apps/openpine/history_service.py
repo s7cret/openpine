@@ -48,8 +48,11 @@ class HistoryJobs:
         self.lock=threading.RLock();self.fatal=None
         from .event_hub import EventHub
         self.events_live=EventHub(self)
+        from .scanner import Scanner
+        self.scanner=Scanner(self)
         self.repository.recover()
         self.thread=None
+        self.option_catalog=None
         self.threads=[]
         if start:
             from packages.contracts.market import MARKETS
@@ -152,9 +155,12 @@ class HistoryJobs:
                 control.check()
                 result=self.catalog.refresh(control)
                 state={**state,'status':'succeeded','catalog':result}
+            elif payload['schema_version']=='openpine.quotes.1':
+                from packages.marketdata.quotes import collect
+                batch=collect(InstrumentKey.from_payload(payload['instrument']),control)
+                state={**state,'status':'succeeded','quotes':len(batch['rows']),'partial':batch.get('partial',False)}
             elif payload['schema_version']=='openpine.venue-events.1':
                 from packages.marketdata.registry import adapter
-                from packages.contracts.market import InstrumentKey
                 key=InstrumentKey.from_payload(payload['instrument'])
                 rows=adapter(key).events(payload['channel'],control)
                 control.check()
@@ -162,9 +168,13 @@ class HistoryJobs:
                     receipt=self.event_store().save(key,payload['channel'],rows,time.time_ns()//1000000)
                 state={**state,'status':'succeeded','events':receipt}
             elif payload['schema_version']=='openpine.venue-catalog.1':
-                from packages.contracts.market import InstrumentKey
                 key=InstrumentKey.from_payload(payload['instrument'])
-                rows=list(self.resolve(key).discover(control))
+                if key.profile=='deribit.option':
+                    # This venue has one acquisition worker. Retain currency partitions
+                    # for a bounded retry without publishing a partial option chain.
+                    if self.option_catalog is None:self.option_catalog=self.resolve(key)
+                    rows=list(self.option_catalog.discover(control))
+                else:rows=list(self.resolve(key).discover(control))
                 if not rows or any((r.instrument.exchange,r.instrument.market)!=(key.exchange,key.market) for r in rows):
                     raise ValueError('Unexpected catalogue scope.')
                 control.check()
@@ -177,8 +187,13 @@ class HistoryJobs:
             with self.manager.db.transaction():
                 if self.repository.task(identifier)['cancel_requested']: raise InterruptedError('Acquisition cancelled.')
                 self.repository.save_task(state)
+                if payload['schema_version']=='openpine.catalog-acquisition.1' and state['status']=='succeeded':
+                    self.evidence(asdict(InstrumentKey('binance','spot','BTCUSDT')),'catalog',identifier)
                 if state['status']=='succeeded' and 'instrument' in payload:
-                    if 'channel' in payload and rows:
+                    if 'quotes' in state:
+                        self.scanner.save('quotes:'+batch['profile'],dict(batch,task_id=identifier))
+                        self.evidence(payload['instrument'],'quotes.sample' if batch.get('partial') else 'quotes',identifier)
+                    elif 'channel' in payload and rows:
                         self.evidence(payload['instrument'],'rest.'+payload['channel'],identifier)
                     elif 'timeframe' in payload and state['coverage']['confirmed_complete']:
                         self.evidence(payload['instrument'],'history.'+payload['source']+'.'+payload['timeframe'],identifier)
@@ -199,9 +214,10 @@ class HistoryJobs:
     def evidence(self,instrument,channel,identifier):
         from packages.contracts.wire import canonical
         key=InstrumentKey.from_payload(instrument)
+        from packages.marketdata.registry import manifest
         name='market:evidence:'+key.profile+':'+channel
         self.manager.db.execute('INSERT OR REPLACE INTO settings(name,value) VALUES(?,?)',
-            (name,canonical(dict(symbol=key.pine_symbol,profile=key.profile,channel=channel,task_id=identifier,
+            (name,canonical(dict(manifest_sha256=manifest(key.exchange,key.market)['manifest_sha256'],symbol=key.pine_symbol,profile=key.profile,channel=channel,task_id=identifier,
                                  observed_at=time.time_ns()//1000000))))
 
     def capabilities(self):
@@ -214,12 +230,15 @@ class HistoryJobs:
         for row in profiles:
             profile=row['exchange']+'.'+row['market']
             row['observations']=[o for o in observed if o['profile'].split('.')[:2]==profile.split('.')]
-            evidence={o['channel']:o for o in row['observations']}
+            evidence={o['channel']:o for o in row['observations'] if o.get('manifest_sha256')==row['manifest_sha256']}
             for feed in feeds:
                 key=InstrumentKey.from_pine(feed['symbol'])
                 if key.profile==profile and feed['written']>feed['gaps']:
                     evidence['ws.'+feed['channel']]=dict(symbol=key.pine_symbol,written=feed['written'])
-            row['coverage']={}
+            row['coverage']={name:dict(status='OBSERVED',evidence=o) for name,o in evidence.items()}
+            row['quote_scope']='BTC' if row['exchange']=='deribit' or row['exchange'] in ('okx','bybit') and row['market']=='option' else 'market'
+            for name in ('catalog','quotes',*('history.rest.'+tf for tf in row['timeframes'])):
+                row['coverage'].setdefault(name,dict(status='UNVERIFIED',evidence=None))
             for transport,items in [('ws',row['streams']),('rest',row['events']+row['restricted'])]:
                 for item in items:
                     name=transport+'.'+item
@@ -324,6 +343,7 @@ class HistoryJobs:
         # Serialize overlapping refreshes within one exchange, allow independent venues to progress.
         while not self.stopping.is_set():
             try:
+                if exchange=='binance':self.scanner.tick()
                 ready=[s for s in self.repository.tasks('queued') if s.get('retry_at',0)<=time.time()
                        and self.repository.request(s['task_id']).get('instrument',{}).get('exchange','binance')==exchange]
                 if ready:self.process(ready[-1]['task_id'])
@@ -335,7 +355,7 @@ class HistoryJobs:
         self.stopping.set();self.wake.set()
         self.events_live.close()
         for thread in self.threads+([self.thread] if self.thread else []):
-            thread.join(timeout=15)
+            thread.join(timeout=35)
             if thread.is_alive(): raise RuntimeError('Acquisition thread did not stop within its network bound.')
 
     def __enter__(self):return self

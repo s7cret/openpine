@@ -18,6 +18,10 @@ CHANNELS = {m: ('trades', 'book', 'open_interest', 'premium') for m in MARKETS}
 CHANNELS['perpetual'] += ('funding',)
 CHANNELS['futures'] += ('expiry',)
 CHANNELS['option'] += ('options', 'expiry', 'chain', 'expiry_chain')
+# public/get_instruments supports these currency partitions and no expiry filter.
+# https://docs.deribit.com/api-reference/market-data/public-get_instruments
+OPTION_CURRENCIES = ('BTC','ETH','USDT','EURR','USDC')
+UNVERIFIED = {'option':('full_catalog',)}
 
 
 def _number(value, *, signed=False):
@@ -66,6 +70,7 @@ class Adapter(Windowed):
         if instrument.price_kind != 'trade':
             raise ValueError('Only trade candles are available.')
         self._previous = None
+        self._option_parts = {}
 
     def _get(self, name, params, control):
         envelope = self.transport('/api/v2/public/' + name, params, control=control)
@@ -109,8 +114,35 @@ class Adapter(Windowed):
                 yield row
 
     def discover(self, control=None):
+        if self.instrument.market == 'option':
+            return self._options(control or RequestControl())
         observed = self.server_time(control)
         return tuple(self._meta(row, observed) for row in self._catalog('any', control))
+
+    def _options(self, control):
+        """Resume complete currency responses within Deribit's one-minute cache horizon."""
+        observed = self.server_time(control)
+        parts = self._option_parts
+        previous = None
+        for currency in OPTION_CURRENCIES:
+            control.check()
+            if currency in parts and 0 <= observed-parts[currency][0] < 60000:
+                continue
+            if previous is not None:
+                control.wait(max(0, 1-(control.clock()-previous)))
+            previous = control.clock()
+            rows = tuple(self._catalog(currency,control))
+            if any(row['settlement_currency'] != currency for row in rows):
+                raise ValueError('Mismatched Deribit currency partition.')
+            parts[currency] = (observed, tuple(self._meta(row,observed) for row in rows))
+        result = tuple(item for currency in OPTION_CURRENCIES for item in parts[currency][1])
+        parts.clear()
+        names = {item.instrument.symbol for item in result}
+        labels = self._get('get_expirations',dict(currency='any',kind='option'),control)['option']
+        if (len(names)!=len(result) or not names or type(labels) is not list
+                or {s.rsplit('-',3)[1] for s in names} != set(labels)):
+            raise ValueError('Incomplete or inconsistent Deribit option expirations.')
+        return result
 
     def fetch(self, tf, start, end, control):
         data = self._get('get_tradingview_chart_data', dict(instrument_name=self.instrument.symbol,
@@ -233,3 +265,6 @@ def _risk(row):
     return dict(time_ms=stamp(row['timestamp']), iv=_number(row['mark_iv']) / 100,
                 underlying=_positive(row['underlying_price']),
                 **{k: _number(row['greeks'][k], signed=True) for k in ('delta','gamma','vega','theta','rho')})
+
+LIVE_MARKETS = ('perpetual', 'futures')
+SAMPLE = {'perpetual': 'BTC-PERPETUAL', 'futures': 'SYMBOL', 'option': 'SYMBOL'}

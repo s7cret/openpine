@@ -137,6 +137,15 @@ class HistoricalDriver:
                 self.simulation.orders_start_ms=evaluation_window['score_start_ms'] if evaluation_window else None
             else:self.simulation=TradingExecution(evaluation,simulation_policy,orders_start_ms=evaluation_window['score_start_ms'] if evaluation_window else None,trade_history_factory=trade_history_factory)
             from packages.contracts.strategy_cycle import selected
+            provenance = getattr(source, 'manifest', {}).get('provenance', {})
+            if 'derivative_contract' in provenance:
+                from packages.contracts.strategy_queries import margins
+                from packages.simulation.broker.contract import ContractBroker
+                if (magnifier or selected(evaluation.program) or self.history_ticks or margins(header) is not None
+                        or account_currency(evaluation.program) or fx_rates or evaluation_window):
+                    raise ValueError('Contract execution requires a basic fixed-size market strategy.')
+                self.simulation.broker = ContractBroker(simulation_policy, self.simulation.broker.identity,
+                                                         provenance['derivative_contract'], source.identity)
             if magnifier or selected(evaluation.program):
                 from .strategy_cycle import StrategyCycle
                 self.cycle=StrategyCycle(evaluation,self.simulation,magnifier['cycle_settings'] if magnifier else None,historical=bool(magnifier) or self.history_ticks)

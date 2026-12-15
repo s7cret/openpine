@@ -94,3 +94,11 @@
 #venue-center p,#venue-status{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 #venue-matrix{max-height:340px;overflow:auto}#venue-center .venue-row{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
 #venue-center .venue-row strong{color:var(--accent);font-size:13px}#venue-center .venue-row button{float:right;padding:4px 10px}
+
+.scan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;margin:12px 0}
+.scan-grid input,.scan-grid select{width:100%;min-width:0}
+.scan-table{max-height:360px;overflow:auto;margin:10px 0}
+.scan-table td,.scan-table th{padding:5px 9px;white-space:nowrap;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.scan-table td:nth-child(2){text-align:left}
+#scanner{min-width:0;overflow:hidden}
+#scan-log{max-height:165px;overflow:auto;white-space:pre-wrap}

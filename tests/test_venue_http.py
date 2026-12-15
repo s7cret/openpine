@@ -55,7 +55,11 @@ class MarketCenterTests(unittest.TestCase):
             def call(path,payload=None):
                 return request_json(f'http://127.0.0.1:{server.server_port}',server.token,'/api/market/'+path,payload)
             try:
-                self.assertEqual(len(call('providers')),21)
+                self.assertEqual(len(call('providers')),38)
+                self.assertEqual(call('scanner')['total'],0)
+                self.assertFalse(call('resolve?symbol=BINANCE%3ABTCUSDT')['known'])
+                self.assertEqual(call('scanner/watch',dict(symbols=[KEY.pine_symbol]))['symbols'],[KEY.pine_symbol])
+                self.assertEqual(call('scanner')['watch']['symbols'],[KEY.pine_symbol])
                 params=dict(symbol=KEY.pine_symbol,channel='trades')
                 subscription=call('streams',params)['subscription']
                 end=time.monotonic()+8

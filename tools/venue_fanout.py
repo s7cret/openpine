@@ -1,44 +1,90 @@
-"""Bounded synthetic fan-out, persisted and verified after a fresh coordinator start."""
+"""Loopback WebSocket fan-out with synthetic Binance frames and cold store verification."""
 import json
 import tempfile
 import threading
 import time
+
+from websockets.sync.client import connect
+from websockets.sync.server import serve
+
 from apps.openpine.bootstrap import local_services
 from apps.openpine.event_hub import EventHub
 from apps.openpine.history_service import HistoryJobs
 from packages.contracts.market import InstrumentKey
+from tools.history_storage_soak import peak_rss
 
 
 def main():
-    barrier=threading.Barrier(100,timeout=60)
-    def stream(key,channel,stop):
-        barrier.wait()
+    sockets = []
+    release = threading.Event()
+
+    def produce(ws):
+        sockets.append(ws)
+        names = []
+        while len(names) < 50:
+            message = json.loads(ws.recv(timeout=90))
+            assert message['method'] == 'SUBSCRIBE'
+            names.extend(p.removesuffix('@trade').upper() for p in message['params'])
+            ws.send(json.dumps(dict(id=message['id'], result=None)))
+        assert len(set(names)) == len(names) == 50
+        assert release.wait(90)
         for i in range(100):
-            yield dict(time_ms=i,trade_id=str(i),price=str(i+1),quantity='1',side='buy')
-        stop.wait(180)
-    keys=[InstrumentKey('binance','spot','TEST'+str(i)) for i in range(100)]
-    start=time.monotonic()
+            for name in names:
+                ws.send(json.dumps(dict(e='trade', s=name, t=i, T=i, p=str(i+1), q='1', m=False)))
+        for _ in ws:
+            raise AssertionError('Unexpected command.')
+
+    def connector(url, **options):
+        assert url == 'wss://stream.binance.com:9443/ws'
+        return connect(f'ws://127.0.0.1:{port}', proxy=None, **options)
+
+    keys = [InstrumentKey('binance', 'spot', 'TEST'+str(i)) for i in range(1000)]
+    start = time.monotonic()
+    cpu = time.process_time()
     with tempfile.TemporaryDirectory() as root:
-        with local_services(root) as manager, HistoryJobs(manager,start=False) as history:
-            hub=EventHub(history,factory=stream)
-            try:
-                for key in keys:
-                    for _ in range(2):hub.subscribe(key,'trades')
-                while True:
-                    views=hub.status()
-                    assert len(views)==100 and all(v['subscribers']==2 for v in views)
-                    errors=[v['error'] for v in views if v['error']]
-                    if errors:raise RuntimeError(errors)
-                    if all(v['written']==100 for v in views):break
-                    if time.monotonic()-start>180:raise TimeoutError('Incomplete stream fan-out.')
-                    time.sleep(.25)
-            finally:hub.close()
-        with local_services(root) as manager, HistoryJobs(manager,start=False) as history:
+        with serve(produce, '127.0.0.1', 0, compression=None) as server:
+            port = server.socket.getsockname()[1]
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            with local_services(root) as manager, HistoryJobs(manager, start=False) as history:
+                hub = EventHub(history, connector=connector)
+                try:
+                    for key in keys:
+                        for _ in range(5):
+                            hub.subscribe(key, 'trades')
+                    peak_threads = 0
+                    while True:
+                        peak_threads = max(peak_threads, threading.active_count())
+                        views = hub.status()
+                        assert len(views) == 1000 and all(v['subscribers'] == 5 for v in views)
+                        errors = [v for v in views if v['error'] or v['gaps']]
+                        if errors:
+                            raise RuntimeError(errors[0])
+                        if len(sockets) == 20:
+                            release.set()
+                        if all(v['written'] == 100 for v in views):
+                            break
+                        if time.monotonic()-start > 300:
+                            raise TimeoutError('Incomplete stream fan-out.')
+                        time.sleep(.25)
+                    assert len(sockets) == 20
+                    live = time.monotonic()-start
+                finally:
+                    release.set()
+                    hub.close()
+        thread.join(5)
+        with local_services(root) as manager, HistoryJobs(manager, start=False) as history:
+            store = history.event_store()
             for key in keys:
-                data=history.event_store().read(key,'trades',0,100)
-                assert [int(r['price']) for r in data]==list(range(1,101))
-    print(json.dumps(dict(instruments=len(keys),subscriptions=200,events=10000,
-          max_queue=max(v['high_water'] for v in views),seconds=time.monotonic()-start)))
+                data = store.read(key, 'trades', 0, 100)
+                assert [int(r['price']) for r in data] == list(range(1, 101))
+            size = sum(p.stat().st_size for p in store.root.glob('*/*.parquet'))
+    print(json.dumps(dict(instruments=len(keys), subscriptions=5000, events=100000,
+                          sockets=len(sockets), max_queue=max(v['high_water'] for v in views),
+                          peak_rss_bytes=peak_rss(), sampled_threads=peak_threads,
+                          cpu_seconds=time.process_time()-cpu, parquet_bytes=size,
+                          live_seconds=live, seconds=time.monotonic()-start)))
 
 
-if __name__=='__main__':main()
+if __name__ == '__main__':
+    main()

@@ -43,10 +43,15 @@ class BinanceSocket:
             connector=connect
         url=f'wss://stream.binance.com:9443/ws/{quote(instrument.symbol.lower(),safe="")}@kline_{INTERVALS[timeframe]}'
         subscribe=None
+        self.custom=None
         if instrument.profile!='binance.spot':
             from .registry import adapter,validate
             validate(instrument,timeframe,live=True)
-            url,subscribe=adapter(instrument).subscription(timeframe)
+            provider=adapter(instrument)
+            if hasattr(provider,'socket'):
+                self.custom=provider.socket(timeframe,connector)
+                return
+            url,subscribe=provider.subscription(timeframe)
         self.context=connector(url,open_timeout=10,close_timeout=2,ping_interval=20,ping_timeout=20,
             max_size=65536,max_queue=16,compression=None)
         self.socket=self.context.__enter__()
@@ -59,6 +64,7 @@ class BinanceSocket:
         self.lock,self.closed=threading.Lock(),False
 
     def recv(self,timeout=.5):
+        if self.custom is not None:return self.custom.recv(timeout=timeout)
         try:raw=self.socket.recv(timeout=timeout)
         except TimeoutError:return None
         except Exception as error:
@@ -68,6 +74,7 @@ class BinanceSocket:
         return loads(raw,max_bytes=65536)
 
     def close(self):
+        if self.custom is not None:return self.custom.close()
         with self.lock:
             if not self.closed:
                 self.closed=True;self.context.__exit__(None,None,None)

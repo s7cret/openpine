@@ -282,6 +282,13 @@ $("live-session").onchange=()=>{clearTimeout(liveTimer);liveGeneration++;liveId=
 new ResizeObserver(drawLive).observe($("live-charts"));
 $('live-session').addEventListener('change',()=>{if(!liveId)$('live-contexts').replaceChildren();});
 (async()=>{try{const config=await api("/api/config");token=config.token;await searchInstruments();const sessions=(await api("/api/market/live")).sort((a,b)=>(b.created_at||0)-(a.created_at||0));for(const s of sessions)addLiveSession(s);const saved=localStorage.getItem("openpine.live");const selected=sessions.find(s=>s.session_id===saved)||sessions.find(s=>s.desired==="running")||sessions[0];if(selected){liveId=selected.session_id;$("live-session").value=liveId;await pollLive();}}catch(error){diagnostic(error.message);}})();
+let venueProfiles=[];
+function knownVenue(value,tf) {
+  try {
+    const k=marketKey(value);
+    return venueProfiles.some(p=>p.exchange===k.exchange&&p.market===k.market&&p.price_kinds.includes(k.price_kind)&&p.timeframes.includes(tf));
+  } catch {return false;}
+}
 function marketKey(value) {
   const [venue, name, extra] = value.split(":");
   if (!name || extra !== undefined || (venue !== "MOEX" && value.toUpperCase() !== value))
@@ -300,7 +307,7 @@ function marketName({exchange,market,symbol,price_kind}) {
 }
 
 async function setupVenueSelector() {
-  const profiles = await api("/api/market/providers");
+  const profiles = venueProfiles = await api("/api/market/providers");
   const picker = document.createElement("select"), price = document.createElement("select");
   const info = document.createElement("small"), events = document.createElement("select");
   const capture = document.createElement("button"), symbol = $("symbol");
@@ -311,16 +318,16 @@ async function setupVenueSelector() {
   profiles.forEach((p,i)=>picker.add(new Option(p.exchange.toUpperCase()+" · "+p.market,i)));
   function choose(rewrite) {
     const p = profiles[picker.selectedIndex];
-    const native = {binance:"BTCUSDT",bybit:"BTCUSDT",okx:"BTC-USDT",deribit:"BTC-PERPETUAL",moex:"SBER"};
     price.replaceChildren(...p.price_kinds.map(k=>new Option(k,k)));
     events.replaceChildren(...p.events.map(k=>new Option(k,k)));
     capture.disabled = !p.events.length;
     historyKind.options[1].disabled = !p.archive;
+    for(const o of $("timeframe").options)o.disabled=!p.timeframes.includes(o.value);
+    if(!p.timeframes.includes($("timeframe").value))$("timeframe").value=p.timeframes[0];
     if (!p.archive && historyKind.value==="archive") historyKind.value = "rest";
     info.textContent = (p.access==="delayed" ? "С задержкой · " : "")+"Интервалы "+p.timeframes.map(intervalLabel).join(", ");
     if (rewrite) {
-      const sample = {"moex.bonds":"SU26238RMFS4","moex.index":"IMOEX","okx.swap":"BTC-USDT-SWAP","binance.coinm":"BTCUSD_PERP","bybit.inverse":"BTCUSD","moex.fx":"USD000UTSTOM"};
-      symbol.value = marketName({...p,symbol:sample[p.exchange+"."+p.market] || (["option","options","futures"].includes(p.market) ? "SYMBOL" : native[p.exchange]),price_kind:price.value});
+      symbol.value = marketName({...p,symbol:p.sample,price_kind:price.value});
       symbol.dispatchEvent(new Event("change",{bubbles:true}));
     }
   }
@@ -348,7 +355,22 @@ async function setupVenueSelector() {
   };
   $("binance-fields").prepend(picker,price,info);
   $("binance-fields").append(events,capture);
+  picker.value=String(Math.max(0,profiles.findIndex(p=>p.exchange==="binance"&&p.market==="spot")));
   choose(false);
+  function liveOptions(){
+    const list=$("live-timeframe");
+    let p;
+    try{
+      const k=marketKey($("live-symbol").value);
+      p=profiles.find(r=>r.exchange===k.exchange&&r.market===k.market&&k.price_kind==="trade");
+    }catch{}
+    for(const o of list.options)o.disabled=!p?.live_timeframes.includes(o.value);
+    if(p?.live_timeframes.length&&!p.live_timeframes.includes(list.value))list.value=p.live_timeframes[0];
+    list.title=p?.live_timeframes.length?"Доступные интервалы":"Нет потока свечей для этого рынка";
+  }
+  $("live-symbol").addEventListener("change",liveOptions);
+  liveOptions();
+  setupScanner(profiles);
 }
 setupVenueSelector().catch(error=>diagnostic(error.message));
 
@@ -422,6 +444,22 @@ function setupEventCenter() {
     return {...identity(),start,stop,as_of:Date.now(),prints:$('venue-prints').value,timeframe:$("venue-tf").value};
   };
   const display=(target,value)=>{$(target).textContent=JSON.stringify(value,null,2).slice(0,32000);};
+  const economics=()=>({symbol:symbol.value,inverse:$("venue-model").value==="inverse",multiplier:Number($("venue-scale").value),as_of:Date.now()});
+  bind("resolve",async()=>{
+    const item=await api("/api/market/resolve?symbol="+encodeURIComponent(symbol.value));
+    const peers=await api("/api/market/scanner?resolve="+encodeURIComponent(item.symbol));
+    display("venue-preview",{...item,quotes:peers.rows});
+  });
+  bind("contract",async()=>{
+    if(!snapshot?.sha256)throw new Error("Сначала подготовьте основной снимок");
+    const result=await api("/api/market/events/contract",{...economics(),snapshot_id:snapshot.sha256});
+    setSnapshot(await api("/api/datasets/"+result.snapshot_id));
+    display("venue-preview",result);
+  });
+  bind("revalue",async()=>{
+    const {start,stop}=timed();
+    display("venue-preview",await api("/api/market/events/replay",{...economics(),start,stop,job_id:$("venue-job").value.trim()}));
+  });
   bind("connect",async()=>{
     await api("/api/market/streams",{...identity(),persistent:$("venue-persist").checked});
     await refresh();
@@ -454,3 +492,70 @@ function setupEventCenter() {
   setInterval(()=>{if(panel.open&&!document.hidden)refresh().catch(showError);},3000);
 }
 setupEventCenter();
+
+function setupScanner(profiles){
+  const el=id=>$("scan-"+id), selected=new Set(), endpoint="/api/market/scanner";
+  const report=t=>el("message").textContent=t;
+  const show=async(first=false)=>{
+    const params=new URLSearchParams({profile:el("market").value,q:el("query").value,order:el("order").value,sort:el("sort").value,limit:1000});
+    if(el("only").checked)params.set("watch","1");
+    const result=await api(endpoint+"?"+params);
+    if(first){
+      result.watch.symbols.forEach(s=>selected.add(s));
+      for(const [k,id] of [["interval","interval"],["timeframe","tf"],["bars","bars"]])
+        if(result.watch[k]!=null)el(id).value=result.watch[k];
+      if(result.watch.error)el("log").textContent=result.watch.error;
+    }
+    const body=el("body");body.replaceChildren();
+    for(const r of result.rows){
+
+      const tr=body.insertRow(),star=document.createElement("input"),use=document.createElement("button");
+      star.type="checkbox";star.checked=selected.has(r.symbol);star.setAttribute("aria-label",r.symbol);
+      star.onchange=()=>{if(star.checked)selected.add(r.symbol);else selected.delete(r.symbol);report("Выбрано "+selected.size+" · сохраните изменения");};
+      tr.insertCell().append(star);
+      use.textContent=r.symbol;use.onclick=()=>{$("symbol").value=r.symbol;$("symbol").dispatchEvent(new Event("change",{bubbles:true}));};
+      tr.insertCell().append(use);
+      for(const k of ["last","change_pct","volume","bid","ask","open_interest","funding","deviation_pct"])
+        tr.insertCell().textContent=r[k]==null?"—":Number(r[k].toPrecision(7)).toString();
+      tr.insertCell().textContent=new Date(r.observed_ms).toLocaleString();
+      tr.insertCell().textContent=r.flags.join(", ")||"—";tr.title=r.task_id;
+    }
+    const health=el("health");health.replaceChildren();
+    for(const [host,h] of Object.entries(result.health)){
+      const line=document.createElement("div");
+      line.textContent=host.replace("https://","")+" · "+h.status+" · "+h.latency_ms+" мс · ошибок "+h.errors+"/"+h.requests;
+      health.append(line);
+    }
+    report("Показано "+body.rows.length+" из "+result.total+" · выбрано "+selected.size);
+  };
+  profiles.forEach(p=>{const name=p.exchange+"."+p.market;el("market").add(new Option(name,name));});
+  const bind=(id,fn)=>{el(id).onclick=async()=>{el(id).disabled=true;
+    try{await fn();}catch(e){report(e.message);}finally{el(id).disabled=false;}};};
+  bind("local",()=>show());
+  for(const id of ["query","sort","order","market","only"])el(id).onchange=()=>show().catch(e=>report(e.message));
+  const options=()=>({symbols:[...selected],timeframe:el("tf").value,bars:Number(el("bars").value)});
+  bind("save",async()=>{await api(endpoint+"/watch",{...options(),interval:Number(el("interval").value)});report("Сохранено · "+selected.size);});
+  async function submit(action,run=false){
+    const ref=run&&(await compile())&&compiledRef;
+    if(run&&!ref)return;
+    const profile=el("market").value;
+    const names=profile?[profile]:profiles.filter(p=>p.market===p.default_market).map(p=>p.exchange+"."+p.market);
+    const tasks=await api(endpoint+"/"+action,action==="refresh"?{profiles:names}:options());
+    el("log").textContent="";
+    report("Заданий в очереди · "+tasks.length);
+    await Promise.all(tasks.map(async(task,i)=>{
+      try{
+        const result=await waitAcquisition(task.task_id);
+        let info=result.error||(result.partial?'Частичная выборка':result.status);
+        if(run&&result.status==="succeeded"&&result.snapshot_id){
+          const job=await api("/api/jobs",{schema_version:"openpine.job-request.2",input_ref:ref,snapshot_id:result.snapshot_id,timeout_seconds:300});
+          info="Бэктест "+job.job_id;
+        }
+        el("log").textContent+=(action==="refresh"?names[i]:task.task_id)+" · "+info+"\n";
+      }catch(e){el("log").textContent+=task.task_id+" · "+e.message+"\n";}
+    }));
+    await show();
+  }
+  bind("fetch",()=>submit("refresh"));bind("sync",()=>submit("sync"));bind("run",()=>submit("sync",true));
+  show(true).catch(e=>report(e.message));
+}

@@ -11,6 +11,13 @@ def timestamp(value):
 
 
 MARKETS = {
+    'coinbase': ('spot','perpetual','futures'),
+    'kraken': ('spot','futures'),
+    'upbit': ('spot',),
+    'bitget': ('spot','linear'),
+    'gate': ('spot','linear','inverse'),
+    'kucoin': ('spot','linear','inverse'),
+    'htx': ('spot','linear','inverse'),
     'binance': ('spot','usdm','coinm','option'),
     'bybit': ('spot','linear','inverse','option'),
     'okx': ('spot','swap','futures','option'),

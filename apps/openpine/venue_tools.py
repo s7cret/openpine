@@ -13,6 +13,38 @@ def window(store,key,channel,args):
     return rows
 
 
+def strategy_fills(manager,key,args):
+    """Use every fill of a committed strategy, preserving journal order for ties."""
+    job = args['job_id']
+    if type(job) is not str or not job or 'orders' in args:
+        raise ValueError('Choose a strategy job or explicit orders.')
+    reader = manager.queries
+    if reader.repository.get(job)['status'] != 'succeeded':
+        raise ValueError('Expected a completed strategy job.')
+    snapshot = reader.repository.request(job)['snapshot_id']
+    if manager.market.source(snapshot).identity.symbol != key.pine_symbol:
+        raise ValueError('Replay symbol differs from the strategy snapshot.')
+    response = reader.summary(job)
+    simulation = (response.get('result') or {}).get('simulation')
+    if response['status'] != 'executed' or not simulation:
+        raise ValueError('Expected a committed Pine strategy ledger.')
+    journal = simulation['journal']
+    orders = []
+    for event in reader.read_events(reader.objects, journal, limit=1001, kinds=('fill',)):
+        value = event['value']
+        stamp = event['time']
+        if (value['direction'] not in (-1, 1) or value['time'] != stamp or stamp > args['as_of']
+                or orders and orders[-1]['time_ms'] > stamp):
+            raise ValueError('Invalid or unavailable Pine execution.')
+        quantity = value['quantity']
+        if value['direction'] == -1:
+            quantity = '-' + quantity
+        orders.append(dict(time_ms=stamp, fill_id=value['fill_id'], quantity=quantity, price=value['price']))
+    if not orders:
+        raise ValueError('The strategy ledger has no executions.')
+    return orders, dict(job_id=job, snapshot_id=snapshot, journal_sha256=digest(journal))
+
+
 def offline(history,action,args):
     if type(args) is not dict:
         raise ValueError('Expected venue options.')
@@ -22,6 +54,27 @@ def offline(history,action,args):
     if key.price_kind!='trade':
         raise ValueError('Select a native instrument for events.')
     store=history.event_store()
+    if action == 'contract':
+        from packages.contracts.calendar import next_open
+        from packages.simulation.broker.contract import PROFILE, validate_contract
+        market = history.manager.market
+        snapshot_id = args['snapshot_id']
+        source = market.source(snapshot_id)
+        identity = source.identity
+        if key.pine_symbol != identity.symbol:
+            raise ValueError('Contract symbol differs from the chart.')
+        bounds = dict(start=identity.first_ms, stop=next_open(identity.last_ms, identity.timeframe),
+                      as_of=args['as_of'])
+        funding = window(store,key,'funding',bounds)
+        if any(row.get('kind') == 'gap' for row in funding):
+            raise ValueError('A recorded gap interrupts contract funding.')
+        settlements = [{k:row[k] for k in ('time_ms','received_at','rate','price') if k in row}
+                       for row in funding if 'rate' in row]
+        contract = dict(profile=PROFILE, symbol=key.pine_symbol, inverse=args['inverse'],
+                        multiplier=args['multiplier'], settlements=settlements, **bounds)
+        validate_contract(contract, identity)
+        ref = market.with_contract(snapshot_id, contract)
+        return dict(snapshot_id=ref, profile=PROFILE, settlements=len(settlements), coverage='observed_only')
     if action in ('aggregate','snapshot','compare'):
         rows=window(store,key,'trades',args)
         tf=args['timeframe']
@@ -59,13 +112,15 @@ def offline(history,action,args):
         if any(r.get('kind')=='gap' for r in books+funding):
             raise ValueError('A recorded gap interrupts derivative replay.')
         funding=[row for row in funding if 'rate' in row]  # Indicative quotes are not settlements.
-        if type(args['orders']) is not list or len(args['orders'])>1000:
+        fixed = 'job_id' in args
+        orders, origin = strategy_fills(history.manager,key,args) if fixed else (args['orders'], {})
+        if type(orders) is not list or len(orders)>1000:
             raise ValueError('Use at most 1000 orders.')
-        if any(not args['start']<=order['time_ms']<args['stop'] for order in args['orders']):
+        if any(not args['start']<=order['time_ms']<args['stop'] for order in orders):
             raise ValueError('Order outside replay window.')
-        return dict(result=replay(args['orders'],books,funding,inverse=args.get('inverse',False),
+        return dict(**origin,result=replay(orders,books,funding,fixed_fills=fixed,inverse=args.get('inverse',False),
             multiplier=args.get('multiplier',1),fee_rate=args.get('fee_rate',0),as_of=args['as_of']),
-            inputs_sha256=digest([args,books,funding]))
+            inputs_sha256=digest([args,books,funding,origin,orders] if fixed else [args,books,funding]))
     channel=args['channel']
     if action=='policy':return store.policy(key,channel)
     if action=='configure':

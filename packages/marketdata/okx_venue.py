@@ -143,3 +143,6 @@ class Adapter(Windowed):
             return tuple(dict(time_ms=stamp(r['fundingTime']), rate=signed(r['fundingRate']))
                          for r in reversed(rows))
         return tuple(dict(time_ms=stamp(r['ts']), open_interest=number(r['oi'], zero=True)) for r in rows)
+
+LIVE_MARKETS = ('spot', 'swap', 'futures')
+SAMPLE = {'spot': 'BTC-USDT', 'swap': 'BTC-USDT-SWAP', 'futures': 'SYMBOL', 'option': 'SYMBOL'}

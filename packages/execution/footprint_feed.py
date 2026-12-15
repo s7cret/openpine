@@ -23,7 +23,8 @@ class FootprintGroup(Group):
     def __init__(self,binding,source,runtime,program,settings,tick,parent_timeframe):
         super().__init__(binding,source,'footprint',(),runtime,program,settings)
         from packages.contracts.market_prints import index
-        self.prints = index(getattr(source,'manifest',{}).get('provenance',{}))
+        self.prints = (source.print_windows() if hasattr(source, 'print_windows')
+                       else index(getattr(source,'manifest',{}).get('provenance',{})))
         from packages.contracts import intrabar_windows
         self.lower = intrabar_windows.index(getattr(source,'manifest',{}).get('provenance',{}))
         self.tick = tick

@@ -128,7 +128,7 @@ class FeedHub:
                 try:
                     config=self.repository.config(identifier)
                     key=InstrumentKey.from_payload(config['instrument'])
-                    decoder=self.history.resolve(key) if key.exchange=='deribit' else None
+                    decoder=self.history.resolve(key) if key.profile!='binance.spot' else None
                     socket=self.socket_factory(InstrumentKey.from_payload(config['instrument']),config['timeframe'])
                     with self.lock:entry['socket']=socket
                     # The socket is already receiving into a bounded buffer during REST repair.
