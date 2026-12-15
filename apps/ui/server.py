@@ -68,6 +68,7 @@ class Server(ThreadingHTTPServer):
             from apps.openpine.history_service import HistoryJobs
             from apps.openpine.live_service import LiveSessions
             self.history=HistoryJobs(self.jobs,provider=market_provider)
+            self.history.events_live.restore()
             from apps.openpine.launches import Launches
             self.launches=Launches(self.jobs,self.history)
             self.live=LiveSessions(self.jobs,self.history,socket_factory=socket_factory)

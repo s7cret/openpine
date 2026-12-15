@@ -14,13 +14,14 @@ MARKETS = {
     'binance': ('spot','usdm','coinm','option'),
     'bybit': ('spot','linear','inverse','option'),
     'okx': ('spot','swap','futures','option'),
+    'deribit': ('perpetual','futures','option'),
     'moex': ('equities','bonds','fx','index','futures','options'),
 }
 DEFAULT_MARKET = {venue: markets[0] for venue,markets in MARKETS.items()}
 
 
-def symbol_text(value):
-    return (type(value) is str and 1 <= len(value) <= 64 and value.upper() == value
+def symbol_text(value, *, mixed=False):
+    return (type(value) is str and 1 <= len(value) <= 64 and (mixed or value.upper() == value)
             and value[0].isalnum() and value[-1].isalnum()
             and all(c.isalnum() or c in '-_' or (c=='.' and value[i-1].isdigit() and value[i+1].isdigit()) for i,c in enumerate(value)))
 
@@ -39,7 +40,7 @@ class InstrumentKey:
     def __post_init__(self):
         if (type(self.exchange) is not str or not re.fullmatch(r'[a-z][a-z0-9_]{0,31}', self.exchange)
                 or self.market not in MARKETS.get(self.exchange, ())
-                or not symbol_text(self.symbol) or self.exchange=='moex' and self.price_kind!='trade'
+                or not symbol_text(self.symbol,mixed=self.exchange=='moex') or self.exchange=='moex' and self.price_kind!='trade'
                 or self.price_kind not in ('trade', 'mark', 'index')):
             raise ValueError('Invalid canonical instrument identity.')
 
@@ -103,7 +104,7 @@ class InstrumentMetadata:
 
     def __post_init__(self):
         if (type(self.instrument) is not InstrumentKey or self.schema_version != 'openpine.instrument-metadata.1'
-                or not asset_text(self.base_asset) or not asset_text(self.quote_asset)
+                or not (asset_text(self.base_asset) or self.instrument.exchange=='moex' and self.base_asset==self.instrument.symbol) or not asset_text(self.quote_asset)
                 or type(self.status) is not str or not re.fullmatch(r'[A-Z0-9_]{1,32}',self.status)
                 or not timestamp(self.observed_at)
                 or self.first_available_ms is not None and not timestamp(self.first_available_ms)):
@@ -135,7 +136,7 @@ class HistoryRequest:
                 or type(self.timeframe) is not str or not self.timeframe or len(self.timeframe) > 8
                 or not timestamp(self.start_ms) or not timestamp(self.end_ms) or self.start_ms >= self.end_ms
                 or self.gap_policy not in ('fail', 'allow_with_metadata') or type(self.refresh) is not bool
-                or self.source not in ('rest', 'archive')):
+                or self.source not in ('rest', 'archive', 'auto')):
             raise ValueError('Invalid history request.')
         self.instrument.pine_symbol
 

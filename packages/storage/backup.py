@@ -13,18 +13,38 @@ from .objects import ObjectStore, file_hash, sync_directory
 from .lifecycle import reachable
 
 
+POLICY_MEMBER = re.compile(r'venue-events/[0-9a-f]{64}/policy[.]json')
 EVENT_MEMBER = re.compile(r'venue-events/[0-9a-f]{64}/([0-9]{1,19})_([0-9]{1,19})_([0-9a-f]{64})[.]parquet')
 
 
 def valid_member(name, sha):
     if name == 'catalog.sqlite3' or re.fullmatch(r'objects/[0-9a-f]{2}/[0-9a-f]{64}', name):
         return True
+    if POLICY_MEMBER.fullmatch(name):
+        return True
     event = EVENT_MEMBER.fullmatch(name)
     return bool(event and int(event[1]) <= int(event[2]) < 2**63 and event[3] == sha)
 
 
+def _event_files(root):
+    from .venue_events import recover, _policy
+    folder = root / 'venue-events'
+    for marker in folder.glob('*/.merge.json'):
+        if marker.resolve() != marker or not re.fullmatch('[0-9a-f]{64}', marker.parent.name):
+            raise ValueError('Invalid event merge path.')
+        recover(marker.parent)
+    members = sorted([*folder.glob('*/*.parquet'), *folder.glob('*/policy.json')])
+    for path in members:
+        name = path.relative_to(root).as_posix()
+        if path.resolve() != path or not (EVENT_MEMBER.fullmatch(name) or POLICY_MEMBER.fullmatch(name)):
+            raise ValueError('Invalid event backup path.')
+        if POLICY_MEMBER.fullmatch(name):
+            _policy(path.parent)
+    return members
+
+
 def event_snapshot(root):
-    """Freeze the set of already published immutable files without holding up capture during copy."""
+    """Estimate backup space. Re-check the current set during publication."""
     from .lease import Lease
     folder = root / 'venue-events'
     if not folder.exists():
@@ -32,14 +52,23 @@ def event_snapshot(root):
     if folder.resolve() != folder:
         raise ValueError('Invalid event store path.')
     with Lease(folder / '.publication.lock', wait_seconds=15):
-        members = sorted(folder.glob('*/*.parquet'))
-        for path in members:
-            if path.resolve() != path or not EVENT_MEMBER.fullmatch(path.relative_to(root).as_posix()):
-                raise ValueError('Invalid event backup path.')
-        return members
+        return _event_files(root)
 
 
-def copy_events(root, target, members, files):
+def copy_events(root, target, files):
+    from .lease import Lease
+    folder = root / 'venue-events'
+    if not folder.exists():
+        return
+    if folder.resolve() != folder:
+        raise ValueError('Invalid event store path.')
+    # Retention and compaction may unlink inputs. Keep each policy and its
+    # published blocks consistent throughout the copy.
+    with Lease(folder / '.publication.lock', wait_seconds=15):
+        _copy_events(root, target, _event_files(root), files)
+
+
+def _copy_events(root, target, members, files):
     for path in members:
         name = path.relative_to(root).as_posix()
         sha = file_hash(path)
@@ -100,7 +129,6 @@ def backup(database, root, destination):
         # A capture publishes before recording its receipt. Re-list after the
         # SQLite snapshot so concurrent successful jobs never lose their data.
         # durable_copy checks fresh disk headroom for every member.
-        events = event_snapshot(root)
         objects = ObjectStore(root / "objects")
         copied = Database(temporary / "catalog.sqlite3")
         try:
@@ -125,7 +153,7 @@ def backup(database, root, destination):
             copied.close()
         # Opening the copy may checkpoint it; checksum its final closed bytes.
         files["catalog.sqlite3"] = file_hash(temporary / "catalog.sqlite3")
-        copy_events(root, temporary, events, files)
+        copy_events(root, temporary, files)
         immutable_json(temporary / "backup.json", {"schema_version": "openpine.backup.1", "files": files})
         if (temporary / "backup.json").stat().st_size > 16 * 1024**2:
             raise ValueError("Backup manifest exceeds the restore limit.")

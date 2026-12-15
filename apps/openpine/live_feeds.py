@@ -77,14 +77,14 @@ class FeedHub:
         current=self.repository.state(identifier)
         self.repository.save({**current,'last_closed_ms':last})
 
-    def ingest(self,identifier,payload,*,received_at=None):
+    def ingest(self,identifier,payload,*,received_at=None,decoder=None):
         config=self.repository.config(identifier);state=self.repository.state(identifier)
         key=InstrumentKey.from_payload(config['instrument'])
         now=self.clock() if received_at is None else received_at
         if key.profile=='binance.spot':
             observations=(normalize(payload,key,config['timeframe'],now),)
         else:
-            observations=self.history.resolve(key).decode(payload,config['timeframe'],now)
+            observations=(decoder or self.history.resolve(key)).decode(payload,config['timeframe'],now)
         result=None
         for observation in observations:
             if observation.instrument!=key or observation.timeframe!=config['timeframe']:
@@ -127,6 +127,8 @@ class FeedHub:
                 socket=None
                 try:
                     config=self.repository.config(identifier)
+                    key=InstrumentKey.from_payload(config['instrument'])
+                    decoder=self.history.resolve(key) if key.exchange=='deribit' else None
                     socket=self.socket_factory(InstrumentKey.from_payload(config['instrument']),config['timeframe'])
                     with self.lock:entry['socket']=socket
                     # The socket is already receiving into a bounded buffer during REST repair.
@@ -146,7 +148,7 @@ class FeedHub:
                         if message is None:
                             if time.monotonic()-last_message>30:raise StreamDisconnected('No exchange observations for thirty seconds.')
                             continue
-                        self.ingest(identifier,message);last_message=time.monotonic();failures=0
+                        self.ingest(identifier,message,decoder=decoder);last_message=time.monotonic();failures=0
                         if self.repository.state(identifier)['status']!='live':
                             self.repository.save({**self.repository.state(identifier),'status':'live'})
                 except InterruptedError:

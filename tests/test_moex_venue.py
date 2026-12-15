@@ -166,3 +166,44 @@ class MoexAdapterTests(unittest.TestCase):
                 self.assertIn('market_schedule', services.market.manifest(snapshot_id)['provenance'])
                 rows = services.market.source(snapshot_id).rows()
                 self.assertEqual([row.time for row in rows], [T, T + 2 * MIN])
+
+    def test_scoped_tls_rejects_foreign_host_and_wrong_root(self):
+        import os
+        import ssl
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from urllib.request import Request
+        from packages.marketdata.moex_venue import iss_opener
+        for address in ('http://iss.moex.com/iss/index.json','https://other.invalid/iss/index.json'):
+            with self.assertRaises(ValueError):
+                iss_opener(Request(address), timeout=1)
+        with TemporaryDirectory() as temp:
+            path = Path(temp)/'bad.pem'
+            path.write_text(ssl.DER_cert_to_PEM_cert(b'unknown CA'))
+            with patch.dict(os.environ, {'OPENPINE_MOEX_CA_FILE':str(path)}):
+                with self.assertRaisesRegex(ValueError, 'fingerprint mismatch'):
+                    iss_opener(Request('https://iss.moex.com/iss/index.json'), timeout=1)
+
+    def test_bond_terms_and_auction_snapshots(self):
+        self.http.side_effect = [
+            table('securities', 'BOARDID SECID FACEVALUE FACEUNIT MATDATE COUPONVALUE ACCRUEDINT NEXTCOUPON',
+                  ['TQOB', 'SU26238RMFS4', 1000, 'SUR', '2041-05-15', 35.4, 2.72, '2027-06-02']),
+            table('marketdata', 'SECID BOARDID SYSTIME', ['SU26238RMFS4','TQOB','2025-05-02 10:03:00']),
+            table('marketdata', 'SECID BOARDID SYSTIME TRADINGSTATUS TRADINGSESSION CLOSINGAUCTIONPRICE CLOSINGAUCTIONVOLUME',
+                  ['SBER','TQBR','2025-05-02 18:59:00','T','1',101.5,50]),
+            marketdata()]
+        bond = Adapter(InstrumentKey('moex','bonds','SU26238RMFS4'), self.http)
+        row, = bond.events('bond_terms', self.control)
+        self.assertEqual((row['coupon_value'], row['accrued_interest'], row['next_coupon']), (35.4,2.72,'2027-06-02'))
+        row, = self.adapter.events('auctions', self.control)
+        self.assertEqual((row['close_price'],row['close_volume'],row['session']), (101.5,50,'1'))
+        self.assertEqual(self.adapter.events('auctions', self.control), ())
+
+    def test_mixed_case_futures_decimal_strike_and_hourly_blocks(self):
+        for symbol in ('MOEX:EuH7.FUTURES','MOEX:AF28.5CA7.OPTIONS','MOEX:VEON-RX'):
+            self.assertEqual(InstrumentKey.from_pine(symbol).pine_symbol, symbol)
+        self.http.return_value = table('dailytable', 'date is_work_day start_time stop_time',
+            ['2025-05-02',1,'10:00:00','10:09:59'],['2025-05-02',1,'10:20:00','10:59:59'])
+        request = HistoryRequest(SBER, '60', T, T+60*MIN)
+        self.assertEqual(self.adapter.schedule(request, self.control)['open_intervals'], [[T, T+60*MIN]])

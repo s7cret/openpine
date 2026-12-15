@@ -11,6 +11,32 @@
 <section class="card data-card"><div class="card-title"><h2><span class="step">02</span> Рыночные данные</h2></div><label for="data-source">Источник</label><select id="data-source"><option value="demo">Демонстрационные OHLCV</option><option value="file">Файл OHLCV / снимок</option><option value="binance">Биржи · история</option></select><div id="file-fields" hidden><label for="bars-file">JSON с барами или сохранённый снимок</label><input id="bars-file" type="file" accept=".json,application/json"></div><div id="binance-fields" hidden><div class="field-pair"><div><label for="symbol">Инструмент</label><input id="symbol" value="BINANCE:BTCUSDT"></div><div><label for="timeframe">Таймфрейм</label><select id="timeframe"><option value="1">1 минута</option><option value="5">5 минут</option><option value="15">15 минут</option><option value="60" selected>1 час</option><option value="240">4 часа</option><option value="D">1 день</option><option value="W">1 неделя</option><option value="M">1 месяц</option></select></div></div><label for="start">Начало, UTC (включительно)</label><input type="datetime-local" id="start" value="2024-01-01T00:00"><label for="end">Конец, UTC (исключительно)</label><input type="datetime-local" id="end" value="2024-01-02T00:00"></div><div class="data-actions"><button id="prepare" class="secondary">Подготовить данные</button><button id="download-snapshot" class="text-button" disabled>Сохранить снимок</button></div><div id="data-summary" class="data-summary">Четыре собственных бара для воспроизводимого примера.</div></section>
 </aside>
 <div class="results-column">
+<details id="venue-center" class="card">
+<summary>Маркет-данные <span id="venue-count">Потоки и покрытие</span></summary>
+<div class="venue-content">
+<div class="venue-fields">
+<label>Символ<input id="venue-symbol" list="market-instruments" value="BINANCE:BTCUSDT"></label>
+<label>Канал<select id="venue-channel"></select></label>
+<label>Интервал, мин<input id="venue-tf" type="number" min="1" max="1440" value="1"></label>
+</div>
+<div class="live-actions"><button id="venue-connect">Начать запись</button><button id="venue-sample">Получить срез</button>
+<label><input id="venue-persist" type="checkbox"> Возобновлять после перезапуска</label></div>
+<div id="venue-status" role="status"></div><div id="venue-feeds"></div>
+<details><summary>События и агрегация</summary>
+<p>Диапазон UTC из полей истории. Для сделок учитываются только закрытые интервалы с наблюдениями.</p>
+<label>Сделки<select id="venue-prints"><option value="auto">Один тип в диапазоне</option><option value="individual">Отдельные</option><option value="aggregate">Агрегированные</option></select></label>
+<div class="live-actions"><button id="venue-read">События</button><button id="venue-bars">Свечи из сделок</button><button id="venue-pin">Снимок для Pine</button></div>
+<pre id="venue-preview"></pre></details>
+<details><summary>Хранилище канала</summary>
+<div class="venue-fields"><label>Квота, МиБ<input type="number" id="venue-quota" min="1" max="1024" placeholder="Общая"></label>
+<label>Хранить дней<input type="number" id="venue-days" min="1" placeholder="Бессрочно"></label></div>
+<div class="live-actions"><button id="venue-policy">Проверить</button><button id="venue-save">Сохранить лимиты</button><button id="venue-compact">Объединить блоки</button><button id="venue-preview-expire">Оценить очистку</button></div>
+<p>Очистка не запускается автоматически. Закреплённые диапазоны защищены.</p>
+<pre id="venue-storage"></pre></details>
+<details><summary>Возможности и подтверждённые загрузки</summary>
+<div class="live-actions"><button id="venue-update">Обновить</button></div>
+<div id="venue-matrix"></div></details>
+</div></details>
 <section class="card live-card" aria-label="Наблюдение за рынком">
 <div class="card-title"><div><h2><span class="step">LIVE</span> Наблюдение за рынком</h2><p>Криптобиржи · расчёт на сохранённых обновлениях · симуляция сделок</p></div><span id="live-status" role="status" aria-live="polite">Остановлено</span></div>
 <div class="live-body">

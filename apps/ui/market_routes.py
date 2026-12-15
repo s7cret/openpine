@@ -16,15 +16,19 @@ def get(handler,path):
     server=handler.server
     if path=='/api/market/capabilities':value=capabilities()
     elif path=='/api/market/providers':
-        from packages.marketdata.registry import matrix
-        value=matrix()
+        value=server.history.capabilities()
+    elif path=='/api/market/streams':
+        value=server.history.events_live.status()
     elif path=='/api/market/events':
         from packages.contracts.market import InstrumentKey
-        params=query(handler,('symbol','channel','start','stop','limit','as_of'))
+        params=query(handler,('symbol','channel','start','stop','limit','as_of','format'))
         with server.jobs.limiter.slot('read'):
             value=server.history.event_store().read(InstrumentKey.from_pine(params['symbol']),params['channel'],
                 int(params['start']),int(params['stop']),int(params.get('limit',1000)),
                 as_of=int(params['as_of']) if 'as_of' in params else 2**63-1)
+        if params.get('format')=='event':
+            from packages.contracts.venue import event
+            value=[event(InstrumentKey.from_pine(params['symbol']),params['channel'],row) for row in value]
     elif path=='/api/market/storage':
         from apps.openpine.market_overview import overview
         params=query(handler,('start','limit'))
@@ -74,6 +78,20 @@ def post(handler,path,payload):
             value=maintenance.apply(payload['before_ms'],payload['preview_id'],grace_seconds=payload['grace_seconds']) if path.endswith('/apply') else maintenance.preview(**payload)
         else:return False
         status=200
+    elif path=='/api/market/streams':
+        from packages.contracts.market import InstrumentKey
+        if type(payload) is not dict or not {'symbol','channel'}<=payload.keys()<={'symbol','channel','persistent'}:raise ValueError('Expected symbol and channel.')
+        value=server.history.events_live.subscribe(InstrumentKey.from_pine(payload['symbol']),payload['channel'],persistent=payload.get('persistent',False))
+        status=202
+    elif match:=re.fullmatch(r'/api/market/streams/([0-9a-f]{32})/stop',path):
+        if payload!={}:raise ValueError('Unexpected fields.')
+        value=server.history.events_live.unsubscribe(match[1]);status=200
+    elif match:=re.fullmatch(r'/api/market/events/([a-z]+)',path):
+        from apps.openpine.venue_tools import offline
+        with server.jobs.limiter.slot('prepare'):
+            value=offline(server.history,match[1],payload)
+        status=200
+    elif path=='/api/market/history/batch':value=server.history.batch(payload);status=202
     elif path=='/api/market/history':value=server.history.submit(payload);status=202
     elif path=='/api/market/events':
         if type(payload) is not dict or set(payload)!={'instrument','channel'}:raise ValueError('Expected instrument and channel.')

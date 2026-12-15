@@ -1,5 +1,7 @@
 """Bounded public HTTP with shared IP-weight admission and cancellable retries."""
 
+import gzip
+import io
 import threading
 import time
 import urllib.error
@@ -71,6 +73,8 @@ class HTTPTransport:
         control = control or RequestControl(timeout=60)
         url = self.base+path+'?'+urllib.parse.urlencode(params)
         request = urllib.request.Request(url,headers={'User-Agent':'OpenPine-R6/2','Accept':'application/json'})
+        if self.base=='https://www.deribit.com':
+            request.add_header('Accept-Encoding','gzip')
         for attempt in range(self.max_retries+1):
             self.governor.acquire(self.weights[path],control)
             try:
@@ -78,6 +82,11 @@ class HTTPTransport:
                 with self.opener(request,timeout=min(10,max(.1,control.deadline-control.clock()))) as response:
                     self.governor.observe(response.headers)
                     raw=response.read(max_bytes+1)
+                    if len(raw)>max_bytes:
+                        raise ValueError('JSON exceeds the input limit.')
+                    if response.headers.get('Content-Encoding')=='gzip':
+                        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+                            raw=stream.read(max_bytes+1)
                 control.check()
                 return loads(raw,max_bytes=max_bytes)
             except urllib.error.HTTPError as error:

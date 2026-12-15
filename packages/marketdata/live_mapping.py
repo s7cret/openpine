@@ -13,7 +13,7 @@ def implementation_identity():
     files=('packages/marketdata/live_mapping.py','packages/marketdata/stream.py','packages/marketdata/timeframes.py',
         'packages/contracts/market.py','packages/contracts/live.py','packages/marketdata/registry.py',
         'packages/marketdata/_asian.py','packages/marketdata/binance_venue.py',
-        'packages/marketdata/bybit_venue.py','packages/marketdata/okx_venue.py')
+        'packages/marketdata/bybit_venue.py','packages/marketdata/okx_venue.py','packages/marketdata/deribit_venue.py')
     return digest({name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in files})
 
 

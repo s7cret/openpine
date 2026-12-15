@@ -15,7 +15,7 @@ class RegistryTests(unittest.TestCase):
     def test_roundtrip_profiles_and_channel_rejections(self):
         names=set()
         profiles=matrix()
-        self.assertEqual(len(profiles),18)
+        self.assertEqual(len(profiles),21)
         for profile in profiles:
             for price in profile['price_kinds']:
                 key=InstrumentKey(profile['exchange'],profile['market'],'BTC-261225-0.7-C',price)
@@ -23,7 +23,7 @@ class RegistryTests(unittest.TestCase):
                 self.assertNotIn(key.pine_symbol,names)
                 names.add(key.pine_symbol)
                 validate(key,'1')
-                if not profile['archive']:
+                if not profile['archive'] or price!='trade':
                     with self.assertRaises(ValueError):validate(key,'1','archive')
                 if not profile['live_trade'] or price!='trade':
                     with self.assertRaises(ValueError):validate(key,'1',live=True)

@@ -64,7 +64,7 @@ def exact_backup(db, root, destination, *, upgrade_id):
             durable_copy(original,output)
             if file_hash(output) != path.name: raise ValueError('Backup copy differs.')
             files[name] = path.name
-        copy_events(root, target, events, files)
+        copy_events(root, target, files)
         immutable_json(target/'backup.json',{'schema_version':'openpine.backup.1','files':files})
         immutable_json(target/'upgrade-origin.json',{'upgrade_id':upgrade_id,'schema':db.version})
         verify_backup(target)

@@ -84,3 +84,13 @@
 .input-chart canvas{display:block;width:100%;height:min(50vh,420px);cursor:crosshair;touch-action:none}
 .input-chart p{font-variant-numeric:tabular-nums;color:var(--accent)}
 .input-chart .live-actions{justify-content:flex-end}
+#venue-center{margin-bottom:16px;min-width:0}#venue-center summary{cursor:pointer;padding:14px 18px;font-weight:600}
+#venue-count{color:var(--accent);float:right;font-weight:400;font-size:12px}
+.venue-content{padding:0 18px 16px}.venue-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.venue-fields input,.venue-fields select{display:block;width:100%;margin-top:5px}
+#venue-center details{border-top:1px solid var(--line);margin-top:10px}
+#venue-center details summary{padding:12px 0;font-size:13px}
+#venue-center pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+#venue-center p,#venue-status{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+#venue-matrix{max-height:340px;overflow:auto}#venue-center .venue-row{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+#venue-center .venue-row strong{color:var(--accent);font-size:13px}#venue-center .venue-row button{float:right;padding:4px 10px}

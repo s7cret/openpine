@@ -4,6 +4,12 @@ ISS trading_progress/iss_engines, trading_progress/securities and board candles
 (documentation at https://docshub.moex.com/docs/protocols/ISS/). Exchange dates
 are Moscow dates. Daily bars use their trading-date label on OpenPine's UTC grid.
 """
+import hashlib
+import os
+from pathlib import Path
+import ssl
+import urllib.request
+from urllib.parse import urlsplit
 from datetime import UTC, date, datetime
 from math import isfinite
 from zoneinfo import ZoneInfo
@@ -18,6 +24,36 @@ from .history import HistoryPage
 from .transport import RequestControl
 
 HOST = 'iss.moex.com'
+# Certificate transparency log https://ct.tlscc.ru/?id=1&opt=nometadata
+ROOT_SHA256 = 'd26d2d0231b7c39f92cc738512ba54103519e4405d68b5bd703e9788ca8ecf31'
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def iss_opener(request, *, timeout):
+    """Optional dedicated root for ISS only. No global or system trust changes."""
+    parts = urlsplit(request.full_url)
+    if parts.scheme != 'https' or parts.netloc != HOST or not parts.path.startswith('/iss/'):
+        raise ValueError('Expected HTTPS request to MOEX ISS.')
+    path = os.environ.get('OPENPINE_MOEX_CA_FILE')
+    if not path:
+        return urllib.request.urlopen(request, timeout=timeout)
+    with Path(path).open('rb') as stream:
+        raw = stream.read(16385)
+    if len(raw) > 16384:
+        raise ValueError('Expected a single MOEX trusted root PEM file.')
+    der = ssl.PEM_cert_to_DER_cert(raw.decode('ascii'))
+    if hashlib.sha256(der).hexdigest() != ROOT_SHA256:
+        raise ValueError('MOEX trusted root fingerprint mismatch.')
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.load_verify_locations(cadata=der)
+    opener = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=context))
+    return opener.open(request, timeout=timeout)
+
+
 BOARDS = {
     'equities': ('stock', 'shares', 'TQBR'),
     'bonds': ('stock', 'bonds', 'TQOB'),
@@ -30,10 +66,14 @@ MARKETS = tuple(BOARDS)
 INTERVALS = {'1': 1, '60': 60, 'D': 24}
 TIMEFRAMES = tuple(INTERVALS)
 CHANNELS = {market: ('quotes', 'trades') for market in MARKETS}
-CHANNELS['equities'] += ('dividends',)
+CHANNELS['equities'] += ('dividends', 'auctions')
+CHANNELS['bonds'] += ('bond_terms',)
 CHANNELS['futures'] += ('expiry',)
 CHANNELS['options'] += ('expiry',)
 CHANNELS['index'] = ('quotes',)
+CHANNELS['fx'] = ('quotes',)
+RESTRICTED = {'fx': ('trades',)}
+UNVERIFIED = {'equities': ('dividends',)}
 MSK = ZoneInfo('Europe/Moscow')
 
 
@@ -114,8 +154,15 @@ def session_schedule(request, rows):
                 windows.append([a, b])
     if len(dates) != (last - first).days + 1:
         return None
+    merged = []
+    for lo, hi in sorted(windows):
+        # Distinct exchange sessions can share one rounded hourly bucket.
+        if merged and merged[-1][1] >= lo:
+            merged[-1][1] = max(merged[-1][1], hi)
+        else:
+            merged.append([lo, hi])
     payload = {'schema_version': 'openpine.market-schedule.1', 'start_ms': start,
-               'end_ms': end, 'open_intervals': sorted(windows)}
+               'end_ms': end, 'open_intervals': merged}
     return MarketSchedule.from_payload(payload, tf).payload()
 
 
@@ -170,7 +217,8 @@ class Adapter:
         return self._metadata(row, self.server_time(control))
 
     def discover(self, control):
-        data = self._fetch(self.path, 'securities', control)
+        columns = 'SECID,BOARDID,MINSTEP,LOTSIZE,STATUS,CURRENCYID,DECIMALS'
+        data = self._fetch(self.path, 'securities', control, **{'securities.columns': columns})
         observed = utc_milliseconds(datetime.now(UTC))
         seen = set()
         for row in _rows(data, 'securities', 'secid'):
@@ -235,13 +283,39 @@ class Adapter:
         """Snapshot observations, not a reconstruction of missed tick history."""
         if channel not in CHANNELS[self.instrument.market]:
             raise ValueError('Unsupported ISS event channel.')
-        if channel == 'quotes':
+        if channel in ('quotes', 'auctions'):
             row = self._marketdata(control)
             quote = {'time_ms': _stamp(row['systime']), 'board': self.board}
-            for field in ('bid', 'offer', 'last', 'currentvalue', 'openposition'):
+            for field, name in (('tradingsession', 'session'), ('tradingstatus', 'trading_status')):
                 if row.get(field) is not None:
-                    quote[{'offer': 'ask', 'currentvalue': 'last'}.get(field, field)] = _number(row[field])
+                    quote[name] = str(row[field])
+            fields = {'bid': 'bid', 'offer': 'ask', 'last': 'last', 'currentvalue': 'last',
+                      'openposition': 'openposition', 'yield': 'yield_pct', 'duration': 'duration_days'}
+            if channel == 'auctions':
+                fields = {'closingauctionprice': 'close_price', 'closingauctionvolume': 'close_volume'}
+                if all(row.get(field) is None for field in fields):
+                    return ()
+            for field, name in fields.items():
+                if row.get(field) is not None:
+                    quote[name] = _number(row[field])
             return (quote,)
+        if channel == 'bond_terms':
+            data = self._fetch(self.security, 'securities', control)
+            row = _one(_rows(data, 'securities', 'secid', 'facevalue', 'faceunit', 'matdate'))
+            self._identity(row)
+            result = {'time_ms': self.server_time(control), 'board': self.board,
+                      'face_value': _number(row['facevalue']), 'face_currency': row['faceunit']}
+            if result['face_value'] <= 0 or not result['face_currency']:
+                raise ValueError('Missing bond denomination.')
+            for field, name in (('couponvalue', 'coupon_value'), ('accruedint', 'accrued_interest'),
+                                ('couponpercent', 'coupon_pct'), ('couponperiod', 'coupon_days')):
+                if row.get(field) is not None:
+                    result[name] = _number(row[field])
+            for field, name in (('matdate', 'maturity'), ('nextcoupon', 'next_coupon'),
+                                ('settledate', 'settlement')):
+                if row.get(field) not in ('0000-00-00', None, ''):
+                    result[name] = date.fromisoformat(row[field]).isoformat()
+            return (result,)
         if channel == 'expiry':
             data = self._fetch(self.security, 'securities', control)
             row = _one(_rows(data, 'securities', 'secid', 'lasttradedate'))
@@ -252,6 +326,15 @@ class Adapter:
                 result['delivery_date'] = date.fromisoformat(row['lastdeldate']).isoformat()
             if row.get('strike') is not None:
                 result['strike'] = _number(row['strike'])
+            if row.get('optiontype') is not None:
+                if row['optiontype'] not in ('C', 'P'):
+                    raise ValueError('Invalid ISS option type.')
+                result['option_type'] = {'C': 'call', 'P': 'put'}[row['optiontype']]
+            for field, name in (('underlyingasset', 'underlying'), ('assetcode', 'asset_code')):
+                if row.get(field):
+                    result[name] = row[field]
+            if row.get('stepprice') is not None:
+                result['step_price'] = _number(row['stepprice'])
             return (result,)
         if channel == 'dividends':
             data = self._fetch('/iss/securities/' + self.instrument.symbol + '/dividends',
@@ -267,7 +350,7 @@ class Adapter:
                                'date_kind': 'registry_close', 'currency': row['currencyid'],
                                'value': _number(row['value'])})
             return tuple(sorted(result, key=lambda item: item['time_ms']))
-        data = self._fetch(self.security + '/trades', 'trades', control, **{'iss.reverse': 'true', 'limit': 100})
+        data = self._fetch(self.security + '/trades', 'trades', control, reversed=1, limit=100)
         result, seen = [], set()
         for row in _rows(data, 'trades', 'secid', 'tradeno', 'price', 'quantity', 'tradetime'):
             self._identity(row)
@@ -293,4 +376,4 @@ class Adapter:
                            'time_source': 'exchange' if row.get('tradedate') else 'observed',
                            'price': _number(row['price']), 'quantity': quantity, 'quantity_unit': 'lots',
                            'side': {'B': 'buy', 'S': 'sell'}.get(side)})
-        return tuple(sorted(result, key=lambda item: item['time_ms']))
+        return tuple(sorted(result, key=lambda item: (item['time_ms'], int(item['trade_id']))))

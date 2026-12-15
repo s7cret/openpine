@@ -46,6 +46,8 @@ class HistoryJobs:
         self.checkpoint_rows=checkpoint_rows
         self.stopping,self.wake=threading.Event(),threading.Event()
         self.lock=threading.RLock();self.fatal=None
+        from .event_hub import EventHub
+        self.events_live=EventHub(self)
         self.repository.recover()
         self.thread=None
         self.threads=[]
@@ -69,6 +71,13 @@ class HistoryJobs:
         if request.timeframe.isdigit() and (request.end_ms-request.start_ms)//(int(request.timeframe)*60000)>10000000:
             raise ValueError('Historical range exceeds ten million possible bars.')
         state=self.repository.submit(request.payload());self.wake.set();return state
+
+    def batch(self,payload):
+        if type(payload) is not list or not 1<=len(payload)<=32:
+            raise ValueError('Submit 1..32 history requests.')
+        # One transaction admits all requests or rolls back all new tasks.
+        with self.manager.db.transaction():
+            return [self.submit(item) for item in payload]
 
     def submit_file(self, snapshot, query):
         from packages.marketdata.providers import snapshot_payload, validate_query
@@ -168,6 +177,13 @@ class HistoryJobs:
             with self.manager.db.transaction():
                 if self.repository.task(identifier)['cancel_requested']: raise InterruptedError('Acquisition cancelled.')
                 self.repository.save_task(state)
+                if state['status']=='succeeded' and 'instrument' in payload:
+                    if 'channel' in payload and rows:
+                        self.evidence(payload['instrument'],'rest.'+payload['channel'],identifier)
+                    elif 'timeframe' in payload and state['coverage']['confirmed_complete']:
+                        self.evidence(payload['instrument'],'history.'+payload['source']+'.'+payload['timeframe'],identifier)
+                    elif 'catalog' in state:
+                        self.evidence(payload['instrument'],'catalog',identifier)
         except InterruptedError as error:
             current=self.repository.task(identifier)
             self.repository.save_task({**current,'status':'interrupted' if self.stopping.is_set() else 'cancelled','error':str(error)})
@@ -179,6 +195,38 @@ class HistoryJobs:
                 self.repository.save_task({**current,'status':'queued','error':None,'waiting':error.admission,'retry_at':time.time()+1})
             else:self.repository.save_task({**current,'status':'failed','error':str(error)})
         return self.repository.task(identifier)
+
+    def evidence(self,instrument,channel,identifier):
+        from packages.contracts.wire import canonical
+        key=InstrumentKey.from_payload(instrument)
+        name='market:evidence:'+key.profile+':'+channel
+        self.manager.db.execute('INSERT OR REPLACE INTO settings(name,value) VALUES(?,?)',
+            (name,canonical(dict(symbol=key.pine_symbol,profile=key.profile,channel=channel,task_id=identifier,
+                                 observed_at=time.time_ns()//1000000))))
+
+    def capabilities(self):
+        from packages.marketdata.registry import matrix
+        from packages.contracts.wire import loads
+        observed=[loads(v) for v, in self.manager.db.execute(
+            "SELECT value FROM settings WHERE name GLOB 'market:evidence:*' ORDER BY name")]
+        profiles=matrix()
+        feeds=self.events_live.status()
+        for row in profiles:
+            profile=row['exchange']+'.'+row['market']
+            row['observations']=[o for o in observed if o['profile'].split('.')[:2]==profile.split('.')]
+            evidence={o['channel']:o for o in row['observations']}
+            for feed in feeds:
+                key=InstrumentKey.from_pine(feed['symbol'])
+                if key.profile==profile and feed['written']>feed['gaps']:
+                    evidence['ws.'+feed['channel']]=dict(symbol=key.pine_symbol,written=feed['written'])
+            row['coverage']={}
+            for transport,items in [('ws',row['streams']),('rest',row['events']+row['restricted'])]:
+                for item in items:
+                    name=transport+'.'+item
+                    state='RESTRICTED' if item in row['restricted'] else 'UNVERIFIED'
+                    if name in evidence:state='OBSERVED'
+                    row['coverage'][name]=dict(status=state,evidence=evidence.get(name))
+        return profiles
 
     def _file(self, state, payload, control):
         query=DataQuery(**payload['query']);snapshot=input_snapshot(self.manager.objects.get(payload['input_ref'],max_bytes=16*1024*1024))
@@ -192,19 +240,20 @@ class HistoryJobs:
         return {**state,'status':'succeeded','bars':len(rows),'snapshot_id':identifier,'cursor':query.end_ms}
 
     def _history(self, state, request, control):
-        if request.source=='archive':
-            from packages.marketdata.archive import ArchiveHistory
-            provider=ArchiveHistory(self.provider)
-        else: provider=self.resolve(request.instrument)
+        rest=self.resolve(request.instrument)
+        provider=rest
+        if request.source!='rest':
+            from packages.marketdata.archive import ArchiveHistory, AutoHistory
+            provider=(ArchiveHistory if request.source=='archive' else AutoHistory)(rest)
         query=DataQuery(request.instrument.pine_symbol,request.timeframe,request.start_ms,request.end_ms)
         namespace=request.instrument.profile+'.'+request.source+'.1'
         legacy=request.instrument.profile=='binance.spot'
         if state['as_of'] is None:
-            as_of=(self.provider if legacy else provider).server_time(control)
+            as_of=rest.server_time(control)
             if request.end_ms>as_of: raise ValueError('Historical range extends beyond exchange time.')
             meta=self.repository.instrument(request.instrument)
             if not legacy and meta is None:
-                meta=provider.metadata(control)
+                meta=rest.metadata(control)
                 if meta.instrument!=request.instrument: raise ValueError('Unexpected provider instrument.')
                 self.repository.upsert_instrument(meta)
             if meta is None:
@@ -222,7 +271,7 @@ class HistoryJobs:
                 'cursor':ranges[0][0] if ranges else end}
             if not legacy:state['instrument_metadata']=meta.payload()
             if request.instrument.exchange=='moex':
-                state['schedule']=provider.schedule(request,control)
+                state['schedule']=rest.schedule(request,control)
             self.repository.save_task(state)
         for index in range(state['range_index'],len(state['ranges'])):
             start,stop=state['ranges'][index]
@@ -284,6 +333,7 @@ class HistoryJobs:
 
     def close(self):
         self.stopping.set();self.wake.set()
+        self.events_live.close()
         for thread in self.threads+([self.thread] if self.thread else []):
             thread.join(timeout=15)
             if thread.is_alive(): raise RuntimeError('Acquisition thread did not stop within its network bound.')
