@@ -13,6 +13,13 @@ from packages.marketdata.transport import RequestControl
 
 
 class ScannerTests(unittest.TestCase):
+    def test_manifest_has_no_transport_dependency(self):
+        from packages.marketdata.registry import matrix
+        with patch('packages.marketdata.registry.transport',side_effect=AssertionError('offline')):
+            profiles=matrix()
+        self.assertEqual(len({r['manifest_sha256'] for r in profiles}),38)
+        self.assertTrue(all(r['weight_per_minute']>0 for r in profiles))
+
     def test_twelve_workers_watchlist_restart_and_quality(self):
         barrier=threading.Barrier(12,timeout=15)
         def quotes(key,control):

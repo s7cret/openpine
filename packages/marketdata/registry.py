@@ -36,18 +36,22 @@ def _observe(host,started,error=None):
                     status='failed' if error else 'ok',error=type(error).__name__ if error else None)
 
 
+def endpoint(host):
+    domain=host.removeprefix('https://').rstrip('/')
+    budget=next((v for suffix,v in [('moex.com',120),('kraken.com',60),('upbit.com',180),
+        ('coinbase.com',240),('kucoin.com',180),('bybit.com',300),('gateio.ws',240),
+        ('bitget.com',240),('htx.com',180),('hbdm.com',180),('okx.com',240),('deribit.com',180)]
+        if domain.endswith(suffix)),600)
+    return 'https://'+domain,budget
+
+
 class PublicHTTP(HTTPTransport):
     def __init__(self, host):
-        domain=host.removeprefix('https://').rstrip('/')
-        budget=next((v for suffix,v in [('moex.com',120),('kraken.com',60),('upbit.com',180),
-            ('coinbase.com',240),('kucoin.com',180),('bybit.com',300),('gateio.ws',240),
-            ('bitget.com',240),('htx.com',180),('hbdm.com',180),('okx.com',240),('deribit.com',180)]
-            if domain.endswith(suffix)),600)
+        self.base,budget=endpoint(host)
         super().__init__(governor=RateGovernor(limit=budget))
         if host=='iss.moex.com':
             from .moex_venue import iss_opener
             self.opener=iss_opener
-        self.base='https://'+host.removeprefix('https://').rstrip('/')
 
 
     def __call__(self,path,params,*,control=None):
@@ -121,7 +125,7 @@ def manifest(exchange,market):
     venue=module(exchange)
     if market not in MARKETS[exchange]:raise ValueError('Unknown market.')
     host=venue.HOST[market] if isinstance(venue.HOST,dict) else venue.HOST
-    http=transport(host)
+    base,budget=endpoint(host)
     row=dict(schema_version='openpine.market-profile.1',exchange=exchange,market=market,
              price_kinds=list(prices(exchange,market)),timeframes=list(frames(exchange,market)),
              archive=exchange=='binance' and market in ('spot','usdm','coinm'),live_trade=live_market(exchange,market),
@@ -129,7 +133,7 @@ def manifest(exchange,market):
              restricted=list(getattr(venue,'RESTRICTED',{}).get(market,())),
              unverified=list(getattr(venue,'UNVERIFIED',{}).get(market,())),
              default_market=MARKETS[exchange][0],sample=venue.SAMPLE[market],live_timeframes=list(live_frames(exchange,market)),
-             host=http.base,weight_per_minute=http.governor.limit,
+             host=base,weight_per_minute=budget,
              pooled=['trades'] if market=='spot' and exchange in ('binance','bybit','okx') else [],
              events=list(channels(exchange,market)),access='delayed' if exchange=='moex' else 'public')
     return dict(row,manifest_sha256=digest(row),verification='unverified')
