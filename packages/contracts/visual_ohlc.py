@@ -48,13 +48,28 @@ def apis(version):
     return with_display(result,version)
 
 
+def admitted_apis(version):
+    """The original ABI remains available when replaying saved programs."""
+    rows = list(apis(version))
+    if version < 3:
+        for api in tuple(rows):
+            candle = api['name'] == 'plotcandle'
+            extra = [dict(name='wickcolor', types=['color'], qualifier='series')] if candle else []
+            defaults = ['PlotCandle' if candle else 'PlotBar', '#000080FF']
+            if candle:
+                defaults.append('#737375FF')
+            rows.append(dict(api, id=api['id'] + '.august-2015', named=True,
+                             parameters=api['parameters'] + extra, defaults=defaults))
+    return rows
+
+
 def contracts(version):
     from .model import CallContract, ValueType
     return {api['id']: CallContract(
         'symbol.' + api['id'], 'overload.' + api['id'], 'assertion.' + api['id'], digest(api), api['operation'],
         tuple('parameter.' + api['id'] + '.' + p['name'] for p in api['parameters']),
         tuple(tuple(p['types']) for p in api['parameters']), tuple(p['qualifier'] for p in api['parameters']),
-        None, tuple(api['effects']), ValueType('void'), 'fixed') for api in apis(version)}
+        None, tuple(api['effects']), ValueType('void'), 'fixed') for api in admitted_apis(version)}
 
 
 def admit(root, snapshot, version):
@@ -68,7 +83,7 @@ def admit(root, snapshot, version):
 
 
 def validate_call(node, version):
-    api = next((a for a in apis(version) if 'overload.' + a['id'] == node.overload_id), None)
+    api = next((a for a in admitted_apis(version) if 'overload.' + a['id'] == node.overload_id), None)
     if api is None or node.operation != api['operation']:
         raise ValueError('Unknown visual OHLC ABI.')
     for i, arg in enumerate(node.arguments):

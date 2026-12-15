@@ -13,7 +13,10 @@ def kernel(kind, plot_event, kernel_error):
         prices = arguments[:4]
         title, color, *appearance = arguments[4:]
         forced = version >= 5 and appearance.pop() is True
-        extra_colors = 2 if kind == 'plotcandle' and version >= 3 else 0
+        if version < 3 and appearance:
+            # The archival signature exposes a wick but no border override.
+            appearance.append(color)
+        extra_colors = 2 if kind == 'plotcandle' else 0
         window = appearance.pop() if len(appearance)>extra_colors else None
         wick, border = (appearance or (DEFAULT_COLOR, DEFAULT_COLOR)) if kind == 'plotcandle' else (None, None)
         sample = None

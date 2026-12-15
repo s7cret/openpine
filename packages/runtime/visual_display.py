@@ -59,8 +59,9 @@ def resolve(expression, inputs, admitted=None):
 
 def resolve_editable(node, version, inputs):
     from packages.contracts.bands import OUTPUTS
-    if (node.operation not in OUTPUTS or version == 2 or version == 1 and
-            node.operation.startswith(('ohlc.', 'markers.plot', 'bands.gradient_'))):
+    if (node.operation not in OUTPUTS or version < 3 and
+            node.operation.startswith(('markers.plot', 'bands.gradient_')) or
+            version == 2 and node.operation in ('markers.barcolor', 'bands.hline')):
         raise ValueError('This visual has no editable argument in this version.')
     value_type = node.editable.value_type
     if value_type.base != 'bool' or value_type.qualifier not in (('input', 'const') if version == 6 else ('const',)):

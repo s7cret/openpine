@@ -27,7 +27,7 @@ UTC/24×7 календарь и записанные события. Часов�
 | `period`, `isintraday/isdaily/isweekly/ismonthly`, `ticker/tickerid` | исторические имена v1–v3; `tickerid` также в v4 |
 | `timeframe.period/multiplier/is*`, `syminfo.ticker/tickerid` | v4–v6; закрытый список находится в bundle |
 | `syminfo.prefix/root/session/mintick/pointvalue` | v1–v6 |
-| `syminfo.timezone` | v3–v6 |
+| `syminfo.timezone` | [v2](HISTORICAL_PRIMITIVES.md)–v6 |
 | `syminfo.currency/basecurrency/type` | v4–v6 |
 
 В v1/v2 вызовы новых календарных функций позиционные; с v3 допускаются
@@ -44,9 +44,8 @@ UTC/24×7 календарь и записанные события. Часов�
 открытия должны соответствовать закреплённому UTC-календарю.
 
 В v2–v4 неверный день, месяц или час в числовом `timestamp` даёт
-`ENVIRONMENT_DATE`. В v5–v6 поддержан перенос полей. Календарь свечей
-и числовой `timestamp` v2 используют диапазон `[0,253402214400000)`
-миллисекунд. [Календарные вызовы v3–v6](CALENDAR_ZONES.md) работают с годами 0001–9999.
+`ENVIRONMENT_DATE`. В v5–v6 поддержан перенос полей. Календарь свечей использует диапазон `[0,253402214400000)`
+миллисекунд. [Числовой timestamp v2–v6](CALENDAR_ZONES.md) работает с годами 0001–9999.
 Числовой `na`
 сохраняется как `na`. Числовые и bool поля бара поддерживают историю `[]`.
 

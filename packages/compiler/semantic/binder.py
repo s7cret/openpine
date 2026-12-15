@@ -1027,8 +1027,7 @@ class Binder:
         if ticker_operation in ('ticker.modify', 'ticker.new'):
             base_count = len(ticker_parameters[ticker_operation])
             modifiers = ('session', 'adjustment', 'backadjustment', 'settlement_as_close')
-            use_options = (self.catalog.language_version>=3 and
-                           (len(expression.arguments)>base_count or any(arg.name in modifiers for arg in expression.arguments)))
+            use_options = len(expression.arguments)>base_count or any(arg.name in modifiers for arg in expression.arguments)
             candidates = [(s,c) for s,c in candidates if c.overload_id.endswith('.modified') == use_options]
         if expression.name == 'table.cell' and candidates:
             positionals = sum(a.name is None for a in expression.arguments)
@@ -1302,7 +1301,7 @@ class Binder:
             self.fail('PROFILE_UNCOVERED', 'TABLE_POSITIONAL_PROFILE',
                       'Table cell position 5 is width. Supply text_color by name or at position 7.', call.span)
         if contract.operation.startswith('ohlc.'):
-            limit = 7 if contract.operation == 'ohlc.plotcandle' and self.catalog.language_version >= 3 else 6
+            limit = 7 if contract.operation == 'ohlc.plotcandle' else 6
             if sum(a.name is None for a in call.arguments) > limit:
                 self.fail('PROFILE_UNCOVERED', 'OHLC_POSITIONAL_PROFILE', 'Extra OHLC presentation parameters must be named.', call.span)
         if contract.operation.startswith('markers.'):

@@ -30,11 +30,8 @@ class HistoricalRemainderTests(unittest.TestCase):
     def test_tickerid_variable_and_call_have_different_evidence(self):
         value = 'plot(tickerid=="TEST:PIVOTS"?1:0)'
         call = 'plot(tickerid(syminfo.prefix,ticker)=="TEST:PIVOTS"?1:0)'
-        for version, body in ((1, value), (2, value), (2, call)):
+        for version, body in ((1, value), (1, call), (2, value), (2, call)):
             self.assertEqual(self.execute(source(version, body)).outputs[0].values, (1,) * 8)
-        with self.assertRaises(OpenPineError) as error:
-            self.session.compile(source(1, call))
-        self.assertEqual(error.exception.diagnostic.code, 'SIGNATURE_UNAVAILABLE')
 
     def test_june_default_colors_titles_and_named_overrides(self):
         text = source(1, '''bgcolor()

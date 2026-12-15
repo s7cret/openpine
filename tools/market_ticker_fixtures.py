@@ -53,14 +53,12 @@ def fixtures():
     for version in range(1,7):
         name=f'v{version}-market'
         files[f'{DIRECTORY}/{name}.pine']=indicator(version).encode()
-        expected=dict(status='rejected',category='SPEC_UNRESOLVED',code='SIGNATURE_UNAVAILABLE')
-        if version >= 2:
-            rows=[dict(title=title,type='float',values=[float(n) for n in range(100,108)]) for title in
-                  (('Literal','Market','Standard') if version>=5 else ('Literal','Market'))]
-            if version>=5:
-                rows.append(dict(title='Higher HA open',type='float',values=[None,100.,100.,100.,100.,150.,150.,225.]))
-            expected=dict(status='executed',title='Market identifiers',shorttitle='',overlay=False,
-                          observation_count=8,qualifiers=['series']*len(rows),outputs=rows)
+        rows=[dict(title=title,type='float',values=[float(n) for n in range(100,108)]) for title in
+              (('Literal','Market','Standard') if version>=5 else ('Literal','Market'))]
+        if version>=5:
+            rows.append(dict(title='Higher HA open',type='float',values=[None,100.,100.,100.,100.,150.,150.,225.]))
+        expected=dict(status='executed',title='Market identifiers',shorttitle='',overlay=False,
+                      observation_count=8,qualifiers=['series']*len(rows),outputs=rows)
         cases.append(dict(case_id=name,language_version=version,source=name+'.pine',bars='b1.json',
                           context_inputs='b1-contexts.json',expected=expected))
     for version in range(3, 7):

@@ -75,8 +75,9 @@ def fixtures():
 
     add(1, 'timestamp-unavailable', 'plot(timestamp("UTC",2024,1,1,0,0))',
         error=('PROFILE_UNCOVERED', 'ENVIRONMENT_VERSION'))
+    # Keep the original negative case ID across its documented admission.
     add(2, 'timestamp-zone-unavailable', 'plot(timestamp("UTC",2024,1,1,0,0))',
-        error=('LANGUAGE_INVALID', 'CALENDAR_ZONE_VERSION'))
+        values=(repeated(1704067200000),), qualifiers=['simple'])
     add(6, 'fold-to-parts', 'zone = time < 1730615400000 ? "America/New_York" : "US/Eastern"\n'
         'plot(hour(time,zone))\nplot(minute(time,zone))\n'
         'plot(timestamp("UTC-4",2024,11,3,1,30))\nplot(timestamp("UTC-5",2024,11,3,1,30))', dataset='fall',

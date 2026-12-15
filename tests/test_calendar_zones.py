@@ -26,7 +26,7 @@ class CalendarZoneTests(unittest.TestCase):
 
     def test_versioned_corpus_and_matrix(self):
         report = run_cases(self.session, cases_path=fixtures.CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (20, 7))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (21, 6))
         rows, _ = matrix()
         fields = {'year', 'month', 'weekofyear', 'dayofmonth', 'dayofweek', 'hour', 'minute', 'second'}
         for version, entries in rows.items():

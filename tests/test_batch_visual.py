@@ -212,7 +212,7 @@ plotshape(true)
                 self.fields(hband, references=(c.output_id,d.output_id), colors=('#112233'+alpha,)*4, title='h')
                 self.assertEqual((c.values,d.values),((7,)*4,(3,)*4))
                 for output in (bars,candles):
-                    self.fields(output.bars[-1], open=8, high=9, low=7, close=8, color='#2196F3FF')
+                    self.fields(output.bars[-1], open=8, high=9, low=7, close=8, color='#000080FF' if v<=2 else '#2196F3FF')
                 self.assertEqual(arrow.values,(2,4,6,8))
                 self.fields(char, kind='plotchar', values=(1,)*4)
                 self.fields(shape, kind='plotshape', values=(1,)*4)

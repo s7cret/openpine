@@ -70,6 +70,18 @@ def install(catalog, rows):
                        and tuple(p['name'] for p in row['parameters']) == CALENDAR_PARAMETERS
                        and ('series[integer]' if version == 4 else 'series int') in row['result_type_spellings']]
             register(catalog, name, ZONED_PARTS[name], CALENDAR_PARAMETERS, matches)
+    if version == 2:
+        # The 2019 reference contains a v2 example with an explicit zone
+        # and five clock fields. Keep the pre-existing numeric ABI separate.
+        source = [r for r in rows if r['entry_id'] == 'wiki:v2:functions:timestamp']
+        identity = 'openpine.calendar-zones.v2.reference.syminfo.timezone'
+        catalog.references['syminfo.timezone'] = ReferenceContract(
+            'symbol.' + identity, 'assertion.' + identity,
+            digest({'reference': source, 'chart_zone': 'UTC'}),
+            'environment.syminfo.timezone', ValueType('string', 'simple'),
+        )
+        register(catalog, 'timestamp', TIMESTAMP, TIMESTAMP_PARAMETERS, source,
+                 optional=('second',), result_rule='scalar_simple')
     if version >= 3:
         catalog.signatures['timestamp'] = []
         optional = optional_fields(version)
@@ -89,10 +101,13 @@ def select(binder, call, arguments, candidates):
         positional_zone = bool(arguments and call.arguments[0].name is None and arguments[0].value_type.base == 'string')
         if not (timezone or positional_zone):
             return [(binding, contract) for binding, contract in candidates if contract.operation != TIMESTAMP]
-        if version >= 3:
+        if version == 2 and positional_zone and len(arguments) > 6:
+            binder.fail('LANGUAGE_INVALID', 'CALENDAR_ZONE_SECONDS',
+                        'Pine v2 zoned timestamp ends at minute.', call.span, 'rule.environment')
+        if version >= 2:
             return [(binding, contract) for binding, contract in candidates if contract.operation == TIMESTAMP]
     elif version >= 4 or not (timezone or sum(arg.name is None for arg in call.arguments) >= 2):
         return candidates
-    minimum = 3 if call.name == 'timestamp' else 4
+    minimum = 2 if call.name == 'timestamp' else 4
     binder.fail('LANGUAGE_INVALID', 'CALENDAR_ZONE_VERSION',
                 f'{call.name} with timezone requires Pine v{minimum} or later.', call.span, 'rule.environment')

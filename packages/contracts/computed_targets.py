@@ -91,6 +91,10 @@ def evaluate(program,expression,settings=None,*,allow_primary=False,primary=None
             return
         if isinstance(node,ReferenceIR) and allow_primary:
             from .primary_targets import TARGET_SLOTS
+            if (in_constructor and program.identity.language_version in (1, 2)
+                    and node.contract.slot == 'environment.syminfo.session'):
+                # Historical execution has a fixed 24x7 chart session.
+                return
             if in_constructor and node.contract.slot in ('environment.syminfo.prefix', 'environment.syminfo.ticker'):
                 ticker_components.add(id(node))
                 dependencies.add('primary:symbol')
@@ -165,6 +169,8 @@ def evaluate(program,expression,settings=None,*,allow_primary=False,primary=None
         elif isinstance(node,NAIR) and allow_functions:value=None
         elif isinstance(node,InputIR):value=selected['values'][node.definition.input_id]
         elif isinstance(node,ReferenceIR) and frozen_reference is not None:value=frozen_reference(node)
+        elif isinstance(node,ReferenceIR) and allow_primary and node.contract.slot == 'environment.syminfo.session':
+            value = '24x7'
         elif isinstance(node,ReferenceIR) and allow_primary:
             from .calendar import pine_v6_period
             from .environment import PERIOD_V6_SLOT

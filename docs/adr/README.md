@@ -120,3 +120,5 @@
 [0099. Независимая проверка источников Pine Wiki](0099-independent-wiki-review.md)
 
 [0100. Допуск аргументов и точность рыночных данных](0100-optional-arguments-and-market-evidence.md)
+
+[0101. Архивные контракты и совместимость Pine v1–v2](0101-historical-admission.md)

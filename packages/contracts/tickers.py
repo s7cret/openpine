@@ -43,7 +43,7 @@ def modified(symbol, values):
 def names(version):
     if version >= 5:
         return {name: name for name in PARAMETERS}
-    return {'tickerid': NEW} if version >= 2 else {}
+    return {'tickerid': NEW} if version >= 1 else {}
 
 
 def invoke(operation, arguments):
@@ -54,7 +54,14 @@ def invoke(operation, arguments):
     if operation == NEW:
         if any(not value or ':' in value or any(ch.isspace() for ch in value) for value in arguments[:2]) or any(SEPARATOR in v for v in arguments[:2]):
             raise ValueError('Expected a nonempty exchange prefix and instrument name.')
-        result = modified(':'.join(arguments[:2]),arguments[2:])
+        # The three-argument historical form has no adjustment slot.
+        modifiers = arguments[2:]
+        if len(modifiers) == 1:
+            if modifiers[0] == '24x7':
+                modifiers = ()  # syminfo.session in the historical profile
+            elif modifiers[0] not in OPTIONS[0]:
+                raise ValueError('Invalid historical session.')
+        result = modified(':'.join(arguments[:2]), modifiers)
     elif operation == MODIFY:
         return modified(arguments[0],arguments[1:])
     elif operation == INHERIT:

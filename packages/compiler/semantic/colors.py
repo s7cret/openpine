@@ -18,7 +18,7 @@ def signature(a,c):
                 default = {'kind': 'na'} if (a['operation'].startswith(('table.', 'polyline.')) or p['name']=='show_last') and value is None else {'kind': 'literal', 'value': value}
         params.append({'name':p['name'],'parameter_id':pid,'requiredness':{'state':'optional' if optional else 'required'},
             'default':default})
-    return {'parameters':params,'binding':{'named':a['named']},'effects':a['effects']}
+    return {'parameters':params,'binding':{'named':a['named'] or a['name']=='plot'},'effects':a['effects']}
 
 def install(catalog):
     if 'close' not in catalog.references:return
@@ -27,10 +27,9 @@ def install(catalog):
     except ValueError as e:raise SpecError('SPEC_EVIDENCE',str(e)) from e
     registered=contracts(v)
     catalog.color_constants=constants(v) | display_constants(v)
-    if v>=3:
-        from packages.contracts.tickers import MODIFIERS, OPTIONS
-        for key,options in zip(MODIFIERS[:4 if v>=5 else 2],OPTIONS):
-            catalog.color_constants.update((key+'.'+value,(value,'string')) for value in options)
+    from packages.contracts.tickers import MODIFIERS, OPTIONS
+    for key,options in zip(MODIFIERS[:4 if v>=5 else 2 if v>=3 else 1],OPTIONS):
+        catalog.color_constants.update((key+'.'+value,(value,'string')) for value in options)
     for a in apis(v):
         c=registered[a['id']];catalog.contracts[c.overload_id]=c
         pair=(signature(a,c),c)
