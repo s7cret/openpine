@@ -1,3 +1,5 @@
+[Приёмка 107 частичных контрактов и 31 противоречия](../qualification/remainder-107-23901124.md). SHA 23901124, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
+
 [Приёмка аудита Pine Wiki 2.0](../qualification/wiki-review-f18c4a0c.md). SHA f18c4a0c, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
 
 [Приёмка 36 пробелов реализации](../qualification/GAP_BATCH_ACCEPTANCE.md). SHA 37fb3083, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
