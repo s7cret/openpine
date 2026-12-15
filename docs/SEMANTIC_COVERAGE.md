@@ -1,3 +1,5 @@
+[Приёмка 88 исторических контрактов](../qualification/historical-88-e8946a5e.md). SHA e8946a5e, CI 57/57. Добавлено 18 FULL, осталось 70 PARTIAL и 0 MISSING.
+
 [Приёмка 107 частичных контрактов и 31 противоречия](../qualification/remainder-107-23901124.md). SHA 23901124, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
 
 [Приёмка аудита Pine Wiki 2.0](../qualification/wiki-review-f18c4a0c.md). SHA f18c4a0c, CI 57/57. На каждой ОС прошли 5742 сценариев conformance.
