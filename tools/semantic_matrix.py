@@ -747,6 +747,8 @@ def matrix():
     evidence = wiki_review.verify()
     remainder.apply(rows, evidence.copy())
     review(rows, evidence)
+    from tools import contract_review
+    contract_review.review(rows, evidence)
     return rows, availability
 
 

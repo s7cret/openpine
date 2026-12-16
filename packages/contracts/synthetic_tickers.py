@@ -135,8 +135,14 @@ def invoke(operation, arguments):
         raise ValueError('Synthetic ticker arguments must be defined.')
     source = values.get('source', 'close').lower()
     if mode == 'archive':
-        if source not in SOURCES and source != 'ohcl4':
+        # Pine v1/v2 registered different price lists for P&F and scalar charts.
+        # The later OHLC path and PercentageLTP are not early constructor inputs.
+        allowed = (('hl', 'open', 'high', 'low', 'close') if kind == 'pointfigure' else
+                   ('open', 'high', 'low', 'close', 'hl2', 'hlc3', 'ohlc4', 'ohcl4'))
+        if source not in allowed:
             raise ValueError('Unknown archived synthetic price source.')
+        if 'style' in values and values['style'] not in ('Traditional', 'ATR'):
+            raise ValueError('Archived box sizing requires Traditional or ATR.')
         if source == 'ohcl4':
             source = 'ohlc4'
     elif kind == 'pointfigure':

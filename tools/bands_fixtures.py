@@ -225,7 +225,9 @@ def fixtures():
             add(v,'gradient-numeric-type',plot_pair+'fill(a,b,true,10,#FF0000,#0000FF)',
                 code='NO_MATCHING_OVERLOAD')
         if v<3:
-            add(v,'plot-offset-version','plot(close,offset=1)',code='SIGNAL_WINDOW_VERSION')
+            add(v,'plot-offset-version','plot(close,offset=1)',[[10.,20.,30.,40.]],['float'],
+                colors=[['#2196F3FF']*4],
+                views={0:dict(offset=1,histbase=0.0,join=False,trackprice=False,linestyle='solid')})
         else:
             force = ',force_overlay=true' if v>=5 else ''
             add(v,'plot-window',f'plot(close,offset=-1,show_last=2{force})\na=plot(close+2,offset=1)',

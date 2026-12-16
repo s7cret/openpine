@@ -1,5 +1,7 @@
 # Графические вызовы Pine v1 и v2
 
+Срез 20261215.6. Последующие решения приведены в [сверке 70 контрактов](CONTRACTS_70.md).
+
 ## Архивный профиль
 
 Основание — [клиент Pine от 4 августа 2015 года](https://web.archive.org/web/20150804133906id_/https://www.tradingview.com/static/js/tvscript.5ac4d1ab7584.js), рассмотренный вместе с [описанием пользовательских свечей](https://www.tradingview.com/pine-script-docs/v3/annotations/custom-ohlc-bars-and-candles/) и [руководством по миграции v1 в v2](https://www.tradingview.com/pine-script-docs/migration-guides/to-pine-version-2/). Для v2 поддержка ранних форм выводится из совместимости и соседних архивных регистраций. Значения по умолчанию в реальном редакторе v2 не измерялись.

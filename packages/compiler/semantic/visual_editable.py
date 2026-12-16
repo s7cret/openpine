@@ -59,7 +59,9 @@ def positions(binder, call, version):
         if len(args) >= 6 and args[5].name is None and base(4) != 'bool':
             return 7, ('display', 'fillgaps', 'editable')
         return 4, ('editable',) + (() if hline else ('show_last',)) + ('fillgaps', 'display')
-    start = {'plot': 11 if version <= 2 else 10 if version <= 4 else 9,
+    # The public August 2015 signature goes directly from join to editable.
+    # The extra dataoffset column belongs to the chart client.
+    start = {'plot': 10 if version <= 4 else 9,
              'plotbar': 6, 'plotcandle': 7, 'plotchar': 9 if version <= 4 else 8,
              'plotshape': 9 if version <= 4 else 8, 'plotarrow': 8 if version <= 4 else 7,
              'barcolor': 2, 'bgcolor': 3 if version <= 4 else 2, 'hline': 5}[name]

@@ -18,7 +18,7 @@ class SemanticMatrixTests(unittest.TestCase):
         self.assertTrue(evidence[6, 'request.security', '0']['observed'])
         self.assertFalse(evidence[6, 'array.get', '0']['observed'])
         self.assertNotIn('CONFLICT', summary(self.rows))
-        self.assertEqual(sum(r['conflict'] for r in evidence.values()),6)
+        self.assertEqual(sum(r['conflict'] for r in evidence.values()),4)
         with self.assertRaises(ValueError):
             summary({6: self.rows[6]})
 
@@ -35,6 +35,10 @@ class SemanticMatrixTests(unittest.TestCase):
         self.assertEqual({k for k in prior if prior[k]!=current[k]},conflicts-remaining)
         self.assertTrue(all(any(x['rule'].startswith('resolved.') for x in current[k]['rules'])
                             for k in conflicts-remaining))
+        latest = read_json(releases/'pine-review-20261216.1/review.json')['entries']
+        open_conflicts = {k for k, r in latest.items() if r['conflict']}
+        self.assertEqual(open_conflicts, remaining - {
+            f'primary:v{v}:functions:matrix.rank:overload:0' for v in (5, 6)})
         inventory = set(conflicts)
         outcomes = Counter()
         for v,ref in load_snapshot().references.items():
@@ -49,11 +53,11 @@ class SemanticMatrixTests(unittest.TestCase):
                     outcomes[status] += 1
                 if status=='PARTIAL':
                     self.assertIn('REMAINDER_',detail)
-                if key in remaining:
+                if key in open_conflicts:
                     self.assertEqual(status,'PARTIAL')
         self.assertEqual(value_sha(sorted(inventory)),
                          '24cef14caf91e44549555d6c3e4de36e85a49665485749cabefdb1b8949c3e98')
-        self.assertEqual(outcomes,dict(FULL=60,PARTIAL=70))
+        self.assertEqual(outcomes,dict(FULL=66,PARTIAL=64))
 
     def test_archive_review_preserves_all_source_signatures_and_scopes(self):
         from collections import Counter
@@ -65,6 +69,7 @@ class SemanticMatrixTests(unittest.TestCase):
         self.assertEqual(previous.keys(), current.keys())
         for field in ('source_record_sha256', 'signature_sha256'):
             self.assertEqual([previous[k][field] for k in current], [r[field] for r in current.values()])
+        latest = read_json(releases / 'pine-review-20261216.1/review.json')['entries']
         reviewed = {}
         for v, entries in self.rows.items():
             for name, suffix, status, detail in entries:
@@ -75,12 +80,49 @@ class SemanticMatrixTests(unittest.TestCase):
                        f'primary:v{v}:functions:{name}:overload:{suffix}')
                 self.assertNotEqual(previous[key]['rules'], current[key]['rules'])
                 if status == 'FULL':
-                    self.assertLessEqual(v, 2)
+                    self.assertTrue(v <= 2 or name == 'matrix.rank')
                     self.assertNotIn('SPEC_GAP', detail)
-                    self.assertFalse(current[key]['conflict'])
+                    self.assertFalse(latest[key]['conflict'])
                 reviewed[key] = status
         self.assertEqual(value_sha(sorted(reviewed)), BASELINE)
-        self.assertEqual(Counter(reviewed.values()), dict(FULL=18, PARTIAL=70))
+        self.assertEqual(Counter(reviewed.values()), dict(FULL=24, PARTIAL=64))
+
+    def test_contract_review_retains_inventory_and_untouched_external_cases(self):
+        from collections import Counter
+        from tools.contract_review import ADMITTED
+        from tools.remainder import REASONS
+        from tools.specification import ROOT, read_json
+        releases = ROOT / 'spec/reviews'
+        previous = read_json(releases/'pine-review-20261215.6/review.json')['entries']
+        latest = read_json(releases/'pine-review-20261216.1/review.json')['entries']
+        self.assertEqual(previous.keys(), latest.keys())
+        for field in ('source_record_sha256','signature_sha256'):
+            self.assertEqual({k:r[field] for k,r in previous.items()}, {k:r[field] for k,r in latest.items()})
+        changed = {k for k in previous if previous[k] != latest[k]}
+        self.assertEqual(changed, {'wiki:v1:functions:plot','wiki:v2:functions:plot',
+            'wiki:v2:functions:pivotlow','wiki:v2:functions:strategy.risk.max_drawdown',
+            'wiki:v2:functions:strategy.risk.max_intraday_loss',
+            'primary:v5:functions:matrix.rank:overload:0','primary:v6:functions:matrix.rank:overload:0'})
+        counts, promoted, external = Counter(), set(), Counter()
+        for v, entries in self.rows.items():
+            for n, o, status, scope in entries:
+                if '[Контракт]' not in scope:
+                    self.assertEqual(status,'FULL')
+                    continue
+                if status == 'FULL':
+                    promoted.add((v,n,o))
+                    self.assertFalse(any(reason+' — ' in scope for reason in REASONS))
+                    continue
+                self.assertEqual(status,'PARTIAL')
+                reason, = [r for r in REASONS if r+' — ' in scope]
+                counts[reason] += 1
+                if reason == 'TV_VERIFICATION' and v != 2:
+                    external[n.removeprefix('ticker.')] += 1
+        self.assertEqual(promoted, ADMITTED.keys())
+        self.assertEqual(len(promoted), 6)
+        self.assertEqual(counts, dict(SPEC_GAP=20, SPEC_CONFLICT=4, DATA_DEPENDENCY=4, TV_VERIFICATION=36))
+        self.assertEqual(external, {'kagi':8, 'pointfigure':6, 'renko':3, 'strategy.entry':5,
+            'strategy.order':5, 'matrix.eigenvalues':2, 'matrix.eigenvectors':2, 'matrix.is_stochastic':2})
 
     def test_wiki_review_rejects_modified_payload(self):
         import tempfile
@@ -89,7 +131,7 @@ class SemanticMatrixTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for path in ['spec/lock.json', 'spec/evidence.lock.json',
-                         'spec/reviews/pine-review-20261215.6/manifest.json']:
+                         'spec/reviews/pine-review-20261216.1/manifest.json']:
                 dest = root/path
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes((ROOT/path).read_bytes())
@@ -234,7 +276,7 @@ class SemanticMatrixTests(unittest.TestCase):
     def test_plot_appearance_is_reflected_in_every_pinned_version(self):
         for version,rows in self.rows.items():
             (status,detail),=((status,detail) for name,_,status,detail in rows if name=='plot')
-            self.assertEqual(status,'FULL' if version >= 3 else 'PARTIAL',version)
+            self.assertEqual(status, 'FULL', version)
             for parameter in ('histbase','trackprice','join','linestyle'):
                 self.assertNotIn(parameter,detail,version)
 

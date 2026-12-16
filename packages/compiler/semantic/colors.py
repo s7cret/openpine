@@ -1,6 +1,6 @@
 """Install the additive color ABI without changing historical plot calls."""
 from packages.contracts.colors import apis,contracts,constants,admit,APPEARANCE_SUFFIX,ARCHIVE_STYLE_FIRST,PLOT_OPTIONS
-from packages.contracts.visual_panes import FLAG, ABI_SUFFIX, WINDOW_SUFFIX, VIEW_FIELDS
+from packages.contracts.visual_panes import FLAG, ABI_SUFFIX, WINDOW_SUFFIX, VIEW_FIELDS, OFFSET, WINDOW
 from packages.contracts.visual_display import constants as display_constants
 from .specification import ROOT,SpecError
 from .visual_display import register_variant
@@ -57,15 +57,16 @@ def plot_signature(binder,call,arguments,*,reference=False):
     names={a.name for a in call.arguments}
     if FLAG in names and version<5:
         binder.fail('LANGUAGE_INVALID','VISUAL_OVERLAY_VERSION','force_overlay requires Pine v5 or later.',call.span)
-    if names.intersection(VIEW_FIELDS) and version<3:
-        binder.fail('LANGUAGE_INVALID','SIGNAL_WINDOW_VERSION','Named plot windows and offsets require Pine v3 or later.',call.span)
+    if WINDOW in names and version<3:
+        binder.fail('LANGUAGE_INVALID','SIGNAL_WINDOW_VERSION','Plot show_last requires Pine v3 or later.',call.span)
     if 'linestyle' in names and version<6:
         binder.fail('LANGUAGE_INVALID','PLOT_LINESTYLE_VERSION','plot linestyle requires Pine v6.',call.span)
     variant=''
-    if version<3 and names=={None}:
-        if len(arguments)>=4 and arguments[3].value_type.base=='plot_style':
+    if version<3:
+        if len(arguments)>=4 and call.arguments[3].name is None and arguments[3].value_type.base=='plot_style':
             variant='_style_first'
-        elif len(arguments)>6 or len(arguments)==6 and arguments[5].value_type.base=='bool':
+        elif (OFFSET in names or names.intersection(PLOT_OPTIONS) or len(arguments)>6
+              or len(arguments)==6 and call.arguments[5].name is None and arguments[5].value_type.base=='bool'):
             variant='_appearance'
     elif names.intersection(PLOT_OPTIONS):
         variant='_appearance'
