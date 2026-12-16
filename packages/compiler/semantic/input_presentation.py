@@ -78,7 +78,7 @@ def present(binder, node, bind_base):
             return left | right if expr.operator == '+' else left - right
         fail('Input display supports all, none, status_line and data_window.')
 
-    earlier = binder.shared.setdefault('boolean_input_defaults', {})
+    earlier = binder.shared.setdefault('activation_input_defaults', {})
 
     def predicate(expr):
         if isinstance(expr, parser.Literal) and type(expr.value) is bool:
@@ -87,6 +87,11 @@ def present(binder, node, bind_base):
             value = binder.expression(expr)
             if value.value_type.qualifier == 'input' and value.value_type.base == 'bool':
                 return ('input:' + expr.name,)
+        if isinstance(expr, parser.Call) and expr.name == 'bool' and len(expr.arguments) == 1:
+            ref = expr.arguments[0].expression
+            if isinstance(ref, parser.Reference) and type(earlier.get('input:' + ref.name)) in (int,float):
+                binder.expression(expr)  # Validate the cast and argument name.
+                return ('bool:input:' + ref.name,)
         if isinstance(expr, parser.Unary) and expr.operator == 'not':
             return (*predicate(expr.operand), 'not')
         if isinstance(expr, parser.Binary) and expr.operator in ('and', 'or', '==', '!='):
@@ -125,6 +130,6 @@ def present(binder, node, bind_base):
         definition = record(**vars(definition), display=tuple(k for k in INPUT_DESTINATIONS if k in display),
                             confirm=confirm, active_when=tokens)
     validate_definition(definition, version)
-    if definition.input_type == 'bool':
+    if definition.input_type in ('int','float','bool'):
         earlier[definition.input_id] = definition.default
     return replace(bound, definition=definition)

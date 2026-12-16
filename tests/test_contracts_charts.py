@@ -44,7 +44,10 @@ class ArchiveChartTests(unittest.TestCase):
                 fields += ('hl2', 'hlc3', 'ohcl4', 'ohlc4')
             observed = {field: self.request(2, f'{kind}(tickerid,"{field}",{tail})')
                         for field in fields}
-            self.assertNotEqual(observed['open'], observed['close'])
+            if kind in ('kagi', 'pointfigure'):
+                self.assertTrue(all(values == observed['close'] for values in observed.values()))
+            else:
+                self.assertNotEqual(observed['open'], observed['close'])
             if kind != 'pointfigure':
                 self.assertEqual(observed['ohlc4'], observed['ohcl4'])
             else:

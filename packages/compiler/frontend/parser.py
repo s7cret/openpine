@@ -208,6 +208,11 @@ class LibraryConstant(Declaration):
 
 
 @dataclass(frozen=True)
+class QualifiedBool(Declaration):
+    qualifier: str
+
+
+@dataclass(frozen=True)
 class LibraryExport:
     definition: Function | ObjectType | EnumType | LibraryConstant
     span: SourceSpan
@@ -996,7 +1001,10 @@ class Parser:
             return self.function()
         if token.text == "if":
             return self.if_statement()
-        if token.text in self.uncovered:
+        qualified_bool = token.text in ('const', 'simple') and self.version >= 5 and self.peek().text == 'bool'
+        if qualified_bool:
+            self.take()
+        elif token.text in self.uncovered:
             self.source.fail("PROFILE_UNCOVERED", "CONSTRUCT_UNCOVERED", "Construct is outside this statement profile.", token.start, token.end)
         mode = "bar"
         annotation = None
@@ -1011,7 +1019,8 @@ class Parser:
                 self.source.fail("LANGUAGE_INVALID", "VARIABLE_NAME", "Invalid variable name.", name.start, name.end)
             self.expect("=")
             value = self.expression()
-            statement = Declaration(name.text, annotation, mode, value, self.source.span(token.start, value.span.end))
+            arguments = (name.text, annotation, mode, value, self.source.span(token.start, value.span.end))
+            statement = QualifiedBool(*arguments, token.text) if qualified_bool else Declaration(*arguments)
         elif self.current.kind == "NAME" and self.peek().text == ":=":
             name = self.take()
             self.take()

@@ -17,7 +17,10 @@ class SemanticMatrixTests(unittest.TestCase):
         self.assertTrue(all('implementation' not in row for row in evidence.values()))
         self.assertTrue(evidence[6, 'request.security', '0']['observed'])
         self.assertFalse(evidence[6, 'array.get', '0']['observed'])
-        self.assertNotIn('CONFLICT', summary(self.rows))
+        self.assertIn('CONFLICT 2', summary(self.rows))
+        self.assertEqual({(v,n,o) for v,rows in self.rows.items() for n,o,status,_ in rows
+                          if status=='FULL' and evidence[v,n,o]['conflict']},
+                         {(5,'bool','0'),(6,'bool','0')})
         self.assertEqual(sum(r['conflict'] for r in evidence.values()),4)
         with self.assertRaises(ValueError):
             summary({6: self.rows[6]})
@@ -54,10 +57,13 @@ class SemanticMatrixTests(unittest.TestCase):
                 if status=='PARTIAL':
                     self.assertIn('REMAINDER_',detail)
                 if key in open_conflicts:
-                    self.assertEqual(status,'PARTIAL')
+                    cast = key in {f'primary:v{i}:functions:bool:overload:0' for i in (5, 6)}
+                    self.assertEqual(status,'FULL' if cast else 'PARTIAL')
+                    if cast:
+                        self.assertIn('[Desktop](DESKTOP_34.md)',detail)
         self.assertEqual(value_sha(sorted(inventory)),
                          '24cef14caf91e44549555d6c3e4de36e85a49665485749cabefdb1b8949c3e98')
-        self.assertEqual(outcomes,dict(FULL=96,PARTIAL=34))
+        self.assertEqual(outcomes,dict(FULL=109,PARTIAL=21))
 
     def test_archive_review_preserves_all_source_signatures_and_scopes(self):
         from collections import Counter
@@ -82,10 +88,10 @@ class SemanticMatrixTests(unittest.TestCase):
                 if status == 'FULL':
                     self.assertTrue(v <= 2 or name == 'matrix.rank' or '[Desktop]' in detail)
                     self.assertNotIn('SPEC_GAP', detail)
-                    self.assertFalse(latest[key]['conflict'])
+                    self.assertEqual(latest[key]['conflict'], name == 'bool' and suffix == '0' and v in (5, 6))
                 reviewed[key] = status
         self.assertEqual(value_sha(sorted(reviewed)), BASELINE)
-        self.assertEqual(Counter(reviewed.values()), dict(FULL=54, PARTIAL=34))
+        self.assertEqual(Counter(reviewed.values()), dict(FULL=67, PARTIAL=21))
 
     def test_contract_review_retains_inventory_and_untouched_external_cases(self):
         from collections import Counter
@@ -119,9 +125,14 @@ class SemanticMatrixTests(unittest.TestCase):
                 if reason == 'TV_VERIFICATION' and v != 2:
                     external[n.removeprefix('ticker.')] += 1
         self.assertEqual(promoted, ADMITTED.keys() | DESKTOP.keys())
-        self.assertEqual(len(promoted), 36)
-        self.assertEqual(counts, dict(SPEC_GAP=6, SPEC_CONFLICT=4, DATA_DEPENDENCY=4, TV_VERIFICATION=20))
-        self.assertEqual(external, {'kagi':8, 'pointfigure':6, 'renko':3})
+        self.assertEqual(len(promoted), 49)
+        self.assertEqual(counts, dict(SPEC_GAP=2, SPEC_CONFLICT=2, DATA_DEPENDENCY=17))
+        self.assertEqual(external, {})
+        from tools.specification import value_sha
+        subset = [(v,n,o) for v,entries in self.rows.items() for n,o,_,scope in entries
+                  if '[Desktop](DESKTOP_34.md)' in scope]
+        self.assertEqual(len(subset), 34)
+        self.assertEqual(value_sha(sorted(subset)), '61392d91bb012d6abbc599356cc7b7ad52cd8c451acb1995350be0bc4d0ecc2a')
 
     def test_wiki_review_rejects_modified_payload(self):
         import tempfile

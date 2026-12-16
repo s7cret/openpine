@@ -103,7 +103,7 @@ INPUT_DESTINATIONS = ('status_line', 'data_window')
 
 
 def active_value(tokens, values):
-    """Evaluate the closed postfix form against earlier boolean input values."""
+    """Evaluate the closed postfix form against earlier input values."""
     stack = []
     for token in tokens:
         if type(token) is not str:
@@ -112,6 +112,8 @@ def active_value(tokens, values):
             stack.append(token == 'true')
         elif token.startswith('input:') and type(values.get(token)) is bool:
             stack.append(values[token])
+        elif token.startswith('bool:input:') and type(values.get(token[5:])) in (int, float):
+            stack.append(bool(values[token[5:]]))
         elif token == 'not' and stack:
             stack[-1] = not stack[-1]
         elif token in ('and', 'or', '==', '!=') and len(stack) >= 2:

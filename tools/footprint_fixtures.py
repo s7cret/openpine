@@ -76,15 +76,16 @@ if not na(fp)
 plot(na(fp) ? na : fp.delta(),"Delta")
 '''
 
-# Bar 0 has 14 contracts at 10..11 and 3 at 11..12. Bar 1 has
-# 3 at 10..11, 9 at 11..12 and 3 at 12..13. VA expands down
-# first on the equal 3/3 candidates. Bar 2 has a missing minute.
+# Proportional contributions on bar 0 give 4 / 10.5 / 2.5. The
+# central row contains 5.5 buy and 5 sell. The next 4 exceeds 70%.
+# Bar 1 has 1 sell at 10 and 3 buy plus 11 sell at 11. Its high of
+# 12 is an exclusive upper edge. Bar 2 has a missing minute.
 # Bar 3 has complete coverage at zero volume.
 OUTPUTS = (
     ('Buy',11,3), ('Sell',6,12), ('Total',17,15), ('Delta',5,-9),
-    ('POC lower',10,11), ('POC upper',11,12), ('VAH',11,12), ('VAL',10,10),
-    ('Row buy',8,0), ('Row sell',6,3), ('Row delta',2,-3),
-    ('Buy imbalance',1,0), ('Sell imbalance',0,1), ('Rows',3,3), ('Sum of rows',17,15),
+    ('POC lower',10,11), ('POC upper',11,12), ('VAH',11,12), ('VAL',10,11),
+    ('Row buy',5.5,0), ('Row sell',5,1), ('Row delta',0.5,-1),
+    ('Buy imbalance',1,1), ('Sell imbalance',1,0), ('Rows',3,2), ('Sum of rows',17,15),
 )
 
 

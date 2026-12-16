@@ -164,3 +164,42 @@ plot(a.get(0,0))
                     for root,*col in zip(*(o.values for o in out[1+4*j:5+4*j]), strict=True):
                         for row,component in zip(rows,col,strict=True):
                             self.assertAlmostEqual(sum(a*b for a,b in zip(row,col)), root*component, places=10)
+
+    def test_bool_cast_in_v6_active(self):
+        from packages.contracts.inputs import definitions, is_active
+
+        code = source(6, '''n=input.int(0)
+a=input.bool(true,active=bool(n))
+plot(a?1:0)''')
+        program = import_program(export_program(self.session.compile(code)))
+        n,a = definitions(program)
+        self.assertFalse(a.active)
+        self.assertTrue(is_active(a,{n.input_id:-2}))
+        self.assertFalse(is_active(a,{n.input_id:0}))
+
+    def test_explicit_bool_qualifiers_and_display_boundaries(self):
+        for v in (5,6):
+            code = source(v, '''i=input.int(0)
+f=input.float(-1.)
+const bool a=bool(i)
+const bool b=bool(f)
+const bool c=bool(timeframe.multiplier)
+plot(a?1:0)
+plot(b?1:0)
+plot(c?1:0)''')
+            program = import_program(export_program(self.session.compile(code)))
+            self.assertEqual([x.value_type.qualifier for x in program.bindings[-3:]], ['input','input','simple'])
+            for inputs, expected in (({}, [0,1]), ({'i':1,'f':0.}, [1,0])):
+                result = self.session.execute(program, data=self.data, inputs=inputs)
+                self.assertEqual([o.values[0] for o in result.outputs[:2]], expected)
+            literal = source(v, 'a=bool(1)\nplot(1,display=a?display.all:display.none)')
+            self.session.execute(import_program(export_program(self.session.compile(literal))),data=self.data)
+            self.session.compile(source(v, 'n=input.int(1)\nsimple bool a=bool(n)\nsimple bool b=bool(timeframe.multiplier)\nplot(a and b?1:0)'))
+            for body in ('simple bool a=bool(close)', 'const bool a=bool(close)', 'const bool a=bool(1)\na:=false',
+                         'i=input.int(1)\nconst bool a=bool(i)\nb=input.bool(a)',
+                         'const bool a=bool(timeframe.multiplier)\nb=input.bool(a)',
+                         'i=input.int(1)\nplot(1,display=bool(i)?display.all:display.none)',
+                         'plot(1,display=bool(timeframe.multiplier)?display.all:display.none)',
+                         'plot(1,display=bool(close)?display.all:display.none)'):
+                with self.assertRaises(OpenPineError):
+                    self.session.compile(source(v, body+'\nplot(1)'))

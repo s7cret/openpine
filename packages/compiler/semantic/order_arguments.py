@@ -37,10 +37,15 @@ def install(catalog):
             names = tuple(p['name'] for p in row['parameters'] if version != 5 or p['name'] != 'when')
             if len(names) >= len(catalog.order_positions.get(name, ())):
                 catalog.order_positions[name] = names
-    if version == 1:
+    if version in (1, 2):
         from .trade_comments import add_comments
-        catalog.order_positions.update(ARCHIVE_POSITIONS)
-        for name, positions in ARCHIVE_POSITIONS.items():
+        # Desktop v2 reports nine slots. The comment precedes the final
+        # predicate, as in the early registration, but the name is when.
+        positions_by_name = ARCHIVE_POSITIONS if version == 1 else {
+            name: (*ARCHIVE_POSITIONS[name][:-1], 'when')
+            for name in ('strategy.entry', 'strategy.order', 'strategy.exit')}
+        catalog.order_positions.update(positions_by_name)
+        for name, positions in positions_by_name.items():
             if 'comment' not in positions:
                 continue
             evidence = dict(archive_sha256=ARCHIVE_SHA256, name=name,
@@ -51,9 +56,9 @@ def install(catalog):
                     if name in mapping))}
             for signature, base in variants.values():
                 add_comments(catalog, name, signature, base, evidence)
-    elif version == 2:
-        # The v2 Partial exit demo passes quantity as the third argument.
-        catalog.order_positions['strategy.exit'] = ('id', 'from_entry', 'qty')
+    if version in (1, 2):
+        catalog.order_positions['strategy'] = ('title', 'shorttitle', 'overlay', 'precision', 'scale', 'pyramiding')
+    if version == 2:
         # In v2 the trailing predicate is named when. Keep the existing
         # default and IR slot, including for the two commands without IDs.
         for command in ('cancel', 'close'):

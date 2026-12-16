@@ -8,16 +8,16 @@
 Сверка с исполнением TradingView учитывается отдельно.
 Пометка «вызов через объект» указывает на [методную форму графической операции](METHODS.md#методы-графических-объектов).
 
-Источники для FULL по [аудиту Wiki](WIKI_REVIEW.md) — ARCHIVED 105, CORROBORATED 2, INFERRED 94, OBSERVED 3, OFFICIAL 1786, UNKNOWN 22.
+Источники для FULL по [аудиту Wiki](WIKI_REVIEW.md) — ARCHIVED 106, CONFLICT 2, CORROBORATED 2, INFERRED 94, OBSERVED 3, OFFICIAL 1790, UNKNOWN 28.
 
 | Pine | FULL | PARTIAL | MISSING |
 | --- | ---: | ---: | ---: |
-| v1 | 105 | 5 | 0 |
-| v2 | 107 | 9 | 0 |
-| v3 | 110 | 3 | 0 |
-| v4 | 266 | 3 | 0 |
-| v5 | 715 | 4 | 0 |
-| v6 | 709 | 10 | 0 |
+| v1 | 107 | 3 | 0 |
+| v2 | 111 | 5 | 0 |
+| v3 | 111 | 2 | 0 |
+| v4 | 267 | 2 | 0 |
+| v5 | 717 | 2 | 0 |
+| v6 | 712 | 7 | 0 |
 
 ## Pine v1
 
@@ -59,7 +59,7 @@
 | `hour` | — | FULL | `environment.hour` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `iff` | — | FULL | `legacy.iff` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `input` | — | FULL | [Настройки](INPUTS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `kagi` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — не подтверждён момент публикации завершённого сегмента в security · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `kagi` | — | FULL | [Профиль](SYNTHETIC_TICKERS.md) · реверс по close с фиксированным шагом, time сегмента, выдача только после подтверждения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `linebreak` | — | FULL | [Профиль](SYNTHETIC_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `linreg` | — | FULL | `linreg` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `log` | — | FULL | `numeric.log` · [Профиль](NUMERIC_BATCH.md) |
@@ -86,9 +86,9 @@
 | `plotcandle` | — | FULL | `ohlc.plotcandle` · оформление OHLC в августе 2015 · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_VISUAL.md) |
 | `plotchar` | — | FULL | `markers.plotchar` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `plotshape` | — | FULL | `markers.plotshape` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `pointfigure` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — проверен приоритет продолжения HL, нет наблюдения Pine при достижении обоих порогов · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `pointfigure` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — неизвестен фиксированный порог Desktop для ATR · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `pow` | — | FULL | `numeric.pow` · [Профиль](NUMERIC_BATCH.md) |
-| `renko` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — привязка первой цены к сетке и округление ATR требуют подтверждения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `renko` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — фиксированный шаг ATR не следует однозначно из доступного ряда · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `rising` | — | FULL | `rising` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `rma` | — | FULL | `rma` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `roc` | — | FULL | `roc` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
@@ -103,13 +103,13 @@
 | `sqrt` | — | FULL | `numeric.sqrt` · [Профиль](NUMERIC_BATCH.md) |
 | `stdev` | — | FULL | `stdev` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `stoch` | — | FULL | `stoch` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `strategy` | — | PARTIAL | `simulation.strategy_magnifier` · SPEC_GAP — найдена предварительная сигнатура, нет подтверждения настроек сентябрьского выпуска · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_STRATEGY.md) |
+| `strategy` | — | PARTIAL | `simulation.strategy_magnifier` · SPEC_GAP — видны 23 позиции, исторические имена и значения по умолчанию восстановлены не полностью · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_STRATEGY.md) |
 | `strategy.cancel` | — | FULL | `simulation.cancel` · архивная форма июня 2015 года · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) |
 | `strategy.cancel_all` | — | FULL | `simulation.cancel_all` · архивная форма июня 2015 года · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) |
 | `strategy.close` | — | FULL | `simulation.close_partial` · архивная форма июня 2015 года · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) |
 | `strategy.close_all` | — | FULL | `simulation.close_all` · архивная форма июня 2015 года · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) |
 | `strategy.entry` | — | FULL | `simulation.entry_group` · stop-limit по оставшейся части пути OHLC · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_STRATEGY.md) |
-| `strategy.exit` | — | PARTIAL | `simulation.exit_extended` · SPEC_GAP — проверен один вход без from_entry, сопровождение нескольких входов не установлено · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_STRATEGY.md) |
+| `strategy.exit` | — | FULL | `simulation.exit_extended` · частичные выходы, распределение между входами, FIFO и сопровождение · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_STRATEGY.md) |
 | `strategy.order` | — | FULL | `simulation.order` · stop-limit по оставшейся части пути OHLC · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_STRATEGY.md) |
 | `strategy.risk.allow_entry_in` | — | FULL | `simulation.risk_allow_entry_in` · архивная форма июня 2015 года · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) |
 | `strategy.risk.max_cons_loss_days` | — | FULL | `simulation.risk_max_cons_loss_days` · архивная форма июня 2015 года · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) |
@@ -177,7 +177,7 @@
 | `hour` | — | FULL | `environment.hour` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `iff` | — | FULL | `legacy.iff` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `input` | — | FULL | [Настройки](INPUTS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `kagi` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — момент публикации подтверждённого разворота в security · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `kagi` | — | FULL | [Профиль](SYNTHETIC_TICKERS.md) · реверс по close с фиксированным шагом, time сегмента, выдача только после подтверждения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `linebreak` | — | FULL | [Профиль](SYNTHETIC_TICKERS.md) · исторический источник и число линий · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_SYMBOLS.md) |
 | `linreg` | — | FULL | `linreg` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `log` | — | FULL | `numeric.log` · [Профиль](NUMERIC_BATCH.md) |
@@ -186,7 +186,7 @@
 | `lowestbars` | — | FULL | `lowestbars` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `macd` | — | FULL | `macd` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `max` | — | FULL | `numeric.max` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `mfi` | — | PARTIAL | `mfi` · [Профиль](NUMERIC_BATCH.md) · SPEC_CONFLICT — датировка появления функции в 2020 году расходится с включением в v2 · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_BOUNDARIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_HISTORY.md) |
+| `mfi` | — | PARTIAL | `mfi` · [Профиль](NUMERIC_BATCH.md) · SPEC_CONFLICT — редактор отклоняет v2 и v3, в v4 функция исполняется, сохранено расширение v2 · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_BOUNDARIES.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_HISTORY.md) |
 | `min` | — | FULL | `numeric.min` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `minute` | — | FULL | `environment.minute` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `mom` | — | FULL | `mom` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
@@ -205,9 +205,9 @@
 | `plotcandle` | — | FULL | `ohlc.plotcandle` · форма OHLC реконструирована по двум снимкам · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_VISUAL.md) |
 | `plotchar` | — | FULL | `markers.plotchar` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `plotshape` | — | FULL | `markers.plotshape` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `pointfigure` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — выбор экстремума при достижении двух порогов за бар HL · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `pointfigure` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — неизвестен фиксированный порог Desktop для ATR · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `pow` | — | FULL | `numeric.pow` · [Профиль](NUMERIC_BATCH.md) |
-| `renko` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — начальная сетка и округление ATR · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `renko` | — | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — фиксированный шаг ATR не следует однозначно из доступного ряда · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `rising` | — | FULL | `rising` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `rma` | — | FULL | `rma` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `roc` | — | FULL | `roc` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
@@ -222,14 +222,14 @@
 | `sqrt` | — | FULL | `numeric.sqrt` · [Профиль](NUMERIC_BATCH.md) |
 | `stdev` | — | FULL | `stdev` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `stoch` | — | FULL | `stoch` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `strategy` | — | PARTIAL | `simulation.strategy` · SPEC_GAP — архив содержит только название или примеры, полный набор параметров восстановлен предположительно · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_STRATEGY.md) |
+| `strategy` | — | PARTIAL | `simulation.strategy` · SPEC_GAP — видны 23 позиции, исторические имена и значения по умолчанию восстановлены не полностью · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_STRATEGY.md) |
 | `strategy.cancel` | — | FULL | `simulation.cancel` · отмена по ID и when · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) |
 | `strategy.cancel_all` | — | FULL | `simulation.cancel_all` · отмена всех по when · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) |
 | `strategy.close` | — | FULL | `simulation.close_partial` · закрытие по ID и when · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) |
 | `strategy.close_all` | — | FULL | `simulation.close_all` · закрытие всех по when · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) |
-| `strategy.entry` | — | PARTIAL | `simulation.entry_group` · SPEC_GAP — архив содержит только название или примеры, полный набор параметров восстановлен предположительно · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_STRATEGY.md) |
-| `strategy.exit` | — | PARTIAL | `simulation.exit_extended` · SPEC_GAP — проверен один вход без from_entry, сопровождение нескольких входов не установлено · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_STRATEGY.md) |
-| `strategy.order` | — | PARTIAL | `simulation.order` · SPEC_GAP — архив содержит только название или примеры, полный набор параметров восстановлен предположительно · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_STRATEGY.md) |
+| `strategy.entry` | — | FULL | `simulation.entry_group` · девять позиционных аргументов, включая comment перед условием · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_STRATEGY.md) |
+| `strategy.exit` | — | FULL | `simulation.exit_extended` · частичные выходы, распределение между входами, FIFO и сопровождение · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_STRATEGY.md) |
+| `strategy.order` | — | FULL | `simulation.order` · девять позиционных аргументов, включая comment перед условием · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_STRATEGY.md) |
 | `strategy.risk.allow_entry_in` | — | FULL | `simulation.risk_allow_entry_in` · документированная форма v2 · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) |
 | `strategy.risk.max_cons_loss_days` | — | FULL | `simulation.risk_max_cons_loss_days` · целочисленный порог и фиксированный input · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_STRATEGY.md) |
 | `strategy.risk.max_drawdown` | — | FULL | `simulation.risk_max_drawdown` · восстановленные value и type, денежный и процентный пределы · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_STRATEGIES.md) · [Контракт](CONTRACTS_STRATEGY.md) |
@@ -252,7 +252,7 @@
 | `vwma` | — | FULL | `vwma` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `weekofyear` | — | FULL | [Профиль](CALENDAR_ZONES.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `wma` | — | FULL | `wma` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `wpr` | — | PARTIAL | `wpr` · [Профиль](NUMERIC_BATCH.md) · SPEC_CONFLICT — датировка появления функции в 2020 году расходится с включением в v2 · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_BOUNDARIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_HISTORY.md) |
+| `wpr` | — | PARTIAL | `wpr` · [Профиль](NUMERIC_BATCH.md) · SPEC_CONFLICT — редактор отклоняет v2 и v3, в v4 функция исполняется, сохранено расширение v2 · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_HISTORY.md) · [Сверка](HISTORICAL_BOUNDARIES.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_HISTORY.md) |
 | `year` | — | FULL | `environment.year` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 
 ## Pine v3
@@ -297,7 +297,7 @@
 | `hour` | 0 | FULL | `environment.hour` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `iff` | 0 | FULL | `legacy.iff` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `input` | 0 | FULL | [глобальное объявление, в том числе type=session](TRADING_SESSIONS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `kagi` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — не подтверждён момент публикации завершённого сегмента в security · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `kagi` | 0 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · реверс по close с фиксированным шагом, time сегмента, выдача только после подтверждения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `linebreak` | 0 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `linreg` | 0 | FULL | `linreg` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `log` | 0 | FULL | `numeric.log` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
@@ -324,9 +324,9 @@
 | `plotcandle` | 0 | FULL | `ohlc.plotcandle` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
 | `plotchar` | 0 | FULL | `markers.plotchar` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `plotshape` | 0 | FULL | `markers.plotshape` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `pointfigure` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — проверен приоритет продолжения HL, нет наблюдения Pine при достижении обоих порогов · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `pointfigure` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — неизвестен фиксированный порог Desktop для ATR · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `pow` | 0 | FULL | `numeric.pow` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `renko` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — привязка первой цены к сетке и округление ATR требуют подтверждения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `renko` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — фиксированный шаг ATR не следует однозначно из доступного ряда, ретроспективное выравнивание зависит от следующего кирпича · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `rising` | 0 | FULL | `rising` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `rma` | 0 | FULL | `rma` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `roc` | 0 | FULL | `roc` · [Профиль](NUMERIC_BATCH.md) · [Проверка](ALL_BATCH.md) |
@@ -493,7 +493,7 @@
 | `iff` | 0 | FULL | `legacy.iff` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `input` | 0 | FULL | [type=input.session](TRADING_SESSIONS.md) · [type=input.time](DATE_INPUTS.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `int` | 0 | FULL | `numeric.int` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
-| `kagi` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — не подтверждён момент публикации завершённого сегмента в security · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `kagi` | 0 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · реверс по close с фиксированным шагом, time сегмента, выдача только после подтверждения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `kc` | 0 | FULL | `kc` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `kcw` | 0 | FULL | `kcw` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `label` | 0 | FULL | [приведение na или ссылки того же вида](SCRIPT_OPERATIONS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
@@ -563,12 +563,12 @@
 | `plotcandle` | 0 | FULL | `ohlc.plotcandle` · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](TRADING_BATCH.md) |
 | `plotchar` | 0 | FULL | `markers.plotchar` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `plotshape` | 0 | FULL | `markers.plotshape` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
-| `pointfigure` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — проверен приоритет продолжения HL, нет наблюдения Pine при достижении обоих порогов · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `pointfigure` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — неизвестен фиксированный порог Desktop для ATR · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `pow` | 0 | FULL | `numeric.pow` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `quandl` | 0 | FULL | [Профиль](LIBRARY_ARCHIVES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `random` | 0 | FULL | `script.random` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `range` | 0 | FULL | `range` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
-| `renko` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — привязка первой цены к сетке и округление ATR требуют подтверждения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `renko` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — фиксированный шаг ATR не следует однозначно из доступного ряда, ретроспективное выравнивание зависит от следующего кирпича · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `rising` | 0 | FULL | `rising` · [Профиль](NUMERIC_BATCH.md) |
 | `rma` | 0 | FULL | `rma` · [Профиль](NUMERIC_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `roc` | 0 | FULL | `roc` · [Профиль](NUMERIC_BATCH.md) |
@@ -739,7 +739,7 @@
 | `array.variance` | 1 | FULL | `array.variance` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `barcolor` | 0 | FULL | `markers.barcolor` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `bgcolor` | 0 | FULL | `markers.bgcolor` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
-| `bool` | 0 | PARTIAL | [Профиль](SCALAR_COLORS.md) · SPEC_CONFLICT — архив включает input и simple числа в const-форму, движок сохраняет квалификатор · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_MATRIX.md) · [Сверка](HISTORICAL_BOUNDARIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_MATH.md) |
+| `bool` | 0 | FULL | [Профиль](SCALAR_COLORS.md) · числовое преобразование, явное объявление const и проверка зависимости в месте использования · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_MATRIX.md) · [Сверка](HISTORICAL_BOUNDARIES.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_MATH.md) |
 | `bool` | 1 | FULL | [bool](SCALAR_COLORS.md) |
 | `bool` | 2 | FULL | [bool](SCALAR_COLORS.md) |
 | `bool` | 3 | FULL | [Профиль](SCALAR_COLORS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
@@ -1343,12 +1343,12 @@
 | `table.set_position` | 0 | FULL | [table.set_position](DRAWING_CORE.md) · вызов через объект |
 | `ticker.heikinashi` | 0 | FULL | [Профиль](HEIKIN_ASHI.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `ticker.inherit` | 0 | FULL | [профиль](MARKET_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `ticker.kagi` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — не подтверждён момент публикации завершённого сегмента в security · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `ticker.kagi` | 0 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · реверс по close с фиксированным шагом, time сегмента, выдача только после подтверждения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `ticker.linebreak` | 0 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `ticker.modify` | 0 | FULL | [профиль](MARKET_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `ticker.new` | 0 | FULL | [профиль](MARKET_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `ticker.pointfigure` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — проверен приоритет продолжения HL, нет наблюдения Pine при достижении обоих порогов · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
-| `ticker.renko` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — без ленты внутри OHLC порядок моделируется, ATR и сетка требуют сравнения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `ticker.pointfigure` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — неизвестен фиксированный порог Desktop для ATR · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `ticker.renko` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — фиксированный шаг ATR не следует однозначно из доступного ряда, ретроспективное выравнивание зависит от следующего кирпича · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `ticker.standard` | 0 | FULL | [профиль](MARKET_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `time` | 0 | FULL | текущий бар и [старшие периоды UTC](HIGHER_TIMEFRAMES.md) · [Торговые сессии](TRADING_SESSIONS.md) · [Смещения времени](TIME_OFFSETS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `time` | 1 | FULL | текущий бар и [старшие периоды UTC](HIGHER_TIMEFRAMES.md) · [Торговые сессии](TRADING_SESSIONS.md) · [Смещения времени](TIME_OFFSETS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) |
@@ -1464,7 +1464,7 @@
 | `array.variance` | 1 | FULL | `array.variance` · [Профиль](NUMERIC_BATCH.md) · [Проверка](TRADING_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `barcolor` | 0 | FULL | `markers.barcolor` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
 | `bgcolor` | 0 | FULL | `markers.bgcolor` · [Проверка](TRADING_BATCH.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) |
-| `bool` | 0 | PARTIAL | [Профиль](SCALAR_COLORS.md) · SPEC_CONFLICT — архив включает input и simple числа в const-форму, движок сохраняет квалификатор · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_MATRIX.md) · [Сверка](HISTORICAL_BOUNDARIES.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_MATH.md) |
+| `bool` | 0 | FULL | [Профиль](SCALAR_COLORS.md) · числовое преобразование, явное объявление const и проверка зависимости в месте использования · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_MATRIX.md) · [Сверка](HISTORICAL_BOUNDARIES.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_MATH.md) |
 | `bool` | 1 | FULL | [bool](SCALAR_COLORS.md) |
 | `bool` | 2 | FULL | [bool](SCALAR_COLORS.md) |
 | `bool` | 3 | FULL | [bool](SCALAR_COLORS.md) |
@@ -1840,7 +1840,7 @@
 | `request.earnings` | 0 | FULL | [дневные курсы](CURRENCY_RATES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `request.economic` | 0 | FULL | [макроданные](ECONOMIC_DATA.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `request.financial` | 0 | FULL | [периоды и публикации](FINANCIAL.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
-| `request.footprint` | 0 | PARTIAL | [Профиль](FOOTPRINT.md) · DATA_DEPENDENCY — без ленты объём распределяется по закрытиям доступных интервалов, до 4096 уровней · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `request.footprint` | 0 | PARTIAL | [Профиль](FOOTPRINT.md) · DATA_DEPENDENCY — распределение по строкам и доступная детализация зависят от внутрисвечных данных · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `request.quandl` | 0 | FULL | [Профиль](LIBRARY_ARCHIVES.md) · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `request.security` | 0 | FULL | `context.request` · gaps ограничен const · lookahead ограничен const · ignore_invalid_symbol ограничен const · currency ограничен const · calc_bars_count по фактическим свечам, пересчёт цен по закреплённой валютной паре · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · [Примеры](CONTEXT_GRAPH.md) · calc_bars_count из настроек запуска · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
 | `request.security_lower_tf` | 0 | FULL | `context.lower_tf` · ignore_invalid_symbol ограничен const · currency ограничен const · ignore_invalid_timeframe ограничен const · na-ссылка для неизвестного символа, пересчёт цены на закрытии каждой младшей свечи · [Профиль](SECURITY_CURRENCY.md) · до 32 рынков, вложенный выбор по свечам вызывающего рынка, первое обращение на истории · [Профиль](DYNAMIC_REQUESTS.md) · calc_bars_count из настроек запуска · [Проверка](TRADING_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Проверка](GAP_BATCH.md) |
@@ -2053,20 +2053,20 @@
 | `ticker.heikinashi` | 1 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `ticker.inherit` | 0 | FULL | [профиль](MARKET_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `ticker.inherit` | 1 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `ticker.kagi` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — не подтверждён момент публикации завершённого сегмента в security · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
-| `ticker.kagi` | 1 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — не подтверждён момент публикации завершённого сегмента в security · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
-| `ticker.kagi` | 2 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — не подтверждён момент публикации завершённого сегмента в security · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
-| `ticker.kagi` | 3 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — не подтверждён момент публикации завершённого сегмента в security · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `ticker.kagi` | 0 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · реверс по close с фиксированным шагом, time сегмента, выдача только после подтверждения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `ticker.kagi` | 1 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · реверс по close с фиксированным шагом, time сегмента, выдача только после подтверждения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `ticker.kagi` | 2 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — неизвестен фиксированный порог Desktop для ATR и PercentageLTP · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `ticker.kagi` | 3 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — неизвестен фиксированный порог Desktop для ATR и PercentageLTP · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `ticker.linebreak` | 0 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `ticker.linebreak` | 1 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) |
 | `ticker.modify` | 0 | FULL | [профиль](MARKET_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `ticker.modify` | 1 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `ticker.new` | 0 | FULL | [профиль](MARKET_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
 | `ticker.new` | 1 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) |
-| `ticker.pointfigure` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — проверен приоритет продолжения HL, нет наблюдения Pine при достижении обоих порогов · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
-| `ticker.pointfigure` | 1 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · TV_VERIFICATION — проверен приоритет продолжения HL, нет наблюдения Pine при достижении обоих порогов · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
-| `ticker.renko` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — без ленты внутри OHLC порядок моделируется, ATR и сетка требуют сравнения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
-| `ticker.renko` | 1 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — без ленты внутри OHLC порядок моделируется, ATR и сетка требуют сравнения · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_64.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `ticker.pointfigure` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — неизвестен фиксированный порог Desktop для ATR и PercentageLTP · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `ticker.pointfigure` | 1 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — неизвестен фиксированный порог Desktop для ATR и PercentageLTP · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `ticker.renko` | 0 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — фиксированный шаг ATR не следует однозначно из доступного ряда, ретроспективное выравнивание зависит от следующего кирпича · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
+| `ticker.renko` | 1 | PARTIAL | [Профиль](SYNTHETIC_TICKERS.md) · DATA_DEPENDENCY — фиксированный шаг ATR не следует однозначно из доступного ряда, ретроспективное выравнивание зависит от следующего кирпича · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_DATA.md) · [Сверка](HISTORICAL_SYMBOLS.md) · [Desktop](DESKTOP_34.md) · [Контракт](CONTRACTS_CHARTS.md) |
 | `ticker.standard` | 0 | FULL | [профиль](MARKET_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `ticker.standard` | 1 | FULL | [Профиль](SYNTHETIC_TICKERS.md) · [Проверка](ENVIRONMENT_BATCH.md) |
 | `time` | 0 | FULL | текущий бар и [старшие периоды UTC](HIGHER_TIMEFRAMES.md) · [Торговые сессии](TRADING_SESSIONS.md) · [Смещения времени](TIME_OFFSETS.md) · [Проверка](ENVIRONMENT_BATCH.md) · [Проверка](DEPTH_BATCH.md) · [Проверка](ALL_BATCH.md) · [Проверка](FINISH_BATCH.md) · [Разбор](REMAINDER_OPTIONS.md) |

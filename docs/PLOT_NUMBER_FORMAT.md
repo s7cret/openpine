@@ -2,7 +2,7 @@
 
 | Pine | Декларация скрипта | Аргументы отдельного ряда |
 | --- | --- | --- |
-| v1–v2 | `study`: `precision` | |
+| v1–v2 | `study`, [`strategy`](DESKTOP_STRATEGY_BOOL.md) с `precision` | |
 | v3 | `study`, `strategy`: `precision` | |
 | v4 | `study`, `strategy`: `format` и `precision` | |
 | v5–v6 | `indicator`, `strategy`: `format` и `precision` | `plot`, `plotshape`, `plotchar`, `plotarrow`, `plotbar`, `plotcandle` |
@@ -11,8 +11,8 @@
 также может ссылаться на прямой глобальный `input.int` или `input.string`.
 Выбранное значение фиксируется при запуске. Формат и точность
 наследуются и переопределяются независимо. Допустимая точность
-в OpenPine составляет 0–16 знаков. Для `strategy` дополнительные
-параметры передаются по имени.
+в OpenPine составляет 0–16 знаков. В `strategy` v1–v2 точность можно задать по имени
+или четвёртым позиционным аргументом.
 [История Pine](https://www.tradingview.com/pine-script-docs/release-notes/#december-2023)
 
 ```pine

@@ -1226,6 +1226,9 @@ class Binder:
                 for a in arguments)), implemented[0])
             return bind_history(self,expression,arguments,*variant,top_level)
         if DISPLAY_FIELD in visual_args:
+            from .visual_display import fold_literal_cast
+            arguments = tuple(fold_literal_cast(self, value) if arg.name == DISPLAY_FIELD else value
+                              for arg, value in zip(expression.arguments, arguments, strict=True))
             check_display_arguments(self,expression,arguments)
         from .scalar_casts import select as select_scalar_cast
         implemented = select_scalar_cast(self, expression, arguments, implemented)
@@ -1805,6 +1808,13 @@ class Binder:
                     from .arrays import bind as bind_array
                     value = bind_array(self, node.expression, declared=self.type_base(node.annotation))
                 else:value = self.expression(node.expression)
+                if isinstance(node, parser.QualifiedBool):
+                    # An explicit const declaration accepts bool casts of
+                    # input/simple numbers, but does not freeze their value.
+                    cast = isinstance(value, BoundCall) and value.contract.operation == 'cast.bool'
+                    allowed = ('const','input','simple') if cast or node.qualifier == 'simple' else ('const',)
+                    if info.mutable or value.value_type.qualifier not in allowed:
+                        self.fail('LANGUAGE_INVALID','QUALIFIED_BOOL','Expected an immutable compatible bool expression.',node.span)
                 if isinstance(node,parser.LibraryConstant) and (value.value_type.qualifier!='const' or info.mutable):
                     self.fail('LANGUAGE_INVALID','LIBRARY_CONSTANT','Exported constants require immutable constant expressions.',node.span)
                 if value.value_type.base in DISPLAY_TYPES:

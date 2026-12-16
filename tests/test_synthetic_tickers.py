@@ -97,10 +97,57 @@ class SyntheticTickerTests(unittest.TestCase):
                          [(),((10.,11.5,10.,11.5),(11.5,13.,11.5,13.),(13.,14.5,13.,14.5))])
         rows = [(10, 12, 4, 10), (10, 12, 7, 9), (10, 16, 6, 15)]
         self.assertEqual(candles(CandleView('renko','close','Traditional',2,1,True), rows),
-                         [(),(),((10.,12.,10.,12.),(12.,14.,9.,14.))])
+                         [(),(),((10.,12.,10.,12.),(12.,14.,12.,14.))])
         self.assertEqual(candles(CandleView('renko','ohlc','Traditional',5,1,False),
                                  [(10,10,10,10), (10,16,4,15)]),
                          [(),((10.,10.,5.,5.),(10.,15.,10.,15.))])
+
+    def test_renko_millisecond_open_and_resume(self):
+        program = self.session.compile("""//@version=6
+indicator("Renko millisecond boundary")
+r=ticker.renko("TEST:A","Traditional",2)
+plot(request.security(r,"1",time,lookahead=barmerge.lookahead_on))
+plot(request.security(r,"1",close,lookahead=barmerge.lookahead_on,gaps=barmerge.gaps_on))
+""")
+        def driver():
+            src = MemorySource(self.data)
+            runtime = self.session.validate_program(program)
+            contexts = self.session.context_scheduler(program, runtime, src, self.primary, ())
+            return HistoricalDriver(runtime.prepare(program), src, contexts)
+        base = driver()
+        base.run()
+        expected = base.finish(data_identity(self.data))
+        # Close jumps from 13 to 16. The bricks 14 and 16 carry offsets 0
+        # and 1. Close 15 on the next candle doesn't generate another brick.
+        self.assertEqual(expected.outputs[0].values[:4], (None, 60000, 120000, 120001))
+        self.assertEqual(expected.outputs[1].values[:4], (None, 12., 14., 16.))
+        saved = []
+        driver().run(pause_after=3, checkpoint=lambda d: saved.append(loads(canonical(d.checkpoint()))))
+        restored = driver()
+        restored.restore(saved[0])
+        restored.run()
+        self.assertEqual(restored.finish(data_identity(self.data)), expected)
+        state = next(v for k,v in saved[0]['groups'].items() if ':synthetic:' in k)
+        state['brick_offset'] = -1
+        with self.assertRaisesRegex(ValueError, 'Renko millisecond'):
+            driver().restore(saved[0])
+
+    def test_renko_wicks_belong_to_first_brick_across_recovery(self):
+        for sign in (-1, 1):
+            view = CandleView('renko','close','Traditional',2.,1,True)
+            c = SyntheticCandles(view)
+            def step(i, price):
+                x = sign * price
+                return c.advance(BarFrame('m',i,i*60000,x,x,x,x),visible_at=(i+1)*60000)
+            step(0, 10)
+            step(1, 12)
+            self.assertEqual(step(2, 9), [])
+            state = c.state()
+            c = SyntheticCandles(view)
+            c.restore(state, 3, 120000)
+            a,b = step(3, 16)
+            self.assertEqual((a.low,a.high), (9.,14.) if sign>0 else (-14.,-9.))
+            self.assertEqual((b.low,b.high), (14.,16.) if sign>0 else (-16.,-14.))
 
     def test_rejects_incomplete_and_excessive_input(self):
         transform = SyntheticCandles(CandleView('renko','close','Traditional',0.01,1,False))

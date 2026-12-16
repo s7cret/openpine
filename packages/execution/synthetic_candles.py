@@ -51,6 +51,8 @@ class SyntheticCandles:
         self.wick_low = None
         self.count = 0
         self.last_time = None
+        self.swings = view.kind in ('kagi', 'pointfigure')
+        self.swing_start = self.completed_start = None
 
     def distance(self, high, low, close):
         if self.view.style == 'Traditional':
@@ -176,7 +178,12 @@ class SyntheticCandles:
                 frame, self.ha_pair = candle(frame, self.ha_pair)
             opening, high, low, close = prices(frame)
             distance = self.distance(high, low, close)
-            points = samples(self.view.source, opening, high, low, close, self.direction)
+            # Legacy swing constructors accept several scalar spellings,
+            # but only HL changes the P&F input. Keep the requested identity.
+            source = self.view.source
+            if self.view.kind == 'kagi' or self.view.kind == 'pointfigure' and source != 'hl':
+                source = 'close'
+            points = samples(source, opening, high, low, close, self.direction)
             detailed = (prints and self.ha != 'before' and self.view.kind in ('renko','pointfigure')
                         and self.view.source in ('ohlc','hl'))
             groups = None
@@ -188,27 +195,33 @@ class SyntheticCandles:
                 def child_samples():
                     for row in lower:
                         values = (Decimal(str(x)) for x in row[1:5])
-                        yield samples(self.view.source, *values, self.direction)
+                        yield samples(source, *values, self.direction)
                 groups = child_samples()
                 points = next(groups)
                 detailed = True
-            if self.view.wicks and not detailed:
+            # A fixed-size Renko wick spans samples since the previous brick.
+            # Keep each OHLC leg separate, just as for lower bars or prints.
+            fixed_wicks = (self.view.kind == 'renko' and self.view.style == 'Traditional'
+                           and self.view.wicks)
+            if self.view.wicks and not detailed and not fixed_wicks:
                 top, bottom = (high, low) if self.view.source == 'ohlc' else (points[-1], points[-1])
                 self.wick_high = max(top, self.wick_high) if self.wick_high is not None else top
                 self.wick_low = min(bottom, self.wick_low) if self.wick_low is not None else bottom
             if self.tip is None:
                 first = points[0]
-                if self.view.kind == 'renko' and self.view.style == 'Traditional':
+                if self.view.kind in ('renko','pointfigure') and self.view.style == 'Traditional':
                     # Fixed boxes live on a zero-based grid. Choose the closest
                     # boundary for the initial observation, including negative prices.
                     first = (first / distance).to_integral_value(rounding=ROUND_HALF_UP) * distance
+                if self.swings:
+                    self.swing_start = frame.time
                 self.origin = self.tip = first
                 if not detailed:
                     return ()
             if not distance:
                 return ()
             tails = {}
-            if detailed:
+            if detailed or fixed_wicks:
                 segments = []
                 from itertools import chain
                 parts = (points,) if groups is None else chain((points,), groups)
@@ -241,17 +254,28 @@ class SyntheticCandles:
             for index, (left, right) in enumerate(segments):
                 ceiling, floor = max(left, right), min(left, right)
                 if index in tails:
+                    # Ignore counter-moves confined to the preceding body.
+                    # Only the first brick of a multi-box move owns its wick.
+                    low_mark, high_mark = tails[index]
                     if right > left:
-                        floor = min(floor,tails[index][0])
-                    else:
-                        ceiling = max(ceiling,tails[index][1])
-                elif not detailed and self.view.wicks and index == len(segments) - 1:
+                        if not fixed_wicks or left - low_mark >= distance:
+                            floor = min(floor, low_mark)
+                    elif not fixed_wicks or high_mark - left >= distance:
+                        ceiling = max(ceiling, high_mark)
+                elif not detailed and not fixed_wicks and self.view.wicks and index == len(segments) - 1:
                     if right > left:
                         floor = min(floor, self.wick_low)
                     else:
                         ceiling = max(ceiling, self.wick_high)
                     self.wick_high, self.wick_low = None, None
-                result.append(replace(frame, bar_index=self.count, open=float(left), high=float(ceiling),
+                # A reversal closes the old swing and starts the next. Its
+                # label belongs to the old opening, but consumers cannot see
+                # its final price until the reversing frame has closed.
+                stamp = frame.time
+                if self.swings:
+                    stamp = self.completed_start = self.swing_start
+                    self.swing_start = frame.time
+                result.append(replace(frame, time=stamp, bar_index=self.count, open=float(left), high=float(ceiling),
                                       low=float(floor), close=float(right), volume=None,
                                       observation_time_ms=visible_at))
                 if self.ha == 'after':
@@ -263,7 +287,8 @@ class SyntheticCandles:
 
     def state(self):
         numeric = ('previous_close', 'atr', 'origin', 'tip', 'wick_high', 'wick_low')
-        return {**({'ha_pair': self.ha_pair} if self.ha else {}),
+        swing = {'swing_start': self.swing_start, 'completed_start': self.completed_start} if self.swings else {}
+        return {**swing, **({'ha_pair': self.ha_pair} if self.ha else {}),
                 **{key: str(value) if (value := getattr(self, key)) is not None else None for key in numeric},
                 'atr_count': self.atr_count, 'direction': self.direction, 'count': self.count,
                 'last_time': self.last_time, 'recent': [[str(l), str(h)] for l, h in self.recent]}
@@ -279,6 +304,16 @@ class SyntheticCandles:
                                                         or not 0 <= payload['last_time'] <= source_time)
                 or type(payload['recent']) is not list or len(payload['recent']) > self.recent.maxlen):
             raise ValueError('Invalid synthetic candle checkpoint coordinates.')
+
+        if self.swings:
+            start, completed = payload['swing_start'], payload['completed_start']
+            if ((not cursor and start is not None)
+                    or cursor and (type(start) is not int or not 0 <= start <= source_time)
+                    or not payload['count'] and completed is not None
+                    or payload['count'] and (type(completed) is not int or start != payload['last_time']
+                                            or not 0 <= completed <= start)):
+                raise ValueError('Invalid synthetic candle checkpoint coordinates.')
+            self.swing_start, self.completed_start = start, completed
 
         if self.ha:
             from .heikin_ashi import restore_pair

@@ -187,3 +187,89 @@ plot(strategy.equity)'''
                     result = self.run_body(body,from_payload(parent),v,lower_data=from_payload(lower),
                                            magnifier=magnifier())
                     self.assertEqual(result.outputs[0].values,(0,expected))
+
+    def test_v2_desktop_order_arguments(self):
+        for command in ('entry','order'):
+            for side,sign in (('true',1),('false',-1)):
+                limit = 120 if sign==1 else 80
+                code = f'strategy.{command}("A",{side},1,{limit},na,"g",strategy.oca.cancel,"note",bar_index==0)'
+                code += '\nstrategy.exit("X","A",1,100,na,105,na,na,na,na,na,"","win",bar_index==1)'
+                result = self.run_body(code, v=2)
+                self.assertEqual(result.outputs[0].values, (0,1,0,0,0,0) if sign==1 else (0,-1,-1,-1,0,0))
+            for tail in ('true,"wrong"', '"note",true,false', '"note",true,when=false'):
+                with self.assertRaises(OpenPineError):
+                    self.run_body(f'strategy.{command}("A",true,1,120,na,"g",strategy.oca.cancel,{tail})', v=2)
+
+    def test_early_multiple_exit_targets(self):
+        for v in (1,2):
+            for emit,expected in [(1,(0,2,0,0)),(2,(0,2,5,0))]:
+                code = f'''strategy.entry("A",true,2,when=bar_index==0)
+strategy.entry("B",true,3,when=bar_index==1)
+strategy.exit("X",stop=200,when=bar_index=={emit})'''
+                result = self.run_body(code, market([100]*4), v=v)
+                self.assertEqual(result.outputs[0].values, expected)
+                trades = [e['value'] for e in result.simulation['events'] if e['kind']=='trade']
+                self.assertEqual([(t['entry_id'],t['quantity']) for t in trades],[('A','2'),('B','3')])
+
+    def test_early_global_trailing_activates_for_both_entries(self):
+        body = """strategy.entry("A",true,2,when=bar_index==0)
+strategy.entry("B",true,3,when=bar_index==1)
+strategy.exit("X",trail_price=1,trail_offset=1,when=bar_index==2)"""
+        for v in (1,2):
+            result = self.run_body(body,v=v)
+            self.assertEqual(result.outputs[0].values, (0,2,5,0,0,0))
+            trades = [e['value'] for e in result.simulation['events'] if e['kind']=='trade']
+            self.assertEqual([(t['entry_id'],t['quantity']) for t in trades],[('A','2'),('B','3')])
+
+    def test_early_header_caption_overlay_and_pyramiding(self):
+        for v in (1,2):
+            code = f'''//@version={v}
+strategy("Title","Nick",true,2,scale.right,2,initial_capital=1000)
+strategy.entry("A",true,1,when=bar_index==0)
+strategy.entry("B",true,2,when=bar_index==1)
+plot(strategy.position_size)'''
+            program = import_program(export_program(self.session.compile(code)))
+            result = self.session.execute(program, data=market())
+            self.assertEqual(result.declaration.shorttitle, 'Nick')
+            self.assertEqual(result.declaration.title, 'Title')
+            self.assertTrue(result.declaration.overlay)
+            self.assertEqual(result.declaration.chart_scale, 'right')
+            self.assertEqual(result.declaration.number_format.declaration.precision, 2)
+            self.assertEqual(result.outputs[0].values, (0,1,3,3,3,3))
+
+    def test_early_global_quantity_per_entry_and_fifo(self):
+        for v in (1,2):
+            code = '''strategy.entry("A",true,2,when=bar_index==0)
+strategy.entry("B",true,3,when=bar_index==1)
+strategy.exit("X",qty=1,stop=200,when=bar_index==2)'''
+            result = self.run_body(code, market([100]*4), v=v)
+            self.assertEqual(result.outputs[0].values, (0,2,5,3))
+            trades = [e['value'] for e in result.simulation['events'] if e['kind']=='trade']
+            self.assertEqual([(t['entry_id'],t['quantity']) for t in trades],[('A','1'),('A','1')])
+
+    def test_fifo_global_exit_remainder_survives_checkpoint(self):
+        from packages.contracts.wire import canonical, loads
+        from packages.execution.driver import HistoricalDriver, MemorySource
+        from packages.execution.environment import source_policy
+        from packages.marketdata import data_identity
+
+        data = market([100]*7)
+        for v in (1,2):
+            for first, last, residual in [('A','B',2), ('B','A',1)]:
+                body = f'''strategy.entry("A",true,2,when=bar_index==0)
+strategy.entry("B",true,3,when=bar_index==1)
+strategy.exit("X",qty=1,stop=200,when=bar_index==2)
+strategy.close("{first}",when=bar_index==3)
+strategy.close("{last}",when=bar_index==5)'''
+                program = import_program(export_program(self.session.compile(script(v, body))))
+                def driver():
+                    src = MemorySource(data)
+                    return HistoricalDriver(self.session.validate_program(program).prepare(program),src,
+                        simulation_policy=source_policy(program,src),trade_history_factory=TradeIndex)
+                saved=[]
+                driver().run(pause_after=4, checkpoint=lambda d:saved.append(loads(canonical(d.checkpoint()))))
+                resumed=driver()
+                resumed.restore(saved[0])
+                resumed.run()
+                result=resumed.finish(data_identity(data))
+                self.assertEqual(result.outputs[0].values, (0,2,5,3,residual,residual,0))

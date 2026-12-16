@@ -13,6 +13,9 @@ def restore(broker,state,*,count,last_time,sites,observation=None):
         if not ok:raise ValueError('Invalid lot broker checkpoint.')
     fields={'schema_version','policy','identity','count','last_time','cash','fees','realized','mark','position','ledger','entry_orders',
         'pending','protections','order_count','fill_count','trade_count','event_count','closed_positions'}
+    if (broker.early_global_exits and broker.policy.close_entries_rule=='FIFO'
+            and type(state) is dict and 'close_allocations' in state):
+        fields.add('close_allocations')
     if broker.groups:fields.add('groups')
     if broker.exits:fields.add('exits')
     if broker.economics:fields.add('economics')
@@ -55,8 +58,9 @@ def restore(broker,state,*,count,last_time,sites,observation=None):
             principal=Decimal(position['cost_basis'])*position['direction']*broker.pointvalue if position else Decimal(0)
             require(numbers['cash']==Decimal(broker.policy.initial_capital)+numbers['realized']-numbers['fees']-principal)
             require(numbers['fees']==ledger.entry_fees+ledger.exit_fees)
-            require(state['closed_positions']<=ledger.closed_lots and ledger.entry_count<=state['order_count'] and state['fill_count']<=(17 if broker.exits else 2)*state['order_count'])
-            require(ledger.exit_count<=(16 if broker.exits else 1)*state['order_count'] and (position is not None or ledger.entry_count==0 or state['closed_positions']>0))
+            max_exits = 16 if broker.exits or broker.early_global_exits else 1
+            require(state['closed_positions']<=ledger.closed_lots and ledger.entry_count<=state['order_count'] and state['fill_count']<=(max_exits+1)*state['order_count'])
+            require(ledger.exit_count<=max_exits*state['order_count'] and (position is not None or ledger.entry_count==0 or state['closed_positions']>0))
             require(ledger.exit_count<=state['trade_count']<=16*ledger.exit_count)
             require(ledger.entry_count>0 or ledger.exit_count==state['trade_count']==0 and numbers['fees']==numbers['realized']==0)
             used_sequences={p['entry_order_sequence'] for p in ledger.lots.values()};orders={p['order_id'] for p in ledger.lots.values()}
@@ -97,6 +101,17 @@ def restore(broker,state,*,count,last_time,sites,observation=None):
                         if broker.policy.close_entries_rule=='ANY' and not global_close:require(p['entry_id']==intent.entry_id)
                     result.append(t)
                 return tuple(result)
+            allocations = None
+            if 'close_allocations' in fields:
+                raw_allocations = state['close_allocations']
+                require(type(raw_allocations) is dict and 0 < len(raw_allocations) <= min(16,ledger.entry_count))
+                allocations = {}
+                for key, quantity in raw_allocations.items():
+                    require(type(key) is str and 0 < len(key) <= 128 and type(quantity) is str)
+                    require(decimal_text(quantity,positive=True)==quantity and Decimal(quantity)%Decimal(broker.policy.settings.quantity_step)==0)
+                    allocations[key] = Decimal(quantity)
+                require(sum(allocations.values()) == ledger.quantity() and ledger.exit_count > 0)
+                require(any(ledger.quantity(k)!=v for k,v in allocations.items()))
             pending=[];seen_close=set();previous=-1;close_reserved={}
             require(type(state['pending']) is list and len(state['pending'])<=16)
             for raw in state['pending']:
@@ -107,6 +122,8 @@ def restore(broker,state,*,count,last_time,sites,observation=None):
                 require(raw['created_bar']==count-1 and raw['created_time']==last_time and raw['sequence']>previous);previous=raw['sequence'];seen_close.add(intent.entry_id)
                 global_close=broker.groups is not None and intent.kind=='close_all'
                 available=ledger.quantity() if global_close else ledger.quantity(intent.entry_id)
+                if not global_close and allocations is not None:
+                    available=allocations.get(intent.entry_id,Decimal(0))
                 require(position is not None and available>0)
                 ts=targets(raw['targets'],intent,position['direction'],allow_pending=False,global_close=global_close)
                 require(Decimal(intent.quantity)==sum(Decimal(t.quantity) for t in ts))
@@ -150,6 +167,7 @@ def restore(broker,state,*,count,last_time,sites,observation=None):
                 broker.performance.comments={k:dict(v) for k,v in comments.items()}
             for name,value in numbers.items():setattr(broker,name,value)
             for name in ('order_count','fill_count','trade_count','event_count','closed_positions','count','last_time'):setattr(broker,name,state[name])
+            broker.close_allocations=allocations
             broker.ledger=ledger;broker.position=position;broker.entries=entries;broker.pending=pending;broker.protections=protections;broker.phase='executing' if active else 'committed'
             if broker.risk:broker.risk.restore_values(risk)
             if broker.groups:broker.groups.records=group_records

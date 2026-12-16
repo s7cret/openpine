@@ -109,8 +109,8 @@ def fixtures():
         if v == 1:
             add(v,'chart-scale-raw-integer','plot(close)',code='CHART_SCALE_VALUE',header='study("Bands",scale=1)')
         if v < 3:
-            add(v,'strategy-chart-scale-version','plot(close)',code='CHART_SCALE_VERSION',
-                header='strategy("Bands",scale=scale.left)')
+            add(v,'strategy-chart-scale-version','plot(close)',code='CHART_SCALE_OVERLAY',
+                header='strategy("Bands",scale=scale.none)')
         if v == 6:
             add(v,'chart-scale-none-needs-overlay','plot(close)',code='CHART_SCALE_OVERLAY',
                 header='indicator("Bands",scale=scale.none)')
@@ -123,8 +123,8 @@ def fixtures():
                 views={0:dict(display=['data_window'])},header=header,
                 number_format=(dict(format='percent',precision=precision),[dict(format='price',precision=16)]))
         if v==2:
-            add(v,'strategy-number-format-version','plot(close)',code='NUMBER_FORMAT_VERSION',
-                header='strategy("Bands",precision=2)')
+            add(v,'strategy-number-format-version','plot(close)',code='NUMBER_FORMAT_VALUE',
+                header='strategy("Bands",precision=17)')
         if v==6:
             add(v,'plot-number-format-precision','plot(close,precision=17)',code='NUMBER_FORMAT_VALUE')
         plot_pair='a=plot(close)\nb=plot(close+2)\n'

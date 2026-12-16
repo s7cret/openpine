@@ -33,8 +33,29 @@ def imbalance(volume, opposite, factor):
     return opposite is not None and volume > 0 and volume >= opposite * factor
 
 
-def aggregate(children, tick, row_ticks, va_percent, imbalance_percent):
-    """Use closing-price bins and include empty rows across the observed range."""
+def value_area(totals, target):
+    # Prefer the highest-volume row nearest the profile midpoint, then
+    # the lower row. Twice the index keeps the distance integral.
+    count = len(totals)
+    center = max(range(count), key=lambda i: (totals[i], -abs(2*i-count+1)))
+    left = right = center
+    covered = totals[center]
+    while covered < target and (left or right+1 < count):
+        below = totals[left-1] if left else -1
+        above = totals[right+1] if right+1 < count else -1
+        if covered + max(below, above) > target:
+            break
+        if below > above or (below == above and center-left < right-center):
+            left -= 1
+            covered += below
+        else:
+            right += 1
+            covered += above
+    return center, right, left
+
+
+def aggregate(children, tick, row_ticks, va_percent, imbalance_percent, *, charge=None):
+    """Split ranges proportionally. Point prints keep their exact price bin."""
     if (type(row_ticks) is not int or not 0 < row_ticks < 2**31
             or type(va_percent) not in (int,float) or not isfinite(va_percent) or not 0 < va_percent <= 100
             or type(imbalance_percent) not in (int,float) or not isfinite(imbalance_percent) or imbalance_percent <= 0):
@@ -45,7 +66,14 @@ def aggregate(children, tick, row_ticks, va_percent, imbalance_percent):
         context.prec = 50
         width = Decimal(tick) * row_ticks
         first = bin_index(min(item[0] for item in children),width)
-        last = bin_index(max(item[1] for item in children),width)
+        def highest(low, high):
+            index = bin_index(high, width)
+            # Ranges end at the upper edge. A single print has no span.
+            if high > low and high == float(index*width):
+                index -= 1
+            return max(index, bin_index(low, width))
+
+        last = max(highest(item[0],item[1]) for item in children)
         count = last - first + 1
         if not 1 <= count <= MAX_ROWS:
             raise ValueError('Footprint exceeds the per-bar limit of 4096 price rows.')
@@ -55,22 +83,26 @@ def aggregate(children, tick, row_ticks, va_percent, imbalance_percent):
             if (not low <= close <= high or not isfinite(volume) or volume < 0
                     or side not in (0,1)):
                 raise ValueError('Invalid footprint observation.')
-            volumes[bin_index(close,width)-first][side] += Decimal(str(volume))
+            start = bin_index(low, width)
+            end = highest(low, high)
+            amount = Decimal(str(volume))
+            if start == end:
+                volumes[start-first][side] += amount
+                continue
+            if charge:
+                charge(end-start+1)
+            lo, hi = Decimal(str(low)), Decimal(str(high))
+            for i in range(start, end+1):
+                overlap = min(hi, (i+1)*width) - max(lo, i*width)
+                volumes[i-first][side] += amount * max(zero, overlap) / (hi-lo)
         buy_total,sell_total = (sum(values,zero) for values in zip(*volumes,strict=True))
         if not buy_total and not sell_total:
             return None
         totals = [buy+sell for buy,sell in volumes]
-        center = max(range(count),key=totals.__getitem__)
-        left = right = center
         target = (buy_total+sell_total)*Decimal(str(va_percent))/100
-        covered = totals[center]
-        while covered < target and (left or right+1 < count):
-            if left and (right+1 == count or totals[left-1] >= totals[right+1]):
-                left -= 1
-                covered += totals[left]
-            else:
-                right += 1
-                covered += totals[right]
+        center, right, left = value_area(totals, target)
+        if va_percent == 100:
+            right, left = count-1, 0
         factor = Decimal(str(imbalance_percent))/100
         rows = []
         for i,(buy,sell) in enumerate(volumes):
@@ -99,7 +131,8 @@ def evaluate(evaluation, node):
             fail('FOOTPRINT_CONTEXT','Bind a pinned confirmed intrabar snapshot.',node,'INPUT_UNAVAILABLE')
         tick,children = evaluation.request_values[REQUEST_KEY]
         try:
-            result = aggregate(children,tick,*arguments)
+            result = aggregate(children,tick,*arguments,
+                               charge=lambda n: evaluation.work.charge(node,evaluation.cancelled,n))
         except (ValueError,ArithmeticError) as error:
             fail('FOOTPRINT_INPUT',str(error),node,'INPUT_INVALID')
         if result is None:

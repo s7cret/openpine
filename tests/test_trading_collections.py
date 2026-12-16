@@ -379,7 +379,7 @@ plot(saved.get(0).total_volume())
         resumed.restore(checkpoints[0])
         resumed.run()
         result = resumed.finish(data_identity(snapshot.data))
-        self.assertEqual([o.values for o in result.outputs], [(17.,)*4,(14.,)*4]*2)
+        self.assertEqual([o.values for o in result.outputs], [(17.,)*4,(10.5,)*4]*2)
         invalid = copy.deepcopy(checkpoints[0])
         heap = invalid['primary']['heap']
         pairs = {o['element']:o['refs'] for o in heap['objects'] if 'map_key' in o}

@@ -78,7 +78,7 @@ class TradingDataTests(unittest.TestCase):
         self.assertEqual(bin_index(nextafter(price, -inf), width), index - 1)
         self.assertEqual(bin_index(-price, width), -index)
         first = nextafter(price, -inf)
-        rows = aggregate(((first, price, price, 3., 0),), str(width), 1, 70, 300)[1]
+        rows = aggregate(((first, first, first, 0., 0), (price, price, price, 3., 0)), str(width), 1, 70, 300)[1]
         self.assertEqual([r[2] for r in rows], [0., 3.])
         self.assertEqual(rows[1][4], price)
 

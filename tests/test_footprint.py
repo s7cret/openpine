@@ -17,6 +17,22 @@ from tools.specification import ROOT
 
 
 class FootprintTests(unittest.TestCase):
+    def test_overlap_exclusive_high_and_flat_print(self):
+        samples = [(.5,2.5,2.5,8,0), (1,2,1,3,1)]
+        total, rows, poc, vah, val, first = aggregate(samples,'1',1,70,300)
+        self.assertEqual(total,(8.,3.,11.,5.))
+        self.assertEqual([r[:2] for r in rows],[[2.,0.],[4.,3.],[2.,0.]])
+        self.assertEqual((poc,vah,val,first),(1,1,1,0))
+        samples.append((3,3,3,1,0))
+        self.assertEqual([r[2] for r in aggregate(samples,'1',1,100,300)[1]],[2.,7.,2.,1.])
+
+    def test_poc_midpoint_and_area_ties(self):
+        from packages.runtime.footprint import value_area
+        self.assertEqual(value_area([4,4,4,4], 8), (1,2,1))
+        self.assertEqual(value_area([4,4,4,4], 12), (1,2,0))
+        self.assertEqual(value_area([1,5,3], 7), (1,1,1))
+        self.assertEqual(aggregate([(0,0,0,5,1),(3,3,3,0,1)],'1',1,100,300)[2:5],(0,3,0))
+
     @classmethod
     def setUpClass(cls):
         cls.folder = ROOT / DIRECTORY
@@ -48,7 +64,7 @@ plot(na(initial) ? na : initial.poc().total_volume(),"Original POC")
         baseline.run()
         expected = baseline.finish(data_identity(self.snapshot.data))
         self.assertEqual(expected.outputs[-2].values,(3,3,3,3))
-        self.assertEqual(expected.outputs[-1].values,(14.,14.,14.,14.))
+        self.assertEqual(expected.outputs[-1].values,(10.5,10.5,10.5,10.5))
         for cut in (1,2,3):
             checkpoints = []
             driver().run(pause_after=cut,checkpoint=lambda d: checkpoints.append(loads(canonical(d.checkpoint()))))
@@ -86,7 +102,7 @@ plot(na(initial) ? na : initial.poc().total_volume(),"Original POC")
 
     def test_boundaries_and_price_row_capacity(self):
         with self.assertRaisesRegex(ValueError,'4096'):
-            aggregate(((0.,4096.,1.,1.,0),),'1',1,70.,300.)
+            aggregate(((0.,4097.,1.,1.,0),),'1',1,70.,300.)
         result = aggregate(((-1.,0.5,-0.5,3.,1),(-1.,0.5,0.5,3.,0)),'0.5',2,100.,300.)
         totals, rows, poc, vah, val, first = result
         self.assertEqual((totals,poc,vah,val,first),((3.,3.,6.,0.),0,1,0,-1))

@@ -1,9 +1,9 @@
 # Шкалы графика Pine
 
 `study` принимает именованные `scale.left`, `scale.right` и `scale.none`
-в Pine v1–v4, `indicator` — в v5–v6, `strategy` — в v3–v6.
+в Pine v1–v4, `indicator` — в v5–v6, `strategy` — в v1–v6.
 У `study` и `indicator` также допускается архивная позиция после
-`precision`. Дополнительные параметры стратегии передаются по имени.
+`precision`. В [стратегиях v1–v2](DESKTOP_STRATEGY_BOOL.md) шкалу также можно передать пятым аргументом.
 `scale.none` требует `overlay=true`. В архивных версиях поддерживаем
 именованные константы; сопоставление произвольных целых не установлено.
 

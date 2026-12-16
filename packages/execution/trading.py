@@ -32,6 +32,7 @@ class TradingExecution:
                                                 if '.openpine.ohlc-stop.' in n.overload_id)
         if isinstance(self.broker,LotBroker):
             self.broker.path_enabled=evaluation.program.identity.language_version>=3
+            self.broker.early_global_exits=evaluation.program.identity.language_version in (1,2)
             self.broker.ordered_trails=frozenset(n.call_site_id for n in strategy_nodes(evaluation.program)
                                                   if '.openpine.path-trailing.' in n.overload_id)
         if getattr(self.broker,'economics',None):

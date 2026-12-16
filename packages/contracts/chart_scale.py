@@ -13,7 +13,7 @@ SUFFIX = '.chart-scale'
 def available(operation, version):
     from .trading import STRATEGY_DECLARATIONS
 
-    return operation == 'harness.indicator' or (operation in STRATEGY_DECLARATIONS and version >= 3)
+    return operation == 'harness.indicator' or (operation in STRATEGY_DECLARATIONS)
 
 
 def present(overload_id):

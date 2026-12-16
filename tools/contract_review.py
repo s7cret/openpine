@@ -23,7 +23,45 @@ MATRIX_DESKTOP = {
           for o in ('0', '1')),
     )
 }
+# Desktop follow-up. Key the decision by overload, not just by constructor:
+# v6 style-aware Kagi has a different outstanding input requirement.
+SWINGS = {
+    (v, 'ticker.kagi' if v >= 5 else 'kagi', o):
+        'реверс по close с фиксированным шагом, time сегмента, выдача только после подтверждения'
+    for v in range(1, 7) for o in (('—',) if v <= 2 else ('0', '1') if v == 6 else ('0',))
+}
+DESKTOP_CASTS = {(v, 'bool', '0') for v in (5, 6)}
+FOLLOWUP = {
+    **{k: 'числовое преобразование, явное объявление const и проверка зависимости в месте использования'
+       for k in DESKTOP_CASTS},
+    **{(v, 'strategy.exit', '—'): 'частичные выходы, распределение между входами, FIFO и сопровождение'
+       for v in (1, 2)},
+    **SWINGS,
+    **{(2, n, '—'): 'девять позиционных аргументов, включая comment перед условием'
+       for n in ('strategy.entry', 'strategy.order')},
+}
+
+
+def desktop_detail(key):
+    v, name, suffix = key
+    constructor = name.removeprefix('ticker.')
+    if constructor in ('kagi', 'pointfigure'):
+        return ('DATA_DEPENDENCY — неизвестен фиксированный порог Desktop для ATR и PercentageLTP'
+                if v == 6 else 'DATA_DEPENDENCY — неизвестен фиксированный порог Desktop для ATR')
+    if constructor == 'renko':
+        return ('DATA_DEPENDENCY — фиксированный шаг ATR не следует однозначно из доступного ряда'
+                + (', ретроспективное выравнивание зависит от следующего кирпича' if v >= 3 else ''))
+    if name == 'strategy':
+        return 'SPEC_GAP — видны 23 позиции, исторические имена и значения по умолчанию восстановлены не полностью'
+    if name in ('mfi', 'wpr'):
+        return 'SPEC_CONFLICT — редактор отклоняет v2 и v3, в v4 функция исполняется, сохранено расширение v2'
+    if name == 'request.footprint':
+        return 'DATA_DEPENDENCY — распределение по строкам и доступная детализация зависят от внутрисвечных данных'
+    raise ValueError(f'Unreviewed Desktop row: {key}')
+
+
 DESKTOP = {
+    **FOLLOWUP,
     **MATRIX_DESKTOP,
     **{(v, n, '—'): 'явный и неявный ряд, дробные плечи, правый край плато'
        for v in (1, 2) for n in ('pivothigh', 'pivotlow')},
@@ -88,15 +126,25 @@ def review(rows, evidence):
                 parts[slot] = 'SPEC_GAP — ' + REFINED[name]
             if key not in ADMITTED:
                 if key in DESKTOP:
-                    if source['conflict'] or not rules or reason not in ('SPEC_GAP', 'TV_VERIFICATION'):
+                    if key in DESKTOP_CASTS:
+                        # Keep the immutable archive contradiction visible. Desktop resolves
+                        # this exact conversion only within the tested consumer contexts.
+                        if (not source['conflict'] or reason != 'SPEC_CONFLICT'
+                                or 'bool.numeric_qualifier' not in rules):
+                            raise ValueError(f'Unexpected numeric cast evidence: {key}')
+                    elif source['conflict'] or not rules or reason not in ('SPEC_GAP', 'TV_VERIFICATION'):
                         raise ValueError(f'Unsupported Desktop decision: {key}')
                     status = 'FULL'
                     parts[slot] = DESKTOP[key]
                     desktop.add(key)
-                elif name == 'strategy.exit':
-                    parts[slot] = 'SPEC_GAP — проверен один вход без from_entry, сопровождение нескольких входов не установлено'
-                parts.append('[Desktop](DESKTOP_MATRICES.md)' if key in MATRIX_DESKTOP
-                             else '[Desktop](DESKTOP_64.md)')
+                else:
+                    parts[slot] = desktop_detail(key)
+                if key in FOLLOWUP or status == 'PARTIAL':
+                    parts.append('[Desktop](DESKTOP_34.md)')
+                elif key in MATRIX_DESKTOP:
+                    parts.append('[Desktop](DESKTOP_MATRICES.md)')
+                else:
+                    parts.append('[Desktop](DESKTOP_64.md)')
             parts.append(f'[Контракт](CONTRACTS_{doc}.md)')
             entries[i] = name, suffix, status, ' · '.join(parts)
     if desktop != DESKTOP.keys():

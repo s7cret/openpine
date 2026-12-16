@@ -161,7 +161,7 @@ def reference(evaluation, node):
     env=evaluation.environment;frame=evaluation.frame;slot=node.contract.slot.removeprefix('environment.')
     def fail(code,text,category='INPUT_UNAVAILABLE'):raise OpenPineError(Diagnostic(category,code,text,node.span,'rule.environment',evaluation.program.identity.language_version))
     if env is None or frame is None:fail('ENVIRONMENT_REQUIRED','This program requires a pinned execution environment and current bar.')
-    if slot=='time':return frame.time
+    if slot=='time':return frame.time + getattr(evaluation, 'renko_offset_ms', 0)
     if slot=='time_close':return next_open(frame.time,env.timeframe)
     if slot in VISIBLE_RANGE_FIELDS:
         if env.visible_range is None:

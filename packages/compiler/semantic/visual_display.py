@@ -20,6 +20,23 @@ def check_version(binder, call):
         binder.fail('LANGUAGE_INVALID', 'VISUAL_DISPLAY_VERSION', f'{call.name} display requires Pine v{version} or later.', call.span)
 
 
+def fold_literal_cast(binder, value):
+    """Reduce only literal bool casts, never their input/simple counterparts."""
+    from dataclasses import replace
+    from .binder import BoundCall, BoundConditional, BoundLiteral, BoundLoad
+
+    if not isinstance(value, BoundConditional) or value.condition.value_type.qualifier != 'const':
+        return value
+    condition = value.condition
+    if isinstance(condition, BoundLoad):
+        condition = binder.shared.get('constant_bindings', {}).get(condition.binding.binding_id)
+    if isinstance(condition, BoundCall) and condition.contract.operation == 'cast.bool':
+        arg = condition.arguments[0].expression
+        if isinstance(arg, BoundLiteral) and type(arg.value) in (bool,int,float):
+            return replace(value, condition=BoundLiteral(bool(arg.value),condition.value_type,value.condition.span))
+    return value
+
+
 def check_arguments(binder, call, expressions):
     if call.name not in visual_display.MINIMUM_VERSION:
         return

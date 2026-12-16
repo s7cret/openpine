@@ -286,7 +286,7 @@ class Group:
 
 
 class SyntheticGroup(Group):
-    def __init__(self, binding, source, mode, requests, runtime, program, settings, *, view, execution_time_ms):
+    def __init__(self, binding, source, mode, requests, runtime, program, settings, *, view, execution_time_ms, primary_tf=None):
         from .synthetic_candles import SyntheticCandles
         super().__init__(binding, source, mode, requests, runtime, program, settings,
                          execution_time_ms=execution_time_ms)
@@ -296,6 +296,12 @@ class SyntheticGroup(Group):
         from packages.contracts import intrabar_windows
         self.lower = intrabar_windows.index(getattr(source,'manifest',{}).get('provenance',{}))
         self.candles = SyntheticCandles(view)
+        # Same-interval Renko lookahead_on merges by the first millisecond
+        # of the requested bar. Compute every brick for expression history.
+        self.renko_open = (view.kind == 'renko' and mode == 'on'
+                           and binding.context.timeframe == primary_tf)
+        self.brick_offset = 0
+        self.first_brick = {}
         for _, evaluation, _ in self.records.values():
             evaluation.confirmed_synthetic_frames = True
 
@@ -331,32 +337,54 @@ class SyntheticGroup(Group):
         if lower:
             from packages.contracts.intrabar_windows import checked as check_lower
             check_lower(bar, lower, tf)
-        for observation in self.candles.advance(frame, visible_at=self.visibility_time(bar.time),
-                                                 prints=prints, lower=lower):
+        bricks = self.candles.advance(frame, visible_at=self.visibility_time(bar.time),
+                                       prints=prints, lower=lower)
+        self.first_brick.clear()
+        for index, observation in enumerate(bricks):
+            if self.renko_open:
+                self.brick_offset = index
             if cancelled and cancelled():
                 raise OpenPineError(Diagnostic('EXECUTION_CANCELLED', 'CANCELLED', 'Execution cancelled.'))
             for site, (_, evaluation, sink) in self.records.items():
+                if self.renko_open:
+                    # Keep the environment clock aligned for calendar validation.
+                    evaluation.renko_offset_ms = index
                 evaluation.step(observation)
                 if site in self.conversions:
                     sink.last = self.conversions[site](sink.last, observation.observation_time_ms - 1)
+                if self.renko_open and index == 0 and len(bricks) > 1:
+                    self.first_brick[site] = sink.last
         self.cursor += 1
         self.last_time = bar.time
         self.next = None
 
     def values(self, before, primary_time):
         from packages.contracts.context_ir import request_flags, missing_request
-        visible = self.candles.last_time is not None and self.visibility_time(self.candles.last_time) > primary_time
-        return {site: sink.last if sink.last is not None and (
-                    request_flags(node,evaluation.program.identity.language_version)[0] == 'off'
-                    or visible and self.observation_count != before)
-                else missing_request(node.value_type,evaluation.program.identity.language_version)
-                for site,(node,evaluation,sink) in self.records.items()}
+        stamp = self.candles.last_time
+        changed = (stamp is not None and self.visibility_time(stamp) > primary_time
+                   and self.observation_count != before)
+        # When no new brick arrived, a previous millisecond suffix may be
+        # crossing the chart boundary for the first time, even with gaps_on.
+        if self.renko_open and self.brick_offset and stamp is not None:
+            changed |= self.visibility_time(stamp) == primary_time
+        visible = {}
+        for site,(node,evaluation,sink) in self.records.items():
+            version = evaluation.program.identity.language_version
+            value = self.first_brick.get(site, sink.last) if stamp == primary_time else sink.last
+            if value is None or not changed and request_flags(node,version)[0] == 'on':
+                value = missing_request(node.value_type, version)
+            visible[site] = value
+        return visible
 
     def checkpoint(self, *, streaming=False):
-        return {**super().checkpoint(streaming=streaming), 'synthetic': self.candles.state()}
+        state = super().checkpoint(streaming=streaming)
+        if self.renko_open:
+            state['brick_offset'] = self.brick_offset
+        return {**state, 'synthetic': self.candles.state()}
 
     def expected_cursor(self, site, cursor, timestamp):
-        return self.candles.count, self.candles.last_time, cursor
+        label = self.candles.completed_start if self.candles.swings else self.candles.last_time
+        return self.candles.count, label, cursor
 
     def restore(self, state):
         if (not isinstance(state, dict) or 'synthetic' not in state
@@ -364,7 +392,15 @@ class SyntheticGroup(Group):
                 or state['cursor'] and type(state.get('last_time')) is not int):
             raise ValueError('Invalid synthetic request checkpoint cursor.')
         self.candles.restore(state['synthetic'], state['cursor'], state['last_time'])
-        super().restore({key: value for key, value in state.items() if key != 'synthetic'})
+        parent = {key: value for key, value in state.items() if key != 'synthetic'}
+        if self.renko_open:
+            from .synthetic_candles import MAX_BRICKS_PER_CANDLE
+            offset = parent.pop('brick_offset', 0)
+            if type(offset) is not int or not 0 <= offset < min(MAX_BRICKS_PER_CANDLE, max(1, self.candles.count)):
+                raise ValueError('Invalid Renko millisecond offset.')
+            self.brick_offset = offset
+            self.first_brick.clear()
+        super().restore(parent)
 
 
 class ContextScheduler:
@@ -470,7 +506,7 @@ class ContextScheduler:
         for (_,mode,heikin_ashi,depth,inner_open,view_key),(binding,selected,nodes) in sorted(grouped.items()):
             if view_key:
                 group=SyntheticGroup(binding,selected,mode,nodes,runtime,program,settings,
-                                     view=resolved_view(nodes[0]),execution_time_ms=execution_time_ms)
+                                     view=resolved_view(nodes[0]),execution_time_ms=execution_time_ms,primary_tf=primary.timeframe)
             else:
                 group=Group(binding,selected,mode,nodes,runtime,program,settings,execution_time_ms=execution_time_ms,
                             heikin_ashi=heikin_ashi)

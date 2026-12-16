@@ -94,7 +94,7 @@ plot(ticker.inherit(base,"TEST:B")=="TEST:B~pine~regular.splits.on."?1:0)''')
         from decimal import Decimal
         totals,rows,*_=aggregate(((-.3,.3,-.3,1,0),(-.3,.3,.3,2,1)),'0.1',1,70,300)
         self.assertEqual(totals,(1.,2.,3.,-1.))
-        self.assertEqual([bin_index(r[4],Decimal('0.1')) for r in rows],list(range(-3,4)))
+        self.assertEqual([bin_index(r[4],Decimal('0.1')) for r in rows],list(range(-3,3)))
         for bad in [(0,1,2,1,0),(0,1,0,-1,1),(0,1,1,1,2)]:
             with self.assertRaises(ValueError):
                 aggregate((bad,),'1',1,70,300)

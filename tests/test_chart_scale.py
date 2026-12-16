@@ -62,11 +62,6 @@ class ChartScaleTests(unittest.TestCase):
                 self.assertEqual('scale' in {p['name'] for p in archived['parameters']}, version >= 3)
                 header = 'strategy("Scale",overlay=true,default_qty_type=strategy.fixed,default_qty_value=2'
                 source = script(version,header+',scale=scale.right,precision=4)')
-                if version < 3:
-                    with self.assertRaises(OpenPineError) as error:
-                        self.session.compile(script(version,header+',scale=scale.right)'))
-                    self.assertEqual(error.exception.diagnostic.code,'CHART_SCALE_VERSION')
-                    continue
                 plain = self.session.compile(script(version,header+')'))
                 program,result = self.session.run(source,data=self.data)
                 self.assertEqual(broker_policy(plain),broker_policy(program))

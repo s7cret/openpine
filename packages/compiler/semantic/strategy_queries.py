@@ -38,6 +38,14 @@ def install(catalog):
 def install_queue(catalog):
     from packages.contracts.strategy_queries import QUEUE_SUFFIX, QUEUE
     if catalog.language_version < 3:
+        for base in tuple(catalog.contracts.values()):
+            if base.operation not in STRATEGY_DECLARATIONS:
+                continue
+            oid = base.overload_id + '+caption'
+            catalog.contracts[oid] = replace(base, overload_id=oid, assertion_id=base.assertion_id+'+caption',
+                signature_sha256=digest({'base':base.signature_sha256,'caption':1}),
+                parameter_ids=(*base.parameter_ids,f'parameter.{oid}.shorttitle'),
+                parameter_types=(*base.parameter_types,('string',)),qualifier_limits=(*base.qualifier_limits,'const'))
         return
     for base in tuple(catalog.contracts.values()):
         if base.operation not in STRATEGY_DECLARATIONS:
@@ -91,6 +99,10 @@ def required(name, identity):
 def select(binder, call, signature, contract):
     from packages.contracts.strategy_queries import QUEUE_SUFFIX, QUEUE
     call, signature, contract = currency(binder, call, signature, contract)
+    if (call.name == 'strategy' and binder.catalog.language_version in (1, 2)
+            and any(a.name == 'shorttitle' for a in call.arguments)):
+        contract = binder.catalog.contracts[contract.overload_id+'+caption']
+        signature = {**signature, 'parameters':[*signature['parameters'],required('shorttitle',contract.parameter_ids[-1])]}
     if (call.name=='strategy' and binder.catalog.language_version>=3
             and any(a.name==QUEUE for a in call.arguments)):
         contract=binder.catalog.contracts[contract.overload_id+QUEUE_SUFFIX]

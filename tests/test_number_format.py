@@ -59,7 +59,10 @@ class NumberFormatTests(unittest.TestCase):
                               'plotbar':'ohlc.plotbar','plotcandle':'ohlc.plotcandle'}
                 for public, operation in operations.items():
                     params = entries[public]['parameters']
-                    self.assertEqual(set(available(operation,version)), {p['name'] for p in params} & set(FIELDS), public)
+                    expected = {p['name'] for p in params} & set(FIELDS)
+                    if public == 'strategy' and version < 3:
+                        expected.add('precision')  # Additional Desktop signature evidence.
+                    self.assertEqual(set(available(operation,version)), expected, public)
                 _, result = self.session.run(script(version, f'{name}("Numbers"{opts})\nplot(close)'), data=self.data)
                 declaration = result.declaration
                 expected = NumberFormat(precision=0) if version < 4 else NumberFormat('inherit',16)
@@ -72,11 +75,6 @@ class NumberFormatTests(unittest.TestCase):
                     self.assertEqual(rejected.exception.diagnostic.code,'NUMBER_FORMAT_VERSION')
 
                 header = 'strategy("Numbers",default_qty_type=strategy.fixed'
-                if version < 3:
-                    with self.assertRaises(OpenPineError) as rejected:
-                        self.session.compile(script(version,header+',precision=3)\nplot(close)'))
-                    self.assertEqual(rejected.exception.diagnostic.code,'NUMBER_FORMAT_VERSION')
-                    continue
                 plain = self.session.compile(script(version,header+')\nplot(close)'))
                 formatted, result = self.session.run(script(version,header+',precision=3)\nplot(close)'),data=self.data)
                 self.assertEqual(broker_policy(formatted),broker_policy(plain))

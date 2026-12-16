@@ -17,7 +17,7 @@ def available(operation, version):
     from .trading import STRATEGY_DECLARATIONS
     from .visual_display import DESTINATION_OPERATIONS
 
-    if operation == 'harness.indicator' or operation in STRATEGY_DECLARATIONS and version >= 3:
+    if operation == 'harness.indicator' or operation in STRATEGY_DECLARATIONS:
         return FIELDS if version >= 4 else ('precision',)
     if operation in DESTINATION_OPERATIONS and version >= 5:
         return FIELDS

@@ -25,7 +25,7 @@ async function setInputSchema(schema){
     if(kind==='timeframe')control.placeholder='1, 60, D, W, M';
     if(kind==='session'&&!options.length){control.placeholder='0930-1600:23456';control.maxLength=87;}
     if(definition.inherits_primary){control.placeholder=kind==='symbol'?'Основной инструмент':'Основной интервал';const help=document.createElement('small');help.textContent='Пустое значение использует основной '+(kind==='symbol'?'инструмент.':'интервал.');label.append(help);}
-    if(kind==='bool')control.addEventListener('change',refreshInputActivation);
+    if(['bool','int','float'].includes(kind))control.addEventListener('change',refreshInputActivation);
     if(definition.confirm)caption.textContent+=' · подтвердить при запуске';
     if(kind==='color')attachColorPicker(label,control);
     inputControls.set(definition.input_id,{control,definition});label.append(control);if(definition.tooltip){const help=document.createElement('small');help.textContent=definition.tooltip;label.append(help);}$('input-fields').append(label);
@@ -46,6 +46,7 @@ function inputIsActive(definition) {
   const stack=[];
   for (const token of definition.active_when) {
     if (token.startsWith('input:')) stack.push(inputControls.get(token).control.checked);
+    else if (token.startsWith('bool:input:')) stack.push(Boolean(Number(inputControls.get(token.slice(5)).control.value)));
     else if (token==='true'||token==='false') stack.push(token==='true');
     else if (token==='not') stack.push(!stack.pop());
     else {

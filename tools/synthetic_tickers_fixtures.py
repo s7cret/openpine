@@ -122,7 +122,11 @@ def fixtures():
         save(name, dict(schema_version='openpine.context-inputs.1', primary_context=context(main),
                         contexts=[dict(context=context(other), bars=path)]))
     for version in range(1,7):
-        case(f'v{version}-constructors', version, source(version), OUTPUTS)
+        # v1/v2 use lookahead_on. The first brick of the candle is at
+        # millisecond zero. Later bricks become visible at the next boundary.
+        first = (None, 12, 14, 16, 12, 10, 8, 12, 14, 12, 10, 12)
+        outputs = dict(OUTPUTS, Renko=first, **{'Renko gaps': first}) if version < 3 else OUTPUTS
+        case(f'v{version}-constructors', version, source(version), outputs)
     for version in (1,2):
         symbol = '"TEST:A"' if version == 1 else 'tickerid'
         script = f'//@version={version}\nstudy("{TITLE}")\na=heikenashi({symbol})\nplot(security(a,"1",close),"HA")\n'
@@ -140,7 +144,7 @@ def fixtures():
         'Line Break': (None,113,16,116,16,109,8,108,16,108,7,114),
         'Kagi': (None,None,None,None,16,116,16,108,8,116,16,107),
         'Kagi styled': (None,None,None,None,16,116,16,108,8,116,16,107),
-        'Point and Figure': (None,None,None,None,16,None,16,None,8,None,16,None),
+        'Point and Figure': (None,None,None,None,16,None,16,116,8,108,16,116),
     }
     case('v6-series-routes', 6, DYNAMIC, dynamic, contexts='dynamic-inputs.json')
     lower = f'''//@version=6

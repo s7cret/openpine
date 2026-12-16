@@ -17,6 +17,7 @@ from .order_helpers import units,quantity,selected,validate_partial_intent,entry
 class LotBroker(Broker):
     margin = None
     path_enabled = False
+    early_global_exits = False
     ordered_trails = frozenset()
     PROFILE_ID=PROFILE
     STATE_SCHEMA='openpine.broker-state.5'
@@ -30,6 +31,9 @@ class LotBroker(Broker):
         if type(policy) not in (LotBrokerPolicy,OrderGroupPolicy,TrailingPolicy,EconomicsPolicy,RiskPolicy,PerformancePolicy):raise ValueError('Lot broker requires a complete lot policy.')
         super().__init__(policy,identity)
         self.ledger=LotLedger(policy.settings);self.entries={};self.protections={};self._limit_fill=False;self.closed_positions=0
+        # For a partial global exit in early Pine, future close(id) follows
+        # the requested entry quantities even when the ledger consumes FIFO.
+        self.close_allocations = None
         self.economics=None
         self.groups=None
         self.exits=None
@@ -107,6 +111,20 @@ class LotBroker(Broker):
             if not wanted:break
         return tuple(targets)
 
+    def protection_targets(self, intent, used):
+        if self.early_global_exits and not intent.entry_id and intent.quantity is not None:
+            # One quantity cap per entry fill. Reserve against that fill before
+            # applying the broker's close order at execution time.
+            targets = []
+            for lot in self.ledger.ordered():
+                free = self.units(lot['quantity']) - used.get(lot['fill_id'], 0)
+                units = min(free, self.selected(intent, lot['quantity']))
+                if units > 0:
+                    targets.append(LotTarget('lot',lot['fill_id'],self.quantity(units)))
+            return tuple(targets)
+        total = self.ledger.quantity(intent.entry_id or None)
+        return self.bind_lots(intent.entry_id,self.selected(intent,self.text(total)),used=used)
+
     def shrink(self,index,time):
         used={};pending={o.order_id:o for o in self.entries.values()}
         for name,order in sorted(list(self.protections.items()),key=lambda x:x[1].sequence):
@@ -123,6 +141,28 @@ class LotBroker(Broker):
                 self.event('reservation_reduced',{'order_id':order.order_id,'exit_id':name,'targets':[asdict(t) for t in targets]},index,time)
 
     def close_targets(self,order,targets,price,index,time,*,role=None):
+        if (self.early_global_exits and isinstance(order,LotProtection)
+                and not order.intent.entry_id and order.intent.quantity is not None):
+            if self.policy.close_entries_rule == 'FIFO' and self.close_allocations is None:
+                self.close_allocations = {row['entry_id']: self.ledger.quantity(row['entry_id'])
+                                          for row in self.ledger.ordered()}
+            parts = [(self.ledger.lots[t.target_id]['entry_id'], t)
+                     for t in targets if t.target_id in self.ledger.lots]
+            closed = False
+            for entry_id, target in parts:
+                selected = (self.bind_lots(None,self.units(target.quantity))
+                            if self.policy.close_entries_rule=='FIFO' else (target,))
+                if self.close_slice(order,selected,price,index,time,role=role,requested=entry_id):
+                    closed = True
+            if self.close_allocations and all(self.ledger.quantity(k)==v for k,v in self.close_allocations.items()):
+                self.close_allocations = None
+            return closed
+        closed = self.close_slice(order,targets,price,index,time,role=role,requested=order.intent.entry_id)
+        if self.close_allocations and all(self.ledger.quantity(k)==v for k,v in self.close_allocations.items()):
+            self.close_allocations = None
+        return closed
+
+    def close_slice(self,order,targets,price,index,time,*,role=None,requested=None):
         rows=self.ledger.clip(targets)
         if not rows:return False
         original_total=self.ledger.quantity();qty=sum((q for _,q in rows),Decimal(0));fill=Broker.fill(self,order,-rows[0][0]['direction'],qty,price,index,time,role=role)
@@ -140,6 +180,18 @@ class LotBroker(Broker):
                 self.performance.observe(lot,Decimal(fill.price))
                 identities.setdefault(lot['fill_id'],{}).update(self.performance.excursion_amounts(lot,quantity))
         slices=self.ledger.consume(fill,targets)
+        if self.close_allocations is not None:
+            remaining = qty
+            for key in sorted(self.close_allocations, key=lambda k: (k != requested, k)):
+                take = min(remaining, self.close_allocations[key])
+                self.close_allocations[key] -= take
+                remaining -= take
+                if not self.close_allocations[key]:
+                    del self.close_allocations[key]
+                if not remaining:
+                    break
+            if not self.close_allocations:
+                self.close_allocations = None
         if self.performance and self.performance.track_extremes:
             for lot,_ in rows:
                 if lot['fill_id'] not in self.ledger.lots:self.performance.extremes.pop(lot['fill_id'],None)
@@ -191,6 +243,11 @@ class LotBroker(Broker):
                     self.cancel_entry(order.intent.entry_id,index,time,'risk_halt');return True
             fill=Broker.fill(self,order,order.intent.direction,Decimal(order.intent.quantity),self.text(price),index,time)
             self.ledger.add(fill,self.fill_count-1,order.sequence);self.position=self.ledger.position()
+            if self.close_allocations is not None:
+                key = order.intent.entry_id
+                self.close_allocations[key] = self.close_allocations.get(key, Decimal(0)) + Decimal(fill.quantity)
+                if len(self.close_allocations) > 16:
+                    raise ValueError('At most 16 active entry allocations.')
             if self.risk:self.risk.observe(price,'fill',index,time)
         finally:self._limit_fill=False
         self.entries.pop(order.intent.entry_id)
@@ -205,8 +262,7 @@ class LotBroker(Broker):
                 # A global bracket follows additional entries until it is
                 # cancelled, executed or the position becomes flat.
                 used=self.reserved(exclude=name)
-                wanted=self.selected(p.intent,self.text(self.ledger.quantity()))
-                targets=self.bind_lots(None,wanted,used=used)
+                targets=self.protection_targets(p.intent,used)
                 if targets and targets!=p.targets:
                     updated=replace(p,targets=targets)
                     self.protections[name]=updated
@@ -389,7 +445,7 @@ class LotBroker(Broker):
         entry=(self.entries.get(intent.entry_id) if intent.entry_id else
                min(self.entries.values(),key=lambda o:o.sequence,default=None))
         if matching:
-            wanted=self.selected(intent,self.text(matching));targets=self.bind_lots(intent.entry_id,wanted,reserve=True);direction=self.position['direction']
+            targets=self.protection_targets(intent,self.reserved());direction=self.position['direction']
         elif entry:
             available=entry.intent.quantity;reserved=self.reserved().get(entry.order_id,0)
             wanted=min(self.selected(intent,available),max(0,self.units(available)-reserved))
@@ -439,7 +495,8 @@ class LotBroker(Broker):
                         if type(intent) is OrderIntent:intent=EntryIntent(**asdict(intent))
                         self.submit_entry(intent,index,time)
                     elif intent.kind=='close':
-                        total=self.ledger.quantity(intent.entry_id)
+                        total=(self.ledger.quantity(intent.entry_id) if self.close_allocations is None
+                               else self.close_allocations.get(intent.entry_id, Decimal(0)))
                         if not total:self.event('ignored',{'entry_id':intent.entry_id,'reason':'no_matching_lots'},index,time);continue
                         used={}
                         for key,previous in pending.items():
@@ -523,6 +580,8 @@ class LotBroker(Broker):
             'ledger':self.ledger.checkpoint(),'entry_orders':[asdict(o) for o in sorted(self.entries.values(),key=lambda o:o.sequence)],
             'pending':[self.order_payload(o) for o in self.pending],'protections':[self.order_payload(o) for o in sorted(self.protections.values(),key=lambda o:o.sequence)],
             'order_count':self.order_count,'fill_count':self.fill_count,'trade_count':self.trade_count,'event_count':self.event_count,'closed_positions':self.closed_positions}
+        if self.close_allocations is not None:
+            value['close_allocations']={k:self.text(v) for k,v in self.close_allocations.items()}
         if self.groups:value['groups']=self.groups.checkpoint()
         if self.exits:value['exits']=self.exits.checkpoint()
         if self.economics:value['economics']=self.economics.checkpoint()
