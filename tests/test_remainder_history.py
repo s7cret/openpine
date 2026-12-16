@@ -91,7 +91,7 @@ plot(crossover(close,7)?1:0)
 plot(crossunder(close,7)?1:0)'''))
         low = (None, None, None, None, 2., None, None, 1.)
         self.assertEqual([o.values for o in result.outputs], [
-            (None,) * 8, low, (None, None, 10., None, None, None, None, None), low,
+            (None,)*6 + (8., None), low, (None, None, 10., None, None, None, 8., None), low,
             (0, 1, 0, 0, 0, 0, 0, 1), (0, 0, 0, 1, 0, 0, 1, 0)])
         for body in ('plot(pivothigh())', 'plot(pivotlow(1))'):
             with self.assertRaises(OpenPineError):

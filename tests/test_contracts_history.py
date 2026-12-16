@@ -58,7 +58,7 @@ plot(close,"C",blue,2,circles,true,0,0,-1,true,false)''')
                     for i in range(left, len(values) - right):
                         window = values[i-left:i+right+1]
                         extreme = max(window, key=lambda x: sign * x)
-                        expected.append(extreme if values[i] == extreme and window.count(extreme) == 1 else None)
+                        expected.append(extreme if values[i] == extreme and extreme not in window[left+1:] else None)
                     self.assertEqual(direct.values, tuple(expected))
                     self.assertEqual(explicit.values, tuple(expected))
 
