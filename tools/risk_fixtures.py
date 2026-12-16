@@ -49,7 +49,7 @@ def prepare():
    ('message','strategy.risk.max_drawdown(5,strategy.cash,alert_message="'+'x'*1025+'")\n','RISK_SETTINGS','PROFILE_UNCOVERED')]
   for name,rules,code,category in negatives:
    n=f'v{v}-reject-{name}';put('conformance/risk/'+n+'.pine',source(v,rules=rules));cases.append({'case_id':n,'language_version':v,'source':n+'.pine','bars':'daily.json','broker_settings':SETTINGS,'expected':{'status':'rejected','category':category,'code':code}})
-   if name=='input' and v>=3:
+   if (name=='input' and v>=2) or (v==2 and name=='duplicate'):
     # One observed day cannot trigger a two-day losing streak. Three round trips,
     # first at a 12-point loss on two units, then two flat, with six $1 fees.
     from tools.order_group_oracle import statistics

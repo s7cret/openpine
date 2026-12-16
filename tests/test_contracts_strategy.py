@@ -115,8 +115,13 @@ strategy.close("A",when=bar_index==1)''')
         for rule in ('max_drawdown','max_intraday_loss','max_position_size','max_cons_loss_days'):
             unit = ',strategy.cash' if rule in ('max_drawdown','max_intraday_loss') else ''
             for value in ('input(2)', 'bar_index', '1-2', '1/0'):
-                with self.subTest(rule=rule,value=value), self.assertRaises(OpenPineError):
-                    self.session.compile(script(2,f'strategy.risk.{rule}({value}{unit})'))
+                with self.subTest(rule=rule,value=value):
+                    code = script(2,f'strategy.risk.{rule}({value}{unit})')
+                    if value == 'input(2)' and rule in ('max_position_size','max_cons_loss_days'):
+                        self.session.compile(code)
+                    else:
+                        with self.assertRaises(OpenPineError):
+                            self.session.compile(code)
 
     def test_loss_signatures_match_across_the_archive_gap(self):
         import json

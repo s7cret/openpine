@@ -24,6 +24,14 @@ class BoundaryTests(unittest.TestCase):
         self.assertAlmostEqual(flow.values[2], 100 * 9 / 17)
         self.assertAlmostEqual(williams.values[2], -200 / 3)
 
+    def test_pivot_plateau_and_fractional_rejection(self):
+        # The integer-only length signature still applies to v3 and v4.
+        for v in (3, 4):
+            for f in ('pivothigh', 'pivotlow'):
+                with self.assertRaises(OpenPineError) as error:
+                    self.run_body(v, f'plot({f}(close,1.5,1))')
+                self.assertEqual(error.exception.diagnostic.code, 'NO_MATCHING_OVERLOAD')
+
     def test_pivot_plateau_and_fractional_truncation(self):
         for v in (1, 2):
             high, low = self.run_body(v, 'plot(pivothigh(high,1,1))\nplot(pivotlow(low,1,1))')
