@@ -23,7 +23,7 @@ def archived(api):
 def bind(api, contract, catalog):
     api = optional(api, catalog.language_version)
     current = variant(api, contract, SUFFIX)
-    if catalog.language_version == 1:
+    if catalog.language_version <= 2:
         catalog.contracts[current.overload_id] = current
         api = archived(api)
         current = variant(api, contract, SUFFIX + ARCHIVE)
@@ -43,7 +43,7 @@ def find(apis, node, version):
         if (version <= 2 and api['name'] in ('fill','bgcolor')
                 and node.overload_id.endswith((SUFFIX, SUFFIX + ARCHIVE))):
             api = optional(api, version)
-            if version == 1 and node.overload_id.endswith(ARCHIVE):
+            if node.overload_id.endswith(ARCHIVE):
                 api = archived(api)
         if 'overload.'+api['id'] == node.overload_id:
             return api

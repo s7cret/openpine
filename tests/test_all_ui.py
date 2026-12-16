@@ -154,7 +154,7 @@ plot(na(old)?0:old.price)''')
                 outputs = self.execute(v,'\n'.join(body)).outputs
                 self.assertEqual([o.style for o in outputs[:3]],styles)
                 if v<=2:
-                    default_area = '#0000801A' if v == 1 else '#2196F31A'
+                    default_area = '#0000801A'
                     self.assertEqual([o.colors[0] for o in outputs[3:6]],['#ABCDEFFF','#ABCDEF1A',default_area])
                     self.assertEqual([o.bars[1].close for o in outputs[6:8]],[4,4])
                     self.assertEqual([o.colors[0] for o in outputs[10:12]],[default_area,'#1234567E'])

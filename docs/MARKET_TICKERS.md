@@ -2,8 +2,7 @@
 
 | Версия | Доступный профиль |
 | --- | --- |
-| v1 | У функции `tickerid` отсутствует закреплённая сигнатура. Вызов отклоняется с `SIGNATURE_UNAVAILABLE`. |
-| v2 | Позиционный `tickerid(prefix, ticker)`. |
+| v1–v2 | [Позиционный `tickerid(prefix, ticker)` и форма с третьим аргументом session](HISTORICAL_SYMBOLS.md). |
 | v3–v4 | `tickerid(prefix, ticker)`, в том числе с именованными аргументами. |
 | v5–v6 | Фиксированные `ticker.new(prefix, ticker)`, `ticker.standard(symbol)`, `ticker.modify(tickerid)`, `ticker.inherit(from_tickerid, symbol)`. |
 

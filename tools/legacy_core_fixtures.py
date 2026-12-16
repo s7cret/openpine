@@ -64,7 +64,7 @@ def cases():
         outputs.extend([
             {'title':'Anchor','type':'int','values':[10]*5,'kind':'hline','references':[],'fillgaps':False,'colors':['#123456FF']*5,'style':'dotted','linewidth':2},
             {'title':'','type':'int','values':[15]*5,'kind':'hline','references':[],'fillgaps':False,'colors':['#2196F3FF']*5,'style':'solid','linewidth':1},
-            {'title':'Hlines Background' if version==1 else '','type':'float','values':[None]*5,'kind':'fill','references':[a,b],'fillgaps':False,'colors':['#1234561A']*5,'style':'fill','linewidth':1},
+            {'title':'Hlines Background' if version<=2 else '','type':'float','values':[None]*5,'kind':'fill','references':[a,b],'fillgaps':False,'colors':['#1234561A']*5,'style':'fill','linewidth':1},
         ])
         qualifiers.extend(('const','const','series'))
         name = f'v{version}-legacy-core'

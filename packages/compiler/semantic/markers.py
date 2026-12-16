@@ -39,7 +39,7 @@ def install(catalog):
         elif a['id'].endswith(ABI_SUFFIX):catalog.signal_overlays[a['name']]=pair
         else:catalog.signatures[a['name']]=[pair]
     ohlc_contracts=visual_ohlc.contracts(v)
-    for api in visual_ohlc.apis(v):
+    for api in visual_ohlc.admitted_apis(v):
         contract=ohlc_contracts[api['id']]
         catalog.contracts[contract.overload_id]=contract
         pair=(signature(api,contract),contract)

@@ -54,6 +54,11 @@ def install(catalog):
     elif version == 2:
         # The v2 Partial exit demo passes quantity as the third argument.
         catalog.order_positions['strategy.exit'] = ('id', 'from_entry', 'qty')
+        # In v2 the trailing predicate is named when. Keep the existing
+        # default and IR slot, including for the two commands without IDs.
+        for command in ('cancel', 'close'):
+            catalog.order_positions['strategy.' + command] = ('id', 'when')
+            catalog.order_positions['strategy.' + command + '_all'] = ('when',)
     for base in tuple(catalog.contracts.values()):
         if 'emits_order' not in base.effects:
             continue

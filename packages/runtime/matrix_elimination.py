@@ -84,8 +84,23 @@ def eliminate(e, node, matrix):
         bits = 64
         reserved_width = 0
         for col in range(cols):
-            charge(rows-rank)
-            selected = pivot_row(a,rank,col)
+            if not integer and not determinant:
+                # A tiny leading column can amplify earlier rounding errors
+                # into a spurious final pivot. Rank permits column swaps.
+                charge((rows-rank)*(cols-col))
+                selected, column = max(((i,j) for i in range(rank,rows)
+                                        for j in range(col,cols)),
+                                       key=lambda ij: abs(a[ij[0]][ij[1]]))
+                if abs(a[selected][column]) <= threshold:
+                    break
+                if column != col:
+                    charge(rows-rank)
+                    for i in range(rank,rows):
+                        row = a[i]
+                        row[col], row[column] = row[column], row[col]
+            else:
+                charge(rows-rank)
+                selected = pivot_row(a,rank,col)
             pivot = a[selected][col]
             if abs(pivot) <= threshold:
                 if determinant:

@@ -15,7 +15,7 @@ TIMESTAMP_PARAMETERS = ('timezone', 'year', 'month', 'day', 'hour', 'minute', 's
 
 
 def optional_fields(version):
-    return ('second',) if version == 3 else ('hour', 'minute', 'second')
+    return ('second',) if version in (2, 3) else ('hour', 'minute', 'second')
 
 
 def validate_arguments(call, version):
@@ -26,6 +26,9 @@ def validate_arguments(call, version):
     if call.operation == UTC_TIMESTAMP:
         names = names[1:]
     for name, argument in zip(names, call.arguments, strict=True):
+        if (version == 2 and call.operation == TIMESTAMP and name == 'second'
+                and argument.origin != 'default'):
+            raise ValueError('The Pine v2 zone form has no explicit seconds.')
         if argument.origin != 'default':
             continue
         value = argument.expression

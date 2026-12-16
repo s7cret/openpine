@@ -83,6 +83,35 @@ def install(catalog):
                 signature_sha256=value_sha({'base':base.signature_sha256,'path':'ordered-extrema.1'}))
 
 
+def _early_constants(binder, call, fields):
+    # The historical header and risk ABI stores literal settings. Fold only
+    # const expressions, rejecting input and series before evaluation.
+    from .binder import BoundLiteral
+    from .constant_values import constant
+
+    args = []
+    for arg in call.arguments:
+        if arg.name in fields and not isinstance(arg.expression, parser.Literal):
+            expr = binder.expression(arg.expression)
+            if expr.value_type.qualifier != 'const':
+                binder.fail("LANGUAGE_INVALID", "ARGUMENT_QUALIFIER", "Invalid argument qualifier.",
+                            call.span, "rule.types")
+            if not isinstance(expr, BoundLiteral):
+                try:
+                    value = constant(binder, expr)
+                except (ArithmeticError, ValueError):
+                    binder.fail('LANGUAGE_INVALID', 'STRATEGY_CONSTANT',
+                                'Expected a finite constant strategy setting.', arg.span)
+                # All early numeric header settings are nonnegative. Preserve
+                # the profile diagnostic before a folded literal reaches IR.
+                if call.name == 'strategy' and type(value) in (int, float) and value < 0:
+                    binder.fail('PROFILE_UNCOVERED', 'STRATEGY_PROFILE',
+                                'Negative strategy settings are outside this profile.', arg.expression.span)
+                arg = replace(arg, expression=parser.Literal(value, arg.expression.span))
+        args.append(arg)
+    return replace(call, arguments=tuple(args))
+
+
 def bind(binder,call,signature,contract,top_level):
     if call.name.startswith("strategy.risk."):
         if binder.catalog.language_version in (3,4) and call.name in ('strategy.risk.max_cons_loss_days','strategy.risk.max_intraday_filled_orders'):
@@ -94,6 +123,10 @@ def bind(binder,call,signature,contract,top_level):
                         arguments[i]=replace(a,expression=replace(value,value=int(value.value)))
             call=replace(call,arguments=tuple(arguments))
         if not top_level:binder.fail('PROFILE_UNCOVERED','RISK_POSITION','Risk rules require global statements.',call.span)
+        if binder.catalog.language_version == 2 and call.name in (
+                'strategy.risk.max_drawdown', 'strategy.risk.max_intraday_loss',
+                'strategy.risk.max_position_size', 'strategy.risk.max_cons_loss_days'):
+            call = _early_constants(binder, call, {None, 'value', 'type', 'contracts', 'count'})
         args=tuple(binder.expression(a.expression) for a in call.arguments)
         if binder.catalog.language_version>=3 and any(
                 not isinstance(a.expression,parser.Literal) for a in call.arguments):
@@ -102,6 +135,8 @@ def bind(binder,call,signature,contract,top_level):
     from .order_arguments import normalize, select, direction_expression
     version=binder.catalog.language_version
     call=normalize(binder,call)
+    if call.name == 'strategy' and version in (1, 2):
+        call = _early_constants(binder, call, {'pyramiding', 'initial_capital', 'default_qty_value'})
     if version>=3 and call.name=='strategy.exit' and not any(
             a.name=='from_entry' or (i==1 and a.name is None) for i,a in enumerate(call.arguments)):
         all_lots=parser.Argument('from_entry',parser.Literal('',call.span),call.span)

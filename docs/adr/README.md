@@ -122,3 +122,7 @@
 [0100. Допуск аргументов и точность рыночных данных](0100-optional-arguments-and-market-evidence.md)
 
 - [0101. Управление историей и качеством данных](0101-market-operations.md)
+
+[0102. Архивные контракты и совместимость Pine v1–v2](0102-historical-admission.md)
+
+[0103. Публичный контракт и внутренние параметры](0103-contract-boundaries.md)

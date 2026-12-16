@@ -36,8 +36,8 @@ def fixtures():
         candle_colors = ', #12345680, bordercolor=na' if version >= 3 else ''
         force = ', force_overlay=true' if version >= 5 else ''
         candles = [None, None, *[sample(c+100, '#FF0000FF' if c == 30 else '#00FF00FF',
-                                        '#12345680' if version >= 3 else blue,
-                                        None if version >= 3 else blue) for c in closes[2:]]]
+                                        '#12345680' if version >= 3 else '#737375FF',
+                                        None if version >= 3 else ('#FF0000FF' if c == 30 else '#00FF00FF')) for c in closes[2:]]]
         bars = [sample(c, '#663399FF') for c in closes]
         add(version, 'layers',
             'plotcandle(open+100, low+100, high+100, close>20 ? close+100 : na, '
@@ -48,7 +48,7 @@ def fixtures():
             'float missing = na\n' + '\n'.join(
                 'plotbar(' + ', '.join('missing' if i == j else 'close' for i in range(4)) + ')'
                 for j in range(4)),
-            [layer('plotbar', '', [None]*4) for _ in range(4)])
+            [layer('plotbar', 'PlotBar' if version <= 2 else '', [None]*4) for _ in range(4)])
         add(version, 'local-call', 'if close>20\n    plotbar(open,high,low,close)\nplot(close)', code='GLOBAL_ONLY_CALL')
         if version<4:
             add(version,'candle-display-version','plotcandle(open,high,low,close,display=display.none)',

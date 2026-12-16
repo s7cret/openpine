@@ -59,7 +59,9 @@ def positions(binder, call, version):
         if len(args) >= 6 and args[5].name is None and base(4) != 'bool':
             return 7, ('display', 'fillgaps', 'editable')
         return 4, ('editable',) + (() if hline else ('show_last',)) + ('fillgaps', 'display')
-    start = {'plot': 11 if version == 1 else 10 if version <= 4 else 9,
+    # The public August 2015 signature goes directly from join to editable.
+    # The extra dataoffset column belongs to the chart client.
+    start = {'plot': 10 if version <= 4 else 9,
              'plotbar': 6, 'plotcandle': 7, 'plotchar': 9 if version <= 4 else 8,
              'plotshape': 9 if version <= 4 else 8, 'plotarrow': 8 if version <= 4 else 7,
              'barcolor': 2, 'bgcolor': 3 if version <= 4 else 2, 'hline': 5}[name]
@@ -88,19 +90,20 @@ def extract(binder, call):
         return call, None
     version = binder.catalog.language_version
     start, tail = positions(binder, call, version)
+    available = (version >= 3 or call.name in ('plotbar', 'plotcandle', 'plot', 'fill', 'bgcolor')
+                 or version == 1 and call.name in ('hline', 'barcolor'))
     editable, args, named = None, [], False
     for i, arg in enumerate(call.arguments):
         if arg.name is not None:
             named = True
         elif named:
             binder.fail('LANGUAGE_INVALID', 'POSITIONAL_AFTER_NAMED', 'Positional argument after named argument.', arg.span)
-        elif i >= start and i - start < len(tail) and version != 2 and (version >= 3 or call.name in
-                ('plot', 'fill', 'hline', 'barcolor', 'bgcolor')):
+        elif i >= start and i - start < len(tail) and available:
             arg = replace(arg, name=tail[i-start])
         if arg.name != 'editable':
             args.append(arg)
             continue
-        if editable is not None or version == 2 or version == 1 and call.name.startswith('plot') and call.name != 'plot':
+        if editable is not None or not available:
             binder.fail('LANGUAGE_INVALID', 'VISUAL_EDITABLE_ARGUMENT', 'Duplicate or unavailable editable argument.', arg.span)
         editable = binder.expression(arg.expression)
         if not boolean_condition(binder, editable) or version < 6 and editable.value_type.qualifier != 'const':

@@ -225,7 +225,9 @@ def fixtures():
             add(v,'gradient-numeric-type',plot_pair+'fill(a,b,true,10,#FF0000,#0000FF)',
                 code='NO_MATCHING_OVERLOAD')
         if v<3:
-            add(v,'plot-offset-version','plot(close,offset=1)',code='SIGNAL_WINDOW_VERSION')
+            add(v,'plot-offset-version','plot(close,offset=1)',[[10.,20.,30.,40.]],['float'],
+                colors=[['#2196F3FF']*4],
+                views={0:dict(offset=1,histbase=0.0,join=False,trackprice=False,linestyle='solid')})
         else:
             force = ',force_overlay=true' if v>=5 else ''
             add(v,'plot-window',f'plot(close,offset=-1,show_last=2{force})\na=plot(close+2,offset=1)',
@@ -266,7 +268,7 @@ def fixtures():
         body=routing(v).split('\n',2)[2].rstrip()
         add(v,'routing',body,[[10.,20.,30.,40.],[12.,22.,32.,42.],[None]*4,[10]*4,[30]*4,[None]*4],['float','float','float','int','int','float'],
             ['plot','plot','fill','hline','hline','fill'],{2:[0,1],5:[3,4]},[['#2196F3FF']*4,['#2196F3FF']*4,['#12345680']*4,['#2196F3FF']*4,['#2196F3FF']*4,['#12345680']*4],['series','series','series','const','const','series'],
-            views={2:dict(title='Plots Background'),5:dict(title='Hlines Background')} if v==1 else None)
+            views={2:dict(title='Plots Background'),5:dict(title='Hlines Background')} if v<=2 else None)
         add(v,'nz','color c=na\nplot(close,"",nz(c))',[[10.,20.,30.,40.]],['float'],colors=[['#00000000']*4])
         add(v,'mixed','a=plot(close)\nx=hline(10)\nfill(a,x,#123456)',code='NO_MATCHING_OVERLOAD')
         add(v,'dynamic-hline','x=hline(close)',code='ARGUMENT_QUALIFIER')

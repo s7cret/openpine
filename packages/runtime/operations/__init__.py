@@ -278,6 +278,7 @@ def ticker_kernel(operation):
 
 KERNELS = MappingProxyType({
     **{op: Kernel(params, (), ticker_kernel(op),
+                  (((*params,'session'),) if op=='ticker.new' else ()) +
                   ((*params,'session','adjustment'),(*params,'session','adjustment','backadjustment','settlement_as_close'))
                   if op in ('ticker.new','ticker.modify') else ()) for op, params in TICKERS.items()},
     **{op: Kernel(params, (), ticker_kernel(op)) for op, params in SYNTHETIC_TICKERS.items()},
@@ -450,7 +451,7 @@ KERNELS=MappingProxyType({**KERNELS,**_BAND_KERNELS})
 
 from packages.contracts.markers import apis as marker_apis
 from .markers import kernel as marker_kernel
-from packages.contracts.visual_ohlc import apis as ohlc_apis
+from packages.contracts.visual_ohlc import admitted_apis as ohlc_apis
 from .visual_ohlc import kernel as ohlc_kernel
 _MARKER_KERNELS={}
 for _v in range(1,7):

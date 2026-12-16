@@ -378,7 +378,11 @@ def classify(reference, calls, version, allow_widening):
     if archive_supported(name,version) and arguments == ARCHIVE_PARAMETERS[name]:
         return 'PARTIAL', 'дневные закреплённые снимки · [Профиль](LIBRARY_ARCHIVES.md)'
     if name == 'tickerid' and version == 1:
-        return 'MISSING', 'вызов в первичном архиве v1 не подтверждён · [Источники](LIBRARY_ARCHIVES.md#tickerid-v1)'
+        arities = {len(contract.parameter_ids) for _, contract in calls.get(name, ())
+                   if contract and contract.operation == 'ticker.new'}
+        if arities != {2, 3}:
+            raise ValueError('Missing August 2015 tickerid constructors')
+        return 'FULL', 'архивные формы tickerid'
     from packages.contracts.footprint import SIGNATURES as FOOTPRINT_SIGNATURES
     if version == 6 and name in FOOTPRINT_SIGNATURES and any(
             contract and contract.operation == name for _, contract in calls.get(name,())):
@@ -739,7 +743,12 @@ def matrix():
             suffix = entry['entry_id'].partition(':overload:')[2]
             rows[version].append((entry['name'], suffix or '—', status, scope))
     from tools import remainder, wiki_review
-    remainder.apply(rows, wiki_review.verify())
+    from tools.historical_review import review
+    evidence = wiki_review.verify()
+    remainder.apply(rows, evidence.copy())
+    review(rows, evidence)
+    from tools import contract_review
+    contract_review.review(rows, evidence)
     return rows, availability
 
 

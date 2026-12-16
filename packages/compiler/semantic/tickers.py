@@ -9,7 +9,9 @@ def install(catalog):
         rows = [row for row in catalog.snapshot.references[version]['entries']
                 if row['category'] == 'functions' and row['name'] == name
                 and 'series string' not in row['result_type_spellings']]
-        if len(rows) != 1 or not rows[0]['syntax_spellings']:
+        # August 2015 supplies both constructor forms absent from the June snapshot.
+        historical = name == 'tickerid' and version in (1, 2)
+        if len(rows) != 1 or (not rows[0]['syntax_spellings'] and not (historical and version == 1)):
             raise SpecError('SPEC_EVIDENCE', 'Missing fixed ticker constructor signature.')
         oid = f'overload.openpine.fixed-ticker.v{version}.{operation}'
         parameters = [{'name': param, 'parameter_id': f'parameter.{oid}.{param}',
@@ -28,20 +30,22 @@ def install(catalog):
         catalog.signatures[name] = [(signature, contract)]
         if version == 6:
             series(catalog, name, signature, contract)
-        if operation in ('ticker.new','ticker.modify') and version>=3:
+        if operation in ('ticker.new','ticker.modify') and (version >= 3 or historical):
             from dataclasses import replace
             from packages.contracts.tickers import MODIFIERS
-            count=4 if version>=5 else 2
+            count = 1 if historical else 4 if version >= 5 else 2
             variants=[]
             for sig,base in catalog.signatures[name]:
                 vid=base.overload_id+'.modified'
                 ids=tuple(f'parameter.{vid}.{key}' for key in MODIFIERS[:count])
                 extra=[{'name':key,'parameter_id':pid,'requiredness':{'state':'optional'},
                         'default':{'kind':'literal','value':''}} for key,pid in zip(MODIFIERS,ids)]
+                if historical:
+                    extra[0].update(requiredness={'state':'required'}, default={'kind':'none'})
                 variant=replace(base,overload_id=vid,assertion_id=base.assertion_id+'.modified',
                     signature_sha256=value_sha({'source':base.signature_sha256,'modifiers':ids}),
                     parameter_ids=(*base.parameter_ids,*ids),parameter_types=(*base.parameter_types,*(('string',),)*count),
-                    qualifier_limits=(*base.qualifier_limits,*(base.result_type.qualifier,)*2,*('simple',)*(count-2)))
+                    qualifier_limits=(*base.qualifier_limits,*(base.result_type.qualifier,)*min(count,2),*('simple',)*(count-2)))
                 catalog.contracts[vid]=variant
                 variants.append(({**sig,'parameters':[*sig['parameters'],*extra]},variant))
             catalog.signatures[name].extend(variants)
