@@ -1,3 +1,5 @@
+[Приёмка терминала R6.7.2](../qualification/studio-ff4309cf.md). SHA ff4309cf, CI 57/57 за две попытки. На каждой ОС проверено 5742 сценария conformance.
+
 [Приёмка терминала R6.7.1](../qualification/studio-53d5dfca.md). SHA 53d5dfca, CI 57/57. На каждой ОС прошли 5742 сценария conformance.
 
 [Приёмка терминала R6.7](../qualification/studio-4179b7be.md). SHA 4179b7be, CI 57/57. На каждой ОС прошли 5742 сценария conformance.
