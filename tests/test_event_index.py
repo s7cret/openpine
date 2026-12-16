@@ -63,7 +63,7 @@ class EventDirectoryTests(unittest.TestCase):
             self.store.maintain('verify')
         from packages.storage.backup import event_snapshot
         with self.assertRaisesRegex(ValueError,'Missing indexed'):
-            event_snapshot(self.home)
+            event_snapshot(self.home.resolve())
 
     def test_merged_pagination_keeps_tied_events_and_visibility(self):
         for i in range(18):
