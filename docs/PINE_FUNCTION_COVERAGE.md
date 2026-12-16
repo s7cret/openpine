@@ -2810,7 +2810,7 @@
 | [primary-targets](../conformance/primary-targets/cases.json) | 32 | 6 |
 | [product-results](../conformance/product-results/cases.json) | 40 | 12 |
 | [request-environment](../conformance/request-environment/cases.json) | 27 | 15 |
-| [risk](../conformance/risk/cases.json) | 40 | 56 |
+| [risk](../conformance/risk/cases.json) | 42 | 54 |
 | [scalar-colors](../conformance/scalar-colors/cases.json) | 10 | 3 |
 | [scalar-targets](../conformance/scalar-targets/cases.json) | 35 | 12 |
 | [script-operations](../conformance/script-operations/cases.json) | 6 | 2 |
