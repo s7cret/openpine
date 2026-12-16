@@ -64,7 +64,9 @@ def prepare():
                 direction=short if bearish else long;actual=200-price if bearish else price;sign=-1 if bearish else 1
                 arguments=params.replace('105','95').replace('115','85').replace('112','88') if bearish else params
                 body=f'if bar_index==0\n    strategy.entry("A",{direction},qty=2)\nif bar_index==1\n    strategy.entry("B",{direction},qty=3{arguments})\nif bar_index==3\n    strategy.close("A")\n    strategy.close("B")'
-                active=3 if family=='stop-limit' else 2;positions=[];equity=[];avg=[];entry_fee=Decimal(2)+Decimal(actual)*Decimal('.03')
+                # The trigger is followed by a crossing of the limit on the
+                # same candle in both mirrored paths (close 110 or 90).
+                active=2;positions=[];equity=[];avg=[];entry_fee=Decimal(2)+Decimal(actual)*Decimal('.03')
                 for i,(_,_,_,mark) in enumerate(entry_rows):
                     mark=200-mark if bearish else mark
                     if i==0:positions.append(0.);equity.append(1000.);avg.append(None)
