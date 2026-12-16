@@ -24,6 +24,16 @@ class EarlyStrategyContracts(unittest.TestCase):
     def execute(self, code, candles):
         return self.session.execute(self.wire(code), data=candles, broker_settings=self.settings)
 
+    def test_negative_header_budget_preserves_profile_diagnostic(self):
+        from tools.economics_fixtures import source
+        for version in (1, 2):
+            for expression in ('-1', '5-6'):
+                code = source(version, 'cash').replace('default_qty_value=100', 'default_qty_value='+expression)
+                with self.subTest(version=version, expression=expression), self.assertRaises(OpenPineError) as err:
+                    self.session.compile(code)
+                diagnostic = err.exception.diagnostic
+                self.assertEqual((diagnostic.category, diagnostic.code), ('PROFILE_UNCOVERED', 'STRATEGY_PROFILE'))
+
     def test_header_constants_and_partial_reservations(self):
         for v, side in [(1, "true"), (2, "strategy.long")]:
             code = f'''//@version={v}

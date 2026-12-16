@@ -102,6 +102,11 @@ def _early_constants(binder, call, fields):
                 except (ArithmeticError, ValueError):
                     binder.fail('LANGUAGE_INVALID', 'STRATEGY_CONSTANT',
                                 'Expected a finite constant strategy setting.', arg.span)
+                # All early numeric header settings are nonnegative. Preserve
+                # the profile diagnostic before a folded literal reaches IR.
+                if call.name == 'strategy' and type(value) in (int, float) and value < 0:
+                    binder.fail('PROFILE_UNCOVERED', 'STRATEGY_PROFILE',
+                                'Negative strategy settings are outside this profile.', arg.expression.span)
                 arg = replace(arg, expression=parser.Literal(value, arg.expression.span))
         args.append(arg)
     return replace(call, arguments=tuple(args))
