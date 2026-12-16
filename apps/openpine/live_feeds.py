@@ -129,9 +129,10 @@ class FeedHub:
                     config=self.repository.config(identifier)
                     key=InstrumentKey.from_payload(config['instrument'])
                     decoder=self.history.resolve(key) if key.profile!='binance.spot' else None
-                    hub=self.history.events_live
                     if (self.socket_factory is BinanceSocket and config['timeframe']=='1'
-                            and key.exchange in ('binance','bybit','okx') and hub.factory is None):
+                            and key.exchange in ('binance','bybit','okx')
+                            and (hub:=getattr(self.history,'events_live',None)) is not None
+                            and hub.factory is None):
                         from .event_hub import CandleTap
                         socket=CandleTap(hub,key)
                     else:
