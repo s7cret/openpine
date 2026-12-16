@@ -7,6 +7,7 @@ from .east import (Venue, BASIC, DERIV, MARKETS, candles, connection, depth, int
 from .timeframes import INTERVALS
 
 HOST = 'api.gateio.ws'
+UNVERIFIED = dict(spot=('full_catalog','full_quotes'),linear=('full_quotes',))
 LIVE_MARKETS = MARKETS
 SAMPLE = dict(spot='BTC_USDT', linear='BTC_USDT', inverse='BTC_USD')
 KINDS = {m: ('trade',) if m == 'spot' else ('trade', 'mark', 'index') for m in MARKETS}
@@ -43,9 +44,16 @@ class Adapter(Venue):
         if self.spot:
             yield from self.instruments(self.get('currency_pairs', control))
             return
+        yield from self.instruments(list(self.contract_rows(control)))
+
+    def contract_rows(self,control):
+        seen=set()
         for offset in range(0, 20000, 12):
             rows = self.get('contracts', control, limit=12, offset=offset)
-            yield from self.instruments(rows)
+            for row in entries(rows,12):
+                if row['name'] in seen:raise ValueError('Duplicate Gate contract page.')
+                seen.add(row['name'])
+                yield row
             if len(rows) < 12:
                 return
         raise ValueError('Gate contract catalog exceeds limit.')
@@ -64,6 +72,12 @@ class Adapter(Venue):
         return self.tickers(self.get('tickers', control))
 
     def sample_quotes(self, control=None):
+        # Without the bulk 24h ticker, contract pages still provide last, funding
+        # and position sizes. The missing 24h fields keep this result PARTIAL.
+        if self.instrument.market=='linear' and control and control.deadline-control.clock()>=120:
+            for row in self.contract_rows(control):
+                yield quote(row['name'],row['last_price'],funding=row.get('funding_rate'),oi=row.get('position_size'))
+            return
         codes = ('BTC_USD',) if self.instrument.market=='inverse' else ('BTC_USDT','ETH_USDT','SOL_USDT')
         for symbol in codes:
             params = dict(currency_pair=symbol) if self.spot else dict(contract=symbol)

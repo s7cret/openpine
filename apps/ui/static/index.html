@@ -1,8 +1,15 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpenPine · История и live</title><link rel="stylesheet" href="/style.css"><script src="/protection.js" defer></script><script src="/network.js" defer></script><script src="/plots.js" defer></script><script src="/app.js" defer></script><script src="/alert-journal.js" defer></script><script src="/market.js" defer></script><script src="/storage.js" defer></script><script src="/maintenance.js" defer></script><script src="/parameters.js" defer></script><script src="/launches.js" defer></script><script src="/magnifier.js" defer></script><script src="/experiments.js" defer></script><script src="/optimization.js" defer></script><script src="/research.js" defer></script><script src="/walkforward.js" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpenPine · История и live</title><link rel="stylesheet" href="/style.css"><script src="/protection.js" defer></script><script src="/network.js" defer></script><script src="/plots.js" defer></script><script src="/app.js" defer></script><script src="/alert-journal.js" defer></script><script src="/market.js" defer></script><script src="/market-center.js" defer></script><script src="/storage.js" defer></script><script src="/maintenance.js" defer></script><script src="/parameters.js" defer></script><script src="/launches.js" defer></script><script src="/magnifier.js" defer></script><script src="/experiments.js" defer></script><script src="/optimization.js" defer></script><script src="/research.js" defer></script><script src="/walkforward.js" defer></script></head>
 <body>
-<header class="topbar"><a class="brand" href="/" aria-label="OpenPine"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 5 19h7L7 27h18l-5-8h7Z" fill="currentColor"/></svg><strong>OpenPine</strong><span>R6</span></a><span class="mode">Исторический запуск</span><span class="environment">Python <span id="python">3.14.8</span><i></i> локально</span></header>
+<header class="topbar"><a class="brand" href="/" aria-label="OpenPine"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 5 19h7L7 27h18l-5-8h7Z" fill="currentColor"/></svg><strong>OpenPine</strong><span>R6.4</span></a><button id="md-open">Маркет-данные</button><span class="mode">Исторический запуск</span><span class="environment">Python <span id="python">3.14.8</span><i></i> локально</span></header>
+<dialog id="md-center" aria-labelledby="md-title">
+<div class="md-shell">
+<div class="md-side"><strong>OpenPine <small>R6.4</small></strong><nav id="md-nav" aria-label="Маркет-данные"></nav></div>
+<div class="md-work">
+<div class="md-head"><h2 id="md-title">Обзор</h2><button id="md-reload">Обновить</button><button id="md-close">К редактору ×</button></div>
+<div id="md-message" role="status"></div><div id="md-panel"></div>
+</div></div></dialog>
 <main>
 <div class="intro"><div><div class="eyebrow">PINE → РЕЗУЛЬТАТ</div><h1>Проверьте идею на истории</h1><p>Загрузите скрипт, выберите данные и запустите расчёт.</p></div><div class="steps"><span>01 Исходник</span><b>→</b><span>02 Данные</span><b>→</b><span>03 Результат</span></div></div>
 <div class="workspace">
@@ -18,10 +25,11 @@
 <label>Поиск<input id="scan-query" placeholder="BTC"></label>
 <label>Сортировка<select id="scan-sort"><option value="volume">Объём</option><option value="change_pct">Изменение, %</option><option value="last">Цена</option><option value="bid">Спрос</option><option value="ask">Предложение</option><option value="open_interest">Открытый интерес</option><option value="funding">Финансирование</option><option value="deviation_pct">Отклонение, %</option></select></label>
 <label>Порядок<select id="scan-order"><option value="desc">По убыванию</option><option value="asc">По возрастанию</option></select></label>
-<button id="scan-fetch">Обновить котировки</button><button id="scan-local">Из кэша</button>
+<label>Порог Δ, %<input type="number" id="scan-threshold" value="5" min="0.01" step="0.1"></label><button id="scan-fetch">Обновить котировки</button><button id="scan-local">Из кэша</button>
 </div>
 <label><input type="checkbox" id="scan-only"> Только сохранённое избранное</label>
 <details><summary>Состояние HTTP-подключений</summary><div id="scan-health"></div></details>
+<div class="live-actions"><button id="scan-prev">← Назад</button><button id="scan-next">Дальше →</button></div>
 <p id="scan-message" role="status"></p><div class="scan-table"><table><thead><tr><th>★</th><th>Инструмент</th><th>Цена</th><th>Изм. %</th><th>Объём</th><th>Bid</th><th>Ask</th><th>OI</th><th>Funding</th><th>Δ %</th><th>Получено</th><th>Качество</th></tr></thead><tbody id="scan-body"></tbody></table></div>
 <small>Объёмы указаны в единицах площадок. Для MOEX показатели за сессию. Δ — отклонение от медианы спотовой пары.</small>
 <div class="scan-grid">
@@ -29,7 +37,7 @@
 <label>Свечей<input id="scan-bars" type="number" min="1" max="10000" value="24"></label>
 <label>Синхронизация, с · 0 выкл.<input id="scan-interval" type="number" min="0" value="0"></label>
 <button id="scan-save">Сохранить избранное и расписание</button>
-<button id="scan-sync">Загрузить историю</button><button id="scan-run">История и бэктест</button>
+<button id="scan-sync">Загрузить историю</button><label>Качество<select id="scan-quality"><option value="strict">Строго</option><option value="warn">Предупреждать</option><option value="permissive">Разрешить</option></select></label><button id="scan-run">История и бэктест</button>
 </div><pre id="scan-log"></pre>
 </details>
 <details id="venue-center" class="card">

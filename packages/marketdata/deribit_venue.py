@@ -71,6 +71,7 @@ class Adapter(Windowed):
             raise ValueError('Only trade candles are available.')
         self._previous = None
         self._option_parts = {}
+        self.progress = None
 
     def _get(self, name, params, control):
         envelope = self.transport('/api/v2/public/' + name, params, control=control)
@@ -126,6 +127,9 @@ class Adapter(Windowed):
         previous = None
         for currency in OPTION_CURRENCIES:
             control.check()
+            if self.progress and currency not in parts:
+                saved=self.progress.option_part(currency,observed)
+                if saved is not None:parts[currency]=saved
             if currency in parts and 0 <= observed-parts[currency][0] < 60000:
                 continue
             if previous is not None:
@@ -135,14 +139,30 @@ class Adapter(Windowed):
             if any(row['settlement_currency'] != currency for row in rows):
                 raise ValueError('Mismatched Deribit currency partition.')
             parts[currency] = (observed, tuple(self._meta(row,observed) for row in rows))
-        result = tuple(item for currency in OPTION_CURRENCIES for item in parts[currency][1])
-        parts.clear()
+            if self.progress:self.progress.save_option_part(currency,observed,parts[currency][1])
+        result = tuple(replace(item,observed_at=observed) for currency in OPTION_CURRENCIES for item in parts[currency][1])
         names = {item.instrument.symbol for item in result}
         labels = self._get('get_expirations',dict(currency='any',kind='option'),control)['option']
         if (len(names)!=len(result) or not names or type(labels) is not list
                 or {s.rsplit('-',3)[1] for s in names} != set(labels)):
             raise ValueError('Incomplete or inconsistent Deribit option expirations.')
+        parts.clear()
+        if self.progress:self.progress.clear_option_parts()
         return result
+
+    def nearby_quotes(self,control):
+        # If the bulk BTC options feed times out, mark this slice as partial.
+        tick=self._get('ticker',dict(instrument_name='BTC-PERPETUAL'),control)
+        if tick['instrument_name']!='BTC-PERPETUAL':raise ValueError('Unexpected index reference.')
+        price=_positive(tick['index_price'])
+        options=[r for r in self._catalog('BTC',control) if r.get('is_active')]
+        options.sort(key=lambda r:(r['expiration_timestamp'],abs(r['strike']-price),r['instrument_name']))
+        for r in options[:6]:
+            symbol=r['instrument_name']
+            row=Adapter(replace(self.instrument,symbol=symbol),self.transport)._single('ticker',control)
+            yield dict(symbol=symbol,last=row.get('last_price'),bid=row.get('best_bid_price'),
+                       ask=row.get('best_ask_price'),volume=row['stats'].get('volume'),
+                       open_interest=row['open_interest'],time_ms=row['timestamp'])
 
     def fetch(self, tf, start, end, control):
         data = self._get('get_tradingview_chart_data', dict(instrument_name=self.instrument.symbol,

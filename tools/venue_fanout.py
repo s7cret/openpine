@@ -15,6 +15,11 @@ from tools.history_storage_soak import peak_rss
 
 
 def main():
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--instruments',type=int,default=1000,choices=range(50,1001,50))
+    options=parser.parse_args()
+    size=options.instruments
     sockets = []
     release = threading.Event()
 
@@ -38,7 +43,7 @@ def main():
         assert url == 'wss://stream.binance.com:9443/ws'
         return connect(f'ws://127.0.0.1:{port}', proxy=None, **options)
 
-    keys = [InstrumentKey('binance', 'spot', 'TEST'+str(i)) for i in range(1000)]
+    keys = [InstrumentKey('binance', 'spot', 'TEST'+str(i)) for i in range(size)]
     start = time.monotonic()
     cpu = time.process_time()
     with tempfile.TemporaryDirectory() as root:
@@ -50,24 +55,24 @@ def main():
                 hub = EventHub(history, connector=connector)
                 try:
                     for key in keys:
-                        for _ in range(5):
+                        for _ in range(20):
                             hub.subscribe(key, 'trades')
                     peak_threads = 0
                     while True:
                         peak_threads = max(peak_threads, threading.active_count())
                         views = hub.status()
-                        assert len(views) == 1000 and all(v['subscribers'] == 5 for v in views)
+                        assert len(views) == size and all(v['subscribers'] == 20 for v in views)
                         errors = [v for v in views if v['error'] or v['gaps']]
                         if errors:
                             raise RuntimeError(errors[0])
-                        if len(sockets) == 20:
+                        if len(sockets) == size//50:
                             release.set()
                         if all(v['written'] == 100 for v in views):
                             break
-                        if time.monotonic()-start > 300:
+                        if time.monotonic()-start > 900:
                             raise TimeoutError('Incomplete stream fan-out.')
                         time.sleep(.25)
-                    assert len(sockets) == 20
+                    assert len(sockets) == size//50
                     live = time.monotonic()-start
                 finally:
                     release.set()
@@ -79,7 +84,7 @@ def main():
                 data = store.read(key, 'trades', 0, 100)
                 assert [int(r['price']) for r in data] == list(range(1, 101))
             size = sum(p.stat().st_size for p in store.root.glob('*/*.parquet'))
-    print(json.dumps(dict(instruments=len(keys), subscriptions=5000, events=100000,
+    print(json.dumps(dict(instruments=len(keys), subscriptions=len(keys)*20, events=len(keys)*100,
                           sockets=len(sockets), max_queue=max(v['high_water'] for v in views),
                           peak_rss_bytes=peak_rss(), sampled_threads=peak_threads,
                           cpu_seconds=time.process_time()-cpu, parquet_bytes=size,

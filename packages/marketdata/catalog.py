@@ -19,13 +19,28 @@ def normalize_exchange_info(payload, observed_at):
     return result
 
 
+def binance_catalog(fetch,control=None):
+    from .transport import DEFAULT_TRANSPORT
+    def load(client):
+        at=client('/api/v3/time',{},control=control)['serverTime']
+        raw=client('/api/v3/exchangeInfo',{'showPermissionSets':'false'},control=control)
+        return normalize_exchange_info(raw,at)
+    if fetch is not DEFAULT_TRANSPORT:return load(fetch)
+    # Large catalogues use the registry's bounded gzip decoder. Preserve explicit
+    # HTTP restrictions and cancellation; only network failure uses the old host.
+    from .registry import transport
+    try:return load(transport('api.binance.com'))
+    except OSError as exc:
+        if isinstance(exc,InterruptedError) or 'HTTP ' in str(exc):raise
+        return load(fetch)
+
+
 class InstrumentCatalog:
     def __init__(self, repository, transport): self.repository, self.transport = repository, transport
 
     def refresh(self, control=None):
-        now = self.transport('/api/v3/time', {}, control=control)['serverTime']
-        result = normalize_exchange_info(self.transport('/api/v3/exchangeInfo', {'showPermissionSets':'false'}, control=control), now)
+        result=binance_catalog(self.transport,control)
         self.repository.replace_instruments(result)
-        return {'instruments':len(result), 'observed_at':now}
+        return {'instruments':len(result), 'observed_at':result[0].observed_at}
 
     def search(self, query='', limit=100): return self.repository.search_instruments(query, limit)

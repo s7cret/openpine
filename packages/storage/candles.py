@@ -379,6 +379,18 @@ class CandleStore:
         self.db.execute("INSERT INTO coverage(namespace,symbol,timeframe,start_ms,end_ms,snapshot_id,created_at) VALUES(?,?,?,?,?,?,?)",
             (namespace, query.symbol, query.timeframe, start, stop, snapshot_id, time.time()))
 
+    def revisions(self,query,*,namespace,offset=0,limit=100):
+        """Return primary immutable coverage cuts, including empty corrections."""
+        validate_query(query)
+        if type(offset)!=int or not 0<=offset<2**63 or type(limit)!=int or not 1<=limit<=200:
+            raise ValueError('Expected a nonnegative offset and 1..200 candle revisions.')
+        records=self.db.execute("SELECT id,start_ms,end_ms,snapshot_id,created_at FROM coverage "
+                                "WHERE namespace=? AND symbol=? AND timeframe=? AND end_ms>? AND start_ms<? "
+                                "ORDER BY id DESC LIMIT ? OFFSET ?",
+                                (namespace,query.symbol,query.timeframe,query.start_ms,query.end_ms,limit,offset))
+        return [dict(revision=r,start_ms=lo,end_ms=hi,snapshot_id=snapshot,created_at=created)
+                for r,lo,hi,snapshot,created in records]
+
     def select(self, query, *, namespace):
         validate_query(query)
         rows = self.db.execute("SELECT start_ms,end_ms,snapshot_id FROM coverage WHERE namespace=? AND symbol=? AND timeframe=? "

@@ -139,4 +139,4 @@ class Depth:
         self.bids, self.asks, self.last, self.cross = buy, sell, end, cross
         return dict(time_ms=when, sequence=end, previous=previous, kind='book',
                     action='snapshot' if previous is None else 'update',
-                    bids=top[0], asks=top[1], bid=top[0][0][0], ask=top[1][0][0])
+                    **(dict(checksum=crc) if crc else {}), bids=top[0], asks=top[1], bid=top[0][0][0], ask=top[1][0][0])

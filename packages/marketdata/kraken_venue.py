@@ -15,7 +15,7 @@ SAMPLE = dict(spot='XBTUSD',futures='PF_XBTUSD')
 KINDS = dict(spot=('trade',),futures=('trade','mark','index'))
 STREAMS = dict(spot=('book','trades'),futures=('book','trades','premium','funding','open_interest'))
 CHANNELS = STREAMS
-UNVERIFIED = dict(spot=('full_catalog','full_quotes'),futures=('full_quotes','ws_book'))
+UNVERIFIED = dict(futures=('full_catalog',))
 LIVE_MARKETS = ('spot',)
 LIVE_TIMEFRAMES = {'spot':('1','5','15','30','60','240','D')}
 TIMEFRAMES = dict(LIVE_TIMEFRAMES,futures=('1','5','15','30','60','240','720','D'))
@@ -115,10 +115,25 @@ class Adapter(Venue):
         row, = [r for r in data['instruments'] if r['symbol']==self.instrument.symbol and _contract(r)]
         return self._meta(row,iso(data['serverTime']))
 
+    def _spot_batches(self,control,*,quotes=False):
+        # The compact public fee projection enumerates canonical IDs. Resolve
+        # chunks independently so a clipped response never replaces a catalogue.
+        names=sorted(self._spot('AssetPairs',control,info='fees'))
+        if not 0<len(names)<=20000:raise ValueError('Invalid Kraken pair inventory.')
+        for i in range(0,len(names),100):
+            batch=names[i:i+100]
+            pair=','.join(batch)
+            pairs=self._spot('AssetPairs',control,pair=pair)
+            if set(pairs)!=set(batch):raise ValueError('Incomplete Kraken asset details.')
+            tickers=self._spot('Ticker',control,pair=pair) if quotes else {}
+            if quotes and set(tickers)!=set(batch):raise ValueError('Incomplete Kraken tickers.')
+            for name in batch:
+                if _pair_supported(pairs[name]):yield pairs[name],tickers.get(name)
+
     def discover(self,control=None):
         if self.instrument.market=='spot':
             t = self.server_time(control)
-            return tuple(self._meta(r,t) for r in self._spot('AssetPairs',control).values() if _pair_supported(r))
+            return tuple(self._meta(r,t) for r,_ in self._spot_batches(control))
         data = self._future('instruments',control)
         return tuple(self._meta(r,iso(data['serverTime'])) for r in entries(data['instruments'],10000) if _contract(r))
 
@@ -133,15 +148,25 @@ class Adapter(Venue):
                 r,t = Adapter(replace(self.instrument,symbol=symbol),self.transport)._ticker(control)
                 yield dict(_quote(symbol,r['last'],r.get('bid'),r.get('ask'),r['vol24h']),time_ms=t)
 
+    def _active_futures(self,control):
+        inventory=self._future('instruments/status',control)
+        names=[row['tradeable'] for row in entries(inventory['instrumentStatus'],10000)]
+        if not names or len(set(names))!=len(names):raise ValueError('Invalid Kraken futures inventory.')
+        for i in range(0,len(names),40):
+            group=names[i:i+40]
+            data=self._future('tickers',control,symbol=','.join(group))
+            rows=entries(data['tickers'],40)
+            if set(group)!={r['symbol'] for r in rows} or len(group)!=len(rows):
+                raise ValueError('Incomplete Kraken futures ticker page.')
+            yield from ((r,data['serverTime']) for r in rows)
+
     def quotes(self,control=None):
         if self.instrument.market=='spot':
-            pairs = self._spot('AssetPairs',control)
-            for name,r in self._spot('Ticker',control).items():
-                if name in pairs and _pair_supported(pairs[name]) and number(r['c'][0],zero=True):
-                    yield _quote(pairs[name]['altname'],r['c'][0],r['b'][0],r['a'][0],r['v'][1])
+            for pair,r in self._spot_batches(control,quotes=True):
+                if number(r['c'][0],zero=True):
+                    yield _quote(pair['altname'],r['c'][0],r['b'][0],r['a'][0],r['v'][1])
         else:
-            data = self._future('tickers',control)
-            for r in entries(data['tickers'],10000):
+            for r,server_time in self._active_futures(control):
                 if _future_symbol(r['symbol']) and r.get('last') and 'vol24h' in r:
                     row = _quote(r['symbol'],r['last'],r.get('bid'),r.get('ask'),r['vol24h'])
                     if r.get('open24h'):
@@ -150,7 +175,7 @@ class Adapter(Venue):
                         row['open_interest'] = number(str(r['openInterest']),zero=True)
                     if 'relativeFundingRate' in r:
                         row['funding'] = signed(str(r['relativeFundingRate']))
-                    yield dict(row,time_ms=iso(data['serverTime']))
+                    yield dict(row,time_ms=iso(server_time))
 
     def _single(self,name,control,**params):
         pair,_ = self._pair(control)

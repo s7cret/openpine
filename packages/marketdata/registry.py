@@ -38,7 +38,7 @@ def _observe(host,started,error=None):
 
 def endpoint(host):
     domain=host.removeprefix('https://').rstrip('/')
-    budget=next((v for suffix,v in [('moex.com',120),('kraken.com',60),('upbit.com',180),
+    budget=next((v for suffix,v in [('moex.com',120),('kraken.com',120),('upbit.com',180),
         ('coinbase.com',240),('kucoin.com',180),('bybit.com',300),('gateio.ws',240),
         ('bitget.com',240),('htx.com',180),('hbdm.com',180),('okx.com',240),('deribit.com',180)]
         if domain.endswith(suffix)),600)
@@ -121,6 +121,7 @@ def channels(exchange,market):
 def manifest(exchange,market):
     from packages.contracts.wire import digest
     from .event_stream import channels as streams
+    from .pool import supported
     from packages.contracts.market import InstrumentKey
     venue=module(exchange)
     if market not in MARKETS[exchange]:raise ValueError('Unknown market.')
@@ -134,8 +135,8 @@ def manifest(exchange,market):
              unverified=list(getattr(venue,'UNVERIFIED',{}).get(market,())),
              default_market=MARKETS[exchange][0],sample=venue.SAMPLE[market],live_timeframes=list(live_frames(exchange,market)),
              host=base,weight_per_minute=budget,
-             pooled=['trades'] if market=='spot' and exchange in ('binance','bybit','okx') else [],
              events=list(channels(exchange,market)),access='delayed' if exchange=='moex' else 'public')
+    row['pooled']=[ch for ch in row['streams'] if supported(InstrumentKey(exchange,market,'SAMPLE'),ch)]
     return dict(row,manifest_sha256=digest(row),verification='unverified')
 
 

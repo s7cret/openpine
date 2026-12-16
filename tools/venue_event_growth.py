@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import time
+from tools.history_storage_soak import peak_rss
 
 from packages.contracts.market import InstrumentKey
 from packages.contracts.wire import atomic_json
@@ -37,6 +38,7 @@ def run(count, directory, workers=1):
     directory.mkdir(exist_ok=True, parents=True)
     key = InstrumentKey('binance', 'spot', 'BTCUSDT')
     started = time.monotonic()
+    cpu = time.process_time()
     quota = 60 * 1024**3 if count > 100_000_000 else 12 * 1024**3
     if disk_usage(directory).free < min(count * 128, quota) + 2 * 1024**3:
         raise OSError("Insufficient free space for venue growth proof.")
@@ -71,6 +73,11 @@ def run(count, directory, workers=1):
                 print(f'Published {stop} observations', flush=True)
         written = time.monotonic()
         result = verify(count, temp, written - started, quota=quota)
+        summary = store.summary()
+        assert summary['bytes']==result['bytes'] and summary['blocks']==result['blocks']
+        result.update(workers=1, independent_stores=1, elapsed_seconds=time.monotonic()-started,
+                      cpu_seconds=time.process_time()-cpu,peak_rss_bytes=peak_rss(),
+                      index_bytes=(store.root/'index.sqlite3').stat().st_size)
     atomic_json(directory / 'venue-growth.json', result)
     return result
 
@@ -102,9 +109,10 @@ def verify(count, temp, write_seconds, *, start=0, quota=12 * 1024**3):
                 offsets.add(first)
                 verified += valid
     assert verified == count and offsets == set(range(start, end, MAX_ROWS))
+    sampled = time.monotonic()
     samples = store.read(key, 'trades', end-1, end)
     assert samples == [dict(time_ms=end-1, quantity=(end-1)%101+1, received_at=end)]
-    result = dict(events=count, verified=verified, blocks=len(paths),
+    result = dict(events=count, verified=verified, blocks=len(paths),tail_read_seconds=time.monotonic()-sampled,
                   bytes=sum(Path(p).stat().st_size for p in paths),
                   write_seconds=write_seconds, verify_seconds=time.monotonic()-written,
                   batch_size=MAX_ROWS, quota_bytes=quota)

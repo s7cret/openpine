@@ -50,12 +50,16 @@ class HistoryJobs:
         self.events_live=EventHub(self)
         from .scanner import Scanner
         self.scanner=Scanner(self)
+        from .market_scheduler import Scheduler
+        self.scheduler=Scheduler(self)
         self.repository.recover()
         self.thread=None
         self.option_catalog=None
         self.threads=[]
         if start:
             from packages.contracts.market import MARKETS
+            self.thread=threading.Thread(target=self._schedule,name='openpine-market-timer',daemon=True)
+            self.thread.start()
             for exchange in MARKETS:
                 thread=threading.Thread(target=self._loop,args=(exchange,),name='openpine-history-'+exchange,daemon=True)
                 self.threads.append(thread)
@@ -173,6 +177,7 @@ class HistoryJobs:
                     # This venue has one acquisition worker. Retain currency partitions
                     # for a bounded retry without publishing a partial option chain.
                     if self.option_catalog is None:self.option_catalog=self.resolve(key)
+                    self.option_catalog.progress=self.repository
                     rows=list(self.option_catalog.discover(control))
                 else:rows=list(self.resolve(key).discover(control))
                 if not rows or any((r.instrument.exchange,r.instrument.market)!=(key.exchange,key.market) for r in rows):
@@ -182,7 +187,9 @@ class HistoryJobs:
                 state={**state,'status':'succeeded','catalog':{'instruments':len(rows)}}
             elif payload['schema_version']=='openpine.file-acquisition.1':
                 state=self._file(state,payload,control)
-            else: state=self._history(state,HistoryRequest.from_payload(payload),control)
+            else:
+                options=payload.pop('sync',None)
+                state=self._history(state,HistoryRequest.from_payload(payload),control,options)
             control.check()
             with self.manager.db.transaction():
                 if self.repository.task(identifier)['cancel_requested']: raise InterruptedError('Acquisition cancelled.')
@@ -194,6 +201,9 @@ class HistoryJobs:
                         self.scanner.save('quotes:'+batch['profile'],dict(batch,task_id=identifier))
                         self.evidence(payload['instrument'],'quotes.sample' if batch.get('partial') else 'quotes',identifier)
                     elif 'channel' in payload and rows:
+                        if payload['channel'] in ('expiry','bond_terms'):
+                            from .instrument_center import observe_terms
+                            observe_terms(self,key,payload['channel'],rows,identifier)
                         self.evidence(payload['instrument'],'rest.'+payload['channel'],identifier)
                     elif 'timeframe' in payload and state['coverage']['confirmed_complete']:
                         self.evidence(payload['instrument'],'history.'+payload['source']+'.'+payload['timeframe'],identifier)
@@ -208,7 +218,11 @@ class HistoryJobs:
             current=self.repository.task(identifier)
             if getattr(getattr(error,'diagnostic',None),'code',None)=='COORDINATOR_BUSY':
                 self.repository.save_task({**current,'status':'queued','error':None,'waiting':error.admission,'retry_at':time.time()+1})
-            else:self.repository.save_task({**current,'status':'failed','error':str(error)})
+            else:
+                self.repository.save_task({**current,'status':'failed','error':str(error)})
+                if 'payload' in locals():
+                    from .instrument_center import failure
+                    failure(self,payload,error,identifier)
         return self.repository.task(identifier)
 
     def evidence(self,instrument,channel,identifier):
@@ -258,7 +272,7 @@ class HistoryJobs:
             identifier=self.manager.market.save(snapshot)
         return {**state,'status':'succeeded','bars':len(rows),'snapshot_id':identifier,'cursor':query.end_ms}
 
-    def _history(self, state, request, control):
+    def _history(self, state, request, control, options=None):
         rest=self.resolve(request.instrument)
         provider=rest
         if request.source!='rest':
@@ -285,6 +299,10 @@ class HistoryJobs:
                 if first is not None:self.repository.first_available(request.instrument,first)
             end=min(request.end_ms,floor_open(as_of,request.timeframe))
             ranges=([(request.start_ms,end)] if request.refresh else self.manager.market.missing(namespace,DataQuery(query.symbol,query.timeframe,query.start_ms,end))) if end>request.start_ms else []
+            if options and end>request.start_ms:
+                from .market_scheduler import recheck
+                ranges=recheck(self.manager.market,namespace,DataQuery(query.symbol,query.timeframe,query.start_ms,end),
+                               request,end,options)
             from packages.contracts.environment import spot_instrument
             state={**state,'instrument_environment':spot_instrument(meta) if request.instrument.market=='spot' else None,'trading_rules':{'schema_version':'openpine.trading-rules.1','tick_size':meta.tick_size,'quantity_step':meta.quantity_step,'minimum_quantity':None,'minimum_notional':None},'as_of':as_of,'first_available_ms':first,'ranges':ranges,'range_index':0,
                 'cursor':ranges[0][0] if ranges else end}
@@ -334,19 +352,42 @@ class HistoryJobs:
             report=coverage_report(query,rows,as_of=state['as_of'],first_available=state['first_available_ms'],
                 unfetched=self.manager.market.missing(namespace,query),market_schedule=state.get("schedule"))
         state={**state,'snapshot_id':snapshot_id,'coverage':report,'status':'succeeded' if snapshot_id else 'empty'}
+        if snapshot_id and options:
+            from .data_center import assess
+            check_result=assess(self,snapshot_id)
+            state['quality']={k:check_result[k] for k in ('score','counts','status')}
+            if check_result['counts']:
+                from packages.contracts.calendar import next_open
+                state['suspect']=[[x['time_ms'],next_open(x['time_ms'],query.timeframe)]
+                                  for x in check_result['examples'] if set(x['flags'])-{'gap'}][:32]
+        if snapshot_id and report['confirmed_complete']:
+            from .data_center import follow
+            derived=follow(self,request,snapshot_id,control)
+            if derived:state['derived']=derived
         if request.gap_policy=='fail' and not report['confirmed_complete']:
             # Keep the diagnostic report, but never publish a partial range as success.
             state={**state,'status':'failed','error':'Confirmed candle coverage is incomplete.'}
         return state
 
+    def _schedule(self):
+        while not self.stopping.wait(.5):
+            try:
+                self.scheduler.tick()
+                self.scanner.tick()
+            except Exception as error:
+                self.fatal=str(error)
+                return
+
     def _loop(self,exchange='binance'):
         # Serialize overlapping refreshes within one exchange, allow independent venues to progress.
         while not self.stopping.is_set():
             try:
-                if exchange=='binance':self.scanner.tick()
-                ready=[s for s in self.repository.tasks('queued') if s.get('retry_at',0)<=time.time()
-                       and self.repository.request(s['task_id']).get('instrument',{}).get('exchange','binance')==exchange]
-                if ready:self.process(ready[-1]['task_id'])
+                ready=self.manager.db.execute(
+                    "SELECT task_id FROM data_tasks WHERE status='queued' "
+                    "AND coalesce(json_extract(CAST(request AS TEXT),'$.instrument.exchange'),'binance')=? "
+                    "AND coalesce(json_extract(CAST(state AS TEXT),'$.retry_at'),0)<=? ORDER BY created_at LIMIT 1",
+                    (exchange,time.time()))
+                if ready:self.process(ready[0][0])
                 else:self.wake.wait(.25);self.wake.clear()
             except Exception as error:
                 self.fatal=str(error);return
@@ -354,6 +395,8 @@ class HistoryJobs:
     def close(self):
         self.stopping.set();self.wake.set()
         self.events_live.close()
+        from . import partition_center
+        partition_center.close(self)
         for thread in self.threads+([self.thread] if self.thread else []):
             thread.join(timeout=35)
             if thread.is_alive(): raise RuntimeError('Acquisition thread did not stop within its network bound.')

@@ -1,4 +1,4 @@
-"""Multiplexed spot trades and bounded dedicated venue streams. Subscribers share durable batches."""
+"""Multiplexed public events and bounded dedicated venue streams. Subscribers share durable batches."""
 from collections import OrderedDict
 from queue import Empty, Full, Queue
 import threading
@@ -49,7 +49,7 @@ class EventHub:
             factory=self.factory
         identity=(key,channel)
         with self.lock:
-            if self.closed or len(self.clients)>=5000:
+            if self.closed or len(self.clients)>=20000:
                 raise ValueError('Subscription admission closed.')
             feed=self.feeds.get(identity)
             if feed is None:
@@ -76,7 +76,7 @@ class EventHub:
                         if pool.exchange==key.exchange and pool.add(feed):
                             break
                     else:
-                        pool=Pool(key.exchange,self.connector,self.admission)
+                        pool=Pool(key.exchange,self.connector,self.admission,key.market,channel)
                         pool.add(feed)
                         self.pools.append(pool)
                     feed.pool=pool
@@ -124,6 +124,40 @@ class EventHub:
             self.clients.clear()
 
 
+class CandleTap:
+    """One bounded Pine reader of the shared minute stream. Preserve raw frames and all revisions."""
+    def __init__(self,hub,key):
+        self.queue=Queue(maxsize=32)
+        self.closed=threading.Event()
+        self.gap=threading.Event()
+        self.hub=hub
+        with hub.lock:
+            self.client=hub.subscribe(key,'candles_1')['subscription']
+            self.feed=hub.feeds[(key,'candles_1')]
+            with self.feed.pending:
+                self.feed.taps.add(self)
+
+    def wait_subscribed(self,stop,timeout=30):
+        deadline=time.monotonic()+timeout
+        while not self.feed.ready.wait(.1):
+            if stop.is_set() or self.closed.is_set():raise InterruptedError('Minute subscription stopped.')
+            if self.gap.is_set() or self.feed.stop.is_set() or time.monotonic()>=deadline:
+                raise TimeoutError('No minute subscription before REST repair.')
+
+    def recv(self,timeout=.5):
+        if self.gap.is_set() or self.feed.stop.is_set():
+            raise OSError('Minute stream interrupted. Reconcile from REST.')
+        try:return self.queue.get(timeout=timeout)
+        except Empty:return None
+
+    def close(self):
+        with self.hub.lock:
+            if self.closed.is_set():return
+            self.closed.set()
+            with self.feed.pending:self.feed.taps.discard(self)
+            if self.client in self.hub.clients:self.hub.unsubscribe(self.client)
+
+
 class Writer:
     """One ready entry per feed, round-robin batches under the store's single writer lease."""
     def __init__(self):
@@ -158,6 +192,8 @@ class Feed:
         self.pool=None
         self.shared=shared
         self.pending=threading.RLock()
+        self.ready=threading.Event()
+        self.taps=set()
         self.scheduled=False
         self.store,self.key,self.channel,self.factory=store,key,channel,factory
         self.stop=threading.Event()
@@ -166,6 +202,8 @@ class Feed:
         self.lock=threading.Lock()
         self.seen=OrderedDict()
         self.previous=None
+        self.image=None
+        self.arrival=0
         self.metrics=dict(status='connecting',error=None,received=0,written=0,duplicates=0,
                           gaps=0,rejected=0,outliers=0,lag_ms=None,high_water=0,latest=None)
         if shared:return
@@ -181,9 +219,18 @@ class Feed:
             elif self.stop.is_set():
                 self.done.set()
 
+    def candle(self,frame):
+        with self.pending:
+            for tap in self.taps:
+                try:tap.queue.put_nowait(frame)
+                except Full:tap.gap.set()
+
     def push(self,row):
         with self.pending:
             if self.stop.is_set():return
+            if row.get('kind')=='gap':
+                self.ready.clear()
+                for tap in self.taps:tap.gap.set()
             try:
                 if len(canonical(row))>32768:raise ValueError('Stream frame exceeds 32 KiB.')
                 self.queue.put_nowait((now_ms(),row))
@@ -201,7 +248,7 @@ class Feed:
 
     def view(self):
         with self.lock:
-            return dict(symbol=self.key.pine_symbol,channel=self.channel,queued=self.queue.qsize(),**self.metrics)
+            return dict(symbol=self.key.pine_symbol,channel=self.channel,queued=self.queue.qsize(),pooled=self.pool is not None,**self.metrics)
 
     def fail(self,error):
         self.stop.set()
@@ -233,8 +280,18 @@ class Feed:
     def inspect(self,row,stamp):
         if type(row) is not dict or not timestamp(row.get('time_ms')) or 'received_at' in row:
             raise ValueError('Invalid event timestamp.')
+        if self.channel=='book':
+            self.arrival+=1
+            row['arrival']=self.arrival
         if row.get('kind')=='gap':
             self.metrics['gaps']+=1
+            self.image=None
+        elif self.channel=='book' and row.get('kind')=='book':
+            from packages.marketdata.historical_depth import edits
+            if (self.image and row.get('action')=='update' and row.get('previous') is not None
+                    and self.image.get('sequence')==row['previous']):
+                row['changes']=edits(self.image,row)
+            self.image=row
         elif self.channel=='trades':
             identifier,item=trade(row)
             if identifier in self.seen:

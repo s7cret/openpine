@@ -33,7 +33,15 @@ def _event_files(root):
         if marker.resolve() != marker or not re.fullmatch('[0-9a-f]{64}', marker.parent.name):
             raise ValueError('Invalid event merge path.')
         recover(marker.parent)
-    members = sorted([*folder.glob('*/*.parquet'), *folder.glob('*/policy.json')])
+    from .event_index import opened
+    with opened(folder) as index:
+        inventory={(stream,name) for stream,name in index.db.execute('SELECT stream,name FROM blocks')}
+        members = sorted([*folder.glob('*/*.parquet'), *folder.glob('*/policy.json')])
+        for path in members:
+            if path.suffix=='.parquet' and (path.parent.name,path.name) not in inventory:
+                raise ValueError('Unindexed event block before backup.')
+            inventory.discard((path.parent.name,path.name))
+        if inventory:raise ValueError('Missing indexed event block before backup.')
     for path in members:
         name = path.relative_to(root).as_posix()
         if path.resolve() != path or not (EVENT_MEMBER.fullmatch(name) or POLICY_MEMBER.fullmatch(name)):
@@ -125,17 +133,20 @@ def backup(database, root, destination):
     with DiskAdmission(destination.parent).slot(size,kind='backup'),tempfile.TemporaryDirectory(prefix=".backup-", dir=destination.parent) as temporary:
         temporary = Path(temporary)
         (temporary / "objects").mkdir()
-        database.backup(temporary / "catalog.sqlite3")
-        # A capture publishes before recording its receipt. Re-list after the
-        # SQLite snapshot so concurrent successful jobs never lose their data.
-        # durable_copy checks fresh disk headroom for every member.
+        # Pin the event file set across the SQLite cut. The derived event
+        # directory is deliberately omitted and rebuilt from verified members.
+        from .venue_events import EventStore
+        files = {}
+        store = EventStore(root)
+        with store._lock():
+            database.backup(temporary / "catalog.sqlite3")
+            _copy_events(root, temporary, _event_files(root), files)
         objects = ObjectStore(root / "objects")
         copied = Database(temporary / "catalog.sqlite3")
         try:
             marked = reachable(copied,objects)
         finally:
             copied.close()
-        files = {}
         for sha in sorted(marked):
             source = objects.verify(sha)
             relative = source.relative_to(root)
@@ -153,7 +164,6 @@ def backup(database, root, destination):
             copied.close()
         # Opening the copy may checkpoint it; checksum its final closed bytes.
         files["catalog.sqlite3"] = file_hash(temporary / "catalog.sqlite3")
-        copy_events(root, temporary, files)
         immutable_json(temporary / "backup.json", {"schema_version": "openpine.backup.1", "files": files})
         if (temporary / "backup.json").stat().st_size > 16 * 1024**2:
             raise ValueError("Backup manifest exceeds the restore limit.")

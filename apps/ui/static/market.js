@@ -496,10 +496,13 @@ setupEventCenter();
 function setupScanner(profiles){
   const el=id=>$("scan-"+id), selected=new Set(), endpoint="/api/market/scanner";
   const report=t=>el("message").textContent=t;
+  let offset=0;
   const show=async(first=false)=>{
-    const params=new URLSearchParams({profile:el("market").value,q:el("query").value,order:el("order").value,sort:el("sort").value,limit:1000});
+    const params=new URLSearchParams({profile:el("market").value,q:el("query").value,order:el("order").value,sort:el("sort").value,limit:100,offset,threshold:el("threshold").value});
     if(el("only").checked)params.set("watch","1");
     const result=await api(endpoint+"?"+params);
+    el("prev").disabled=!offset;
+    el("next").disabled=result.next===null;
     if(first){
       result.watch.symbols.forEach(s=>selected.add(s));
       for(const [k,id] of [["interval","interval"],["timeframe","tf"],["bars","bars"]])
@@ -526,13 +529,15 @@ function setupScanner(profiles){
       line.textContent=host.replace("https://","")+" · "+h.status+" · "+h.latency_ms+" мс · ошибок "+h.errors+"/"+h.requests;
       health.append(line);
     }
-    report("Показано "+body.rows.length+" из "+result.total+" · выбрано "+selected.size);
+    report("С позиции "+(offset+1)+" · показано "+body.rows.length+" из "+result.total+" · выбрано "+selected.size);
   };
   profiles.forEach(p=>{const name=p.exchange+"."+p.market;el("market").add(new Option(name,name));});
   const bind=(id,fn)=>{el(id).onclick=async()=>{el(id).disabled=true;
     try{await fn();}catch(e){report(e.message);}finally{el(id).disabled=false;}};};
   bind("local",()=>show());
-  for(const id of ["query","sort","order","market","only"])el(id).onchange=()=>show().catch(e=>report(e.message));
+  bind("prev",async()=>{offset=Math.max(0,offset-100);await show();});
+  bind("next",async()=>{offset+=100;await show();});
+  for(const id of ["query","sort","order","market","only","threshold"])el(id).onchange=()=>{offset=0;show().catch(e=>report(e.message));};
   const options=()=>({symbols:[...selected],timeframe:el("tf").value,bars:Number(el("bars").value)});
   bind("save",async()=>{await api(endpoint+"/watch",{...options(),interval:Number(el("interval").value)});report("Сохранено · "+selected.size);});
   async function submit(action,run=false){
@@ -548,7 +553,8 @@ function setupScanner(profiles){
         const result=await waitAcquisition(task.task_id);
         let info=result.error||(result.partial?'Частичная выборка':result.status);
         if(run&&result.status==="succeeded"&&result.snapshot_id){
-          const job=await api("/api/jobs",{schema_version:"openpine.job-request.2",input_ref:ref,snapshot_id:result.snapshot_id,timeout_seconds:300});
+          const job=await api("/api/market/data/backtest",{policy:el("quality").value,request:{schema_version:"openpine.job-request.2",input_ref:ref,snapshot_id:result.snapshot_id,timeout_seconds:300}});
+          if(Object.keys(job.warnings).length)el("log").textContent+=JSON.stringify(job.warnings)+"\n";
           info="Бэктест "+job.job_id;
         }
         el("log").textContent+=(action==="refresh"?names[i]:task.task_id)+" · "+info+"\n";

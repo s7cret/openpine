@@ -51,7 +51,8 @@ class ScannerTests(unittest.TestCase):
                 payload=h.repository.request(tasks[0]['task_id'])
                 self.assertEqual(payload['end_ms']-payload['start_ms'],5*900000)
                 self.assertEqual(payload['end_ms']%900000,0)
-                self.assertTrue(payload['refresh'])
+                self.assertFalse(payload['refresh'])
+                self.assertEqual(payload['sync']['tail'],2)
                 with self.assertRaises(ValueError):h.scanner.refresh(['okx.spot','bad.spot'])
                 self.assertEqual(len(h.repository.tasks('queued')),1)
 

@@ -1,0 +1,2918 @@
+{
+  "binance.coinm": {
+    "catalog": {
+      "count": 30,
+      "elapsed_ms": 1373,
+      "manifest_sha256": "8c7f0d70a50353c3c84d166e1960d2d7d7ef0a1a0725a50379387657efd3c4e3",
+      "observed_at": 1797379837485,
+      "sha256": "632e9e06189062bf9923d07c8576fdf01ada1756de890e6d35aa3b16dd6c5955",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSD_PERP.COINM"
+    },
+    "quotes": {
+      "count": 30,
+      "elapsed_ms": 717,
+      "manifest_sha256": "8c7f0d70a50353c3c84d166e1960d2d7d7ef0a1a0725a50379387657efd3c4e3",
+      "observed_at": 1797379836112,
+      "sha256": "d897bd0455389ba9e10f4a3ee6119abdcf66598cc1e3e0e66013329b97973cb9",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSD_PERP.COINM"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 665,
+      "manifest_sha256": "8c7f0d70a50353c3c84d166e1960d2d7d7ef0a1a0725a50379387657efd3c4e3",
+      "observed_at": 1797379838824,
+      "sha256": "45ee50dd523969f85c850554619d34bc09d0b2ad1f9b6646c836ed6e9d179197",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSD_PERP.COINM"
+    },
+    "rest.funding": {
+      "count": 100,
+      "elapsed_ms": 693,
+      "manifest_sha256": "8c7f0d70a50353c3c84d166e1960d2d7d7ef0a1a0725a50379387657efd3c4e3",
+      "observed_at": 1797379839517,
+      "sha256": "6418e5b62d20e4a3465c21955755a7fbcd0322a84404b5975da3961867c9ee9f",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSD_PERP.COINM"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 683,
+      "manifest_sha256": "8c7f0d70a50353c3c84d166e1960d2d7d7ef0a1a0725a50379387657efd3c4e3",
+      "observed_at": 1797379840200,
+      "sha256": "a031c6ea46b1186624906a25e24927a6f780a1245de94eb39d3faeedf78ac99b",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSD_PERP.COINM"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 680,
+      "manifest_sha256": "8c7f0d70a50353c3c84d166e1960d2d7d7ef0a1a0725a50379387657efd3c4e3",
+      "observed_at": 1797379840880,
+      "sha256": "138811f0fe188422be7a2fba4859cc36cc33dbc2fb194dbd04e5da28d6148187",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSD_PERP.COINM"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 673,
+      "manifest_sha256": "8c7f0d70a50353c3c84d166e1960d2d7d7ef0a1a0725a50379387657efd3c4e3",
+      "observed_at": 1797379838158,
+      "sha256": "2246bc4219acfb0339bd89e8b7c94bb07b5c0c9ccd4162c1836fb79fb71f310b",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSD_PERP.COINM"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 3441,
+      "manifest_sha256": "8c7f0d70a50353c3c84d166e1960d2d7d7ef0a1a0725a50379387657efd3c4e3",
+      "observed_at": 1797379847259,
+      "sha256": "37664d35c91ae97a748da2a71b3ceedaedb0cf9b468935ef80ae447e7d0aff0b",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSD_PERP.COINM"
+    },
+    "ws.candles_1": {
+      "count": 1,
+      "elapsed_ms": 3624,
+      "manifest_sha256": "8c7f0d70a50353c3c84d166e1960d2d7d7ef0a1a0725a50379387657efd3c4e3",
+      "observed_at": 1797379868162,
+      "sha256": "a3f9d8c4a5b355667d21877363b4d7449e31f433b4db9c1c496c91899d6b487e",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSD_PERP.COINM"
+    },
+    "ws.liquidations": {
+      "count": 0,
+      "elapsed_ms": 14433,
+      "manifest_sha256": "8c7f0d70a50353c3c84d166e1960d2d7d7ef0a1a0725a50379387657efd3c4e3",
+      "observed_at": 1797379864538,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "UNVERIFIED",
+      "symbol": "BINANCE:BTCUSD_PERP.COINM"
+    },
+    "ws.premium": {
+      "count": 1,
+      "elapsed_ms": 2846,
+      "manifest_sha256": "8c7f0d70a50353c3c84d166e1960d2d7d7ef0a1a0725a50379387657efd3c4e3",
+      "observed_at": 1797379850105,
+      "sha256": "f74aa3cc9a686f9781428e0441e8976f47cd5e5fa3b2236040b66d7f3e3f53e1",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSD_PERP.COINM"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 2938,
+      "manifest_sha256": "8c7f0d70a50353c3c84d166e1960d2d7d7ef0a1a0725a50379387657efd3c4e3",
+      "observed_at": 1797379843818,
+      "sha256": "28a167acc75dc0a865eff31cd28bd3040f97a6e345ae40238cfd766a39200197",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSD_PERP.COINM"
+    }
+  },
+  "binance.option": {
+    "catalog": {
+      "count": 1856,
+      "elapsed_ms": 716,
+      "manifest_sha256": "958d4fb0c40aa4c3fd7d10c085de7ce7b6ca6713082491104ee1198c762e7390",
+      "observed_at": 1797379869375,
+      "sha256": "470284d8f7bfb2431285d2093d6b68c8f1b9225f602f132aa5100c8a6aa8a1a6",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:ETH-261225-1300-P.OPTION"
+    },
+    "quotes": {
+      "count": 1479,
+      "elapsed_ms": 479,
+      "manifest_sha256": "958d4fb0c40aa4c3fd7d10c085de7ce7b6ca6713082491104ee1198c762e7390",
+      "observed_at": 1797379868659,
+      "sha256": "4becf46e7103ff3ad6759cee19990bab95338d5dac29c38fb6ed9c529e7a47b9",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:ETH-261225-1300-P.OPTION"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 326,
+      "manifest_sha256": "958d4fb0c40aa4c3fd7d10c085de7ce7b6ca6713082491104ee1198c762e7390",
+      "observed_at": 1797379870046,
+      "sha256": "7554bb6309eb8bc9ea5fb20b24b8791517821f4d1148097deabee0277cd784da",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:ETH-261225-1300-P.OPTION"
+    },
+    "rest.options": {
+      "count": 1,
+      "elapsed_ms": 660,
+      "manifest_sha256": "958d4fb0c40aa4c3fd7d10c085de7ce7b6ca6713082491104ee1198c762e7390",
+      "observed_at": 1797379870706,
+      "sha256": "7d03b7ee7c6768d13c386f09fa61af5ee8ac42ddf4fb2af5a2a4175a3be1cdd2",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:ETH-261225-1300-P.OPTION"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 345,
+      "manifest_sha256": "958d4fb0c40aa4c3fd7d10c085de7ce7b6ca6713082491104ee1198c762e7390",
+      "observed_at": 1797379869720,
+      "sha256": "d94af27a1b1736f573b5170ef74996c95fd6b46f34c64a4def8c10a988845a24",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:ETH-261225-1300-P.OPTION"
+    }
+  },
+  "binance.spot": {
+    "catalog": {
+      "count": 3770,
+      "elapsed_ms": 898,
+      "manifest_sha256": "103e833af5e8bbee30277aa8f7b188ceaf4697282abefd56309ce1f3bc705404",
+      "observed_at": 1797380035656,
+      "sha256": "ffeee03591eb539052cffc28c3883eb91bdbb72c0dcb9cd5194e984d8f54c452",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT"
+    },
+    "quotes": {
+      "count": 3160,
+      "elapsed_ms": 528,
+      "manifest_sha256": "103e833af5e8bbee30277aa8f7b188ceaf4697282abefd56309ce1f3bc705404",
+      "observed_at": 1797380034757,
+      "sha256": "2e413011d4b5f8e6e825626de3409f286e46e109de710ec1a09a3ae75aa49ca5",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 621,
+      "manifest_sha256": "103e833af5e8bbee30277aa8f7b188ceaf4697282abefd56309ce1f3bc705404",
+      "observed_at": 1797379796078,
+      "sha256": "b67cddc788ece6d0cfb7bd95132c67b305bd83c049e110e4aa97284fd0c54f54",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 342,
+      "manifest_sha256": "103e833af5e8bbee30277aa8f7b188ceaf4697282abefd56309ce1f3bc705404",
+      "observed_at": 1797379795457,
+      "sha256": "ffe3741b0a614723083db577c2f4e10fb06ed0c57d6f901582ea6e1195cd76d0",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 3249,
+      "manifest_sha256": "103e833af5e8bbee30277aa8f7b188ceaf4697282abefd56309ce1f3bc705404",
+      "observed_at": 1797379802234,
+      "sha256": "c999237aed037cae09e642f03d14edf3087997377807e4af71bfccaee3f1b90e",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT"
+    },
+    "ws.candles_1": {
+      "count": 1,
+      "elapsed_ms": 3809,
+      "manifest_sha256": "103e833af5e8bbee30277aa8f7b188ceaf4697282abefd56309ce1f3bc705404",
+      "observed_at": 1797379806044,
+      "sha256": "61d76bc1ab7b4005069ae4c96d76ce883c28b7ea447fbeadd74fd8bbd73e196e",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 2907,
+      "manifest_sha256": "103e833af5e8bbee30277aa8f7b188ceaf4697282abefd56309ce1f3bc705404",
+      "observed_at": 1797379798985,
+      "sha256": "9331366a44667bca8108e7d907617a19fe20a846122b9a5206ae4b629bd92e3f",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT"
+    }
+  },
+  "binance.usdm": {
+    "catalog": {
+      "count": 968,
+      "elapsed_ms": 735,
+      "manifest_sha256": "a0bdf524cd5ba1ec85da87a4de840e30c7d2ca2dbae0a15cf9202bd5317edf24",
+      "observed_at": 1797379807585,
+      "sha256": "ffb404e9fabb893e9c14d572dcc1d0b07cc750a8d042d349b33290df2cba0a6c",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT.USDM"
+    },
+    "quotes": {
+      "count": 824,
+      "elapsed_ms": 702,
+      "manifest_sha256": "a0bdf524cd5ba1ec85da87a4de840e30c7d2ca2dbae0a15cf9202bd5317edf24",
+      "observed_at": 1797379806849,
+      "sha256": "f9037762681761253eee9a21286eae60b41021699e1b8a45212fa3a925362b8d",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT.USDM"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 341,
+      "manifest_sha256": "a0bdf524cd5ba1ec85da87a4de840e30c7d2ca2dbae0a15cf9202bd5317edf24",
+      "observed_at": 1797379808257,
+      "sha256": "f7856fa599f5a56c9b153f3dcb43ef7462fd2812643460e6d408ef2bff525697",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT.USDM"
+    },
+    "rest.funding": {
+      "count": 100,
+      "elapsed_ms": 313,
+      "manifest_sha256": "a0bdf524cd5ba1ec85da87a4de840e30c7d2ca2dbae0a15cf9202bd5317edf24",
+      "observed_at": 1797379808570,
+      "sha256": "9e21153136f5316b2ed590b99228d8523425be41375b868e875fcf405af8327c",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT.USDM"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 314,
+      "manifest_sha256": "a0bdf524cd5ba1ec85da87a4de840e30c7d2ca2dbae0a15cf9202bd5317edf24",
+      "observed_at": 1797379808884,
+      "sha256": "e6f0051784502d9c90cf6741b3783dde2f83450404e9ff88cb4ba77b030754e6",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT.USDM"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 321,
+      "manifest_sha256": "a0bdf524cd5ba1ec85da87a4de840e30c7d2ca2dbae0a15cf9202bd5317edf24",
+      "observed_at": 1797379809205,
+      "sha256": "73ae4698fb2d5785425211ee995d11fe2a8a70f0f2818c02ade86a90914350fb",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT.USDM"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 331,
+      "manifest_sha256": "a0bdf524cd5ba1ec85da87a4de840e30c7d2ca2dbae0a15cf9202bd5317edf24",
+      "observed_at": 1797379807916,
+      "sha256": "ee4b8c9fa358eb5dceabf186d91ce5ae837cb82bdf520506ac40a1a4a55bc5a3",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT.USDM"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 3137,
+      "manifest_sha256": "a0bdf524cd5ba1ec85da87a4de840e30c7d2ca2dbae0a15cf9202bd5317edf24",
+      "observed_at": 1797379815115,
+      "sha256": "a272ca352a08377c986289e2b08a7abbdb3b8abb37f2bb91999d8bff430ab517",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT.USDM"
+    },
+    "ws.candles_1": {
+      "count": 1,
+      "elapsed_ms": 2800,
+      "manifest_sha256": "a0bdf524cd5ba1ec85da87a4de840e30c7d2ca2dbae0a15cf9202bd5317edf24",
+      "observed_at": 1797379835292,
+      "sha256": "1401a1dfed6ade5fc17c867a4ff77f1a05184a6a8716768c84de507c7e669105",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT.USDM"
+    },
+    "ws.liquidations": {
+      "count": 1,
+      "elapsed_ms": 134766,
+      "observed_at": 1797379489143,
+      "sha256": "dc41390fff15faf420ce65d4ae61a244c625a658502aa1d1dedd871e84a90158",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:SOLUSDT.USDM"
+    },
+    "ws.premium": {
+      "count": 1,
+      "elapsed_ms": 2964,
+      "manifest_sha256": "a0bdf524cd5ba1ec85da87a4de840e30c7d2ca2dbae0a15cf9202bd5317edf24",
+      "observed_at": 1797379818079,
+      "sha256": "9cc1f784e000b1aa1e7d4139d670841823b6d04fbcb8ab5fe94ae8d42f806576",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT.USDM"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 2773,
+      "manifest_sha256": "a0bdf524cd5ba1ec85da87a4de840e30c7d2ca2dbae0a15cf9202bd5317edf24",
+      "observed_at": 1797379811978,
+      "sha256": "f294feaa702df9b2d5fb11de58b09f10f7cda2b06354e8b2bdfb08bcb633edfe",
+      "status": "VERIFIED",
+      "symbol": "BINANCE:BTCUSDT.USDM"
+    }
+  },
+  "bitget.linear": {
+    "catalog": {
+      "count": 975,
+      "elapsed_ms": 1072,
+      "manifest_sha256": "47bfec7c670eda6bdf79e03dc5b2836e364e744de23a5c2307bf0483d0226a79",
+      "observed_at": 1797379755858,
+      "sha256": "1d083951b7afa11ef60c6f3ab0333deefd21d3dd0c69e1997cc108c6a7a7830a",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT.LINEAR"
+    },
+    "quotes": {
+      "count": 975,
+      "elapsed_ms": 847,
+      "manifest_sha256": "47bfec7c670eda6bdf79e03dc5b2836e364e744de23a5c2307bf0483d0226a79",
+      "observed_at": 1797379754786,
+      "sha256": "f840a95ed770058e1ca1e578b9a6ce55c741454cbc62dc3c24d82a0b69cc0d2d",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT.LINEAR"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 336,
+      "manifest_sha256": "47bfec7c670eda6bdf79e03dc5b2836e364e744de23a5c2307bf0483d0226a79",
+      "observed_at": 1797379756531,
+      "sha256": "22a57dc869ab75518a0869284a9ba8ef8c7de83294d1579e564a07a418438c52",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT.LINEAR"
+    },
+    "rest.funding": {
+      "count": 50,
+      "elapsed_ms": 344,
+      "manifest_sha256": "47bfec7c670eda6bdf79e03dc5b2836e364e744de23a5c2307bf0483d0226a79",
+      "observed_at": 1797379756874,
+      "sha256": "2b6bd2980b1e4d879022447ecc9ae9352e5693c8f67af9b0099cf89c8bd6aa65",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT.LINEAR"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 357,
+      "manifest_sha256": "47bfec7c670eda6bdf79e03dc5b2836e364e744de23a5c2307bf0483d0226a79",
+      "observed_at": 1797379757231,
+      "sha256": "dfb8b7ad43cb38fd322b107832e26c22c2b43b94785a19bc9ffbea8cecd9aff3",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT.LINEAR"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 344,
+      "manifest_sha256": "47bfec7c670eda6bdf79e03dc5b2836e364e744de23a5c2307bf0483d0226a79",
+      "observed_at": 1797379757575,
+      "sha256": "094bcaa08b5e8a96b446ba7aed579aa0e68854219b0703073f8e2f3a2c4f949f",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT.LINEAR"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 336,
+      "manifest_sha256": "47bfec7c670eda6bdf79e03dc5b2836e364e744de23a5c2307bf0483d0226a79",
+      "observed_at": 1797379756194,
+      "sha256": "ea0a25ff49fea32369dd83160b1acf1ceb55418cfca7c25ec5affeba1ca0270e",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT.LINEAR"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 1461,
+      "manifest_sha256": "47bfec7c670eda6bdf79e03dc5b2836e364e744de23a5c2307bf0483d0226a79",
+      "observed_at": 1797379760805,
+      "sha256": "ea619d2f73352ced79cf6e9796b9499306778a368325ccaa5ea0af55842fa1a7",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT.LINEAR"
+    },
+    "ws.funding": {
+      "count": 1,
+      "elapsed_ms": 1503,
+      "manifest_sha256": "47bfec7c670eda6bdf79e03dc5b2836e364e744de23a5c2307bf0483d0226a79",
+      "observed_at": 1797379762308,
+      "sha256": "a15b38690e6b94afcf44eb80324dce8a0d51713d3ae383d5d872cc396ec51305",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT.LINEAR"
+    },
+    "ws.open_interest": {
+      "count": 1,
+      "elapsed_ms": 1529,
+      "manifest_sha256": "47bfec7c670eda6bdf79e03dc5b2836e364e744de23a5c2307bf0483d0226a79",
+      "observed_at": 1797379763837,
+      "sha256": "ef0250fe4efae2ad0040397e466d63f5baf18d81737ff12d37ad827de6e65cc9",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT.LINEAR"
+    },
+    "ws.premium": {
+      "count": 1,
+      "elapsed_ms": 1457,
+      "manifest_sha256": "47bfec7c670eda6bdf79e03dc5b2836e364e744de23a5c2307bf0483d0226a79",
+      "observed_at": 1797379765293,
+      "sha256": "1c3bcb745e99ff00a5fe6f97218ec7df1825659b89409441a37d1bf754079ef5",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT.LINEAR"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 1769,
+      "manifest_sha256": "47bfec7c670eda6bdf79e03dc5b2836e364e744de23a5c2307bf0483d0226a79",
+      "observed_at": 1797379759344,
+      "sha256": "1461304f19a3922cdc283605ebb4a29a736e12ddb42cb9b7eda41a4457cb327b",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT.LINEAR"
+    }
+  },
+  "bitget.spot": {
+    "catalog": {
+      "count": 3652,
+      "elapsed_ms": 922,
+      "manifest_sha256": "f8bfe1f88330bf36b167f33db96649330f185498621393b6a943cca5af6076a4",
+      "observed_at": 1797379749064,
+      "sha256": "f1a4c0e01b27c5a23f3ed3d46084dd9da6f09c004ae305dfae253408b95bf9c2",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT"
+    },
+    "quotes": {
+      "count": 3652,
+      "elapsed_ms": 643,
+      "manifest_sha256": "f8bfe1f88330bf36b167f33db96649330f185498621393b6a943cca5af6076a4",
+      "observed_at": 1797379748142,
+      "sha256": "53784fa6b273e02712e3bf8927227ccaab1f70f4e9d02c75ba9ebb49e74f2e4d",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 340,
+      "manifest_sha256": "f8bfe1f88330bf36b167f33db96649330f185498621393b6a943cca5af6076a4",
+      "observed_at": 1797379749760,
+      "sha256": "ff7220e8ea7723052447b6edc34104310b721fd74bac1a109cb8e8840818cb63",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 355,
+      "manifest_sha256": "f8bfe1f88330bf36b167f33db96649330f185498621393b6a943cca5af6076a4",
+      "observed_at": 1797379749420,
+      "sha256": "22ffd05fd3d37a158ab66d907ef4f78f4ff6c02968e23881519ad5957c27543c",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 1441,
+      "manifest_sha256": "f8bfe1f88330bf36b167f33db96649330f185498621393b6a943cca5af6076a4",
+      "observed_at": 1797379753933,
+      "sha256": "74e214027ba04854fedb0a5101d9bb130fb3cbbb6a9737decc192d8395e1ee5c",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 2732,
+      "manifest_sha256": "f8bfe1f88330bf36b167f33db96649330f185498621393b6a943cca5af6076a4",
+      "observed_at": 1797379752492,
+      "sha256": "193c70ac55ccdafc16a4294497f9282dab48a79f6cf4b19480157a28988c3f39",
+      "status": "VERIFIED",
+      "symbol": "BITGET:BTCUSDT"
+    }
+  },
+  "bybit.inverse": {
+    "catalog": {
+      "count": 24,
+      "elapsed_ms": 1053,
+      "manifest_sha256": "383e4d5da261fad5b86a2afe34ec0ade668c3a12e15969e9bff55392fa3d7581",
+      "observed_at": 1797379769780,
+      "sha256": "ab41ed241038427dd7f795e5e1843b78295a59508456a2b2cc128a4d2ea85d7f",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSD.INVERSE"
+    },
+    "quotes": {
+      "count": 24,
+      "elapsed_ms": 326,
+      "manifest_sha256": "383e4d5da261fad5b86a2afe34ec0ade668c3a12e15969e9bff55392fa3d7581",
+      "observed_at": 1797379768727,
+      "sha256": "9232468f03f62e40e8999f065a3544a16ace98f84a7d1876d194c2400795d6f4",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSD.INVERSE"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 333,
+      "manifest_sha256": "383e4d5da261fad5b86a2afe34ec0ade668c3a12e15969e9bff55392fa3d7581",
+      "observed_at": 1797379770429,
+      "sha256": "817c1826588a8a392b9cc48372d949b5e0cd7ecb6f883a67f217397b37cd7847",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSD.INVERSE"
+    },
+    "rest.funding": {
+      "count": 50,
+      "elapsed_ms": 279,
+      "manifest_sha256": "383e4d5da261fad5b86a2afe34ec0ade668c3a12e15969e9bff55392fa3d7581",
+      "observed_at": 1797379770708,
+      "sha256": "a05c2db3979c3b48789ebcbb92ac0d6e164e33c45b1f67dbe2fcf7e2b37eadb4",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSD.INVERSE"
+    },
+    "rest.open_interest": {
+      "count": 50,
+      "elapsed_ms": 249,
+      "manifest_sha256": "383e4d5da261fad5b86a2afe34ec0ade668c3a12e15969e9bff55392fa3d7581",
+      "observed_at": 1797379770956,
+      "sha256": "ffd94f7a35801239eee8342506bf12337d0c5872bf27401234b4728838477e9b",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSD.INVERSE"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 316,
+      "manifest_sha256": "383e4d5da261fad5b86a2afe34ec0ade668c3a12e15969e9bff55392fa3d7581",
+      "observed_at": 1797379770096,
+      "sha256": "9c89fc868dd135b876eb445ec19e81706ad17a586895cff6b6e14896276ff9c3",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSD.INVERSE"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 1348,
+      "manifest_sha256": "383e4d5da261fad5b86a2afe34ec0ade668c3a12e15969e9bff55392fa3d7581",
+      "observed_at": 1797379775373,
+      "sha256": "15499c427b309e864653e92f65808b477ad1ad100c083144daa69fa468f507dd",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSD.INVERSE"
+    },
+    "ws.candles_1": {
+      "count": 1,
+      "elapsed_ms": 1341,
+      "manifest_sha256": "383e4d5da261fad5b86a2afe34ec0ade668c3a12e15969e9bff55392fa3d7581",
+      "observed_at": 1797379790645,
+      "sha256": "768cbdcce5e4aedbd058fcfe39398460a125461fb716f70a55f7793c3d10d85b",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSD.INVERSE"
+    },
+    "ws.liquidations": {
+      "count": 0,
+      "elapsed_ms": 12575,
+      "manifest_sha256": "383e4d5da261fad5b86a2afe34ec0ade668c3a12e15969e9bff55392fa3d7581",
+      "observed_at": 1797379789304,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "UNVERIFIED",
+      "symbol": "BYBIT:BTCUSD.INVERSE"
+    },
+    "ws.open_interest": {
+      "count": 1,
+      "elapsed_ms": 1434,
+      "manifest_sha256": "383e4d5da261fad5b86a2afe34ec0ade668c3a12e15969e9bff55392fa3d7581",
+      "observed_at": 1797379792079,
+      "sha256": "378d415a5d1071aad5b320053bad27fdcf41f799ade6d3f4bb1f7f9f442f2013",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSD.INVERSE"
+    },
+    "ws.premium": {
+      "count": 1,
+      "elapsed_ms": 1355,
+      "manifest_sha256": "383e4d5da261fad5b86a2afe34ec0ade668c3a12e15969e9bff55392fa3d7581",
+      "observed_at": 1797379776729,
+      "sha256": "527d6fa09e2e724103125c08645065f3a498e2016f8b4a9bd3833d80639f56d1",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSD.INVERSE"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 3069,
+      "manifest_sha256": "383e4d5da261fad5b86a2afe34ec0ade668c3a12e15969e9bff55392fa3d7581",
+      "observed_at": 1797379774026,
+      "sha256": "a6a1b9781f4acfecff48ab681dd49c4c938e3c6d2dbb8c8313e36b204b4b0840",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSD.INVERSE"
+    }
+  },
+  "bybit.linear": {
+    "catalog": {
+      "count": 950,
+      "elapsed_ms": 1115,
+      "manifest_sha256": "5a5b35b192128c1f6498d9d47fa29c1d5c3518b118fb371addc7402777b2a485",
+      "observed_at": 1797379756656,
+      "sha256": "756b06eb36e2721cbe27f3f2d339402018040915d69cf3844664e6f95656491f",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT.LINEAR"
+    },
+    "quotes": {
+      "count": 956,
+      "elapsed_ms": 411,
+      "manifest_sha256": "5a5b35b192128c1f6498d9d47fa29c1d5c3518b118fb371addc7402777b2a485",
+      "observed_at": 1797379755541,
+      "sha256": "d881d521ad47d137a5d9b51fbde6727186d3446573ab89fd9fd97b073cec2f8e",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT.LINEAR"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 319,
+      "manifest_sha256": "5a5b35b192128c1f6498d9d47fa29c1d5c3518b118fb371addc7402777b2a485",
+      "observed_at": 1797379757293,
+      "sha256": "bbb661424818d56114cea0b99fd837f77da257d8d869f21542d4322c713ef099",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT.LINEAR"
+    },
+    "rest.funding": {
+      "count": 50,
+      "elapsed_ms": 256,
+      "manifest_sha256": "5a5b35b192128c1f6498d9d47fa29c1d5c3518b118fb371addc7402777b2a485",
+      "observed_at": 1797379757550,
+      "sha256": "842f59bf6c3cd0bb10c8d837d2b64735b9eabf8bfb847a501f7d3a439a7c8c5c",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT.LINEAR"
+    },
+    "rest.open_interest": {
+      "count": 50,
+      "elapsed_ms": 249,
+      "manifest_sha256": "5a5b35b192128c1f6498d9d47fa29c1d5c3518b118fb371addc7402777b2a485",
+      "observed_at": 1797379757798,
+      "sha256": "3997c447a6af9905cad69bdb6df5807228f3b040fa9115f97c7470bae26a4808",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT.LINEAR"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 319,
+      "manifest_sha256": "5a5b35b192128c1f6498d9d47fa29c1d5c3518b118fb371addc7402777b2a485",
+      "observed_at": 1797379756975,
+      "sha256": "7bc54d779c5bfd04fe261ae3ee5b528d53b7af8b31ee17fd86199388a6dba528",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT.LINEAR"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 1363,
+      "manifest_sha256": "5a5b35b192128c1f6498d9d47fa29c1d5c3518b118fb371addc7402777b2a485",
+      "observed_at": 1797379760628,
+      "sha256": "9795ba6cd7159b9a54867021cda99c9679c4a5880ea8307c76202ece5bf421a9",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT.LINEAR"
+    },
+    "ws.candles_1": {
+      "count": 1,
+      "elapsed_ms": 1354,
+      "manifest_sha256": "5a5b35b192128c1f6498d9d47fa29c1d5c3518b118fb371addc7402777b2a485",
+      "observed_at": 1797379766978,
+      "sha256": "6d617d934f2d3fb7bcca0423c4384b7779934db10a1ee2f4de82bc6f6b0b77cc",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT.LINEAR"
+    },
+    "ws.liquidations": {
+      "count": 1,
+      "elapsed_ms": 79602,
+      "observed_at": 1797379433979,
+      "sha256": "663085eeb31b4a10ed7f0c25c5e2c695fb3910d9f957f731e413c6299d80b2b9",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:SOLUSDT.LINEAR"
+    },
+    "ws.open_interest": {
+      "count": 1,
+      "elapsed_ms": 1346,
+      "manifest_sha256": "5a5b35b192128c1f6498d9d47fa29c1d5c3518b118fb371addc7402777b2a485",
+      "observed_at": 1797379768324,
+      "sha256": "f19c6b10281c616b3efbf01c74f8da2b9ef71a3f0bc434790a9b5d14bdc7d71d",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT.LINEAR"
+    },
+    "ws.premium": {
+      "count": 1,
+      "elapsed_ms": 1345,
+      "manifest_sha256": "5a5b35b192128c1f6498d9d47fa29c1d5c3518b118fb371addc7402777b2a485",
+      "observed_at": 1797379761972,
+      "sha256": "44b37961a5eab941fe31a3421ee3bc872388b7022454cb14b0475540e918e1c6",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT.LINEAR"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 1467,
+      "manifest_sha256": "5a5b35b192128c1f6498d9d47fa29c1d5c3518b118fb371addc7402777b2a485",
+      "observed_at": 1797379759265,
+      "sha256": "d588855d942f7e4b172635fba2fcebe77f24fac0ab426890c190d8040f6ee15b",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT.LINEAR"
+    }
+  },
+  "bybit.option": {
+    "catalog": {
+      "count": 7604,
+      "elapsed_ms": 8536,
+      "manifest_sha256": "77d38550b10a3201d56c24c05f81b462531807d84e5ab98ae0945d47af00197a",
+      "observed_at": 1797379801053,
+      "sha256": "4250c15a246504326d5f0e719c0dc8fb0154110eaa767b3dd963d6a8c10cdaea",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTC-18DEC26-43000-P-USDT.OPTION"
+    },
+    "quotes": {
+      "count": 769,
+      "elapsed_ms": 432,
+      "manifest_sha256": "77d38550b10a3201d56c24c05f81b462531807d84e5ab98ae0945d47af00197a",
+      "observed_at": 1797379792517,
+      "sha256": "05c69a002b1e09c9db4e64f71e0b8a1e890b4264ce68f1019a64440d96cfb0ae",
+      "status": "PARTIAL",
+      "symbol": "BYBIT:BTC-18DEC26-43000-P-USDT.OPTION"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 367,
+      "manifest_sha256": "77d38550b10a3201d56c24c05f81b462531807d84e5ab98ae0945d47af00197a",
+      "observed_at": 1797379802018,
+      "sha256": "2eb7bb1bc804ab0533fa9ad947d02e9fc60dcd1861ac6991a91741142e005024",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTC-18DEC26-43000-P-USDT.OPTION"
+    },
+    "rest.options": {
+      "count": 1,
+      "elapsed_ms": 656,
+      "manifest_sha256": "77d38550b10a3201d56c24c05f81b462531807d84e5ab98ae0945d47af00197a",
+      "observed_at": 1797379802674,
+      "sha256": "7cb49f5edd7d2b602946146e8d2aa54e0fcf739c8892f1ba5aa6fa86e574e653",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTC-18DEC26-43000-P-USDT.OPTION"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 596,
+      "manifest_sha256": "77d38550b10a3201d56c24c05f81b462531807d84e5ab98ae0945d47af00197a",
+      "observed_at": 1797379801651,
+      "sha256": "5da3ab0834127d812fa156f2013430b08cf6115fdc08ddf2e4ca5969b7f86f47",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTC-18DEC26-43000-P-USDT.OPTION"
+    }
+  },
+  "bybit.spot": {
+    "catalog": {
+      "count": 494,
+      "elapsed_ms": 822,
+      "manifest_sha256": "f2198e0900bf3dbcbcce2192db731d531b91b90d9a6d5034daa6be9c22275a94",
+      "observed_at": 1797379749529,
+      "sha256": "1406ed0a83bf2e1c70e5426774869c87e552fce233d40cb3d40bcb70325ad670",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT"
+    },
+    "quotes": {
+      "count": 494,
+      "elapsed_ms": 1207,
+      "manifest_sha256": "f2198e0900bf3dbcbcce2192db731d531b91b90d9a6d5034daa6be9c22275a94",
+      "observed_at": 1797379748707,
+      "sha256": "d9fd3c9f6f98bce9a0aef6ba8aaf0ebd3470bb6c866087c65c5a2254be0c1307",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 342,
+      "manifest_sha256": "f2198e0900bf3dbcbcce2192db731d531b91b90d9a6d5034daa6be9c22275a94",
+      "observed_at": 1797379750201,
+      "sha256": "2b16e30d31349b60f0cf983b58645569e61cdd3e846367ed1972074e59cda2fb",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 329,
+      "manifest_sha256": "f2198e0900bf3dbcbcce2192db731d531b91b90d9a6d5034daa6be9c22275a94",
+      "observed_at": 1797379749859,
+      "sha256": "6726a407329072287252bb764c27dc4ae94383722548e5e82bb857b00deeb3a5",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 1378,
+      "manifest_sha256": "f2198e0900bf3dbcbcce2192db731d531b91b90d9a6d5034daa6be9c22275a94",
+      "observed_at": 1797379753755,
+      "sha256": "baab83883b74b6a89634c06e23de88a8bf9bf2dbcafac89b0a1b0bba582498bd",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT"
+    },
+    "ws.candles_1": {
+      "count": 1,
+      "elapsed_ms": 1367,
+      "manifest_sha256": "f2198e0900bf3dbcbcce2192db731d531b91b90d9a6d5034daa6be9c22275a94",
+      "observed_at": 1797379755123,
+      "sha256": "2aebe5baeca2499bf3bb338ccb65f179acaf9ce49ed71423898719cc7d73c003",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 2177,
+      "manifest_sha256": "f2198e0900bf3dbcbcce2192db731d531b91b90d9a6d5034daa6be9c22275a94",
+      "observed_at": 1797379752378,
+      "sha256": "771b20f79583326bc34210ec63155196e68d8a4f44343be02b102ccd62f7c2b1",
+      "status": "VERIFIED",
+      "symbol": "BYBIT:BTCUSDT"
+    }
+  },
+  "coinbase.futures": {
+    "catalog": {
+      "count": 159,
+      "elapsed_ms": 1359,
+      "manifest_sha256": "5eb0a68fb166335e2e9aa1d41986a965b404742f75f4e68b81c9b5dbb3d7b8a8",
+      "observed_at": 1797379842443,
+      "sha256": "0f7c14b8c8e038ba2fc9b4f89b4c6aa83479bedbe4d943d0b61ed1e8d0569bf3",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BIP-20DEC30-CDE.FUTURES"
+    },
+    "quotes": {
+      "count": 131,
+      "elapsed_ms": 1041,
+      "manifest_sha256": "5eb0a68fb166335e2e9aa1d41986a965b404742f75f4e68b81c9b5dbb3d7b8a8",
+      "observed_at": 1797379841084,
+      "sha256": "dd6a086e28ef8c3bd8edeafb25c67a3c8f8352613965652df0c1287ad74c8d44",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BIP-20DEC30-CDE.FUTURES"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 25049,
+      "manifest_sha256": "5eb0a68fb166335e2e9aa1d41986a965b404742f75f4e68b81c9b5dbb3d7b8a8",
+      "observed_at": 1797379867694,
+      "sha256": "4e579082fbb408e979d04a88a9704a59992f12eed491c2b8e02cfb35d494c57b",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BIP-20DEC30-CDE.FUTURES"
+    },
+    "rest.expiry": {
+      "count": 1,
+      "elapsed_ms": 391,
+      "manifest_sha256": "5eb0a68fb166335e2e9aa1d41986a965b404742f75f4e68b81c9b5dbb3d7b8a8",
+      "observed_at": 1797379898817,
+      "sha256": "81a161ffcec1b749ea9ce85fbc73887493587de520c6b6e4f517697a00d494c3",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BIP-20DEC30-CDE.FUTURES"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 30732,
+      "manifest_sha256": "5eb0a68fb166335e2e9aa1d41986a965b404742f75f4e68b81c9b5dbb3d7b8a8",
+      "observed_at": 1797379898426,
+      "sha256": "bdd209d6c96c3e139864e6b2cca5177641440da0ecfcc6aefb766b845b31a3ed",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BIP-20DEC30-CDE.FUTURES"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 202,
+      "manifest_sha256": "5eb0a68fb166335e2e9aa1d41986a965b404742f75f4e68b81c9b5dbb3d7b8a8",
+      "observed_at": 1797379842645,
+      "sha256": "fb4c84d33401b9fd71f69d501fca91268bdc8c7fe0ab6809565f62989b27118f",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BIP-20DEC30-CDE.FUTURES"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 935,
+      "manifest_sha256": "5eb0a68fb166335e2e9aa1d41986a965b404742f75f4e68b81c9b5dbb3d7b8a8",
+      "observed_at": 1797379900661,
+      "sha256": "417ea5ef630edf165198e1322ac078d344881137774df4cc5d34055787d549a1",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BIP-20DEC30-CDE.FUTURES"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 909,
+      "manifest_sha256": "5eb0a68fb166335e2e9aa1d41986a965b404742f75f4e68b81c9b5dbb3d7b8a8",
+      "observed_at": 1797379899726,
+      "sha256": "5f2ce7493934eb62ec60aa5629f4e095823b1b46de76f16164adb6b994b93895",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BIP-20DEC30-CDE.FUTURES"
+    }
+  },
+  "coinbase.perpetual": {
+    "catalog": {
+      "count": 131,
+      "elapsed_ms": 1141,
+      "manifest_sha256": "c3868ca741166baec99f7c52adbad7876077f3a1eed6e08d0228d60cd816da42",
+      "observed_at": 1797379826116,
+      "sha256": "7e0f8f25db850e00992ec51c3227306c36431f1497a7c32b54f2d5b2772ed830",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BTC-PERP-INTX.PERPETUAL"
+    },
+    "quotes": {
+      "count": 131,
+      "elapsed_ms": 1135,
+      "manifest_sha256": "c3868ca741166baec99f7c52adbad7876077f3a1eed6e08d0228d60cd816da42",
+      "observed_at": 1797379824976,
+      "sha256": "f926808e6132772f116dfe0ec70d510f3acd0d450ce46c293ec14008d13dd4ac",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BTC-PERP-INTX.PERPETUAL"
+    },
+    "rest.book": {
+      "elapsed_ms": 247,
+      "error": "OSError Exchange HTTP 404; no complete result published.",
+      "manifest_sha256": "c3868ca741166baec99f7c52adbad7876077f3a1eed6e08d0228d60cd816da42",
+      "observed_at": 1797379826595,
+      "status": "UNAVAILABLE",
+      "symbol": "COINBASE:BTC-PERP-INTX.PERPETUAL"
+    },
+    "rest.funding": {
+      "count": 1,
+      "elapsed_ms": 231,
+      "manifest_sha256": "c3868ca741166baec99f7c52adbad7876077f3a1eed6e08d0228d60cd816da42",
+      "observed_at": 1797379826827,
+      "sha256": "0706aa6281b754c03c644437847a58c66186a2993d373016738b4f95e0de20ce",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BTC-PERP-INTX.PERPETUAL"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 317,
+      "manifest_sha256": "c3868ca741166baec99f7c52adbad7876077f3a1eed6e08d0228d60cd816da42",
+      "observed_at": 1797379827144,
+      "sha256": "728f3a958b553cc6e51c560a10ea42c91a3d2197308e35d4f0fb5c125f4bf982",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BTC-PERP-INTX.PERPETUAL"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 232,
+      "manifest_sha256": "c3868ca741166baec99f7c52adbad7876077f3a1eed6e08d0228d60cd816da42",
+      "observed_at": 1797379826348,
+      "sha256": "9667273cb019fddb3875468886bf9de178f511188c390ffa8eb76e966b207aea",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BTC-PERP-INTX.PERPETUAL"
+    },
+    "ws.book": {
+      "count": 0,
+      "elapsed_ms": 12003,
+      "manifest_sha256": "c3868ca741166baec99f7c52adbad7876077f3a1eed6e08d0228d60cd816da42",
+      "observed_at": 1797379840037,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "UNVERIFIED",
+      "symbol": "COINBASE:BTC-PERP-INTX.PERPETUAL"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 891,
+      "manifest_sha256": "c3868ca741166baec99f7c52adbad7876077f3a1eed6e08d0228d60cd816da42",
+      "observed_at": 1797379828034,
+      "sha256": "f461759fbf11a6bb4d799c80a7305155dadcd0966b389125448ff828afa2ae5d",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BTC-PERP-INTX.PERPETUAL"
+    }
+  },
+  "coinbase.spot": {
+    "catalog": {
+      "count": 906,
+      "elapsed_ms": 26207,
+      "manifest_sha256": "7d4fb0b7b2c708d6711d11d777218d8bb432ecbd490c9b300417da1c75419ff0",
+      "observed_at": 1797379808011,
+      "sha256": "b47ba7427e6430bc2656bd1f1b464c06a0a1dcbcd9aba2c13776becc81dd4148",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BTC-USD"
+    },
+    "quotes": {
+      "count": 902,
+      "elapsed_ms": 34304,
+      "manifest_sha256": "7d4fb0b7b2c708d6711d11d777218d8bb432ecbd490c9b300417da1c75419ff0",
+      "observed_at": 1797379781804,
+      "sha256": "11ead98301d123243aad83603093580bebed5c3d98cfdbd8915e542bb7ca4c7e",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BTC-USD"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 232,
+      "manifest_sha256": "7d4fb0b7b2c708d6711d11d777218d8bb432ecbd490c9b300417da1c75419ff0",
+      "observed_at": 1797379808476,
+      "sha256": "fd0bfffb15f5ad42e0d152ee3274327b2ca064dd89cd7315f29c95686a7a921a",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BTC-USD"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 233,
+      "manifest_sha256": "7d4fb0b7b2c708d6711d11d777218d8bb432ecbd490c9b300417da1c75419ff0",
+      "observed_at": 1797379808244,
+      "sha256": "2b5d03dbbd8972e9a049ca4670c281dc4297deefbf6c79fd5025711108dd3da3",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BTC-USD"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 918,
+      "observed_at": 1797379943931,
+      "sha256": "1d08d865fa9a79af81065b7d1015101a32604f581b2b61a1306a833e15aff294",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:PAX-USD"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 971,
+      "manifest_sha256": "7d4fb0b7b2c708d6711d11d777218d8bb432ecbd490c9b300417da1c75419ff0",
+      "observed_at": 1797379809447,
+      "sha256": "d28b031f33da4d28d498ab2ede08a80caa7d7c1e1b46d94c8e9a2c01157d056b",
+      "status": "VERIFIED",
+      "symbol": "COINBASE:BTC-USD"
+    }
+  },
+  "deribit.futures": {
+    "catalog": {
+      "count": 67,
+      "elapsed_ms": 279,
+      "manifest_sha256": "e26b33bc86ec93fbbb0949f5162e46d229cb117f8051abe965ebc668d89148b8",
+      "observed_at": 1797379750406,
+      "sha256": "de923405a8b6cc8eb07eedb255414df730d16e044e866c561ed50f0e4026823e",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-26MAR27.FUTURES"
+    },
+    "quotes": {
+      "count": 11,
+      "elapsed_ms": 119,
+      "manifest_sha256": "e26b33bc86ec93fbbb0949f5162e46d229cb117f8051abe965ebc668d89148b8",
+      "observed_at": 1797379750127,
+      "sha256": "8e6e32eec6385f5974733cfd168afb2ba5dbbe92db7fa0fa361402e142cea383",
+      "status": "PARTIAL",
+      "symbol": "DERIBIT:BTC-26MAR27.FUTURES"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 452,
+      "manifest_sha256": "e26b33bc86ec93fbbb0949f5162e46d229cb117f8051abe965ebc668d89148b8",
+      "observed_at": 1797379751076,
+      "sha256": "8c32f497d12a5e43ffb5bdd7d09cee6171ef9d5bf06725026a55ff0fb03e6986",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-26MAR27.FUTURES"
+    },
+    "rest.expiry": {
+      "count": 1,
+      "elapsed_ms": 565,
+      "manifest_sha256": "e26b33bc86ec93fbbb0949f5162e46d229cb117f8051abe965ebc668d89148b8",
+      "observed_at": 1797379751889,
+      "sha256": "2b5ac181e9ce1abdebe8deddad48b9200d7de700ee048162133ae1bfae1e64ef",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-26MAR27.FUTURES"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 126,
+      "manifest_sha256": "e26b33bc86ec93fbbb0949f5162e46d229cb117f8051abe965ebc668d89148b8",
+      "observed_at": 1797379751202,
+      "sha256": "f90093721126f1286bac515009c7404bde42b0e4af2012d0ba7707eff1dc5e0d",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-26MAR27.FUTURES"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 122,
+      "manifest_sha256": "e26b33bc86ec93fbbb0949f5162e46d229cb117f8051abe965ebc668d89148b8",
+      "observed_at": 1797379751325,
+      "sha256": "59d2c691d98ebe4c3e8883bc715e5601136b9cea30c61f9eff521323242c3964",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-26MAR27.FUTURES"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 218,
+      "manifest_sha256": "e26b33bc86ec93fbbb0949f5162e46d229cb117f8051abe965ebc668d89148b8",
+      "observed_at": 1797379750624,
+      "sha256": "9f7689be2a3ec274f0991f00b95bdfb16bae01eab1339beed32ede9a9cd9bc46",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-26MAR27.FUTURES"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 464,
+      "manifest_sha256": "e26b33bc86ec93fbbb0949f5162e46d229cb117f8051abe965ebc668d89148b8",
+      "observed_at": 1797379764663,
+      "sha256": "7e00cb6e295e303314c4f2fb02f1e43c2e00b7eb63d6ec497fb51675f9452300",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-26MAR27.FUTURES"
+    },
+    "ws.trades": {
+      "count": 0,
+      "elapsed_ms": 12309,
+      "manifest_sha256": "e26b33bc86ec93fbbb0949f5162e46d229cb117f8051abe965ebc668d89148b8",
+      "observed_at": 1797379764199,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "UNVERIFIED",
+      "symbol": "DERIBIT:BTC-26MAR27.FUTURES"
+    }
+  },
+  "deribit.option": {
+    "catalog": {
+      "elapsed_ms": 126593,
+      "error": "OSError Public exchange transport unavailable.",
+      "manifest_sha256": "97c649cddebf24e53b406ba68d7284d7fb996b94a31c5f1e9e6dd5c23caa4335",
+      "observed_at": 1797379928949,
+      "status": "UNAVAILABLE",
+      "symbol": "DERIBIT:BTC-16DEC26-44000-P.OPTION"
+    },
+    "quotes": {
+      "count": 6,
+      "elapsed_ms": 37687,
+      "manifest_sha256": "97c649cddebf24e53b406ba68d7284d7fb996b94a31c5f1e9e6dd5c23caa4335",
+      "observed_at": 1797379802357,
+      "sha256": "0fd04cc0ba12750e9a6364115e006779e7ce2fcc02a4ddd2e923086db2288fb8",
+      "status": "PARTIAL",
+      "symbol": "DERIBIT:BTC-16DEC26-44000-P.OPTION"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 147,
+      "manifest_sha256": "97c649cddebf24e53b406ba68d7284d7fb996b94a31c5f1e9e6dd5c23caa4335",
+      "observed_at": 1797379929259,
+      "sha256": "08032813acf8738f2ee52e3b0992cd0ce19391920ecb1d2d2aa4734cece5b4bf",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-16DEC26-44000-P.OPTION"
+    },
+    "rest.chain": {
+      "elapsed_ms": 35186,
+      "error": "TimeoutError Acquisition time budget exhausted; durable pages remain resumable.",
+      "manifest_sha256": "97c649cddebf24e53b406ba68d7284d7fb996b94a31c5f1e9e6dd5c23caa4335",
+      "observed_at": 1797379965124,
+      "status": "UNAVAILABLE",
+      "symbol": "DERIBIT:BTC-16DEC26-44000-P.OPTION"
+    },
+    "rest.expiry": {
+      "count": 1,
+      "elapsed_ms": 276,
+      "manifest_sha256": "97c649cddebf24e53b406ba68d7284d7fb996b94a31c5f1e9e6dd5c23caa4335",
+      "observed_at": 1797379929938,
+      "sha256": "295beda9a07654dbd855419e87c8917e9d440c8fa81a1eaeab72f6c442f8cd15",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-16DEC26-44000-P.OPTION"
+    },
+    "rest.expiry_chain": {
+      "count": 44,
+      "elapsed_ms": 66257,
+      "observed_at": 1797380179969,
+      "sha256": "c282f7d35972a7677f1e58287d9f402c029004ddc3dd1612a09ee83b3ecf015b",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-16DEC26-44000-P.OPTION"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 146,
+      "manifest_sha256": "97c649cddebf24e53b406ba68d7284d7fb996b94a31c5f1e9e6dd5c23caa4335",
+      "observed_at": 1797379929405,
+      "sha256": "073957e55306e4136c485a29b5daf704f9aec6e2a0f9e75d770f2d7af064c85d",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-16DEC26-44000-P.OPTION"
+    },
+    "rest.options": {
+      "count": 1,
+      "elapsed_ms": 123,
+      "manifest_sha256": "97c649cddebf24e53b406ba68d7284d7fb996b94a31c5f1e9e6dd5c23caa4335",
+      "observed_at": 1797379929663,
+      "sha256": "2b1a884d7b3d3139b3ec7fe6e4cfd750d3ba57853f59d8cff127026c184ba394",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-16DEC26-44000-P.OPTION"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 135,
+      "manifest_sha256": "97c649cddebf24e53b406ba68d7284d7fb996b94a31c5f1e9e6dd5c23caa4335",
+      "observed_at": 1797379929540,
+      "sha256": "6a5decd2fa10deabe37edb34216f6ead44dd2cb49c88a8d12abc96a4ae1ad775",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-16DEC26-44000-P.OPTION"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 163,
+      "manifest_sha256": "97c649cddebf24e53b406ba68d7284d7fb996b94a31c5f1e9e6dd5c23caa4335",
+      "observed_at": 1797379929113,
+      "sha256": "4e2bf8f58eda7487af394be6a98b86a9af808692cfff7b365890bdc08e343953",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-16DEC26-44000-P.OPTION"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 422,
+      "manifest_sha256": "97c649cddebf24e53b406ba68d7284d7fb996b94a31c5f1e9e6dd5c23caa4335",
+      "observed_at": 1797380012714,
+      "sha256": "ad9291d2b833418b7ffd874c88f49753407e635ab3825218a5923c4c0b762b93",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-16DEC26-44000-P.OPTION"
+    },
+    "ws.trades": {
+      "count": 0,
+      "elapsed_ms": 12167,
+      "manifest_sha256": "97c649cddebf24e53b406ba68d7284d7fb996b94a31c5f1e9e6dd5c23caa4335",
+      "observed_at": 1797380012292,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "UNVERIFIED",
+      "symbol": "DERIBIT:BTC-16DEC26-44000-P.OPTION"
+    }
+  },
+  "deribit.perpetual": {
+    "catalog": {
+      "count": 163,
+      "elapsed_ms": 246,
+      "manifest_sha256": "2a3693c298aaa0691df4060e955fa7407f5337cd380f9f1eadcb0587013b5d94",
+      "observed_at": 1797379747992,
+      "sha256": "665f7e0b869306f24c953e800ec53ab477ddafcaf89d785af9953640cb1b8de8",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-PERPETUAL"
+    },
+    "quotes": {
+      "count": 1,
+      "elapsed_ms": 245,
+      "manifest_sha256": "2a3693c298aaa0691df4060e955fa7407f5337cd380f9f1eadcb0587013b5d94",
+      "observed_at": 1797379747746,
+      "sha256": "c756349bc6074d8121e15a714827547c88839c0d682b9a363f41d97ff7e1852f",
+      "status": "PARTIAL",
+      "symbol": "DERIBIT:BTC-PERPETUAL"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 185,
+      "manifest_sha256": "2a3693c298aaa0691df4060e955fa7407f5337cd380f9f1eadcb0587013b5d94",
+      "observed_at": 1797379748330,
+      "sha256": "ec8ab7f06cb5df19367f915e746579750c43b2bc57d57c9402d1ba0628be790b",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-PERPETUAL"
+    },
+    "rest.funding": {
+      "count": 48,
+      "elapsed_ms": 285,
+      "manifest_sha256": "2a3693c298aaa0691df4060e955fa7407f5337cd380f9f1eadcb0587013b5d94",
+      "observed_at": 1797379748894,
+      "sha256": "ea98476f27691c03b313b84c018d1833ca15ade6cbad228e2b7312e32d847b12",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-PERPETUAL"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 125,
+      "manifest_sha256": "2a3693c298aaa0691df4060e955fa7407f5337cd380f9f1eadcb0587013b5d94",
+      "observed_at": 1797379748455,
+      "sha256": "9787f055cf4c306954ff4da06dcf592437ec3db4837d39236412b01c498274cf",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-PERPETUAL"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 154,
+      "manifest_sha256": "2a3693c298aaa0691df4060e955fa7407f5337cd380f9f1eadcb0587013b5d94",
+      "observed_at": 1797379748609,
+      "sha256": "1f9ebeac63c3934f1e9419fd8efcc6ddc8b95a0aa413e47d9fb9e792aded653b",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-PERPETUAL"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 153,
+      "manifest_sha256": "2a3693c298aaa0691df4060e955fa7407f5337cd380f9f1eadcb0587013b5d94",
+      "observed_at": 1797379748145,
+      "sha256": "587a8f8450bcbe6b30217b5602b2ff664a16224a6fc0f1abcec303bb2e043d38",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-PERPETUAL"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 473,
+      "manifest_sha256": "2a3693c298aaa0691df4060e955fa7407f5337cd380f9f1eadcb0587013b5d94",
+      "observed_at": 1797379750002,
+      "sha256": "b7b1d61dc17cffd3d3a584f52061a0094b1411b26c65d8ae5a5e5d9c29f89029",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-PERPETUAL"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 635,
+      "manifest_sha256": "2a3693c298aaa0691df4060e955fa7407f5337cd380f9f1eadcb0587013b5d94",
+      "observed_at": 1797379749529,
+      "sha256": "2a4ded75c6e8cadfe37d92a0d95931f3fa216e19302b06d541f78552d5c5955c",
+      "status": "VERIFIED",
+      "symbol": "DERIBIT:BTC-PERPETUAL"
+    }
+  },
+  "gate.inverse": {
+    "catalog": {
+      "count": 1,
+      "elapsed_ms": 1836,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380076746,
+      "sha256": "0abed2e97f72020ea9f9ccad276d9b3b4b90fe48ba0989a76c32ae0b59335f88",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    },
+    "quotes": {
+      "count": 1,
+      "elapsed_ms": 892,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380074910,
+      "sha256": "948c6df78dd7db129d4c43589cd4b37fd5046529033baff3b0333f3c49b7df38",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 894,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380078523,
+      "sha256": "956b686418c6a3a25e59a42517113100037f8eb120d8f198b7098ede65906925",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    },
+    "rest.funding": {
+      "count": 50,
+      "elapsed_ms": 903,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380079426,
+      "sha256": "a360781e04dfc136fd12f3f6a23d58c9f050416b7394e4657affceec1c8c355d",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    },
+    "rest.liquidations": {
+      "count": 1,
+      "elapsed_ms": 901,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380082124,
+      "sha256": "60df28b37fdb7206c82df69480fe5a1d076f0d05309ce06addc900bc71896ea0",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 899,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380080326,
+      "sha256": "d9d35c3a2bfbb64432250dda056c33d61047c459a35292c7640243b5de3c6c31",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 898,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380081223,
+      "sha256": "751982fe67fb7ba01877dcffc6c44389f3f1f90d5ead216fd90378063e87597c",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 882,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380077628,
+      "sha256": "ccf25d669933a70e36189ea525bdf101ebe18c9a39876d190fb135fef4940432",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 1418,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380086401,
+      "sha256": "ebae6663899431117512ec0d844f63263756f35b6043990b9c778b9d6d4d54f8",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    },
+    "ws.funding": {
+      "count": 1,
+      "elapsed_ms": 1762,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380088163,
+      "sha256": "01f871865b13ef7fe4a4941a4e6af40d8882a2ce24be97336dfb87188d6cdec9",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    },
+    "ws.open_interest": {
+      "count": 1,
+      "elapsed_ms": 2104,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380090268,
+      "sha256": "51e7ac26dc44d8a32c1dd02c6ca6435fcbf0b04eb37b4a399c2579ac67d3bd8d",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    },
+    "ws.premium": {
+      "count": 1,
+      "elapsed_ms": 1896,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380092164,
+      "sha256": "59e7c1f56467c8428d31fdb990402b6a3e7ff18e916cb34514ff75337a2adb7c",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 2860,
+      "manifest_sha256": "52fa9684381b7a07030d4f2f4f3730712145eda6e2cbfdd75bfc47a7db760480",
+      "observed_at": 1797380084984,
+      "sha256": "c776f44f1e670fe81452798bbe8fd08516b820a6c94920166341ffc6554726fb",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USD.INVERSE"
+    }
+  },
+  "gate.linear": {
+    "catalog": {
+      "count": 1035,
+      "elapsed_ms": 99199,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797380090622,
+      "sha256": "4aceca9da9447b62ff592a0f5db87e441c7a89ddc92f0ac976008035c3f7236a",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    },
+    "quotes": {
+      "count": 1035,
+      "elapsed_ms": 134854,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797379991423,
+      "sha256": "d03ee845f05e6975b28217749c70a4d5abedff8d409fe0bdfe327ef44929dfa3",
+      "status": "PARTIAL",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 919,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797380062428,
+      "sha256": "fe5c37f19c11697e21ac10d76c6bcdc04a7179c42b67301a868868afda5b8f29",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    },
+    "rest.funding": {
+      "count": 50,
+      "elapsed_ms": 916,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797380063344,
+      "sha256": "6f7c567151160892f777f06ed9205f2d3e38bd5cead532f7712031a19e6c80fd",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    },
+    "rest.liquidations": {
+      "count": 50,
+      "elapsed_ms": 905,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797380066037,
+      "sha256": "88ea6fcc32aada248ff05e95d078124bba282ae9909ca98f4a73490126937a00",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 895,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797380064239,
+      "sha256": "f48b1a6afe6cf0f3867046524f695bf683bb76d95a19836fc83c8d2146f8cc24",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 893,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797380065132,
+      "sha256": "6584314ac60865082e3e6e4c00112c588515cad1e262969421a22d146d93ef6d",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 891,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797380061509,
+      "sha256": "ffc66594bc6f8c84808a3c12cabf4cbd70da9e82f6487748b75e9ab1617dad46",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 1376,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797380068808,
+      "sha256": "346c50270ccf028f57b6f13dc1aaaa82902199143ceccd5947cbde74d65a438d",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    },
+    "ws.funding": {
+      "count": 1,
+      "elapsed_ms": 1829,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797380070637,
+      "sha256": "f4b5878eaa8df8d58a2197578ad01ce61168315dcb75049d2d4b1059743d5504",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    },
+    "ws.open_interest": {
+      "count": 1,
+      "elapsed_ms": 1818,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797380072455,
+      "sha256": "67b32022961fac28b48bdffa21780b226039cb27e479f79dd16a50b9a6f1e1bf",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    },
+    "ws.premium": {
+      "count": 1,
+      "elapsed_ms": 1459,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797380073914,
+      "sha256": "bc4011a7577a7558a588dd619469bc67cc3914a08125f5734ef0b89a2ef3e251",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 1394,
+      "manifest_sha256": "7b5f36e7ca09159d6250a222ab9b64d7411e8c36751375f7428f143cba1f1a17",
+      "observed_at": 1797380067432,
+      "sha256": "997cc5807fd87bd912f6796fbdebbef54ae02b694a66c8fc34d6ce5c6180e981",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT.LINEAR"
+    }
+  },
+  "gate.spot": {
+    "catalog": {
+      "elapsed_ms": 127478,
+      "error": "OSError Public exchange transport unavailable.",
+      "manifest_sha256": "959ad7581f7f75fb7e6c3b5a0574fad58d78d8da45a2b18bc737d267cb36761b",
+      "observed_at": 1797379914721,
+      "status": "UNAVAILABLE",
+      "symbol": "GATE:BTC_USDT"
+    },
+    "quotes": {
+      "count": 3,
+      "elapsed_ms": 39743,
+      "manifest_sha256": "959ad7581f7f75fb7e6c3b5a0574fad58d78d8da45a2b18bc737d267cb36761b",
+      "observed_at": 1797379787244,
+      "sha256": "477dcda59c801752aa2ddc1e6b6f5b52e4474cf829cd342fef410c2118c3b7d4",
+      "status": "PARTIAL",
+      "symbol": "GATE:BTC_USDT"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 914,
+      "manifest_sha256": "959ad7581f7f75fb7e6c3b5a0574fad58d78d8da45a2b18bc737d267cb36761b",
+      "observed_at": 1797379916557,
+      "sha256": "3b24662b14d969c0a11591643e81c2e21796e6716e7d821b55246c89b0747b05",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 922,
+      "manifest_sha256": "959ad7581f7f75fb7e6c3b5a0574fad58d78d8da45a2b18bc737d267cb36761b",
+      "observed_at": 1797379915643,
+      "sha256": "d3c7a38941b8cdd5848f786e1c29fdea0ed3b793a443aab64d38d0ecbb79f9c8",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 2229,
+      "manifest_sha256": "959ad7581f7f75fb7e6c3b5a0574fad58d78d8da45a2b18bc737d267cb36761b",
+      "observed_at": 1797379922334,
+      "sha256": "61729dc39c404828bc74dab6f54f11f2d6e544ae1927c25d58b9bb6be388f94e",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 3549,
+      "manifest_sha256": "959ad7581f7f75fb7e6c3b5a0574fad58d78d8da45a2b18bc737d267cb36761b",
+      "observed_at": 1797379920106,
+      "sha256": "57f6db9284b6b222db16baea3bdc3f1408f8d378d32f25b41bfcca3509a5ea33",
+      "status": "VERIFIED",
+      "symbol": "GATE:BTC_USDT"
+    }
+  },
+  "htx.inverse": {
+    "catalog": {
+      "count": 5,
+      "elapsed_ms": 730,
+      "manifest_sha256": "b6b693c9802e0129d52f6a324e2c1ee385c113c96e8f308ba129023aa0d3f4fd",
+      "observed_at": 1797379762000,
+      "sha256": "935f8759e180f92661827a360c629cde97f2bd76e227e79b34bcc84c87daf7a9",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USD.INVERSE"
+    },
+    "quotes": {
+      "count": 5,
+      "elapsed_ms": 720,
+      "manifest_sha256": "b6b693c9802e0129d52f6a324e2c1ee385c113c96e8f308ba129023aa0d3f4fd",
+      "observed_at": 1797379761270,
+      "sha256": "fe4b5c1526bf0c1a42f072489be697e584ed5ef7199c506c81843373bef69c0a",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USD.INVERSE"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 351,
+      "manifest_sha256": "b6b693c9802e0129d52f6a324e2c1ee385c113c96e8f308ba129023aa0d3f4fd",
+      "observed_at": 1797379762719,
+      "sha256": "02707472f959de53f73397aff0926b3bc52823b826896465f8d82ff8d51c2146",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USD.INVERSE"
+    },
+    "rest.funding": {
+      "count": 50,
+      "elapsed_ms": 372,
+      "manifest_sha256": "b6b693c9802e0129d52f6a324e2c1ee385c113c96e8f308ba129023aa0d3f4fd",
+      "observed_at": 1797379763092,
+      "sha256": "cb6d564029dd5a9fabd1b6b0d757fb349fff4799e899717af72675f1309d5d1b",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USD.INVERSE"
+    },
+    "rest.liquidations": {
+      "count": 8,
+      "elapsed_ms": 367,
+      "manifest_sha256": "b6b693c9802e0129d52f6a324e2c1ee385c113c96e8f308ba129023aa0d3f4fd",
+      "observed_at": 1797379764511,
+      "sha256": "12cd6768e5bb6bf407d9b2a980c5907486de88fe474b88c9e88d075e7826b1e3",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USD.INVERSE"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 354,
+      "manifest_sha256": "b6b693c9802e0129d52f6a324e2c1ee385c113c96e8f308ba129023aa0d3f4fd",
+      "observed_at": 1797379763446,
+      "sha256": "023d405ae126c46b581dbae252a67ac56a4985cdd8c9618c0410db026f70793a",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USD.INVERSE"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 698,
+      "manifest_sha256": "b6b693c9802e0129d52f6a324e2c1ee385c113c96e8f308ba129023aa0d3f4fd",
+      "observed_at": 1797379764144,
+      "sha256": "ad702fb5034466926b4c60d8db0a73be647a595e90bd21394071380d3d661137",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USD.INVERSE"
+    },
+    "rest.trades": {
+      "count": 30,
+      "elapsed_ms": 369,
+      "manifest_sha256": "b6b693c9802e0129d52f6a324e2c1ee385c113c96e8f308ba129023aa0d3f4fd",
+      "observed_at": 1797379762368,
+      "sha256": "8c8a3092e50feefb9981b7b94a97492cddfde01666821897c460af726980c1b9",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USD.INVERSE"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 913,
+      "manifest_sha256": "b6b693c9802e0129d52f6a324e2c1ee385c113c96e8f308ba129023aa0d3f4fd",
+      "observed_at": 1797379766847,
+      "sha256": "cac3fbe788a2019e612dc5d621e0644813d2dd7c5e6ed06ec9975d20e62d3ad3",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USD.INVERSE"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 1423,
+      "manifest_sha256": "b6b693c9802e0129d52f6a324e2c1ee385c113c96e8f308ba129023aa0d3f4fd",
+      "observed_at": 1797379765934,
+      "sha256": "f513b24d9c77f1482542d6ce7509456afb03d0651c562b7a12e9bc180c602b7d",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USD.INVERSE"
+    }
+  },
+  "htx.linear": {
+    "catalog": {
+      "count": 437,
+      "elapsed_ms": 1446,
+      "manifest_sha256": "a8503651e4ac2ef8b358cc63cf7265c577245126a81411910a0e7b885559ee88",
+      "observed_at": 1797379756080,
+      "sha256": "c4f493b5eac0fed5b8e5a14416c9ac02e2e31ab87164ffe3747f3e3e7421c3b8",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USDT.LINEAR"
+    },
+    "quotes": {
+      "count": 437,
+      "elapsed_ms": 810,
+      "manifest_sha256": "a8503651e4ac2ef8b358cc63cf7265c577245126a81411910a0e7b885559ee88",
+      "observed_at": 1797379754634,
+      "sha256": "62711d3c58e3739c090d1bed409bd9d82b41fec641682078f70526b0fbd75078",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USDT.LINEAR"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 359,
+      "manifest_sha256": "a8503651e4ac2ef8b358cc63cf7265c577245126a81411910a0e7b885559ee88",
+      "observed_at": 1797379756836,
+      "sha256": "eccf68d9fbdc0cd71267427c5809262d5873501c0958156dd11a307cc04f8269",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USDT.LINEAR"
+    },
+    "rest.funding": {
+      "count": 50,
+      "elapsed_ms": 386,
+      "manifest_sha256": "a8503651e4ac2ef8b358cc63cf7265c577245126a81411910a0e7b885559ee88",
+      "observed_at": 1797379757222,
+      "sha256": "1288646ac35a342e3f165c8081c754ab81257e0550e6e88147565679c1837cff",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USDT.LINEAR"
+    },
+    "rest.liquidations": {
+      "count": 24,
+      "elapsed_ms": 365,
+      "manifest_sha256": "a8503651e4ac2ef8b358cc63cf7265c577245126a81411910a0e7b885559ee88",
+      "observed_at": 1797379758680,
+      "sha256": "4023f6e9b7129d409d6859c0e6f741d71a78b4371cd15dce466e9562de9bcf92",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USDT.LINEAR"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 369,
+      "manifest_sha256": "a8503651e4ac2ef8b358cc63cf7265c577245126a81411910a0e7b885559ee88",
+      "observed_at": 1797379757591,
+      "sha256": "071c84e70f7a548353c6b4adf4458cbf7f21fe5f2a8fcdb4ea773e00c2a6df76",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USDT.LINEAR"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 725,
+      "manifest_sha256": "a8503651e4ac2ef8b358cc63cf7265c577245126a81411910a0e7b885559ee88",
+      "observed_at": 1797379758315,
+      "sha256": "228e431b199139ae2f5b27494f7c5efc6848c21340fdbbaa544cfb093cc345ff",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USDT.LINEAR"
+    },
+    "rest.trades": {
+      "count": 39,
+      "elapsed_ms": 397,
+      "manifest_sha256": "a8503651e4ac2ef8b358cc63cf7265c577245126a81411910a0e7b885559ee88",
+      "observed_at": 1797379756477,
+      "sha256": "5375ee48e25a99e980092064888abc24710daea6c916e140f202f714414ab634",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USDT.LINEAR"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 929,
+      "manifest_sha256": "a8503651e4ac2ef8b358cc63cf7265c577245126a81411910a0e7b885559ee88",
+      "observed_at": 1797379760543,
+      "sha256": "5281db389df48936c6bb878662e4702c8ad9ddcfb93daf5355cf45a91fa728ee",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USDT.LINEAR"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 934,
+      "manifest_sha256": "a8503651e4ac2ef8b358cc63cf7265c577245126a81411910a0e7b885559ee88",
+      "observed_at": 1797379759614,
+      "sha256": "db706943e335f0567b6103c85552679615b95614f8f6f3b9a2a19bbd528b8942",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTC-USDT.LINEAR"
+    }
+  },
+  "htx.spot": {
+    "catalog": {
+      "count": 2215,
+      "elapsed_ms": 2656,
+      "manifest_sha256": "a9bc013931cd11c635ffb25f4d165f844498b12a55a59c57dfd3d142e1e56019",
+      "observed_at": 1797379751031,
+      "sha256": "81c820afccce72921302312004343fea2de6ba61017bfeb9bd04f7b6a3f63934",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTCUSDT"
+    },
+    "quotes": {
+      "count": 634,
+      "elapsed_ms": 873,
+      "manifest_sha256": "a9bc013931cd11c635ffb25f4d165f844498b12a55a59c57dfd3d142e1e56019",
+      "observed_at": 1797379748374,
+      "sha256": "3da883ce3ea123eabbbf90f34ac7e1c9e7c8cf12dbf11fd2b48a9c1bc747a4c3",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTCUSDT"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 418,
+      "manifest_sha256": "a9bc013931cd11c635ffb25f4d165f844498b12a55a59c57dfd3d142e1e56019",
+      "observed_at": 1797379751765,
+      "sha256": "0277d372220aa34ec93712ec77ba457466242371d9c28fe0446492bc3b1c57d6",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTCUSDT"
+    },
+    "rest.trades": {
+      "count": 30,
+      "elapsed_ms": 316,
+      "manifest_sha256": "a9bc013931cd11c635ffb25f4d165f844498b12a55a59c57dfd3d142e1e56019",
+      "observed_at": 1797379751347,
+      "sha256": "7aa9668ac2a264c5439a29b1a285807480941886c60b94a4cbf784d498d9afe2",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTCUSDT"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 758,
+      "manifest_sha256": "a9bc013931cd11c635ffb25f4d165f844498b12a55a59c57dfd3d142e1e56019",
+      "observed_at": 1797379753818,
+      "sha256": "c4cfd9d3ec4116aaba7f87d5ba59a445569b77b6fd321d3b45112a622d3b4579",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTCUSDT"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 1295,
+      "manifest_sha256": "a9bc013931cd11c635ffb25f4d165f844498b12a55a59c57dfd3d142e1e56019",
+      "observed_at": 1797379753060,
+      "sha256": "bedd3e4b4b3fe62b44a012e21ff3856a3deedf13c600e6b8615c09430d567ae0",
+      "status": "VERIFIED",
+      "symbol": "HTX:BTCUSDT"
+    }
+  },
+  "kraken.futures": {
+    "catalog": {
+      "elapsed_ms": 122708,
+      "error": "OSError Public exchange transport unavailable.",
+      "manifest_sha256": "5eabb29c4d91e0eb59ffbdfa4c9cf666c8bc37520170af3885d47d87bfbbdaa2",
+      "observed_at": 1797379980256,
+      "status": "UNAVAILABLE",
+      "symbol": "KRAKEN:PF_XBTUSD.FUTURES"
+    },
+    "quotes": {
+      "count": 205,
+      "elapsed_ms": 977,
+      "manifest_sha256": "5eabb29c4d91e0eb59ffbdfa4c9cf666c8bc37520170af3885d47d87bfbbdaa2",
+      "observed_at": 1797379857547,
+      "sha256": "527aad1e20c32df79ccfebfeb750dc7a8e32e9c2d6c1d74db7c93591cbd94b69",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:PF_XBTUSD.FUTURES"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 180,
+      "manifest_sha256": "4dec173bc098c5ffc0905d7a3aa0341c5d83d5868c3122b6099b0b818186a6d6",
+      "observed_at": 1797379915652,
+      "sha256": "0b285d732cf5375560482768a1dcfa2e968d19f1152a96c308e2df5730a5ef7c",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:PF_XBTUSD.FUTURES"
+    },
+    "rest.funding": {
+      "count": 1,
+      "elapsed_ms": 111,
+      "manifest_sha256": "4dec173bc098c5ffc0905d7a3aa0341c5d83d5868c3122b6099b0b818186a6d6",
+      "observed_at": 1797379916033,
+      "sha256": "d7fd6fb649005a0970d3f065007d8bfd9e13c694336999ccc3faa738e4fa639a",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:PF_XBTUSD.FUTURES"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 150,
+      "manifest_sha256": "4dec173bc098c5ffc0905d7a3aa0341c5d83d5868c3122b6099b0b818186a6d6",
+      "observed_at": 1797379916183,
+      "sha256": "a6f55a1acd49ebb06e7896721b1ccb1a0476f288f9e99467db1d638caac064c5",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:PF_XBTUSD.FUTURES"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 138,
+      "manifest_sha256": "4dec173bc098c5ffc0905d7a3aa0341c5d83d5868c3122b6099b0b818186a6d6",
+      "observed_at": 1797379915922,
+      "sha256": "5d971fd606d6b59e16cf15c3f3c9a6fea03516c406eeae85e8d360e2a070c452",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:PF_XBTUSD.FUTURES"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 132,
+      "manifest_sha256": "4dec173bc098c5ffc0905d7a3aa0341c5d83d5868c3122b6099b0b818186a6d6",
+      "observed_at": 1797379915783,
+      "sha256": "a82202d6ac97251be35334f01737b653c1334ae44a93e7b907c6328ccd356f96",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:PF_XBTUSD.FUTURES"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 489,
+      "observed_at": 1797380043416,
+      "sha256": "26f70a1983d68a50b9a13373e078cc06b39ed1080fdb75b9951f62b0cb089fc6",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:PF_DOGEUSD.FUTURES"
+    },
+    "ws.funding": {
+      "count": 1,
+      "elapsed_ms": 387,
+      "manifest_sha256": "4dec173bc098c5ffc0905d7a3aa0341c5d83d5868c3122b6099b0b818186a6d6",
+      "observed_at": 1797379933486,
+      "sha256": "261e30cc4b98a5aaa7132c3276504c2ca5b9adcde230076f7631cada9a8ca179",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:PF_XBTUSD.FUTURES"
+    },
+    "ws.open_interest": {
+      "count": 1,
+      "elapsed_ms": 394,
+      "manifest_sha256": "4dec173bc098c5ffc0905d7a3aa0341c5d83d5868c3122b6099b0b818186a6d6",
+      "observed_at": 1797379933879,
+      "sha256": "f2a593feb19b1568fab791e16cdbf0926d7b8fd7300d76767fc65e0f9b73be69",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:PF_XBTUSD.FUTURES"
+    },
+    "ws.premium": {
+      "count": 1,
+      "elapsed_ms": 407,
+      "manifest_sha256": "4dec173bc098c5ffc0905d7a3aa0341c5d83d5868c3122b6099b0b818186a6d6",
+      "observed_at": 1797379933098,
+      "sha256": "2e611dc20bae82041ae8138f501009875d73fa2224e784047a51af1f78f90794",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:PF_XBTUSD.FUTURES"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 2427,
+      "manifest_sha256": "4dec173bc098c5ffc0905d7a3aa0341c5d83d5868c3122b6099b0b818186a6d6",
+      "observed_at": 1797379932691,
+      "sha256": "c38d0ab8fc2d492ac9340a545cd4ff7f2014637a31df9bf9993f0fc2efbefac5",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:PF_XBTUSD.FUTURES"
+    }
+  },
+  "kraken.spot": {
+    "catalog": {
+      "count": 1440,
+      "elapsed_ms": 2170,
+      "manifest_sha256": "ce1f4dad14c57a2bb0b03e1dd2bd4db17c5821842f33de106cb979acee3e78fa",
+      "observed_at": 1797379755114,
+      "sha256": "eb839609b107147e97a71ec6b459e210991fa350079445210cfa99bdc39e45f4",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:XBTUSD"
+    },
+    "quotes": {
+      "count": 1286,
+      "elapsed_ms": 5442,
+      "manifest_sha256": "ce1f4dad14c57a2bb0b03e1dd2bd4db17c5821842f33de106cb979acee3e78fa",
+      "observed_at": 1797379752944,
+      "sha256": "7d3185ae96b9e2de04da1d6bdda8d94e8f850b3bca82206b4f30c432d16f5757",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:XBTUSD"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 404,
+      "manifest_sha256": "ce1f4dad14c57a2bb0b03e1dd2bd4db17c5821842f33de106cb979acee3e78fa",
+      "observed_at": 1797379755519,
+      "sha256": "8bdceaa930c310d803c327cd1f18bf426632171e3439e6e1e53ff2006b7eb8b3",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:XBTUSD"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 241,
+      "manifest_sha256": "ce1f4dad14c57a2bb0b03e1dd2bd4db17c5821842f33de106cb979acee3e78fa",
+      "observed_at": 1797379755760,
+      "sha256": "6ff70c801b62a5aad18d875ccb0f7dbe15d76802495bffcd39dc9bdc42f3f79e",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:XBTUSD"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 853,
+      "manifest_sha256": "ce1f4dad14c57a2bb0b03e1dd2bd4db17c5821842f33de106cb979acee3e78fa",
+      "observed_at": 1797379756613,
+      "sha256": "b5de2479727be010a4d4563ba14a68ef653acb4ddbfc7198736a6d44a934dd53",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:XBTUSD"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 442,
+      "manifest_sha256": "ce1f4dad14c57a2bb0b03e1dd2bd4db17c5821842f33de106cb979acee3e78fa",
+      "observed_at": 1797379757055,
+      "sha256": "c2817c70d70828190f6294b8f4259d5b553dfdb2d06abf496b41f217be38479e",
+      "status": "VERIFIED",
+      "symbol": "KRAKEN:XBTUSD"
+    }
+  },
+  "kucoin.inverse": {
+    "catalog": {
+      "count": 5,
+      "elapsed_ms": 864,
+      "manifest_sha256": "66dac877bce22ed7ee8a3daf427c30d5d3b61152031c3bc451b21c543df2ae22",
+      "observed_at": 1797379770315,
+      "sha256": "1efae1bb4bafe3d86ae40a669cd990849fee46ae95f4fd80665190e08aa3cc07",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDM.INVERSE"
+    },
+    "quotes": {
+      "count": 5,
+      "elapsed_ms": 903,
+      "manifest_sha256": "66dac877bce22ed7ee8a3daf427c30d5d3b61152031c3bc451b21c543df2ae22",
+      "observed_at": 1797379769451,
+      "sha256": "ea441bd9c4b3586bec1e859cb241b680cc734f7f72504099340d9125b1404acf",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDM.INVERSE"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 331,
+      "manifest_sha256": "66dac877bce22ed7ee8a3daf427c30d5d3b61152031c3bc451b21c543df2ae22",
+      "observed_at": 1797379770989,
+      "sha256": "077078b2f62a67a62414d084419cffc788d8ee17cbf7a2a4ba88e4f600cbcf99",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDM.INVERSE"
+    },
+    "rest.funding": {
+      "count": 21,
+      "elapsed_ms": 689,
+      "manifest_sha256": "66dac877bce22ed7ee8a3daf427c30d5d3b61152031c3bc451b21c543df2ae22",
+      "observed_at": 1797379771678,
+      "sha256": "7bf4f2ab86cfe5f6d6dcd9ef81fa89c9881de126700bb57d7e71e2e8ec2f6bc0",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDM.INVERSE"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 674,
+      "manifest_sha256": "66dac877bce22ed7ee8a3daf427c30d5d3b61152031c3bc451b21c543df2ae22",
+      "observed_at": 1797379772351,
+      "sha256": "312917f32cbbf803eddfcba6b7c29e6223745c6c440dc806d560c0e73cea56a0",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDM.INVERSE"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 661,
+      "manifest_sha256": "66dac877bce22ed7ee8a3daf427c30d5d3b61152031c3bc451b21c543df2ae22",
+      "observed_at": 1797379773013,
+      "sha256": "467d352126ab1883fcead639aff08deedabe9868690ed9819250fe5f99b4e7ba",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDM.INVERSE"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 344,
+      "manifest_sha256": "66dac877bce22ed7ee8a3daf427c30d5d3b61152031c3bc451b21c543df2ae22",
+      "observed_at": 1797379770658,
+      "sha256": "a482e0d92915f22e5c82cf36bfe271f4a1ce170ffd86e20dd13aceea219486ca",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDM.INVERSE"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 2093,
+      "manifest_sha256": "66dac877bce22ed7ee8a3daf427c30d5d3b61152031c3bc451b21c543df2ae22",
+      "observed_at": 1797379781527,
+      "sha256": "edfe4d4dea0ab2cb775211607d90eba0ad0341f91dfc007770d0aaacf29f0d71",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDM.INVERSE"
+    },
+    "ws.premium": {
+      "count": 1,
+      "elapsed_ms": 3401,
+      "manifest_sha256": "66dac877bce22ed7ee8a3daf427c30d5d3b61152031c3bc451b21c543df2ae22",
+      "observed_at": 1797379784928,
+      "sha256": "a06bdebc5a3a4e5a1e81a5d92bb7e7b7b9c16e76ca3021c6bf7d7c8d79fe25de",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDM.INVERSE"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 6421,
+      "manifest_sha256": "66dac877bce22ed7ee8a3daf427c30d5d3b61152031c3bc451b21c543df2ae22",
+      "observed_at": 1797379779434,
+      "sha256": "0fdb04b2d85058cb2f6a3ab757f8b0b1f46d5996981f868bcfbad807fe4f29df",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDM.INVERSE"
+    }
+  },
+  "kucoin.linear": {
+    "catalog": {
+      "count": 728,
+      "elapsed_ms": 897,
+      "manifest_sha256": "ce6f9e5d0eef1a89667867e3ad8bba908367a34219ca4451e4c054ad91b6a00d",
+      "observed_at": 1797379756181,
+      "sha256": "9290bccdcd57daf54b1f07c8a194e1338e9221d4fdb24d58ef852a7c52e4dae7",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDTM.LINEAR"
+    },
+    "quotes": {
+      "count": 728,
+      "elapsed_ms": 946,
+      "manifest_sha256": "ce6f9e5d0eef1a89667867e3ad8bba908367a34219ca4451e4c054ad91b6a00d",
+      "observed_at": 1797379755284,
+      "sha256": "2dc9928802f632f1464c2d81cd96234be5f3776636bb216182a068a13bb570d0",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDTM.LINEAR"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 331,
+      "manifest_sha256": "ce6f9e5d0eef1a89667867e3ad8bba908367a34219ca4451e4c054ad91b6a00d",
+      "observed_at": 1797379756841,
+      "sha256": "745d70ec35817cccc006eabe5c6757f4a65acdb951a0867869c92f0981631e91",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDTM.LINEAR"
+    },
+    "rest.funding": {
+      "count": 21,
+      "elapsed_ms": 677,
+      "manifest_sha256": "ce6f9e5d0eef1a89667867e3ad8bba908367a34219ca4451e4c054ad91b6a00d",
+      "observed_at": 1797379757519,
+      "sha256": "fc8fa7b11da58ff5ba3320ad3f483929de090ef16ab2724db4f4b05bc85a2866",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDTM.LINEAR"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 655,
+      "manifest_sha256": "ce6f9e5d0eef1a89667867e3ad8bba908367a34219ca4451e4c054ad91b6a00d",
+      "observed_at": 1797379758173,
+      "sha256": "adb83b4e5dc9298507e9562845b0127dbb1f92c5dd1ea338079acb2ee6161c91",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDTM.LINEAR"
+    },
+    "rest.premium": {
+      "count": 1,
+      "elapsed_ms": 662,
+      "manifest_sha256": "ce6f9e5d0eef1a89667867e3ad8bba908367a34219ca4451e4c054ad91b6a00d",
+      "observed_at": 1797379758836,
+      "sha256": "a154c27156edf3a21532df1a60f611a57a76b69f494f7dc0226550945b4aa9d5",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDTM.LINEAR"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 329,
+      "manifest_sha256": "ce6f9e5d0eef1a89667867e3ad8bba908367a34219ca4451e4c054ad91b6a00d",
+      "observed_at": 1797379756510,
+      "sha256": "f27b09b56e4cb5d5dd016968a7450776e3b57985e3c49ebf945f82727d45e3a4",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDTM.LINEAR"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 1770,
+      "manifest_sha256": "ce6f9e5d0eef1a89667867e3ad8bba908367a34219ca4451e4c054ad91b6a00d",
+      "observed_at": 1797379765834,
+      "sha256": "60097bab9e91cd4b87a1f56684c46bc97a9164104795db85aa63346ee9b338e6",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDTM.LINEAR"
+    },
+    "ws.premium": {
+      "count": 1,
+      "elapsed_ms": 2704,
+      "manifest_sha256": "ce6f9e5d0eef1a89667867e3ad8bba908367a34219ca4451e4c054ad91b6a00d",
+      "observed_at": 1797379768538,
+      "sha256": "96d8a5c651b9cab5543d80b123202d4fb1bc3cd537d6415d1697559ea1b8aa6a",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDTM.LINEAR"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 5228,
+      "manifest_sha256": "ce6f9e5d0eef1a89667867e3ad8bba908367a34219ca4451e4c054ad91b6a00d",
+      "observed_at": 1797379764064,
+      "sha256": "b8ed4ed7520b398da3ea31a286102326f7026b464049ee1a1edc5d867d989fec",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:XBTUSDTM.LINEAR"
+    }
+  },
+  "kucoin.spot": {
+    "catalog": {
+      "count": 967,
+      "elapsed_ms": 818,
+      "manifest_sha256": "87384983060be84c4a84efa531a25c115061d4fcfee35469cc4cca4fabb33e6e",
+      "observed_at": 1797379748851,
+      "sha256": "e05b3269c71750a55e21741f03280dee3452208545c7c9a869b38d613e39cdc1",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:BTC-USDT"
+    },
+    "quotes": {
+      "count": 967,
+      "elapsed_ms": 492,
+      "manifest_sha256": "87384983060be84c4a84efa531a25c115061d4fcfee35469cc4cca4fabb33e6e",
+      "observed_at": 1797379748033,
+      "sha256": "d9fa101c874797e84751ed93d3744441836529a26e852f0497688ec74b15d944",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:BTC-USDT"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 348,
+      "manifest_sha256": "87384983060be84c4a84efa531a25c115061d4fcfee35469cc4cca4fabb33e6e",
+      "observed_at": 1797379749540,
+      "sha256": "d04090697494415049424fb5598e93f40c5ea80e3b70ee487f7a9382a32dbdc0",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:BTC-USDT"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 342,
+      "manifest_sha256": "87384983060be84c4a84efa531a25c115061d4fcfee35469cc4cca4fabb33e6e",
+      "observed_at": 1797379749193,
+      "sha256": "83179d69b4f5b4f85e6099f8c7705a098ed2ecfddbc7a98bb4fa4aeff4301fca",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:BTC-USDT"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 2130,
+      "manifest_sha256": "87384983060be84c4a84efa531a25c115061d4fcfee35469cc4cca4fabb33e6e",
+      "observed_at": 1797379754331,
+      "sha256": "531f542e093384a81f44c4cab1bc2ea69264a77cd5cca2d1163c0b8543a85bbb",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:BTC-USDT"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 2661,
+      "manifest_sha256": "87384983060be84c4a84efa531a25c115061d4fcfee35469cc4cca4fabb33e6e",
+      "observed_at": 1797379752201,
+      "sha256": "675eabc492171b9b08646d88cbbc8764b2f76c8222283a06e107ebac86b6eb62",
+      "status": "VERIFIED",
+      "symbol": "KUCOIN:BTC-USDT"
+    }
+  },
+  "moex.bonds": {
+    "catalog": {
+      "count": 64,
+      "elapsed_ms": 67,
+      "manifest_sha256": "4be9517dcea9bf92e58491347bb1205a779196d933ead4c39904024d45987893",
+      "observed_at": 1797379748379,
+      "sha256": "b930d9a40e903cb67a0f32abb059a1deec4504603668cb08c2a11073774cb4af",
+      "status": "VERIFIED",
+      "symbol": "MOEX:SU26238RMFS4.BONDS"
+    },
+    "quotes": {
+      "count": 62,
+      "elapsed_ms": 105,
+      "manifest_sha256": "4be9517dcea9bf92e58491347bb1205a779196d933ead4c39904024d45987893",
+      "observed_at": 1797379748312,
+      "sha256": "8bb6c30f724bad6e3d7692cc9116d01acffb26c74af41f9a7b31c69aaf310fc1",
+      "status": "VERIFIED",
+      "symbol": "MOEX:SU26238RMFS4.BONDS"
+    },
+    "rest.amortizations": {
+      "count": 1,
+      "elapsed_ms": 47,
+      "manifest_sha256": "4be9517dcea9bf92e58491347bb1205a779196d933ead4c39904024d45987893",
+      "observed_at": 1797379748772,
+      "sha256": "f77709f65facf2ce015bfb51533653c673a4515d887366063b69dd4dbe9536bc",
+      "status": "VERIFIED",
+      "symbol": "MOEX:SU26238RMFS4.BONDS"
+    },
+    "rest.bond_terms": {
+      "count": 1,
+      "elapsed_ms": 138,
+      "manifest_sha256": "4be9517dcea9bf92e58491347bb1205a779196d933ead4c39904024d45987893",
+      "observed_at": 1797379748658,
+      "sha256": "e65253aaca447a5b10b93e12e0d57e1f232c69572ad0b586ee52e738ebc4b71c",
+      "status": "VERIFIED",
+      "symbol": "MOEX:SU26238RMFS4.BONDS"
+    },
+    "rest.coupons": {
+      "count": 20,
+      "elapsed_ms": 67,
+      "manifest_sha256": "4be9517dcea9bf92e58491347bb1205a779196d933ead4c39904024d45987893",
+      "observed_at": 1797379748725,
+      "sha256": "7cad746d2fbddd926fbe2fb8f80f161efd6e7a3c8a13731550f0b236524a9876",
+      "status": "VERIFIED",
+      "symbol": "MOEX:SU26238RMFS4.BONDS"
+    },
+    "rest.quotes": {
+      "count": 1,
+      "elapsed_ms": 65,
+      "manifest_sha256": "4be9517dcea9bf92e58491347bb1205a779196d933ead4c39904024d45987893",
+      "observed_at": 1797379748444,
+      "sha256": "627d4d5e5fcca650197f487ada628dd765f91a8734ad3aeb944f61a234452a43",
+      "status": "VERIFIED",
+      "symbol": "MOEX:SU26238RMFS4.BONDS"
+    },
+    "rest.trades": {
+      "count": 0,
+      "elapsed_ms": 76,
+      "manifest_sha256": "4be9517dcea9bf92e58491347bb1205a779196d933ead4c39904024d45987893",
+      "observed_at": 1797379748520,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "UNVERIFIED",
+      "symbol": "MOEX:SU26238RMFS4.BONDS"
+    }
+  },
+  "moex.equities": {
+    "catalog": {
+      "count": 514,
+      "elapsed_ms": 74,
+      "manifest_sha256": "18f11f3039503bd7951d51faf752b5b142dff9802d4de1a4aeac8a63aaa75542",
+      "observed_at": 1797379747809,
+      "sha256": "f0fa68f4a9a503174f955d6e501443fac87dbc4a3f7b9eda568596b9651b5348",
+      "status": "VERIFIED",
+      "symbol": "MOEX:SBER"
+    },
+    "quotes": {
+      "count": 452,
+      "elapsed_ms": 193,
+      "manifest_sha256": "18f11f3039503bd7951d51faf752b5b142dff9802d4de1a4aeac8a63aaa75542",
+      "observed_at": 1797379747735,
+      "sha256": "93cab8c55dbce84242e2a26e5857c522b2959abcc43cc0636a96de990a449895",
+      "status": "VERIFIED",
+      "symbol": "MOEX:SBER"
+    },
+    "rest.auctions": {
+      "count": 1,
+      "elapsed_ms": 58,
+      "manifest_sha256": "18f11f3039503bd7951d51faf752b5b142dff9802d4de1a4aeac8a63aaa75542",
+      "observed_at": 1797379748020,
+      "sha256": "eb38e7a2bc34c6939ddc3d9c98645159e91520778cc9c0430143cd06c1479f72",
+      "status": "VERIFIED",
+      "symbol": "MOEX:SBER"
+    },
+    "rest.dividends": {
+      "elapsed_ms": 55,
+      "error": "ValueError Missing ISS table dividends.",
+      "manifest_sha256": "18f11f3039503bd7951d51faf752b5b142dff9802d4de1a4aeac8a63aaa75542",
+      "observed_at": 1797379747962,
+      "status": "UNAVAILABLE",
+      "symbol": "MOEX:SBER"
+    },
+    "rest.quotes": {
+      "count": 1,
+      "elapsed_ms": 42,
+      "manifest_sha256": "18f11f3039503bd7951d51faf752b5b142dff9802d4de1a4aeac8a63aaa75542",
+      "observed_at": 1797379747851,
+      "sha256": "1694019282788d8d33d9861f33271e6f566bb38f9a1dc97501401fb9b81dcb26",
+      "status": "VERIFIED",
+      "symbol": "MOEX:SBER"
+    },
+    "rest.splits": {
+      "count": 1,
+      "elapsed_ms": 319,
+      "observed_at": 1797380114031,
+      "sha256": "71d222115801eef79846f22572e732b695b85c7fe155d8625d78c29472196954",
+      "status": "VERIFIED",
+      "symbol": "MOEX:TRNFP"
+    },
+    "rest.trades": {
+      "count": 0,
+      "elapsed_ms": 55,
+      "manifest_sha256": "18f11f3039503bd7951d51faf752b5b142dff9802d4de1a4aeac8a63aaa75542",
+      "observed_at": 1797379747906,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "UNVERIFIED",
+      "symbol": "MOEX:SBER"
+    }
+  },
+  "moex.futures": {
+    "catalog": {
+      "count": 669,
+      "elapsed_ms": 84,
+      "manifest_sha256": "be0e1b35f3ae1f2d830f6018add777e5f68473ebd5f43d01b033d20184bc88bd",
+      "observed_at": 1797379749541,
+      "sha256": "1823549e46d6f2d0aae1025fd2869b9fe03d6071357f9e5355cf893de236b397",
+      "status": "VERIFIED",
+      "symbol": "MOEX:CRZ6.FUTURES"
+    },
+    "quotes": {
+      "count": 505,
+      "elapsed_ms": 154,
+      "manifest_sha256": "be0e1b35f3ae1f2d830f6018add777e5f68473ebd5f43d01b033d20184bc88bd",
+      "observed_at": 1797379749456,
+      "sha256": "a2e33fb09b810d60a4f3dbe0d8daed75b63296f02bbd6e5a99b1688c08e41a2b",
+      "status": "VERIFIED",
+      "symbol": "MOEX:CRZ6.FUTURES"
+    },
+    "rest.expiry": {
+      "count": 1,
+      "elapsed_ms": 124,
+      "manifest_sha256": "be0e1b35f3ae1f2d830f6018add777e5f68473ebd5f43d01b033d20184bc88bd",
+      "observed_at": 1797379750160,
+      "sha256": "3c770d34bbb4a5c7155669c599f1be888430a37b299d6cee59c0e737db390409",
+      "status": "VERIFIED",
+      "symbol": "MOEX:CRZ6.FUTURES"
+    },
+    "rest.quotes": {
+      "count": 1,
+      "elapsed_ms": 55,
+      "manifest_sha256": "be0e1b35f3ae1f2d830f6018add777e5f68473ebd5f43d01b033d20184bc88bd",
+      "observed_at": 1797379749595,
+      "sha256": "946bee6275bb0fc9fb71e57e1cf637ee354f86c33bea3023b5d31f9ab4364c39",
+      "status": "VERIFIED",
+      "symbol": "MOEX:CRZ6.FUTURES"
+    },
+    "rest.trades": {
+      "count": 0,
+      "elapsed_ms": 441,
+      "manifest_sha256": "be0e1b35f3ae1f2d830f6018add777e5f68473ebd5f43d01b033d20184bc88bd",
+      "observed_at": 1797379750036,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "UNVERIFIED",
+      "symbol": "MOEX:CRZ6.FUTURES"
+    }
+  },
+  "moex.fx": {
+    "catalog": {
+      "count": 200,
+      "elapsed_ms": 82,
+      "manifest_sha256": "d903bb2b30923a9d703ac2bb5a7fc69f010f52eb68ffe81948af888af64052be",
+      "observed_at": 1797379748935,
+      "sha256": "587483101198a26d076e9d4d4faa6afed6e69d484cbe9182b33585f2c00ed425",
+      "status": "VERIFIED",
+      "symbol": "MOEX:USD000UTSTOM.FX"
+    },
+    "quotes": {
+      "count": 23,
+      "elapsed_ms": 73,
+      "manifest_sha256": "d903bb2b30923a9d703ac2bb5a7fc69f010f52eb68ffe81948af888af64052be",
+      "observed_at": 1797379748853,
+      "sha256": "b1b70d8b6c19da5b30fa819ed9b3a37eab1be8830bbb81ab37b150f21fc0a045",
+      "status": "VERIFIED",
+      "symbol": "MOEX:USD000UTSTOM.FX"
+    },
+    "rest.quotes": {
+      "count": 1,
+      "elapsed_ms": 129,
+      "manifest_sha256": "d903bb2b30923a9d703ac2bb5a7fc69f010f52eb68ffe81948af888af64052be",
+      "observed_at": 1797379749064,
+      "sha256": "0b496bdcfc8b7a8d45598a995e39bd9d35703ce740a99b9119bf4bfc3da1470f",
+      "status": "VERIFIED",
+      "symbol": "MOEX:USD000UTSTOM.FX"
+    }
+  },
+  "moex.index": {
+    "catalog": {
+      "count": 69,
+      "elapsed_ms": 68,
+      "manifest_sha256": "d393daf16aa5f7aaa96d0478b9af1501b3bb2ce32895c79bbf28bd49a30235f3",
+      "observed_at": 1797379749221,
+      "sha256": "3a58b4396e4c3722d1e83ec93729cc942b9594262976d1949424a358b8c7aa35",
+      "status": "VERIFIED",
+      "symbol": "MOEX:IMOEX.INDEX"
+    },
+    "quotes": {
+      "count": 69,
+      "elapsed_ms": 56,
+      "manifest_sha256": "d393daf16aa5f7aaa96d0478b9af1501b3bb2ce32895c79bbf28bd49a30235f3",
+      "observed_at": 1797379749154,
+      "sha256": "7f6523392e83aaad2e47b4729fa13d26802a1031e329744ccf23466605f284dd",
+      "status": "VERIFIED",
+      "symbol": "MOEX:IMOEX.INDEX"
+    },
+    "rest.quotes": {
+      "count": 1,
+      "elapsed_ms": 77,
+      "manifest_sha256": "d393daf16aa5f7aaa96d0478b9af1501b3bb2ce32895c79bbf28bd49a30235f3",
+      "observed_at": 1797379749298,
+      "sha256": "82293e036b3a3d3bd1775257b43dcd2d54c7844b8991e1483868e35a7319eb96",
+      "status": "VERIFIED",
+      "symbol": "MOEX:IMOEX.INDEX"
+    }
+  },
+  "moex.options": {
+    "catalog": {
+      "count": 41614,
+      "elapsed_ms": 1353,
+      "manifest_sha256": "3fe4a9e9b00aa90561122dae2f1e7d367e0f8751f678544a5af7997a3b4fa550",
+      "observed_at": 1797379752383,
+      "sha256": "39063e3f80ef05db07c6efc70c5687fff1ba47688994e497f019d562cb887cdd",
+      "status": "VERIFIED",
+      "symbol": "MOEX:AL22.5CX6E.OPTIONS"
+    },
+    "quotes": {
+      "count": 942,
+      "elapsed_ms": 857,
+      "manifest_sha256": "3fe4a9e9b00aa90561122dae2f1e7d367e0f8751f678544a5af7997a3b4fa550",
+      "observed_at": 1797379751028,
+      "sha256": "8dcb66b8034f1b5734f081cf5432f4b19472d478b74719f1acaac05dff7b95bd",
+      "status": "VERIFIED",
+      "symbol": "MOEX:AL22.5CX6E.OPTIONS"
+    },
+    "rest.expiry": {
+      "count": 1,
+      "elapsed_ms": 143,
+      "manifest_sha256": "3fe4a9e9b00aa90561122dae2f1e7d367e0f8751f678544a5af7997a3b4fa550",
+      "observed_at": 1797379752717,
+      "sha256": "4824c73a6f6ccf1fd6658771208c1d5cba44595cf551ef7a142862c548fb121c",
+      "status": "VERIFIED",
+      "symbol": "MOEX:AL22.5CX6E.OPTIONS"
+    },
+    "rest.quotes": {
+      "count": 1,
+      "elapsed_ms": 134,
+      "manifest_sha256": "3fe4a9e9b00aa90561122dae2f1e7d367e0f8751f678544a5af7997a3b4fa550",
+      "observed_at": 1797379752524,
+      "sha256": "970a794c25f1541827b61743f957bc1bc08df0d33a0d244a043d168a57528778",
+      "status": "VERIFIED",
+      "symbol": "MOEX:AL22.5CX6E.OPTIONS"
+    },
+    "rest.trades": {
+      "count": 0,
+      "elapsed_ms": 50,
+      "manifest_sha256": "3fe4a9e9b00aa90561122dae2f1e7d367e0f8751f678544a5af7997a3b4fa550",
+      "observed_at": 1797379752574,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "UNVERIFIED",
+      "symbol": "MOEX:AL22.5CX6E.OPTIONS"
+    }
+  },
+  "okx.futures": {
+    "catalog": {
+      "count": 299,
+      "elapsed_ms": 734,
+      "manifest_sha256": "bdde68d42d6d45a432e2a5c50b1f56002358d2e6546f6ddc3d7ce7b39583848b",
+      "observed_at": 1797379772118,
+      "sha256": "35170a995a438aefdddc6753a5f2065a56099017d3221e2dcf8750443141adf7",
+      "status": "VERIFIED",
+      "symbol": "OKX:STRK-USD_UM_XPERP-310919.FUTURES"
+    },
+    "quotes": {
+      "count": 300,
+      "elapsed_ms": 489,
+      "manifest_sha256": "bdde68d42d6d45a432e2a5c50b1f56002358d2e6546f6ddc3d7ce7b39583848b",
+      "observed_at": 1797379771384,
+      "sha256": "eb59271d6e8d035aaa287ba95bf7fa0a93efdb6895bed26fd10e09e5e1af1e8a",
+      "status": "VERIFIED",
+      "symbol": "OKX:STRK-USD_UM_XPERP-310919.FUTURES"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 382,
+      "manifest_sha256": "bdde68d42d6d45a432e2a5c50b1f56002358d2e6546f6ddc3d7ce7b39583848b",
+      "observed_at": 1797379772842,
+      "sha256": "457a8ed9f3b6981a05ed1177f86875707479f983a93ac0334cfec90de9c5ca9f",
+      "status": "VERIFIED",
+      "symbol": "OKX:STRK-USD_UM_XPERP-310919.FUTURES"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 347,
+      "manifest_sha256": "bdde68d42d6d45a432e2a5c50b1f56002358d2e6546f6ddc3d7ce7b39583848b",
+      "observed_at": 1797379773189,
+      "sha256": "e62f3b89574d09beffb7b285add25ac9ea318faa338b65de017b72aa084becc1",
+      "status": "VERIFIED",
+      "symbol": "OKX:STRK-USD_UM_XPERP-310919.FUTURES"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 342,
+      "manifest_sha256": "bdde68d42d6d45a432e2a5c50b1f56002358d2e6546f6ddc3d7ce7b39583848b",
+      "observed_at": 1797379772459,
+      "sha256": "f5f0aa2b72f61a714f5968cdadb7cb3b5bdb04152ad461f9cb33781cd0f082b1",
+      "status": "VERIFIED",
+      "symbol": "OKX:STRK-USD_UM_XPERP-310919.FUTURES"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 1870,
+      "manifest_sha256": "bdde68d42d6d45a432e2a5c50b1f56002358d2e6546f6ddc3d7ce7b39583848b",
+      "observed_at": 1797379787667,
+      "sha256": "efa1d558b60491246bae003da89d47640db7f82f7c80c547d7c0d8dd5b79a334",
+      "status": "VERIFIED",
+      "symbol": "OKX:STRK-USD_UM_XPERP-310919.FUTURES"
+    },
+    "ws.candles_1": {
+      "count": 1,
+      "elapsed_ms": 1403,
+      "manifest_sha256": "bdde68d42d6d45a432e2a5c50b1f56002358d2e6546f6ddc3d7ce7b39583848b",
+      "observed_at": 1797379803115,
+      "sha256": "b1206600f921d216e402c561b403d4f256fe63f2c225ecf6de97e3cdf5d2fde9",
+      "status": "VERIFIED",
+      "symbol": "OKX:STRK-USD_UM_XPERP-310919.FUTURES"
+    },
+    "ws.liquidations": {
+      "count": 0,
+      "elapsed_ms": 12603,
+      "manifest_sha256": "bdde68d42d6d45a432e2a5c50b1f56002358d2e6546f6ddc3d7ce7b39583848b",
+      "observed_at": 1797379801712,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "UNVERIFIED",
+      "symbol": "OKX:STRK-USD_UM_XPERP-310919.FUTURES"
+    },
+    "ws.open_interest": {
+      "count": 1,
+      "elapsed_ms": 1416,
+      "manifest_sha256": "bdde68d42d6d45a432e2a5c50b1f56002358d2e6546f6ddc3d7ce7b39583848b",
+      "observed_at": 1797379804531,
+      "sha256": "bc751fa2dd23a2308567d6c38cb5efccbc634e8bd02186966cebd8c549f2e78c",
+      "status": "VERIFIED",
+      "symbol": "OKX:STRK-USD_UM_XPERP-310919.FUTURES"
+    },
+    "ws.premium": {
+      "count": 1,
+      "elapsed_ms": 1443,
+      "manifest_sha256": "bdde68d42d6d45a432e2a5c50b1f56002358d2e6546f6ddc3d7ce7b39583848b",
+      "observed_at": 1797379789109,
+      "sha256": "1a72661ce62be9915f6e7d70d14700d621dacacd1460dc7d5301d152964dca2d",
+      "status": "VERIFIED",
+      "symbol": "OKX:STRK-USD_UM_XPERP-310919.FUTURES"
+    },
+    "ws.trades": {
+      "count": 0,
+      "elapsed_ms": 12608,
+      "manifest_sha256": "bdde68d42d6d45a432e2a5c50b1f56002358d2e6546f6ddc3d7ce7b39583848b",
+      "observed_at": 1797379785796,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": "UNVERIFIED",
+      "symbol": "OKX:STRK-USD_UM_XPERP-310919.FUTURES"
+    }
+  },
+  "okx.option": {
+    "catalog": {
+      "count": 3210,
+      "elapsed_ms": 2604,
+      "manifest_sha256": "386a7c139a6b712b1151e613b607564dd5adf7cb08d083e9957bd53e9cc79136",
+      "observed_at": 1797379807541,
+      "sha256": "aad857e121369b648f6ca36b85aed0eb980a8a1926f5ecf1a7185f05a5960a5f",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USD-261216-43000-P.OPTION"
+    },
+    "quotes": {
+      "count": 755,
+      "elapsed_ms": 395,
+      "manifest_sha256": "386a7c139a6b712b1151e613b607564dd5adf7cb08d083e9957bd53e9cc79136",
+      "observed_at": 1797379804937,
+      "sha256": "6707543d8ed6f4a2577d92cc89c294770f3de3d368d63b9fc009591752223b41",
+      "status": "PARTIAL",
+      "symbol": "OKX:BTC-USD-261216-43000-P.OPTION"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 383,
+      "manifest_sha256": "386a7c139a6b712b1151e613b607564dd5adf7cb08d083e9957bd53e9cc79136",
+      "observed_at": 1797379808284,
+      "sha256": "d0ba5e025008a0cef5ca215c596401d0eae756af2840a0ae9fb7b890e634f1b6",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USD-261216-43000-P.OPTION"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 328,
+      "manifest_sha256": "386a7c139a6b712b1151e613b607564dd5adf7cb08d083e9957bd53e9cc79136",
+      "observed_at": 1797379808612,
+      "sha256": "e27f57762d490d4c5e073efe95973ec05ef17a2d5ed588eaa89aba17342f507e",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USD-261216-43000-P.OPTION"
+    },
+    "rest.options": {
+      "count": 1,
+      "elapsed_ms": 731,
+      "manifest_sha256": "386a7c139a6b712b1151e613b607564dd5adf7cb08d083e9957bd53e9cc79136",
+      "observed_at": 1797379809343,
+      "sha256": "bc1face618878d6ec316dd200944c4ef95ffe7192ee7ead4840a97f62b0035c2",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USD-261216-43000-P.OPTION"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 359,
+      "manifest_sha256": "386a7c139a6b712b1151e613b607564dd5adf7cb08d083e9957bd53e9cc79136",
+      "observed_at": 1797379807901,
+      "sha256": "e8ad2f21534d6606cc334c63ce0307216e31777c582d7aa35aaee7e95e95d4b3",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USD-261216-43000-P.OPTION"
+    }
+  },
+  "okx.spot": {
+    "catalog": {
+      "count": 1249,
+      "elapsed_ms": 937,
+      "manifest_sha256": "9efe9bad4e34f62dcedb7d410ee453d66bb00f9b7ddfebb448f8eed0cbe962ac",
+      "observed_at": 1797379749097,
+      "sha256": "05d924b5c0803d0292f19c57e32adce65415645280a152524b8fb86ca3477a4d",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT"
+    },
+    "quotes": {
+      "count": 1255,
+      "elapsed_ms": 613,
+      "manifest_sha256": "9efe9bad4e34f62dcedb7d410ee453d66bb00f9b7ddfebb448f8eed0cbe962ac",
+      "observed_at": 1797379748160,
+      "sha256": "f65094b2c4a1a0b8b256301b2a061654a3dfbb6cf1605ce43990521d84e44386",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 363,
+      "manifest_sha256": "9efe9bad4e34f62dcedb7d410ee453d66bb00f9b7ddfebb448f8eed0cbe962ac",
+      "observed_at": 1797379749789,
+      "sha256": "19254c758d1c6c89c6aa001a7f6cd1f0e08555dd78eae3876acb0b35aeb5bb79",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 329,
+      "manifest_sha256": "9efe9bad4e34f62dcedb7d410ee453d66bb00f9b7ddfebb448f8eed0cbe962ac",
+      "observed_at": 1797379749426,
+      "sha256": "2e2b5a7ff00964728165e47ed3f3bda12192337336c559da0d545c3e46c52ff4",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 2120,
+      "manifest_sha256": "9efe9bad4e34f62dcedb7d410ee453d66bb00f9b7ddfebb448f8eed0cbe962ac",
+      "observed_at": 1797379753483,
+      "sha256": "fdd280261302a0f9e163e4d5ba570259c5bc410c054575bd8138dc1f0494b96a",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT"
+    },
+    "ws.candles_1": {
+      "count": 1,
+      "elapsed_ms": 1433,
+      "manifest_sha256": "9efe9bad4e34f62dcedb7d410ee453d66bb00f9b7ddfebb448f8eed0cbe962ac",
+      "observed_at": 1797379754916,
+      "sha256": "4e6e238345c684776db9e1fb90c5663a93f90c26b5e1cc303b6ad0e3565c6132",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 1575,
+      "manifest_sha256": "9efe9bad4e34f62dcedb7d410ee453d66bb00f9b7ddfebb448f8eed0cbe962ac",
+      "observed_at": 1797379751363,
+      "sha256": "b55e5a0799d8835bc7a8fe086f5106a6bc4c19005f3c7bb2d72ea6db9dede38f",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT"
+    }
+  },
+  "okx.swap": {
+    "catalog": {
+      "count": 567,
+      "elapsed_ms": 790,
+      "manifest_sha256": "af466a9451145f8080ca4b411db4c77a0b1712cf9554ade0479103edc93d0c36",
+      "observed_at": 1797379756106,
+      "sha256": "94b98d8105f659044f9db6110d78a973461b846e894b5ac7bca51601de31ddd8",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT-SWAP.SWAP"
+    },
+    "quotes": {
+      "count": 570,
+      "elapsed_ms": 393,
+      "manifest_sha256": "af466a9451145f8080ca4b411db4c77a0b1712cf9554ade0479103edc93d0c36",
+      "observed_at": 1797379755316,
+      "sha256": "ec03dd1667c401829e8eb6cdd2e6993d28ae5a58b232ee5dfbbda1485ba151b7",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT-SWAP.SWAP"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 393,
+      "manifest_sha256": "af466a9451145f8080ca4b411db4c77a0b1712cf9554ade0479103edc93d0c36",
+      "observed_at": 1797379756890,
+      "sha256": "15c24af1990948490a2517f543624006fea04ae3a6558b328ded5c1739a21b60",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT-SWAP.SWAP"
+    },
+    "rest.funding": {
+      "count": 50,
+      "elapsed_ms": 323,
+      "manifest_sha256": "af466a9451145f8080ca4b411db4c77a0b1712cf9554ade0479103edc93d0c36",
+      "observed_at": 1797379757214,
+      "sha256": "17a0a8d707005741f3ff4761b9b763c07dd4fc38041bca4d978629862e2d93c9",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT-SWAP.SWAP"
+    },
+    "rest.open_interest": {
+      "count": 1,
+      "elapsed_ms": 347,
+      "manifest_sha256": "af466a9451145f8080ca4b411db4c77a0b1712cf9554ade0479103edc93d0c36",
+      "observed_at": 1797379757561,
+      "sha256": "bf141e08e54389b826106f59afad9345d78e8964709e3349a0d3f26142f58209",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT-SWAP.SWAP"
+    },
+    "rest.trades": {
+      "count": 50,
+      "elapsed_ms": 391,
+      "manifest_sha256": "af466a9451145f8080ca4b411db4c77a0b1712cf9554ade0479103edc93d0c36",
+      "observed_at": 1797379756497,
+      "sha256": "cff48c337a2d1b16537163f620ef936b594be1c957b2403eb79a40f6cf04856c",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT-SWAP.SWAP"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 1670,
+      "manifest_sha256": "af466a9451145f8080ca4b411db4c77a0b1712cf9554ade0479103edc93d0c36",
+      "observed_at": 1797379760663,
+      "sha256": "c4ec9f8d7a27d2d01432f2399a5e249f368975b0a420fe34710b797698ff40b2",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT-SWAP.SWAP"
+    },
+    "ws.candles_1": {
+      "count": 1,
+      "elapsed_ms": 1442,
+      "manifest_sha256": "af466a9451145f8080ca4b411db4c77a0b1712cf9554ade0479103edc93d0c36",
+      "observed_at": 1797379768109,
+      "sha256": "d2262fa83cb6e764bc2264088ff8da6075bb61e963b911815b76914ea3deca3d",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT-SWAP.SWAP"
+    },
+    "ws.funding": {
+      "count": 1,
+      "elapsed_ms": 1402,
+      "manifest_sha256": "af466a9451145f8080ca4b411db4c77a0b1712cf9554ade0479103edc93d0c36",
+      "observed_at": 1797379770891,
+      "sha256": "28445b73d10b883e76a2d0b95b43313146e4f4e56468850e119fe22542e40e61",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT-SWAP.SWAP"
+    },
+    "ws.liquidations": {
+      "count": 1,
+      "elapsed_ms": 356369,
+      "observed_at": 1797379710747,
+      "sha256": "0d52a85e74b59cde73598bcaa29b6ab9aa7a3fd61009d339421831fd7bd471d0",
+      "status": "VERIFIED",
+      "symbol": "OKX:SOL-USDT-SWAP.SWAP"
+    },
+    "ws.open_interest": {
+      "count": 1,
+      "elapsed_ms": 1380,
+      "manifest_sha256": "af466a9451145f8080ca4b411db4c77a0b1712cf9554ade0479103edc93d0c36",
+      "observed_at": 1797379769489,
+      "sha256": "5c35a4b25825cb5b23ab8dcd253d7cff5fe05d688c7a7bae21853810dd3c67c9",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT-SWAP.SWAP"
+    },
+    "ws.premium": {
+      "count": 1,
+      "elapsed_ms": 1385,
+      "manifest_sha256": "af466a9451145f8080ca4b411db4c77a0b1712cf9554ade0479103edc93d0c36",
+      "observed_at": 1797379762048,
+      "sha256": "67147956e289d4354eb9cf5002dae196c8256abdc0150022012e25bd010cad8f",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT-SWAP.SWAP"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 1432,
+      "manifest_sha256": "af466a9451145f8080ca4b411db4c77a0b1712cf9554ade0479103edc93d0c36",
+      "observed_at": 1797379758993,
+      "sha256": "695ac50fb7d4808f6e7c7a708b7cc82517241ed36f5ada27b71a1a819d4d37d9",
+      "status": "VERIFIED",
+      "symbol": "OKX:BTC-USDT-SWAP.SWAP"
+    }
+  },
+  "upbit.spot": {
+    "catalog": {
+      "count": 928,
+      "elapsed_ms": 4827,
+      "manifest_sha256": "d8f23cf9dc6767d65e8f9927b9e2432829a0af2ae6b66ed51411dea9e40cb9b5",
+      "observed_at": 1797379759228,
+      "sha256": "3aa7c60ef27f40d4d91d35eef7b468312b2078bdb75e881d0adf1ed2a5397496",
+      "status": "VERIFIED",
+      "symbol": "UPBIT:KRW-BTC"
+    },
+    "quotes": {
+      "count": 928,
+      "elapsed_ms": 6855,
+      "manifest_sha256": "d8f23cf9dc6767d65e8f9927b9e2432829a0af2ae6b66ed51411dea9e40cb9b5",
+      "observed_at": 1797379754402,
+      "sha256": "892e51bd2005b2e5d9aea6f80e9fb72d1a4073e90b97c94f23bf9d532163210f",
+      "status": "VERIFIED",
+      "symbol": "UPBIT:KRW-BTC"
+    },
+    "rest.book": {
+      "count": 1,
+      "elapsed_ms": 329,
+      "manifest_sha256": "d8f23cf9dc6767d65e8f9927b9e2432829a0af2ae6b66ed51411dea9e40cb9b5",
+      "observed_at": 1797379759900,
+      "sha256": "d1ebde7b519f5a2b9565b1eff90c80a3667abad23e3b96480cf9bbad22947e64",
+      "status": "VERIFIED",
+      "symbol": "UPBIT:KRW-BTC"
+    },
+    "rest.trades": {
+      "count": 100,
+      "elapsed_ms": 343,
+      "manifest_sha256": "d8f23cf9dc6767d65e8f9927b9e2432829a0af2ae6b66ed51411dea9e40cb9b5",
+      "observed_at": 1797379759571,
+      "sha256": "25c45ebd743af55da15c2cf6f99bb420be033f2af9e418c6cb96871891aba884",
+      "status": "VERIFIED",
+      "symbol": "UPBIT:KRW-BTC"
+    },
+    "ws.book": {
+      "count": 1,
+      "elapsed_ms": 3135,
+      "manifest_sha256": "d8f23cf9dc6767d65e8f9927b9e2432829a0af2ae6b66ed51411dea9e40cb9b5",
+      "observed_at": 1797379766121,
+      "sha256": "7e91363c76623e9ed3eb2fb09635b4099880e64c263626583fe194d7b21ad01f",
+      "status": "VERIFIED",
+      "symbol": "UPBIT:KRW-BTC"
+    },
+    "ws.trades": {
+      "count": 1,
+      "elapsed_ms": 3086,
+      "manifest_sha256": "d8f23cf9dc6767d65e8f9927b9e2432829a0af2ae6b66ed51411dea9e40cb9b5",
+      "observed_at": 1797379762986,
+      "sha256": "bbbdf5e4baa28d9b29e8275aad9c95677d0e7a153dc0a87a34e416fa7a6ef8d1",
+      "status": "VERIFIED",
+      "symbol": "UPBIT:KRW-BTC"
+    }
+  }
+}

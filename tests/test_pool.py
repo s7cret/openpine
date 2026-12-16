@@ -106,11 +106,55 @@ class PoolTests(unittest.TestCase):
                                                       px='2', sz='1', side='sell')]))
         self.wait(1)
         self.assertEqual(self.rows[0][0], 'ETH-USDT')
-        self.assertFalse(supported(InstrumentKey('okx', 'spot', 'ETH-USDT'), 'book'))
-        for _ in range(4998):
+        self.assertTrue(supported(InstrumentKey('okx', 'spot', 'ETH-USDT'), 'book'))
+        for _ in range(19998):
             self.subscribe('okx', 'BTC-USDT')
         with self.assertRaises(ValueError):
             self.subscribe('okx', 'BTC-USDT')
+
+    def test_shared_minute_revisions_delivered_to_pine_and_recorder(self):
+        from apps.openpine.event_hub import CandleTap
+        k=InstrumentKey('binance','spot','BTCUSDT')
+        visitor=self.hub.subscribe(k,'candles_1')
+        tap=CandleTap(self.hub,k)
+        try:
+            self.assertEqual(self.wire.commands.get(timeout=3)['params'],['btcusdt@kline_1m'])
+            for close in ('10','11'):
+                frame=dict(e='kline',s=k.symbol,E=30000,k=dict(s=k.symbol,i='1m',t=0,T=59999,
+                           x=False,o='9',h='12',l='8',c=close,v='100'))
+                self.wire.frames.put(frame)
+                self.assertEqual(tap.recv(timeout=3),frame)
+            self.wait(2)
+            self.assertEqual([r['close'] for _,r in self.rows],[10.,11.])
+            self.assertEqual(len(self.hub.pools),1)
+            self.assertEqual(self.hub.status()[0]['subscribers'],2)
+            self.wire.frames.put(OSError('disconnect'))
+            self.wait(3)
+            with self.assertRaises(OSError):tap.recv()
+        finally:tap.close()
+        self.assertEqual(self.hub.status()[0]['subscriptions'],[visitor['subscription']])
+
+    def test_empty_minute_socket_and_reconnect_are_observable(self):
+        from apps.openpine.event_hub import CandleTap
+        k=InstrumentKey('binance','spot','BTCUSDT')
+        visitor=self.hub.subscribe(k,'candles_1')
+        tap=CandleTap(self.hub,k)
+        try:
+            tap.wait_subscribed(threading.Event(),3)
+            self.assertIsNone(tap.recv(timeout=.01))
+            self.wire.frames.put(OSError('disconnect'))
+            self.wait(1)
+            with self.assertRaises(OSError):tap.recv()
+            tap.close()
+            resumed=CandleTap(self.hub,k)
+            try:
+                resumed.wait_subscribed(threading.Event(),4)
+                self.assertEqual(len(self.wire.opens),2)
+                self.assertIsNone(resumed.recv(timeout=.01))
+            finally:resumed.close()
+        finally:
+            tap.close()
+            self.hub.unsubscribe(visitor['subscription'])
 
     def test_queue_overflow_fails_only_one_member(self):
         started = threading.Event()

@@ -28,7 +28,9 @@ def trade(row):
 
 
 def aggregate(rows, tf, *, as_of, start=0, stop=2**63-1):
-    timeframe(tf)
+    seconds=tf in ('1S','5S','10S','15S','30S','45S')
+    if not seconds:timeframe(tf)
+    width=int(tf[:-1])*1000 if seconds else None
     if not timestamp(as_of) or not timestamp(start) or not timestamp(stop) or start>=stop:
         raise ValueError('Invalid trade window.')
     seen = {}
@@ -58,8 +60,8 @@ def aggregate(rows, tf, *, as_of, start=0, stop=2**63-1):
         return item[0], int(name) if name.isdecimal() else -1, name
     ordered = [item for _,item in sorted(seen.items(),key=order)]
     result, prints, cvd = [], [], Decimal(0)
-    for opened, items in groupby(ordered, key=lambda x:floor_open(x[0],tf)):
-        if opened < start or next_open(opened,tf)>min(stop,as_of):
+    for opened, items in groupby(ordered, key=lambda x:x[0]//width*width if seconds else floor_open(x[0],tf)):
+        if opened < start or (opened+width if seconds else next_open(opened,tf))>min(stop,as_of):
             continue
         group = list(items)
         prices = [p for _,p,_,_ in group]
@@ -75,6 +77,7 @@ def aggregate(rows, tf, *, as_of, start=0, stop=2**63-1):
 
 
 def snapshot(key,tf,rows,*,as_of,start,stop):
+    timeframe(tf)
     bars,prints,_=aggregate(rows,tf,as_of=as_of,start=start,stop=stop)
     if not bars:
         raise ValueError('No closed trade buckets in this range.')

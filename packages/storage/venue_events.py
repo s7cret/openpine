@@ -10,6 +10,7 @@ from packages.contracts.market import InstrumentKey, timestamp
 from packages.contracts.wire import atomic_json, canonical, digest, loads, read_json
 from .columnar import connection, quoted
 from .disk import guard
+from .event_index import opened, directory
 from .lease import Lease
 from .objects import file_hash, sync_directory
 
@@ -134,9 +135,9 @@ def _reference(value):
         raise ValueError('Invalid protected reference.')
 
 
-def _report(folder, policy):
-    sizes = [p.stat().st_size for p in folder.glob('*.parquet')]
-    return dict(**policy, blocks=len(sizes), bytes=sum(sizes))
+def _report(folder, policy, index):
+    size,count=index.usage(folder.name)
+    return dict(**policy, blocks=count, bytes=size)
 
 
 class EventStore:
@@ -165,75 +166,88 @@ class EventStore:
 
     def save_many(self, key, channel, batches):
         """Use one writer for bounded import chunks. Each published batch is independently durable."""
-        with connection() as db, self._lock():
+        with connection() as db, self._lock(), opened(self.root) as index:
             folder = self._folder(key, channel)
             folder.mkdir(exist_ok=True)
             sync_directory(self.root)
             policy = _policy(folder)
-            blocks = [_range(p) for p in folder.glob('*.parquet')]
-            last_seen = max((b[1] for b in blocks), default=-1)
-            used = sum(p.stat().st_size for p in self.root.glob('*/*.parquet'))
+            last_seen = index.db.execute('SELECT max(last) FROM blocks WHERE stream=?',(folder.name,)).fetchone()[0]
+            if last_seen is None:last_seen=-1
+            used = index.usage()[0]
             budget = self.quota_bytes - used
             if policy['quota_bytes'] is not None:
-                budget = min(budget, policy['quota_bytes'] - sum(p.stat().st_size for _, _, p in blocks))
+                budget = min(budget, policy['quota_bytes'] - index.usage(folder.name)[0])
             receipts = []
-            for rows, received_at in batches:
-                if not timestamp(received_at) or len(receipts) >= 128:
-                    raise ValueError('Invalid observation timestamp or too many import batches.')
-                records = _encode(rows)
-                receipt = dict(instrument=key.key, channel=channel, received_at=received_at,
-                               inserted=0, duplicates=len(rows), sha256=None)
-                receipts.append(receipt)
-                if not records:
-                    continue
-                times, payloads = zip(*records.values())
-                db.execute('CREATE OR REPLACE TABLE incoming AS SELECT unnest(?::BIGINT[]) AS time_ms, '
-                           'unnest(?::VARCHAR[]) AS payload, unnest(?::VARCHAR[]) AS event_id, '
-                           '?::BIGINT AS received_at', [list(times), list(payloads), list(records), received_at])
-                low, high = min(times), max(times)
-                if low <= last_seen:
-                    for first, last, path in blocks:
-                        if last >= low and first <= high:
+            with index.writing(folder):
+                for rows, received_at in batches:
+                    if not timestamp(received_at) or len(receipts) >= 128:
+                        raise ValueError('Invalid observation timestamp or too many import batches.')
+                    records = _encode(rows)
+                    receipt = dict(instrument=key.key, channel=channel, received_at=received_at,
+                                   inserted=0, duplicates=len(rows), sha256=None)
+                    receipts.append(receipt)
+                    if not records:
+                        continue
+                    times, payloads = zip(*records.values())
+                    db.execute('CREATE OR REPLACE TABLE incoming AS SELECT unnest(?::BIGINT[]) AS time_ms, '
+                               'unnest(?::VARCHAR[]) AS payload, unnest(?::VARCHAR[]) AS event_id, '
+                               '?::BIGINT AS received_at', [list(times), list(payloads), list(records), received_at])
+                    low, high = min(times), max(times)
+                    if low <= last_seen:
+                        for _, _, path in index.blocks(folder,low,high+1):
                             db.execute('DELETE FROM incoming WHERE event_id IN '
-                                       '(SELECT event_id FROM read_parquet(?))', [_verified(path)])
-                count, first, last = db.execute('SELECT count(*), min(time_ms), max(time_ms) FROM incoming').fetchone()
-                if not count:
-                    continue
-                target = _publish(db, folder, 'SELECT * FROM incoming ORDER BY time_ms,event_id',
-                                  first, last, budget)
-                budget -= target.stat().st_size
-                last_seen = max(last_seen, last)
-                blocks.append((first, last, target))
-                receipt.update(inserted=count, duplicates=len(rows)-count, sha256=target.stem.split('_')[2])
+                                           '(SELECT event_id FROM read_parquet(?))', [_verified(path)])
+                    count, first, last = db.execute('SELECT count(*), min(time_ms), max(time_ms) FROM incoming').fetchone()
+                    if not count:
+                        continue
+                    target = _publish(db, folder, 'SELECT * FROM incoming ORDER BY time_ms,event_id',
+                                      first, last, budget)
+                    budget -= target.stat().st_size
+                    last_seen = max(last_seen, last)
+                    index.add(target)
+                    receipt.update(inserted=count, duplicates=len(rows)-count, sha256=target.stem.split('_')[2])
             return receipts
 
     def read(self, key, channel, start_ms, stop_ms, limit=1000, *, as_of=END-1):
         _interval(start_ms, stop_ms)
         if type(limit) is not int or not 1 <= limit <= MAX_ROWS or not timestamp(as_of):
             raise ValueError('Invalid venue event range.')
-        rows, total = [], 0
-        with self._lock(), connection() as db:
-            paths = list(_paths(self._folder(key, channel), start_ms, stop_ms))
-            if not paths:
-                return []
-            cursor = db.execute('SELECT payload,received_at FROM read_parquet(?) WHERE time_ms>=? AND time_ms<? '
-                                'AND received_at<=? ORDER BY time_ms,event_id LIMIT ?',
-                                [paths, start_ms, stop_ms, as_of, limit])
-            while batch := cursor.fetchmany(16):
-                for payload, received in batch:
-                    total += len(payload.encode('utf-8'))
-                    if total > MAX_BYTES:
+        from itertools import islice
+        from heapq import merge
+        rows=[]
+        with self._lock(), connection() as db, opened(self.root) as index:
+            folder = self._folder(key, channel)
+            # Later ranges can stop contributing only after every boundary tie
+            # has been considered. Avoid opening a whole tape for its first page.
+            blocks=index.blocks(folder,start_ms,stop_ms)
+            while chunk:=list(islice(blocks,8)):
+                if len(rows)==limit and chunk[0][0]>rows[-1][0]:
+                    break
+                paths=[_verified(path) for _,_,path in chunk]
+                cursor=db.execute('SELECT time_ms,event_id,payload,received_at FROM read_parquet(?) '
+                                  'WHERE time_ms>=? AND time_ms<? AND received_at<=? '
+                                  'ORDER BY time_ms,event_id LIMIT ?',
+                                  [paths,start_ms,stop_ms,as_of,limit])
+                def incoming():
+                    while batch:=cursor.fetchmany(16):
+                        yield from batch
+                selected=[]
+                total=0
+                for item in islice(merge(rows,incoming()),limit):
+                    total+=len(item[2].encode('utf-8'))
+                    if total>MAX_BYTES:
                         raise ValueError('Reduce venue event range or limit.')
-                    rows.append(dict(loads(payload), received_at=received))
-        return rows
+                    selected.append(item)
+                rows=selected
+        return [dict(loads(payload),received_at=received) for _,_,payload,received in rows]
 
     def policy(self, key, channel):
-        with self._lock():
+        with self._lock(), opened(self.root) as index:
             folder = self._folder(key, channel)
-            return _report(folder, _policy(folder))
+            return _report(folder, _policy(folder),index)
 
     def _configure(self, key, channel, change):
-        with self._lock():
+        with self._lock(), opened(self.root) as index:
             folder = self._folder(key, channel)
             policy = _policy(folder)
             change(policy)
@@ -241,7 +255,7 @@ class EventStore:
             sync_directory(self.root)
             atomic_json(folder / 'policy.json', policy)
             sync_directory(folder)
-            return _report(folder, policy)
+            return _report(folder, policy,index)
 
     def configure(self, key, channel, *, quota_bytes=None, retention_ms=None):
         for value in (quota_bytes, retention_ms):
@@ -274,15 +288,14 @@ class EventStore:
         """Conservative whole-block retention; age starts after receipt and event time."""
         if not timestamp(now_ms) or type(apply) is not bool:
             raise ValueError('Invalid retention request.')
-        with self._lock():
+        with self._lock(), opened(self.root) as index:
             folder = self._folder(key, channel)
             policy = _policy(folder)
             cutoff = now_ms - policy['retention_ms'] if policy['retention_ms'] else None
             candidates = []
             if cutoff is not None and cutoff > 0:
                 with connection() as db:
-                    for path in folder.glob('*.parquet'):
-                        start, last, _ = _range(path)
+                    for start,last,path in index.blocks(folder,0,cutoff):
                         if last >= cutoff or any(pin['start_ms'] <= last and pin['stop_ms'] > start
                                                  for pin in policy['protected']):
                             continue
@@ -292,42 +305,107 @@ class EventStore:
                             candidates.append(path)
             size = sum(path.stat().st_size for path in candidates)
             if apply and candidates:
-                for path in candidates:
-                    path.unlink()
-                sync_directory(folder)
+                with index.writing(folder):
+                    for path in candidates:
+                        path.unlink()
+                    sync_directory(folder)
+                    index.remove(candidates)
             return dict(cutoff_ms=cutoff, blocks=len(candidates), bytes=size, applied=apply)
 
     def compact(self, key, channel, limit=32):
         """Merge bounded, unpinned immutable blocks within a UTC day; keep original event identities."""
         if type(limit) is not int or not 2 <= limit <= 128:
             raise ValueError('Expected 2..128 compacted blocks.')
-        with self._lock():
+        with self._lock(), opened(self.root) as index:
             folder = self._folder(key, channel)
-            policy = _policy(folder)
-            groups = {}
-            blocks = sorted(_range(p) for p in folder.glob('*.parquet'))
-            for start, last, path in blocks:
-                if start // 86400000 != last // 86400000:
-                    continue
-                if any(pin['start_ms'] <= last and pin['stop_ms'] > start for pin in policy['protected']):
-                    continue
-                group = groups.setdefault(start // 86400000, [])
-                if len(group) < limit and path.stat().st_size <= 8 * 1024**2:
-                    group.append(path)
-            candidates = next((group for group in groups.values() if len(group) > 1), [])
-            if not candidates:
-                return dict(merged=0, sha256=None)
-            paths = [_verified(p) for p in candidates]
-            freed = sum(p.stat().st_size for p in candidates)
-            used = sum(p.stat().st_size for p in self.root.glob('*/*.parquet'))
-            budget = self.quota_bytes - used + freed
-            if policy['quota_bytes'] is not None:
-                budget = min(budget, policy['quota_bytes'] - sum(p.stat().st_size for _, _, p in blocks) + freed)
-            with connection() as db:
-                source = db.read_parquet(paths)
-                source.create_view('blocks')
-                first, last = db.execute('SELECT min(time_ms), max(time_ms) FROM blocks').fetchone()
-                target = _publish(db, folder, 'SELECT time_ms,payload,event_id,received_at FROM blocks',
-                                  first, last, budget, retire=candidates)
-            return dict(merged=len(candidates), sha256=target.stem.split('_')[2],
-                        bytes_before=freed, bytes_after=target.stat().st_size)
+            return self._compact(folder,limit,index)
+
+    def _compact(self,folder,limit,index):
+        policy = _policy(folder)
+        groups = {}
+        blocks = index.blocks(folder)
+        for start, last, path in blocks:
+            if start // 86400000 != last // 86400000:
+                continue
+            if any(pin['start_ms'] <= last and pin['stop_ms'] > start for pin in policy['protected']):
+                continue
+            group = groups.setdefault(start // 86400000, [])
+            if len(group) < limit and path.stat().st_size <= 8 * 1024**2:
+                group.append(path)
+        candidates = next((group for group in groups.values() if len(group) > 1), [])
+        if not candidates:
+            return dict(merged=0, sha256=None)
+        paths = [_verified(p) for p in candidates]
+        freed = sum(p.stat().st_size for p in candidates)
+        used = index.usage()[0]
+        budget = self.quota_bytes - used + freed
+        if policy['quota_bytes'] is not None:
+            budget = min(budget, policy['quota_bytes'] - index.usage(folder.name)[0] + freed)
+        with connection() as db, index.writing(folder):
+            source = db.read_parquet(paths)
+            source.create_view('blocks')
+            first, last = db.execute('SELECT min(time_ms), max(time_ms) FROM blocks').fetchone()
+            target = _publish(db, folder, 'SELECT time_ms,payload,event_id,received_at FROM blocks',
+                              first, last, budget, retire=candidates)
+            index.remove(candidates)
+            index.add(target)
+        return dict(merged=len(candidates), sha256=target.stem.split('_')[2],
+                    bytes_before=freed, bytes_after=target.stat().st_size)
+
+    def summary(self,offset=0,limit=100):
+        if type(offset)!=int or not 0<=offset<END or type(limit)!=int or not 1<=limit<=200:
+            raise ValueError('Expected a nonnegative offset and 1..200 streams.')
+        with self._lock(), opened(self.root) as index:
+            size,count=index.usage()
+            streams=index.db.execute("SELECT COUNT(*) FROM totals WHERE stream != ''").fetchone()[0]
+            rows=index.db.execute('''SELECT stream,blocks,bytes,
+                (SELECT MIN(first) FROM blocks WHERE stream=totals.stream),
+                (SELECT MAX(last) FROM blocks WHERE stream=totals.stream)
+                FROM totals WHERE stream != '' ORDER BY stream LIMIT ? OFFSET ?''',(limit,offset))
+            return dict(bytes=size,blocks=count,streams=streams,quota_bytes=self.quota_bytes,
+                        partitions=[dict(partition=s,blocks=n,bytes=b,first_ms=lo,last_ms=hi)
+                                    for s,n,b,lo,hi in rows])
+
+    def maintain(self,operation,cancel=lambda:False):
+        if operation not in ('verify','rebuild','compact'):
+            raise ValueError('Unknown partition operation.')
+        merged=0
+        with self._lock(), opened(self.root) as index:
+            if operation=='rebuild':
+                index.rebuild(cancel)
+            if operation=='verify':
+                if index.db.pragma('integrity_check')!='ok':
+                    raise ValueError('Event index failed SQLite integrity check.')
+                files=0
+                total=0
+                for folder in self.root.iterdir():
+                    if not folder.is_dir() or not re.fullmatch('[0-9a-f]{64}',folder.name):
+                        continue
+                    directory(self.root,folder.name)
+                    _policy(folder)
+                    count=size=0
+                    for path in folder.glob('*.parquet'):
+                        if cancel():raise InterruptedError('Maintenance stopped.')
+                        lo,hi,_=_range(path)
+                        _verified(path)
+                        n=path.stat().st_size
+                        row=index.db.execute('SELECT first,last,size FROM blocks WHERE stream=? AND name=?',
+                                             (folder.name,path.name)).fetchone()
+                        if row!=(lo,hi,n):raise ValueError('Unindexed event block or range mismatch.')
+                        count+=1
+                        size+=n
+                    if index.usage(folder.name)!=(size,count):
+                        raise ValueError('Missing event block or inconsistent partition totals.')
+                    files+=count
+                    total+=size
+                if index.usage()!=(total,files) or index.db.execute('SELECT COUNT(*) FROM blocks').fetchone()[0]!=files:
+                    raise ValueError('Event inventory mismatch.')
+            streams=[s for s, in index.db.execute("SELECT stream FROM totals WHERE stream!='' AND blocks>1")]
+        if operation=='compact':
+            # Yield the lease after each partition. No background retention deletion.
+            for stream in streams:
+                if cancel():raise InterruptedError('Maintenance stopped.')
+                with self._lock(), opened(self.root) as index:
+                    merged+=self._compact(directory(self.root,stream),32,index)['merged']
+        stats=self.summary(limit=1)
+        return dict(operation=operation,blocks=stats['blocks'],bytes=stats['bytes'],merged=merged)

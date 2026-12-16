@@ -30,11 +30,13 @@ def channels(key):
     if (type(key) is not InstrumentKey or key.price_kind != 'trade'
             or key.exchange not in ('binance', 'bybit', 'okx') or key.market == 'option'):
         return ()
+    from .registry import live_frames
+    extra=('candles_1',) if '1' in live_frames(key.exchange,key.market) else ()
     if key.market == 'spot':
-        return _BOOK_TAPE
+        return _BOOK_TAPE+extra
     if key.exchange == 'binance':
-        return _DERIVATIVES
-    return _DERIVATIVES + ('open_interest',) + (('funding',) if key.market == 'swap' else ())
+        return _DERIVATIVES+extra
+    return _DERIVATIVES + extra + ('open_interest',) + (('funding',) if key.market == 'swap' else ())
 
 
 def subscription(key, channel):
@@ -43,6 +45,7 @@ def subscription(key, channel):
         return derivative_subscription(key,channel)
     if channel not in channels(key):
         raise ValueError('Unsupported public event subscription.')
+    if channel=='candles_1':return adapter(key).subscription('1')
     if key.exchange == 'binance':
         root = WS[key.market]
         if channel == 'book':
@@ -243,7 +246,7 @@ def _connection(key, channel, stop, resume, connector):
         yield from connection(key,channel,stop,resume,connector)
         return
     url, request = subscription(key, channel)
-    decoder = Decoder(key, channel)
+    decoder = Decoder(key, channel) if channel!='candles_1' else None
     control = RequestControl(cancelled=stop.is_set, timeout=30)
     with connector(url, open_timeout=8, close_timeout=2, ping_interval=20, ping_timeout=15,
                    max_size=2**20, max_queue=32, compression=None) as socket:
@@ -254,7 +257,10 @@ def _connection(key, channel, stop, resume, connector):
         for frame in _frames(socket, key, stop):
             if key.exchange == 'binance' and channel == 'book' and decoder.depth.anchor is None:
                 decoder.depth.seed(adapter(key).transport, control)
-            yield from decoder.decode(frame)
+            if channel=='candles_1':
+                from .multiplex import Target
+                yield from Target(key,channel,control).rows(frame,control)
+            else:yield from decoder.decode(frame)
 
 
 def stream(key, channel, stop, *, connector=None):

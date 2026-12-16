@@ -1,16 +1,15 @@
-"""Spot trade multiplexing. Each socket owns its wire subscriptions and decoders."""
-import json
+"""Public event multiplexing. Each socket owns its wire subscriptions and decoders."""
 import threading
 import time
 
-from packages.contracts.wire import loads
-from .event_stream import Decoder, repair, subscription
+from .multiplex import Protocol, Target, endpoint
+from .event_stream import channels, repair
 from .transport import RequestControl
 
 
 def supported(key, channel):
-    return (channel == 'trades' and key.market == 'spot'
-            and key.exchange in ('binance', 'bybit', 'okx'))
+    return (key.exchange in ('binance','bybit','okx','bitget','gate','htx','kucoin','deribit','kraken','upbit','coinbase')
+            and channel in channels(key))
 
 
 class Admission:
@@ -31,37 +30,16 @@ class Admission:
         return False
 
 
-def request(exchange, operation, keys, number):
-    if exchange == 'binance':
-        return dict(method=operation.upper(), params=[k.symbol.lower()+'@trade' for k in keys], id=number)
-    return dict(op=operation, args=[subscription(key, 'trades')[1]['args'][0] for key in keys])
-
-
-def symbol(exchange, frame):
-    if exchange == 'binance':
-        if 'result' in frame and frame['result'] is None:
-            return None
-        return frame['s']
-    if exchange == 'bybit':
-        if frame.get('success') is True and frame.get('op') in ('ping', 'subscribe', 'unsubscribe'):
-            return None
-        return frame['topic'].removeprefix('publicTrade.')
-    if frame.get('event') in ('subscribe', 'unsubscribe'):
-        return None
-    if 'event' in frame:
-        raise ValueError('OKX subscription error.')
-    return frame['arg']['instId']
-
-
 class Pool:
-    def __init__(self, exchange, connector, admission):
+    def __init__(self, exchange, connector, admission, market, channel):
+        self.market,self.channel=market,channel
         self.exchange = exchange
         self.connector = connector
         self.admission = admission
         self.stop = threading.Event()
         self.lock = threading.Lock()
         self.members = {}
-        self.reader = threading.Thread(target=self.run, name='spot-trades-'+exchange, daemon=True)
+        self.reader = threading.Thread(target=self.run, name=channel+'-'+exchange, daemon=True)
 
     def targets(self):
         with self.lock:
@@ -69,7 +47,8 @@ class Pool:
 
     def add(self, sink):
         with self.lock:
-            if len(self.members) >= 50 or self.stop.is_set():
+            if sink.key.market != self.market or sink.channel != self.channel:return False
+            if len(self.members) >= (10 if self.channel=="book" else 50) or self.stop.is_set():
                 return False
             self.members[sink.key.symbol] = sink
             if len(self.members) == 1:
@@ -114,65 +93,77 @@ class Pool:
 
     def connection(self, key, resume):
         from websockets.sync.client import connect
-        url = subscription(key, 'trades')[0]
+        url = endpoint(key,self.channel)
         if self.exchange == 'binance':
-            url = url.rsplit('/', 1)[0]
-        with (self.connector or connect)(url, open_timeout=8, close_timeout=2, ping_interval=20,
-                                        ping_timeout=15, max_size=2**20, max_queue=32, compression=None) as ws:
-            active = {}
-            pending = self.targets() if resume else {}
-            control = RequestControl(cancelled=self.stop.is_set, timeout=10)
-            count = 0
-            next_send = 0
-            ping = time.monotonic()
+            url = url.rsplit('/',1)[0]
+        protocol=Protocol(key,self.channel)
+        options={}
+        if self.exchange=='gate' and key.market!='spot':
+            options['additional_headers']={'X-Gate-Size-Decimal':'1'}
+        with (self.connector or connect)(url,open_timeout=8,close_timeout=2,ping_interval=20,
+                ping_timeout=15,max_size=8*2**20,max_queue=32,
+                compression='deflate' if self.exchange in ('coinbase','kraken','deribit') else None,**options) as ws:
+            active={}
+            routes={}
+            pending=self.targets() if resume and self.channel=='trades' else {}
+            count=next_send=0
+            last_frame=ping=time.monotonic()
             while not self.stop.is_set():
-                now = time.monotonic()
+                now=time.monotonic()
                 if now >= next_send:
-                    desired = self.targets()
-                    if not desired:
-                        return
-                    removed = [name for name in active if desired.get(name) is not active[name][0]]
-                    added = [name for name in desired if name not in active]
-                    names = (removed or added)[:10 if self.exchange == 'bybit' else 50]
+                    desired=self.targets()
+                    if not desired:return
+                    removed=[s for s in active if desired.get(s) is not active[s][0]]
+                    added=[s for s in desired if s not in active]
+                    batch=1 if (self.exchange,self.channel)==('gate','book') else {'bybit':10,'htx':1}.get(self.exchange,50)
+                    names=(removed or added)[:batch]
                     if names:
-                        count += 1
-                        if self.exchange == 'okx' and count > 480:
-                            raise OSError('OKX subscription request limit.')
-                        if removed:
-                            keys = [active.pop(name)[0].key for name in names]
-                        else:
-                            keys = [desired[name].key for name in names]
-                            for name, item in zip(names, keys):
-                                active[name] = (desired[name], Decoder(item, 'trades'), None)
-                        ws.send(json.dumps(request(self.exchange, 'unsubscribe' if removed else 'subscribe',
-                                                   keys, count)))
-                        next_send = now + .4
+                        count+=1
+                        if self.exchange=='okx' and count>480:raise OSError('OKX subscription request limit.')
+                        items=[]
+                        control=RequestControl(cancelled=self.stop.is_set,timeout=10)
                         for name in names:
-                            if not removed and pending.pop(name, None) is desired[name]:
+                            if removed:
+                                target=active.pop(name)[1]
+                                del routes[target.name]
+                            else:
+                                target=Target(desired[name].key,self.channel,control)
+                                if target.name in routes:raise ValueError('Duplicate wire symbol.')
+                                routes[target.name]=name
+                                active[name]=desired[name],target,None
+                            items.append(target)
+                        protocol.send(ws,items,count,bool(removed),active)
+                        if not removed:
+                            for name in names:desired[name].ready.set()
+                        next_send=now+.4
+                        for name in names:
+                            if not removed and pending.pop(name,None) is desired[name]:
                                 try:
-                                    for row in repair(desired[name].key, control):
+                                    for row in repair(desired[name].key,control):
                                         desired[name].push(row)
                                 except Exception as error:
-                                    desired[name].push(dict(kind='gap', time_ms=time.time_ns()//1000000,
+                                    desired[name].push(dict(kind='gap',time_ms=time.time_ns()//1000000,
                                                             reason='repair: '+str(error)[:200]))
-                if self.exchange != 'binance' and now-ping >= 15:
-                    ws.send('ping' if self.exchange == 'okx' else '{"op":"ping"}')
-                    ping = now
-                try:
-                    raw = ws.recv(timeout=.1)
+                if now-ping>=9:
+                    msg={'okx':'ping','bitget':'ping','bybit':'{"op":"ping"}','kucoin':'{"id":"p","type":"ping"}'}
+                    if self.exchange in msg:ws.send(msg[self.exchange])
+                    ping=now
+                try:raw=ws.recv(timeout=.1)
                 except TimeoutError:
+                    if self.channel in ('book','candles_1') and now-last_frame>90:
+                        raise TimeoutError('No market frames within 90 seconds.')
                     continue
-                if raw == 'pong':
-                    continue
-                frame = loads(raw, max_bytes=2**20)
-                name = symbol(self.exchange, frame)
-                if name is None or name not in active:
-                    continue
-                sink, decoder, last = active[name]
-                for row in decoder.decode(frame):
-                    if self.exchange == 'binance':
-                        current = int(row['trade_id'])
-                        if last is not None and current > last+1:
-                            raise ValueError('Binance trade gap.')
-                        active[name] = sink, decoder, max(current, last or 0)
-                    sink.push(row)
+                last_frame=time.monotonic()
+                if raw=='pong':continue
+                for route,frame in protocol.packets(ws,raw):
+                    name=routes.get(route)
+                    if name is None:continue
+                    sink,target,last=active[name]
+                    events=tuple(target.rows(frame,RequestControl(cancelled=self.stop.is_set,timeout=10)))
+                    if self.channel=='candles_1' and events:sink.candle(frame)
+                    for row in events:
+                        if self.exchange=='binance' and self.channel=='trades':
+                            current=int(row['trade_id'])
+                            if last is not None and current>last+1:raise ValueError('Binance trade gap.')
+                            active[name]=sink,target,max(current,last or 0)
+                        sink.push(row)

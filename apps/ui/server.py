@@ -259,6 +259,7 @@ class Handler(BaseHTTPRequestHandler):
         if market_get(self,path):return
         assets = {"/": ("index.html", "text/html; charset=utf-8"),
                   "/style.css": ("style.css", "text/css; charset=utf-8"),
+                  "/market-center.js": ("market-center.js", "text/javascript; charset=utf-8"),
                   "/market.js": ("market.js", "text/javascript; charset=utf-8"),
                   "/storage.js": ("storage.js", "text/javascript; charset=utf-8"),
                   "/parameters.js": ("parameters.js", "text/javascript; charset=utf-8"),

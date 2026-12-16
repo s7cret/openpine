@@ -12,15 +12,28 @@ def query(handler,names):
     return {k:v[0] for k,v in fields.items()}
 
 
+def center(name):
+    from importlib import import_module
+    if name not in ('data','instrument','partition','depth','exchange'):raise ValueError('Unknown market section.')
+    return import_module('apps.openpine.'+name+'_center')
+
+
 def get(handler,path):
     server=handler.server
+    if match:=re.fullmatch(r'/api/market/([a-z]+)/([a-z]+)',path):
+        if match[1] in ('data','instrument','partition','depth','exchange'):
+            params=query(handler,('symbol','start','stop','as_of','channel','quantity','speed','limit','timeframe',
+                                  'offset','after','q','profile','trading','name','page'))
+            with server.jobs.limiter.slot('read'):
+                handler.send(200,center(match[1]).get(server.history,match[2],params))
+            return True
     if path=='/api/market/capabilities':value=capabilities()
     elif path=='/api/market/resolve':
         params=query(handler,('symbol','as_of'))
         value=server.history.scanner.resolve(params['symbol'],int(params['as_of']) if 'as_of' in params else None)
     elif path=='/api/market/scanner':
         with server.jobs.limiter.slot('read'):
-            value=server.history.scanner.view(**query(handler,('q','profile','sort','order','limit','watch','resolve')))
+            value=server.history.scanner.view(**query(handler,('q','profile','sort','order','limit','watch','resolve','offset','threshold')))
     elif path=='/api/market/providers':
         value=server.history.capabilities()
     elif path=='/api/market/streams':
@@ -72,7 +85,14 @@ def get(handler,path):
 
 def post(handler,path,payload):
     server=handler.server
-    if path.startswith('/api/market/scanner/'):
+    if match:=re.fullmatch(r'/api/market/(data|instrument|partition|depth|exchange)/([a-z]+)',path):
+        if type(payload)!=dict:raise ValueError('Expected an object.')
+        if match[1]=='data' and match[2] in ('audit','compare','derive','seconds'):
+            with server.jobs.limiter.slot('prepare'):
+                value=center(match[1]).post(server.history,match[2],payload)
+        else:value=center(match[1]).post(server.history,match[2],payload)
+        status=200
+    elif path.startswith('/api/market/scanner/'):
         import time
         scanner=server.history.scanner
         if type(payload)!=dict:raise ValueError('Expected scanner settings.')

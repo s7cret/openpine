@@ -12,6 +12,26 @@ from packages.contracts.wire import canonical, digest, loads
 class MarketRepository:
     def __init__(self, database): self.db = database
 
+    def option_part(self,currency,observed):
+        """One resumable, unpublished shard. Never use as a live catalogue."""
+        name='market:deribit-options:1:'+currency
+        result=self.db.execute('SELECT value FROM settings WHERE name=?',(name,))
+        if not result:return None
+        payload=loads(result[0][0])
+        if digest(payload['rows'])!=payload['sha256']:raise ValueError('Damaged option shard.')
+        if not 0<=observed-payload['as_of']<60000:return None
+        return payload['as_of'],tuple(InstrumentMetadata.from_payload(r) for r in payload['rows'])
+
+    def save_option_part(self,currency,observed,items):
+        rows=[r.payload() for r in items]
+        name='market:deribit-options:1:'+currency
+        payload=canonical(dict(rows=rows,sha256=digest(rows),as_of=observed))
+        if len(payload)>16*1024*1024:raise ValueError('Oversized contract partition.')
+        self.db.execute('INSERT OR REPLACE INTO settings(name,value) VALUES(?,?)',(name,payload))
+
+    def clear_option_parts(self):
+        self.db.execute("DELETE FROM settings WHERE name GLOB 'market:deribit-options:1:*'")
+
     def replace_instruments(self, rows, scope='binance/spot/'):
         """Publish one complete, nonempty market and price-kind observation."""
         rows = tuple(rows)

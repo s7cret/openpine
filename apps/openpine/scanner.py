@@ -48,13 +48,18 @@ class Scanner:
         self.save('watch',value)
         return value
 
-    def sync(self,symbols,timeframe,bars,now):
+    def sync(self,symbols,timeframe,bars,now,*,scheduled=False):
         if type(symbols)!=list or not 1<=len(symbols)<=32 or type(bars)!=int or not 1<=bars<=10000:
             raise ValueError('Expected 1..32 symbols and 1..10000 bars.')
         if type(timeframe)!=str or not timeframe.isdigit() or len(timeframe)>5 or not int(timeframe):
             raise ValueError('Expected a positive minute timeframe.')
         step=int(timeframe)*60000
         end=now//step*step
+        if scheduled:
+            with self.db.transaction():
+                return [self.history.repository.submit(dict(
+                    HistoryRequest(InstrumentKey.from_pine(s),timeframe,end-step*bars,end).payload(),
+                    sync=dict(tail=min(2,bars),bars=bars,holes=[]))) for s in symbols]
         return self.history.batch([HistoryRequest(InstrumentKey.from_pine(s),timeframe,end-step*bars,end,
                                                   refresh=True).payload() for s in symbols])
 
@@ -66,7 +71,7 @@ class Scanner:
             rule=self.load('watch',{})
             if not rule.get('interval') or rule['due']>now:return
             try:
-                tasks=self.sync(rule['symbols'],rule['timeframe'],rule['bars'],now)
+                tasks=self.sync(rule['symbols'],rule['timeframe'],rule['bars'],now,scheduled=True)
                 rule.update(tasks=[t['task_id'] for t in tasks],error=None,due=now+rule['interval']*1000)
             except ValueError as exc:
                 rule.update(error=str(exc),due=now+60000)
@@ -93,8 +98,8 @@ class Scanner:
         return dict(symbol=key.pine_symbol,alias=bool(alias),known=bool(meta),instrument=asdict(key),
                     metadata=meta.payload() if meta else None,alternatives=peers)
 
-    def view(self,q='',profile='',sort='volume',order='desc',watch='0',limit='100',resolve=''):
-        if sort not in (*FIELDS,'symbol','time_ms','deviation_pct') or order not in ('asc','desc') or not 1<=int(limit)<=1000:
+    def view(self,q='',profile='',sort='volume',order='desc',watch='0',limit='100',resolve='',offset='0',threshold='5'):
+        if not 0<=int(offset)<=1000000 or sort not in (*FIELDS,'symbol','time_ms','deviation_pct') or order not in ('asc','desc') or not 1<=int(limit)<=1000:
             raise ValueError('Invalid scanner sorting or limit.')
         config=self.load('watch',{'symbols':[]})
         selected=set(config['symbols'])
@@ -104,7 +109,7 @@ class Scanner:
             for r in batch['rows']:
                 r.update(partial=batch.get('partial',False),profile=batch['profile'],task_id=batch['task_id'],observed_ms=batch['observed_ms'])
                 rows.append(r)
-        quality(rows,time.time_ns()//1000000)
+        quality(rows,time.time_ns()//1000000,float(threshold))
         if resolve:
             key=InstrumentKey.from_pine(resolve)
             target=pair(key)
@@ -113,4 +118,5 @@ class Scanner:
               and (watch!='1' or r['symbol'] in selected)]
         items=sorted((r for r in rows if r.get(sort) is not None),key=lambda r:r[sort],reverse=order=='desc')
         items.extend(r for r in rows if r.get(sort) is None)
-        return dict(total=len(rows),rows=items[:int(limit)],watch=config,health=health())
+        end=int(offset)+int(limit)
+        return dict(total=len(rows),rows=items[int(offset):end],next=end if end<len(rows) else None,watch=config,health=health())

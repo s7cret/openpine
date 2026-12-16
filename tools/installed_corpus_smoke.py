@@ -40,7 +40,8 @@ def verify(http,cli,work,*,shard=0):
     # Windows run 44940652025 reached the final economics case at 1200 s.
     # Both Windows attempts of run 45085836525 reached the final observed case.
     # Windows 49251084991 was still processing signals-routing-v4 at 1200 s.
-    wait_budget = {'economics': 1500, 'observed': 1800, 'numeric': 1800}.get(SHARD_SUITES[shard], 1200)
+    # Windows 49609982421 was still running signals-routing-v3 at 1200s.
+    wait_budget = {'contexts': 1800, 'economics': 1500, 'observed': 1800, 'numeric': 1800}.get(SHARD_SUITES[shard], 1200)
     started=time.monotonic();deadline=started+wait_budget
     while time.monotonic()<deadline:
         value=http('/api/corpus/runs/'+created['run_id'])

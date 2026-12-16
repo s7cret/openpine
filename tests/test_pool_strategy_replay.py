@@ -36,6 +36,11 @@ class StrategyReplayTests(unittest.TestCase):
             store = history.event_store()
             store.save(key, 'funding', (dict(time_ms=200000000, price='100', rate='.01'),), 200000100)
             args = dict(symbol=key.pine_symbol, start=0, stop=400000000, as_of=400000000, job_id=job)
+            from apps.openpine.exchange_center import post
+            projected = post(history,'replay',dict(args,inverse=True,taker=0))
+            self.assertEqual(projected['snapshot_id'],snapshot)
+            self.assertEqual(Decimal(projected['result']['funding']),Decimal('-.0004'))
+            self.assertEqual([Decimal(r['quantity']) for r in projected['result']['fills']],[4,-2,-2])
             linear = offline(history, 'replay', args)
             self.assertEqual(linear['snapshot_id'], snapshot)
             self.assertEqual(Decimal(linear['result']['funding']), -4)

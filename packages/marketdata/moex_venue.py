@@ -362,17 +362,7 @@ class Adapter:
         if channel == 'dividends':
             data = self._fetch('/iss/securities/' + self.instrument.symbol + '/dividends',
                                'dividends', control)
-            rows = _rows(data, 'dividends', 'secid', 'registryclosedate', 'value', 'currencyid')
-            result = []
-            for row in rows:
-                if row['secid'] != self.instrument.symbol:
-                    raise ValueError('ISS dividend instrument mismatch.')
-                # Registry close is a date label. No ex-date or publication
-                # timestamp can be inferred for a point-in-time strategy.
-                result.append({'time_ms': _stamp(row['registryclosedate'], True),
-                               'date_kind': 'registry_close', 'currency': row['currencyid'],
-                               'value': _number(row['value'])})
-            return tuple(sorted(result, key=lambda item: item['time_ms']))
+            return dividend_schedule(self.instrument,data)
         data = self._fetch(self.security + '/trades', 'trades', control, reversed=1, limit=100)
         result, seen = [], set()
         for row in _rows(data, 'trades', 'secid', 'tradeno', 'price', 'quantity', 'tradetime'):
@@ -403,3 +393,19 @@ class Adapter:
 
 LIVE_MARKETS = ()
 SAMPLE = {'equities': 'SBER', 'index': 'IMOEX', 'bonds': 'SU26238RMFS4', 'fx': 'USD000UTSTOM', 'futures': 'SYMBOL', 'options': 'SYMBOL'}
+
+
+def dividend_schedule(key,data):
+    if key.profile!="moex.equities":raise ValueError("Select MOEX equities.")
+    rows = _rows(data, 'dividends', 'secid', 'registryclosedate', 'value', 'currencyid')
+    if len(rows)>10000:raise ValueError('Too many dividend records.')
+    result = []
+    for row in rows:
+        if row['secid'] != key.symbol or _number(row['value'])<0 or type(row['currencyid'])!=str or len(row['currencyid'])!=3:
+            raise ValueError('ISS dividend instrument mismatch.')
+        # Registry close is a date label. No ex-date or publication
+        # timestamp can be inferred for a point-in-time strategy.
+        result.append({'time_ms': _stamp(row['registryclosedate'], True),
+                       'date_kind': 'registry_close', 'currency': row['currencyid'],
+                       'value': _number(row['value'])})
+    return tuple(sorted(result, key=lambda item: item['time_ms']))

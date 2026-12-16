@@ -11,7 +11,7 @@ MAPPING='openpine.arrival-projection.1'
 def implementation_identity():
     root=Path(__file__).resolve().parents[2]
     files=('packages/marketdata/live_mapping.py','packages/marketdata/stream.py','packages/marketdata/timeframes.py',
-        'packages/contracts/market.py','packages/contracts/live.py','packages/marketdata/registry.py',
+        'packages/contracts/market.py','packages/contracts/live.py','packages/marketdata/registry.py','packages/marketdata/multiplex.py',
         'packages/marketdata/_asian.py','packages/marketdata/binance_venue.py',
         'packages/marketdata/bybit_venue.py','packages/marketdata/okx_venue.py','packages/marketdata/deribit_venue.py',
         'packages/marketdata/east.py','packages/marketdata/west.py',*(f'packages/marketdata/{venue}_venue.py' for venue in

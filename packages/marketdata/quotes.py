@@ -58,9 +58,10 @@ def records(key,control):
 def collect(key,control):
     from .transport import RequestControl
     sample=getattr(adapter(key),'sample_quotes',None)
+    if key.profile=='deribit.option':sample=adapter(key).nearby_quotes
     if not sample:return normalize(key,records(key,control))
     try:
-        deadline=RequestControl(cancelled=control.cancelled,timeout=min(35,control.deadline-control.clock()))
+        deadline=RequestControl(cancelled=control.cancelled,timeout=min(145 if key.profile=='kraken.spot' else 35,control.deadline-control.clock()))
         return normalize(key,records(key,deadline))
     except (TimeoutError,OSError) as exc:
         control.check()
@@ -70,7 +71,7 @@ def collect(key,control):
 def normalize(key,raw_rows):
     result={}
     for i,raw in enumerate(raw_rows):
-        if i>=20000:raise ValueError('Oversized ticker response.')
+        if i>=(50000 if key.profile=='moex.options' else 20000):raise ValueError('Oversized ticker response.')
         try:
             symbol=InstrumentKey(key.exchange,key.market,raw['symbol']).pine_symbol
             row={k:number(raw.get(k)) for k in FIELDS}
@@ -98,7 +99,8 @@ def pair(key):
     return None
 
 
-def quality(rows,now):
+def quality(rows,now,threshold=5):
+    if not 0<threshold<=1000:raise ValueError("Invalid deviation threshold.")
     groups={}
     for r in rows:
         key=InstrumentKey.from_pine(r['symbol'])
@@ -115,4 +117,4 @@ def quality(rows,now):
         ref=median(r['last'] for r in group)
         for r in group:
             r['deviation_pct']=100*(r['last']/ref-1)
-            if abs(r['deviation_pct'])>5:r['flags'].append('outlier')
+            if abs(r['deviation_pct'])>threshold:r['flags'].append('outlier')

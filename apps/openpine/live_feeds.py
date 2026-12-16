@@ -129,9 +129,16 @@ class FeedHub:
                     config=self.repository.config(identifier)
                     key=InstrumentKey.from_payload(config['instrument'])
                     decoder=self.history.resolve(key) if key.profile!='binance.spot' else None
-                    socket=self.socket_factory(InstrumentKey.from_payload(config['instrument']),config['timeframe'])
+                    hub=self.history.events_live
+                    if (self.socket_factory is BinanceSocket and config['timeframe']=='1'
+                            and key.exchange in ('binance','bybit','okx') and hub.factory is None):
+                        from .event_hub import CandleTap
+                        socket=CandleTap(hub,key)
+                    else:
+                        socket=self.socket_factory(key,config['timeframe'])
                     with self.lock:entry['socket']=socket
                     # The socket is already receiving into a bounded buffer during REST repair.
+                    if hasattr(socket,"wait_subscribed"):socket.wait_subscribed(stop)
                     self._reconcile(identifier,stop)
                     self.repository.save({**self.repository.state(identifier),'status':'live','error':None})
                     last_message=time.monotonic()
