@@ -26,11 +26,11 @@ def change(db,payload):
         current=loads(rows[0][0]) if rows else None
         revision=digest(current) if current else None
         if action=='open' and current:return dict(name=name,revision=revision,state=current)
-        if payload.get('revision')!=revision:raise ValueError('Версия изменилась. Откройте актуальную раскладку.')
+        if action!='validate' and payload.get('revision')!=revision:raise ValueError('Версия изменилась. Откройте актуальную раскладку.')
         if action=='delete' and current:
             db.execute('DELETE FROM settings WHERE name=?',(key,))
             return dict(deleted=name)
-        if action!='save':raise ValueError('Неизвестная раскладка.')
+        if action not in ('save','validate'):raise ValueError('Неизвестная раскладка.')
         state=payload.get('state')
         if type(state)!=dict or state.get('schema')!=1 or len(canonical(state))>524288:
             raise ValueError('Размер рабочего пространства ограничен 512 КиБ.')
@@ -40,6 +40,19 @@ def change(db,payload):
             if (type(item)!=dict or type(item.get('text'))!=str or len(item['text'].encode())>65536
                     or type(item.get('name'))!=str or not 1<=len(item['name'])<=128):
                 raise ValueError('Invalid Pine document.')
+            for attr in ('folder','lastJob'):
+                if attr in item and not isinstance(item[attr],str):
+                    raise ValueError('Invalid document metadata.')
+            revisions=item.get('revisions',[])
+            if type(revisions)!=list or len(revisions)>12 or any(
+                    type(v)!=dict or type(v.get('text'))!=str or len(v['text'].encode())>65536
+                    or v.get('ref') and not re.fullmatch('[a-f0-9]{64}',v['ref']) for v in revisions):
+                raise ValueError('Invalid editor revisions.')
+        if state.get('ref') and not re.fullmatch('[a-f0-9]{64}',state['ref']):
+            raise ValueError('Invalid snapshot.')
+        if type(state.get('active',0))!=int or not 0<=state.get('active',0)<len(tabs):
+            raise ValueError('Invalid active tab.')
+        if action=='validate':return dict(valid=True)
         if not current and len(catalogue(db))>=32:raise ValueError('Максимум 32 рабочих пространства.')
         db.execute('INSERT OR REPLACE INTO settings(name,value) VALUES(?,?)',(key,canonical(state)))
         return dict(name=name,revision=digest(state))

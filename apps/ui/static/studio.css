@@ -1,0 +1,68 @@
+#op-shell:not(.no-side){--watch:var(--studio-side,246px)}
+#op-watch{position:relative}
+.studio-resizer{position:absolute;top:0;bottom:0;left:0;width:6px;cursor:ew-resize}
+.studio-resizer:hover{background:#39ccaa33}
+#op-shell .op-foot button,#op-shell #ide-bar button{background:transparent;color:var(--soft);border:0;font:inherit;padding:1px 5px}
+#op-shell .op-foot button:hover,#op-shell #ide-bar button:hover{color:var(--mint)}
+#op-shell #op-bound.stale,#op-shell #op-badge.stale{color:#ffb066}
+#op-code.enhanced :is(#source,#op-lines){display:none}
+#op-code>.CodeMirror{width:100%;height:100%;font:13px/1.58 Consolas,monospace;background:#0c111a;color:#dfeafa}
+#op-code .CodeMirror-gutters,#op-code .CodeMirror-dialog{background:#101722;color:#cedbec;border-color:#263244}
+#op-code .CodeMirror-line{padding:0 12px}
+#op-code .CodeMirror-linenumber{color:#7087a3}
+#op-code .CodeMirror-cursor{border-color:#5deac2}
+#op-code .CodeMirror-selected{background:#26476d}
+#op-code .cm-builtin{color:#52d2c2}
+#op-code .cm-string{color:#ebc583}
+#op-code .cm-keyword{color:#c79bfa}
+#op-code .cm-atom,#op-code .cm-number{color:#ff966f}
+#op-code .cm-comment,#op-code .cm-meta{color:#8095af}
+#op-code .cm-def{color:#83baff}
+#op-code .cm-operator{color:#afbfd3}
+#op-code .problems{width:17px}
+#op-code .ide-error{padding:0 4px;color:#ff6b73;background:none;border:0}
+.ide-issue{text-decoration:wavy underline #fb566a}
+#ide-bar{display:flex;align-items:center;gap:8px;min-height:23px;border-top:1px solid var(--edge);background:#101722;color:#99aac5;font-size:11px;padding:0 10px}
+#ide-bar span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .CodeMirror-hints{background:#162433;border:1px solid #293d51;max-width:70vw}
+body li.CodeMirror-hint{color:#dfeafa;line-height:1.75}
+body li.CodeMirror-hint-active{background:#19695b}
+.cm-searching{background:#ab853d66}
+#op-shell .op-tabs button{font-size:12px;padding-inline:8px}
+#op-shell .op-tabs,#op-shell .op-top,#op-shell .op-controls{overflow-x:auto;scrollbar-width:thin}
+#op-shell .op-controls button{flex-shrink:0}
+#op-shell .studio{border:1px solid #324258;background:#101722;color:#e5edf8;max-height:88vh;width:min(1040px,94vw);padding:0;border-radius:12px;box-shadow:0 25px 85px #0007}
+.studio::backdrop{background:#030916ac}
+.studio>header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge);padding:12px 20px;position:sticky;top:0;background:#101722;z-index:3}
+.studio>section{padding:16px 20px}
+.studio h2,.studio h3{margin:8px 0;color:#e1ebf9}
+.studio p{color:#a7b9d1;overflow-wrap:anywhere}
+.studio button,.studio select,.studio input,.studio summary{border:1px solid #2c4056;border-radius:6px;padding:7px 10px;background:#172334;color:#dceaff;cursor:pointer;width:auto}
+.studio input{cursor:text;max-width:100%}
+.studio button:hover,.studio button:focus-visible{color:#4ee7c0;border-color:#36caa8}
+.studio details{margin:6px 0}
+.studio-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.studio-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:7px;margin:12px 0}
+.studio-list button{text-align:left;padding:12px}
+.studio-error:not(:empty){position:sticky;bottom:0;padding:12px;color:#ffa6a6;background:#371f2b}
+.studio pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:36vh}
+.studio .old{color:#fc8793}.studio .new{color:var(--mint)}
+.lab-scroll{max-height:42vh;overflow:auto;border:1px solid var(--edge)}
+.lab-scroll table{white-space:nowrap;font-variant-numeric:tabular-nums;width:100%;text-align:right}
+.lab-scroll th{position:sticky;top:0;background:#1a293a}
+.lab-scroll :is(td,th){padding:6px 10px}
+.lab-scroll tr[data-bar]:hover{background:#1b3c43;cursor:pointer}
+.lab-scroll tr.bad,.lab-scroll .bad{color:#ff9367;background:#65351d44}
+.lab-field{display:flex;flex-direction:column;gap:4px;max-width:260px;color:#a4b9d3}
+.lab-field input{width:140px}
+#op-shell.day{--edge:#cedae6;--mint:#047361;--soft:#34516d;background:#f5f8fc;color:#18324b}
+#op-shell.day :is(.op-tabs,.op-controls,.op-top,.op-rail,.op-foot,.op-switch,.op-section,.op-docbar,#op-watch,#op-bottom,.op-content,#ide-bar,#op-code,.CodeMirror,.CodeMirror-gutters,.studio,.studio>header,.studio summary,.studio button,.studio input,.studio select,.studio h2,.studio h3,.studio p,.lab-field){background:#f5f8fc;color:#19324c}
+#op-shell.day :is(.op-top,.op-section,#op-watch,.op-controls,.op-docbar) :is(button,strong,span,select,input){color:#204665;background:#edf3f9}
+#op-shell.day #op-run{background:#0b8d73;color:white}
+#op-shell.day #op-code :is(.cm-builtin,.cm-def,.cm-operator){color:#007361}
+#op-shell.day #op-code :is(.cm-number,.cm-string,.cm-atom){color:#a43d06}
+#op-shell.day #op-code .cm-keyword{color:#7730bb}
+#op-shell.day .CodeMirror-selected{background:#bfd7f0}
+#op-shell.day .lab-scroll th{color:white}
+@media(max-width:899px){#op-shell #op-watch{position:absolute}#op-health,.studio-resizer{display:none}}
+@media(max-width:700px){#op-shell #ide-bar{gap:0}#op-shell .op-top{padding-inline:3px}#op-shell .op-top [data-op=lab],#op-shell .op-top [data-op=desk]{display:none}#op-shell #op-bound{max-width:115px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

@@ -375,8 +375,8 @@ function drawTerminalClose(ctx,bars,start,end,x,y,bottom,area){
 function renderPineCanvas(canvas,{primary,script,side,bars,start,end,origin,market,candles,
     centered=false, explicit=false, plotNumber, protection, order, overlay=false}){
     const terminal=globalThis.document?.body?.classList?.contains?.("terminal-on")&&
-        ["price-chart","output-chart","live-price-chart","live-output-chart"].includes(canvas.id);
-    const config=terminal?(window.opChartOptions??{}):null;
+        (canvas.opDeskOptions||["price-chart","output-chart","live-price-chart","live-output-chart"].includes(canvas.id));
+    const config=terminal?(canvas.opDeskOptions??window.opChartOptions??{}):null;
     delete canvas.opGeometry;
     if(terminal&&canvas.id.startsWith("live-")){
         [start,end]=window.opLiveRange?.(canvas,bars)??[start,end];
@@ -485,7 +485,7 @@ function renderPineCanvas(canvas,{primary,script,side,bars,start,end,origin,mark
         if(market&&start<end){
             terminalLastPrice(ctx,domains[0],bars[end-1],L,R,column,T,B);
             ctx.save();ctx.beginPath();ctx.rect(L,T,R-L,H);ctx.clip();
-            window.opDrawStrategy?.(canvas,ctx,canvas.opGeometry);
+            if(!canvas.opDeskOptions){window.opDrawStrategy?.(canvas,ctx,canvas.opGeometry);window.opLab?.mark(canvas,ctx,canvas.opGeometry);}
             ctx.restore();
         }
         return {...canvas.opGeometry,price:domains[0].invertY};
@@ -522,6 +522,8 @@ function updatePineValueSurfaces(status, panel, plots, bars, range, canvases, ce
         state={time:null};
         pineValueWindows.set(panel,state);
     }
+    const geometry=canvases.find(canvas=>canvas?.opGeometry)?.opGeometry;
+    if(geometry){range=[geometry.start,geometry.end];centered=true;}
     const [start,end]=range;
     const groups=[plots.filter(layer=>pineDisplays(layer,"status_line")),
                   plots.filter(layer=>pineDisplays(layer,"data_window"))];

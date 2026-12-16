@@ -97,6 +97,7 @@ class Server(ThreadingHTTPServer):
 
     def server_close(self):
         super().server_close()  # Drain bounded handlers before closing their services.
+        if hasattr(self,'debug_replay'):self.debug_replay.close()
         if hasattr(self,'comparisons'):self.comparisons.close()
         if hasattr(self,'traces'):self.traces.close()
         if hasattr(self,'corpus'):self.corpus.close()
@@ -182,7 +183,7 @@ class Handler(BaseHTTPRequestHandler):
             from packages.contracts.transport import read_only_post
             projection=write and read_only_post(path)
             heavy = write and not path.endswith(("/cancel","/pause","/resume","/stop")) and path not in ('/api/experiments','/api/searches','/api/walkforwards','/api/comparisons')
-            heavy = heavy or (not write and (path.startswith(("/api/snapshots/","/api/artifacts/","/api/comparisons")) or path.endswith(("/strategy","/chart","/first-values","/label_events","/line_events","/box_events","/polyline_events","/alert_events","/result","/ledger","/fill","/trades","/explanation")) or "/series/" in path or "/parts/" in path))
+            heavy = heavy or (not write and (path.startswith(("/api/snapshots/","/api/artifacts/","/api/comparisons")) or path.endswith(("/strategy","/strategy-report","/strategy-csv","/lab","/chart","/first-values","/label_events","/line_events","/box_events","/polyline_events","/alert_events","/result","/ledger","/fill","/trades","/explanation")) or "/series/" in path or "/parts/" in path))
             if heavy:
                 heavy_slot=self.server.heavy_connections.acquire(blocking=False)
                 if not heavy_slot:raise CoordinatorBusy('connections','http',{},self.server.jobs.limiter.reserved_mb)
@@ -237,6 +238,14 @@ class Handler(BaseHTTPRequestHandler):
         self.dispatch(True)
 
     def get(self, path):
+        if match := re.fullmatch(r"/api/jobs/([0-9a-f]{32})/strategy-(?:report|csv)", path):
+            from .strategy_routes import strategy_report_route
+            strategy_report_route(self, match[1], path.endswith('/strategy-csv'))
+            return
+        if path.startswith('/api/studio/'):
+            from .studio import get
+            return get(self, path)
+
         if match := re.fullmatch(r"/api/jobs/([0-9a-f]{32})/strategy", path):
             from .strategy_routes import strategy_window
             query = parse_qs(urlsplit(self.path).query, strict_parsing=True, keep_blank_values=True)
@@ -273,7 +282,18 @@ class Handler(BaseHTTPRequestHandler):
                   "/style.css": ("style.css", "text/css; charset=utf-8"),
                   "/market-center.js": ("market-center.js", "text/javascript; charset=utf-8"),
                   "/market.js": ("market.js", "text/javascript; charset=utf-8"),
-                    "/terminal.js": ("terminal.js", "text/javascript; charset=utf-8"),
+                  "/codemirror.js": ("codemirror.js", "text/javascript; charset=utf-8"),
+                  "/strategy-report.js": ("strategy-report.js", "text/javascript; charset=utf-8"),
+                  "/desk.js": ("desk.js", "text/javascript; charset=utf-8"),
+                  "/debugger.js": ("debugger.js", "text/javascript; charset=utf-8"),
+                  "/ide.js": ("ide.js", "text/javascript; charset=utf-8"),
+                  "/lab.js": ("lab.js", "text/javascript; charset=utf-8"),
+                  "/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
+                  "/codemirror.css": ("codemirror.css", "text/css; charset=utf-8"),
+                  "/desk.css": ("desk.css", "text/css; charset=utf-8"),
+                  "/debugger.css": ("debugger.css", "text/css; charset=utf-8"),
+                  "/studio.css": ("studio.css", "text/css; charset=utf-8"),
+                  "/terminal.js": ("terminal.js", "text/javascript; charset=utf-8"),
                     "/terminal.css": ("terminal.css", "text/css; charset=utf-8"),
                     "/navigation.js": ("navigation.js", "text/javascript; charset=utf-8"),
                     "/strategy-view.js": ("strategy-view.js", "text/javascript; charset=utf-8"),
@@ -379,6 +399,15 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, {"diagnostics": [{"code": "NOT_FOUND", "message": "Unknown route."}]})
 
     def post(self, path, payload):
+        if path == '/api/debug/replay':
+            from .debug_routes import post as debug_post
+            if debug_post(self,path,payload):return
+        if path in ('/api/studio/compare','/api/studio/export'):
+            from .laboratory import experiment
+            archive=path.endswith('/export')
+            data=experiment(self.server,payload,archive)
+            self.send(200,data,content_type='application/zip' if archive else 'application/json; charset=utf-8')
+            return
         if path == '/api/workspaces':
             from .workspaces import change
             self.send(200,change(self.server.jobs.db,payload))

@@ -1,0 +1,70 @@
+#op-debugger {
+  --dbg-edge:#2a3848;
+  color:#e4edf7;
+  background:#101923;
+  border:1px solid var(--dbg-edge);
+  border-radius:12px;
+  width:min(1470px,97vw);
+  max-width:97vw;
+  max-height:96vh;
+  padding:0;
+  box-shadow:0 12px 64px #01030599;
+  font:13px/1.5 system-ui,sans-serif;
+}
+#op-debugger::backdrop {background:#080d14}
+#op-debugger [hidden]{display:none!important}
+#op-debugger header,#op-debugger .dbg-tools{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:10px 16px;border-bottom:1px solid var(--dbg-edge);
+}
+#op-debugger header{position:static;background:#131f2c;margin:0}
+#op-debugger :is(button,input,select){
+  font:inherit;padding:5px 10px;color:inherit;background:#182534;
+  border-radius:5px;border:1px solid #304259;min-height:30px;width:auto;
+}
+#op-debugger [data-action="close"]{margin-left:auto}
+#op-debugger button:not(:disabled):hover{background:#243a4b}
+#op-debugger button[aria-pressed=true],#op-debugger .primary{
+  color:#65e8c1;background:#173631;border-color:#1d6b59;
+}
+#op-debugger button:disabled{opacity:.42}
+#op-debugger label{display:flex;align-items:center;gap:8px;margin:0;font:inherit;color:#aec1d6}
+#op-debugger input{width:98px}
+#op-debugger select{max-width:min(310px,66vw)}
+#op-debugger small,#dbg-index{font-size:12px;color:#a6bace}
+#op-debugger section>small{display:block;padding:0 14px 12px}
+#dbg-status{padding:9px 16px;background:#10262d;color:#81d5c6}
+#op-debugger .dbg-error{color:#ffb1a7;background:#321f27}
+#op-debugger :is(.dbg-grid,.dbg-replay){
+  display:grid;gap:1px;background:var(--dbg-edge);margin:0;
+  grid-template-columns: minmax(0, .8fr) minmax(0,1.3fr) minmax(0,1fr);
+}
+#op-debugger .dbg-replay{grid-template-columns: minmax(0,2fr) minmax(0,1fr);margin-bottom:10px}
+#op-debugger article{
+  display:flex;flex-direction:column;background:#0d151e;
+  height:clamp(290px,60vh,850px);overflow:hidden;
+}
+#op-debugger article>div{overflow:auto;position:relative;flex:1}
+#op-debugger article canvas{width:100%;height:100%;min-height:0;cursor:default}
+#op-debugger h3{margin:0;color:#9eb4cd;background:#141f2b;padding:9px 12px;font:600 12px system-ui}
+#op-debugger h4{margin:14px 0 6px;color:#91c7fa;font:600 13px system-ui}
+#op-debugger article button{
+  display:block;text-align:left;width:100%;background:none;
+  font:12px/1.55 Consolas,monospace;white-space:pre;border:0;border-radius:0;
+  min-height:24px;padding:4px 10px;overflow:hidden;text-overflow:ellipsis;
+}
+#op-debugger #dbg-code button{min-width:max-content;border-left:3px solid transparent}
+#op-debugger #dbg-code button[aria-pressed=true]{border-left-color:#ff8669;color:#ffaf99}
+#op-debugger article button.current{background:#164a49;color:#dafff7}
+#dbg-state,#dbg-outputs{padding:10px 14px}
+#op-debugger .dbg-field{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  border-bottom:1px solid #1c2837;padding:5px 0;overflow-wrap:anywhere;color:#a9bdd3;
+}
+#op-debugger code{color:#bbeada;background:none;text-align:right;font:12px/1.5 Consolas,monospace}
+#op-debugger pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:none}
+#op-debugger details{margin:12px 0}
+@media(max-width:850px){
+  #op-debugger :is(.dbg-grid,.dbg-replay){grid-template-columns:1fr}
+  #op-debugger article{height:36vh}
+}

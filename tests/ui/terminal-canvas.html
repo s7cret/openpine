@@ -47,6 +47,12 @@ try {
     window.opLiveRange=()=>[1,3];
     const live=render(price,{});
     check(live.start===1&&live.end===3&&live.bars===bars,"Live viewport");
+    const status=document.createElement("div"),panel=document.createElement("div");
+    panel.append(document.createElement("time"),document.createElement("dl"));
+    updatePineValueSurfaces(status,panel,[{title:"V",values:[10,20,30,40]}],bars,[0,4],[price],false,String);
+    check(status.textContent==="V 30","Use visible right edge for live values");
+    price.dispatchEvent(new PointerEvent("pointermove",{clientX:price.getBoundingClientRect().left+live.x(1)}));
+    check(status.textContent==="V 20","Use candle centers in the live subrange");
     document.body.classList.remove("terminal-on");
     check(!render(price,{}),"Stale terminal geometry");
     document.body.dataset.result="passed";

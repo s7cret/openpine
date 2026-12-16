@@ -86,6 +86,34 @@ class Observer:
         self.writer.branches=self.branches
         self.record(evaluation,'branch_fork',child_branch=self.branches)
         return self.branches
+    def debug_fields(self,evaluation,node,row):
+        """Annotate already evaluated nodes without evaluating an argument twice."""
+        binding=getattr(node,'binding',None)
+        if row['kind']=='varip_carry':
+            binding=next((v for v in evaluation.program.bindings if v.binding_id==row.get('binding_id')),None)
+        if binding and hasattr(binding,'binding_id'):
+            row['variable']={'name':binding.name,'mode':binding.mode,'scope':binding.scope_id}
+        elif row['kind']=='varip_carry':
+            row['variable']={'name':row['binding_id'],'mode':'varip','scope':None}
+        if row['kind'] not in ('expression','error'):
+            if self.stack:row['parent_invocation_id']=self.stack[-1][0]
+            return
+        if self.stack:
+            parent=self.stack[-1][1]
+            for arg in getattr(parent,'arguments',()):
+                if getattr(arg,'expression',None) is node:
+                    row['argument']={'name':arg.parameter_id,'origin':arg.origin,'index':arg.source_index}
+                    break
+            if getattr(parent,'kind',None)=='history':
+                row['history_role']='offset' if node is parent.offset else 'current'
+        if getattr(node,'kind',None)=='history':
+            ring=evaluation.history.buffers.get(node.series_id)
+            row['series_id']=node.series_id
+            if ring is not None:
+                # The ring still ends at the previous confirmed bar. Never peek
+                # at future observations or recursively copy collection heaps.
+                row['previous']=[value(evaluation,ring.ago(i),0)
+                                 for i in range(min(8,ring.count,ring.capacity))]
     def record(self,evaluation,kind,node=None,**fields):
         broker=fields.get('broker_event')
         if broker:
@@ -117,4 +145,5 @@ class Observer:
         if kind=='expression' and row['site'] and frame:
             state=next((s for key,s in itertools.islice(evaluation.states.items(),64) if key[:2]==(row['site'],frame.context_id)),None)
             if state is not None:row['kernel_state']={name:value(evaluation,getattr(state,name)) for name in ('count','length','period','seeded','total') if type(getattr(state,name,None)) in (bool,int,float)}
+        if self.options.get('debugger'):self.debug_fields(evaluation,node,row)
         self.writer.emit(row)

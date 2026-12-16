@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>OpenPine · рабочий стол</title>
+<link rel="stylesheet" href="/apps/ui/static/style.css">
+<link rel="stylesheet" href="/apps/ui/static/desk.css">
+<body class="terminal-on">
+<pre id="results">Running</pre>
+<script src="/apps/ui/static/plots.js"></script>
+<script>
+const ids=["1","2","3","4"].map(v=>v.repeat(32));
+const sources=ids.map((id,i)=>({snapshot_id:id+id,identity:{symbol:"TEST"+i,count:2700,timeframe:1+i}}));
+const resultJob=null,result=null,chartData=null,snapshot={sha256:sources[0].snapshot_id};
+const writes=[];
+async function api(path){
+    if(path.startsWith("/api/launches/snapshots"))return {items:sources};
+    if(path==="/api/jobs")return ids.map(job_id=>({job_id,result_sha256:"ok"}));
+    const [, ,type,key,method]=path.split("/");
+    const i=ids.indexOf(key.slice(0,32)),{snapshot_id,identity}=sources[i];
+    if(!method)return {identity};
+    if(method==="summary")return {status:"executed",snapshot_sha256:snapshot_id,
+        result:{series:true,outputs:[{}],declaration:{title:"EMA "+i,overlay:true},data:identity}};
+    const params=new URL(path,location).searchParams;
+    const start=+params.get("start"),limit=+params.get("limit");
+    writes.push(path);
+    const bars=Array.from({length:Math.min(limit,identity.count-start)},(_,k)=>{
+        const close=100+Math.cos((start+k)*.15)*10;
+        return {time:(start+k)*60000*(i+1),open:close-1,high:close+2,low:close-2,close};
+    });
+    return {start,total:identity.count,bars,outputs:[{kind:"plot",output_id:"p",values:bars.map(b=>b.close-3),
+        colors:bars.map(()=>"#ffc261"),style:"line"}]};
+}
+</script>
+<script src="/apps/ui/static/desk.js"></script>
+<script>
+(async()=>{
+    const source=await (await fetch("/apps/ui/static/navigation.js")).text();
+    Object.assign(window,new Function(source.split("(() => {")[0]+";return {opRange,opZoom,opPage}")());
+    const check=(v,text)=>{if(!v)throw Error(text)};
+    const query=s=>document.querySelector("#op-desk "+s);
+    const wait=async ready=>{
+        for(let i=0;i<80;i++){if(ready())return;await new Promise(r=>setTimeout(r,10))}
+        throw Error("Timeout");
+    };
+    const stats=await opDesk.benchmark(ids);
+    check(stats.charts===4&&stats.indicators===40,"4 × 10");
+    check(new Set(Array.from(document.querySelectorAll(".desk-head strong"),n=>n.textContent)).size===4,"Symbols");
+    check(writes.length===8,"Shared windows");
+    for(let i=1;i<=5;i++)await opDesk.step(i);
+    check(writes.length===8,"Panning reused pages");
+    const saved=opDesk.state();
+    saved.slots[0].studies[0].hidden=true;
+    saved.slots[0].studies[1].pane=2;
+    saved.slots[0].studies[1].style="columns";
+    saved.slots[0].drawings=["line","ray","measure","box","text","fib"].map((kind,i)=>({
+        kind,a:{i:2580+i*10,v:103},b:{i:2605+i*10,v:94},text:"mark",color:"#12bcab",locked:i===0
+    }));
+    saved.count=1;
+    await opDesk.restore(saved);
+    check(document.querySelectorAll(".desk-pane").length===3,"Three independent panes");
+    check(query(".desk-drawing button:last-child").disabled,"Lock");
+    const png=opDesk.png();
+    check(png.width>100&&png.toDataURL().startsWith("data:image/png;"),"Export");
+    const drawn=png.toDataURL();
+    query(".desk-drawing:nth-last-child(1) button:last-child").click();
+    check(opDesk.state().slots[0].drawings.length===5&&opDesk.png().toDataURL()!==drawn,"Delete and repaint");
+    saved.count=2;saved.time=true;saved.range=true;
+    await opDesk.restore(saved);
+    const entry=query(".desk-pane canvas:last-child"),box=entry.getBoundingClientRect();
+    entry.dispatchEvent(new WheelEvent("wheel",{deltaY:-1,clientX:box.left+100,clientY:box.top+40}));
+    await wait(()=>opDesk.state().slots[1].view[1]<1500);
+    const [a,b]=opDesk.state().slots;
+    check(Math.abs(b.view[0]*2-a.view[0])<=1&&Math.abs(b.view[1]*2-a.view[1])<=1,"UTC sync");
+    document.querySelector("#results").textContent="PASS";
+    document.body.dataset.result="passed";
+})().catch(error=>{
+    document.querySelector("#results").textContent=error.stack;
+    document.body.dataset.result="failed";
+});
+</script>

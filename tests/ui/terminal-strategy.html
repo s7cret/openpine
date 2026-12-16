@@ -6,6 +6,7 @@
 <div id="op-strategy"></div>
 <script src="../../apps/ui/static/network.js"></script>
 <script src="../../apps/ui/static/strategy-view.js"></script>
+<script src="../../apps/ui/static/strategy-report.js"></script>
 <script>
 (async () => {
   const panel = document.querySelector('#op-strategy');
@@ -27,20 +28,58 @@
     [12,'trade',{exit_fill_id:'exit',position_remaining_quantity:0,entry_bar:10,exit_bar:12,entry_price:90,exit_price:100}],
     [12,'mark',{equity:'90'}]
   ].map(([bar_index,kind,value],sequence)=>({bar_index,kind,value,sequence}));
+  const stats={trades:2,profit_factor:2};
+  let jumped;
+  window.opJump=i=>{jumped=i;};
   window.api = async path => {
+    if(path==='/api/jobs')return [{job_id:'other',result_sha256:'ok'}];
+    if(path.includes('strategy-report')) {
+      const params=new URL(path,'http://localhost').searchParams;
+      const tab=params.get('tab');
+      if(!tab||tab==='summary'){
+        const curve=[{time:1000,bar:10,equity:100,hold:100,balance:100,drawdown:0},
+          {time:2000,bar:12,equity:90,hold:105,balance:90,drawdown:-10}];
+        return {job_id:path.split('/')[3],start:1000,end:2000,initial:100,symbol:'TEST',timeframe:'1',
+          curve,final:curve[1],sides:{all:stats,long:stats,short:{}},ratios:{months:1}};
+      }
+      if(tab==='trade')return {rows:[{entry_time:1000,exit_time:2000,entry_bar:10,exit_bar:12,net_profit:-10}]};
+      if(tab==='journal')return {rows:[{time:2000,bar:11,kind:'fill',role:'partial',fill_id:params.get('query')}]};
+      return {rows:[{period:'2026-01',equity:90}]};
+    }
     check(path === '/api/jobs/job/strategy?start=10&limit=3&sequence=0',path);
     return {start:10,end:13,job_id:'job',sequence:0,next:null,events};
   };
   emit('job');
   await new Promise(resolve => setTimeout(resolve,200));
-  check(panel.querySelectorAll('svg path').length === 2, panel.textContent);
+  check(panel.querySelectorAll('.sr-body svg path').length === 4,panel.textContent);
+  check(panel.querySelectorAll('#op-strategy-window svg path').length === 2, panel.textContent);
   check(panel.textContent.includes('Частичный выход') && panel.textContent.includes('-10'),panel.textContent);
-  check(panel.querySelectorAll('details')[1].textContent.includes('Частичный выход'),'slice');
-  check(panel.querySelectorAll('details')[3].textContent.includes('· Выход'),'all lots closed');
+  check(panel.querySelectorAll('#op-strategy-window details')[1].textContent.includes('Частичный выход'),'slice');
+  check(panel.querySelectorAll('#op-strategy-window details')[3].textContent.includes('· Выход'),'all lots closed');
   opDrawStrategy(chart,ctx,{bars,start:0,end:3,x:i=>i*100+50,y:p=>p,left:0,right:300,top:0,bottom:160});
   for (const [x,y] of [[50,90],[150,70],[250,100],[52,35],[52,120],[49,130],[65,90]]) {
     check(ctx.getImageData(x,y,1,1).data[3], 'missing pixel '+x+','+y);
   }
+  const delay=()=>new Promise(resolve=>setTimeout(resolve,10));
+  const rect=chart.getBoundingClientRect();
+  chart.dispatchEvent(new MouseEvent('click',{clientX:rect.left+150,clientY:rect.top+70}));
+  await delay();
+  check(panel.querySelector('.sr-body input').value==='slice','marker did not target fill');
+  check(panel.querySelector('.sr-body a').href.includes('strategy-csv?tab=journal&query=slice'),'CSV');
+  const open=async text=>{
+    [...panel.querySelectorAll('.sr-tabs button')].find(b=>b.textContent===text).click();
+    await delay();
+  };
+  await open('Сделки');
+  panel.querySelector('.sr-body tbody tr').click();
+  check(jumped===12,'trade jump');
+  await open('Периоды');
+  check(panel.querySelector('.sr-body').textContent.includes('2026-01'),'monthly');
+  await open('Сравнить');
+  const select=panel.querySelector('.sr-body select');
+  select.value='other';select.dispatchEvent(new Event('change'));
+  await delay();
+  check(panel.querySelector('.sr-body table').textContent.includes('other'),'comparison');
   emit(null);
   check(!panel.querySelector('svg'), 'stale job');
   document.body.dataset.result='passed';

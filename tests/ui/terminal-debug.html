@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Terminal Pine debugger controls</title>
+<link rel="stylesheet" href="../../apps/ui/static/debugger.css">
+<body><pre id="results">Running</pre>
+<textarea id="source"></textarea>
+<select id="launch-select"></select>
+<script>
+const $=id=>document.getElementById(id);
+const resultJob="f".repeat(32), result={}, windowTotal=2;
+const liveState={replay:{replay_id:"a".repeat(32)}};
+const log=[],opIDE={goto:(line,column)=>log.push([line,column])};
+window.opIDE=opIDE;
+$("source").value="var x = 1\nplot(x)";
+const events=[
+ {kind:"store",binding_id:"x1",variable:{name:"x",mode:"var"},value:{value:1},span:{line:1,column:1}},
+ {kind:"expression",argument:{name:"series",origin:"source"},parent_invocation_id:2,value:{value:1},span:{line:2,column:6}},
+ {kind:"expression",operation:"plot",invocation_id:2,value:{type:"void"},span:{line:2,column:1}},
+ {kind:"branch",value:{value:true},primary_bar:1,span:{line:1,column:1}}
+].map(item=>({primary_bar:0,context_id:"x",context_bar:0,bar_time:0,...item}));
+async function api(url,args){
+ if(url.endsWith("/passport"))return {passport:{binding:{sha256:"a".repeat(64)}}};
+ if(url==="/api/traces")return {job:{status:"succeeded"}};
+ if(url.endsWith("/source"))return {source:$("source").value,source_name:"test.pine"};
+ if(url.includes("/events?"))return {events,total:events.length};
+ if(url==="/api/debug/replay"){
+   log.push(args.action);
+   const moving=args.action==="bar";
+   return {session:"test",sequence:moving?0:-1,confirmed:moving?1:0,can_back:moving,done:false,
+      outputs:[],rows:[],preview:[],bars:moving?[{open:2,close:3,high:4,low:1,time:0}]:[]};
+ }
+ throw Error(url);
+}
+</script>
+<script src="../../apps/ui/static/debugger.js"></script>
+<script>
+(async()=>{
+ const check=(v,msg)=>{if(!v)throw Error(msg);};
+ const click=async selector=>{
+   const button=document.querySelector(selector);
+   check(button&&!button.disabled,selector+" disabled");
+   button.click(); await new Promise(resolve=>setTimeout(resolve,10));
+ };
+ try{
+   opDebug.open();
+   await click('[data-action="start"]');
+   check($("dbg-state").textContent.includes("var x"),$("dbg-status").textContent);
+   await click("#dbg-code button:nth-child(2)");
+   await click('[data-trace="break"]');
+   check($("dbg-state").textContent.includes("series"),"argument");
+   await click('[data-trace="next"]');
+   check($("dbg-state").textContent.includes("series"),"call arguments");
+   await click('[data-trace="nextBar"]');
+   check($("dbg-state").textContent.includes("true"),"branch");
+   await click('[data-trace="editor"]');
+   check(log[0].join(",")==="1,1","source position");
+   opDebug.open("replay");
+   check(!$("dbg-state").textContent,"stale trace");
+   await click('[data-action="start"]');
+   await click('[data-play="bar"]');
+   check($("dbg-outputs").textContent.includes("close3"),"closed output");
+   await click('[data-play="back"]');
+   check(!$("dbg-outputs").textContent,"rewind disclosure");
+   await click('[data-action="close"]');
+   check(log.at(-1)==="close","release");
+   $("results").textContent="PASS";
+ }catch(e){$("results").textContent="FAIL "+e.message+" "+$("dbg-status").textContent;}
+})();
+</script></body></html>

@@ -29,6 +29,8 @@ shell.innerHTML=`
  <button data-op="spaces" id="op-workspace">Моё пространство</button>
  ${btn("save","Сохранить пространство","save")}
  <i></i>${btn("market","Маркет-данные","market","Маркет-данные")}
+ <button data-op="desk">Графики</button><button data-op="lab">Сверка</button>
+ <button data-op="commands" title="Палитра команд · Ctrl+K">⌘</button>
  <span class="op-flex"></span>
  <span id="op-note" role="status"></span>
  <button data-op="classic" class="op-classic">Классический вид</button>
@@ -43,16 +45,17 @@ shell.innerHTML=`
  <select id="op-type" aria-label="Тип графика"><option value="candles">Свечи</option><option value="bars">Бары</option><option value="line">Линия</option><option value="area">Область</option></select>
  <select id="op-scale" aria-label="Шкала цены"><option value="linear">Обычная</option><option value="log">Логарифм</option><option value="percent">Проценты</option></select>
  ${btn("grid","Сетка","grid")}${btn("fit","Показать весь доступный диапазон","fit")}
+ <button data-op="replay">Replay</button>
  <span class="op-flex"></span>
  ${btn("out","Отдалить","minus")}${btn("in","Приблизить","plus")}${btn("last","Последний бар","last")}<i></i>
- ${btn("play","Воспроизвести график","play","Replay")}${btn("step","Следующая свеча","step")}${btn("stop","Остановить воспроизведение","pause")}
+ ${btn("play","Воспроизвести график","play","Обзор")}${btn("step","Следующая свеча","step")}${btn("stop","Остановить воспроизведение","pause")}
  </div>
  <div id="op-plot"></div>
  <div id="op-split" role="separator" aria-label="Высота нижней панели" tabindex="0" aria-orientation="horizontal"></div>
  <div id="op-bottom">
  <nav class="op-tabs" aria-label="Нижняя панель">
  ${[["editor","Pine Editor"],["strategy","Тестер стратегий"],["values","Результаты"],["journal","Журнал"]].map(([k,t])=>btn(k,t,null,t)).join("")}
- <span class="op-flex"></span>${btn("collapse","Свернуть или развернуть панель","minus")}</nav>
+ <button data-op="debug">Отладчик</button><button data-op="inspector">Данные</button><button data-op="history">Версии</button><span class="op-flex"></span>${btn("collapse","Свернуть или развернуть панель","minus")}</nav>
  <div class="op-content" id="op-editor"><div class="op-docbar"><div id="op-docs"></div>${btn("new","Новый скрипт","plus")}${btn("library","Открыть библиотеку","files")}${btn("params","Параметры индикатора","gears")}<span class="op-flex"></span><button data-op="compile">Проверить</button></div><div id="op-code"><pre id="op-lines" aria-hidden="true"></pre></div></div>
  <div class="op-content" id="op-values" hidden></div>
  <div class="op-content" id="op-journal" hidden></div>
@@ -63,12 +66,12 @@ shell.innerHTML=`
 <div class="op-switch"><button data-op="favorites">Избранное</button><button data-op="recent">Снимки</button></div>
 <div id="op-list"></div><button data-op="market" class="op-open">Открыть скринер ↗</button>
 <div id="op-info"></div></aside>
-<div class="op-foot"><span class="op-led"></span>OpenPine · локально<i></i><span id="op-state"></span><span class="op-flex"></span><span id="op-range"></span><i></i><span id="op-clock"></span></div>
+<div class="op-foot"><span class="op-led"></span>OpenPine · локально<i></i><span id="op-state"></span><button data-op="history" id="op-bound"></button><button data-op="monitor" id="op-health">Процессы</button><span class="op-flex"></span><span id="op-range"></span><i></i><span id="op-clock"></span></div>
 <dialog id="op-modal"><div class="op-section"><h2 id="op-heading"></h2>${btn("dismiss","Закрыть","close")}</div><div id="op-modal-body"></div><div id="op-error" role="alert"></div></dialog>`;
 document.body.append(shell);
 const classic=make("button","Терминал");classic.id="op-back";$("md-open").after(classic);
 ui("brand").append(document.querySelector(".brand").cloneNode(true));
-ui("brand").querySelector("span").textContent="R6.6";
+ui("brand").querySelector("span").textContent="R6.7";
 const options=window.opChartOptions={type:"candles",scale:"linear",grid:true,manual:null};
 const demoSource='//@version=6\nindicator("Средние", overlay=true)\nfast = input.int(12, "Быстрая", minval=1)\nslow = input.int(26, "Медленная", minval=1)\nplot(ta.ema(close, fast), "EMA fast", color=color.teal)\nplot(ta.ema(close, slow), "EMA slow", color=color.orange)';
 const strategySource=`//@version=6
@@ -123,11 +126,13 @@ function snapshotTab(){
  const prev=tabs[active],text=$("source").value;
  if(prev.text!==text)delete prev.inputs;
  Object.assign(prev,{name:sourceName,text,top:$("source").scrollTop,at:$("source").selectionStart});
+ prev.run={timeout:$("timeout").value,gaps:$("launch-allow-gaps").checked};
  if(inputSchema)prev.inputs=getInputOverrides();
+ window.opIDE?.save(prev);
 }
 function state(){
  snapshotTab();
- return {schema:1,tabs,active,panel,watchMode,side:!shell.classList.contains("no-side"),folded:shell.classList.contains("folded"),
+ return {schema:1,desk:window.opDesk?.state(),studio:window.opStudio?.state(),tabs,active,panel,watchMode,side:!shell.classList.contains("no-side"),folded:shell.classList.contains("folded"),
  height:parseInt(shell.style.getPropertyValue("--dock")),options:{...options},symbol:$("symbol").value,timeframe:$("timeframe").value,
  ref:snapshot?.sha256,jobId:resultJob,viewStart:lastData?.start,viewEnd:lastData?.end,visible:[...visible]};
 }
@@ -161,12 +166,16 @@ async function activate(i,save=true){
  if(save)snapshotTab();
  active=i;const doc=tabs[i];
  sourceName=doc.name;$("source-name").textContent=doc.name;
- $("source").value=doc.text;sourceChanged();
+ $("source").value=doc.text;window.opIDE?.select(doc);sourceChanged();
  $("source").setSelectionRange(doc.at||0,doc.at||0);$("source").scrollTop=doc.top||0;
- documents();
+ documents();window.opStudio?.binding();
+ if(doc.run){
+ $("timeout").value=doc.run.timeout;
+ $("launch-allow-gaps").checked=doc.run.gaps;
+ }
  if(doc.inputs&&Object.keys(doc.inputs).length){
  await compile();
- if(active===i&&inputSchema)applyInputValues(doc.inputs);
+ if(active===i&&inputSchema){applyInputValues(doc.inputs);window.opStudio?.binding()}
  }
  later();
 }
@@ -218,6 +227,7 @@ async function restore(saved){
  options.grid=p.grid!==false;grid();
  if(typeof s.symbol==="string")$("symbol").value=s.symbol;
  if(s.timeframe)$("timeframe").value=s.timeframe;
+ await window.opStudio?.restore(s.studio);
  watchMode=s.watchMode==="favorites"?"favorites":"recent";
  shell.classList.toggle("no-side",!s.side||innerWidth<900);split(s.height);
  dock(["editor","values","journal","strategy"].includes(s.panel)?s.panel:"editor");
@@ -231,6 +241,8 @@ async function restore(saved){
  if(Number.isFinite(range?.low)&&Number.isFinite(range?.high)&&range.high>range.low)options[field]=range;
  }
  await window.opRestore?.(s.viewStart,s.viewEnd,s.visible);
+ window.opStudio?.binding();
+ if(s.desk)await window.opDesk?.restore(s.desk);
  }finally{loading=false;syncLock();resize();watch();}
 }
 async function saveWorkspace(title){
@@ -247,7 +259,7 @@ function box(title,items){
 async function spaces(){
  const title=make("input");title.placeholder="Название рабочего пространства";title.value=name;title.maxLength=60;
  title.setAttribute("aria-label",title.placeholder);
- box("Сценарии, настройки и раскладка",[title,button("Сохранить",()=>saveWorkspace(title.value.trim()))]);
+ box("Сценарии, настройки и раскладка",[title,button("Сохранить",()=>saveWorkspace(title.value.trim())),button("Проект · экспорт и импорт",()=>{modal.close();window.opStudio.open("project")})]);
  const items=await api("/api/workspaces");
  if(!modal.open||ui("heading").textContent!=="Рабочие пространства")return;
  for(const item of items){
@@ -369,6 +381,7 @@ function enter(){
  shell.hidden=false;document.body.classList.add("terminal-on");
  move(document.querySelector(".chart-card"),ui("plot"),slots);
  move($("source"),ui("code"),slots);
+ window.opIDE?.mount();
  move(document.querySelector(".chart-actions"),ui("values"),slots);
  move(document.querySelector(".values-card"),ui("values"),slots);
  move(document.querySelector(".run-card"),ui("journal"),slots);
@@ -376,11 +389,11 @@ function enter(){
  ui("bottom").append(ui("strategy"));ui("strategy").classList.add("op-content");
  if(!tabs.length)tabs=[{name:sourceName,text:$("source").value}];
  else snapshotTab();
- documents();dock(panel);grid();watch();
+ documents();window.opIDE?.select(tabs[active]);dock(panel);grid();watch();
 }
 function exit(){
  persist();window.opNavigate?.("stop");
- undo(slots);shell.hidden=true;document.body.classList.remove("terminal-on");
+ window.opIDE?.unmount();undo(slots);shell.hidden=true;document.body.classList.remove("terminal-on");
  localStorage.setItem("openpine.mode","classic");
  if(result?.preview){result=null;chartData=null;$("charts").hidden=true;$("empty-chart").hidden=false}
  else draw();
@@ -409,7 +422,11 @@ $("source").addEventListener("keydown",e=>{
 ui("filter").oninput=watch;
 for(const key of ["type","scale"])ui(key).onchange=e=>{options[key]=e.target.value;options.manual=null;resize();later()};
 async function action(id){
- if(["editor","values","journal","strategy"].includes(id))dock(id);
+ if(id==="desk")await window.opDesk.open();
+ else if(id==="debug"||id==="replay")await window.opDebug.open(id==="replay"?"replay":undefined);
+ else if(id==="inspector"||id==="lab")await window.opLab.open(id);
+ else if(["commands","monitor","history"].includes(id))await window.opStudio.open(id);
+ else if(["editor","values","journal","strategy"].includes(id))dock(id);
  else if(["play","stop","step","in","out","last","fit"].includes(id))window.opNavigate(id);
  else if(["favorites","recent"].includes(id)){watchMode=id;await watch()}
  else if(id==="dismiss")modal.close();
@@ -453,6 +470,8 @@ async function start(){
  }catch(e){msg(e.message,true)}
  finally{loading=false;syncLock();resize()}
 }
+window.opShell={action,guard,dock,persist,later,addTab,activate,saveWorkspace,restore,state,showSnapshot,msg,
+ current:()=>tabs[active],snapshotTab,refresh:documents};
 window.addEventListener("op-ready",start);
-if(token&&!busy)start();
+if(token&&!busy)window.addEventListener("DOMContentLoaded",start,{once:true});
 })();

@@ -1,6 +1,10 @@
 /* Strategy journal for the current historical viewport. Prices use chart-local coordinates. */
 (() => {
-  const panel = document.getElementById('op-strategy');
+  const root = document.getElementById('op-strategy');
+  const panel = document.createElement('section');
+  panel.id = 'op-strategy-window';
+  root.append(panel);
+  const hits = new WeakMap();
   const request = new LatestRequest();
   const colors = {TP:'#25c6a2', SL:'#f36273', Stop:'#ffbc68', Limit:'#80aeff',
     Trail:'#cda3ff', Avg:'#dae6fa'};
@@ -87,6 +91,8 @@
   }
 
   window.opDrawStrategy = (canvas, ctx, g) => {
+    const markers = [];
+    hits.set(canvas, markers);
     if (!active() || !page || page.job_id !== view.jobId || (g.bars && g.bars !== view.data.data.bars) ||
         page.start !== g.start + (view.data.start || 0) || page.end !== g.end + (view.data.start || 0)) return;
     const offset = view.data.start || 0;
@@ -120,6 +126,7 @@
     for (const e of page.events) {
       if (e.kind !== 'fill') continue;
       const v = e.value, d = v.direction, a = x(e.bar_index), b = y(v.price);
+      markers.push({a,b,e});
       ctx.strokeStyle = '#0c111a';
       ctx.fillStyle = d > 0 ? colors.TP : colors.SL;
       ctx.beginPath();
@@ -133,6 +140,21 @@
     }
     ctx.restore();
   };
+
+  const chart = document.getElementById('price-chart');
+  let down;
+  chart?.addEventListener('pointerdown', e => { down = [e.clientX,e.clientY]; });
+  chart?.addEventListener('click', e => {
+    if (!active() || !page || !window.opStrategyMarker ||
+        down && Math.hypot(e.clientX-down[0], e.clientY-down[1]) > 5) return;
+    const rect = chart.getBoundingClientRect();
+    const distance = p => Math.hypot(p.a-e.clientX+rect.left,p.b-e.clientY+rect.top);
+    const hit = hits.get(chart)?.filter(p => distance(p) <= 9).sort((a,b)=>distance(a)-distance(b))[0];
+    if (hit && page.events.includes(hit.e)) {
+      e.stopImmediatePropagation();
+      window.opStrategyMarker(hit.e);
+    }
+  }, true);
 
   function element(tag, text, cls) {
     const node = document.createElement(tag);

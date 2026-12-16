@@ -33,3 +33,39 @@
 #op-strategy summary { cursor: pointer; overflow-wrap: anywhere }
 #op-strategy summary:hover { color: #fff }
 #op-strategy pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto }
+#op-strategy .sr-tabs,#op-strategy .sr-inline,#op-strategy .sr-selection {
+  display:flex; flex-wrap:wrap; gap:5px 10px; align-items:center;
+}
+#op-strategy .sr-tabs {
+  position:sticky; top:-8px; z-index:2; background:#121a25; padding:5px 0; margin-bottom:6px;
+}
+#op-strategy .sr-tabs button,#op-strategy .sr-body button {
+  background:#1b2736; color:#b7c5d8; border:1px solid #293849; border-radius:5px;
+}
+#op-strategy .sr-tabs button[aria-pressed=true],#op-strategy .sr-body button:hover {
+  background:#17342f; color:#25c6a2;
+}
+#op-strategy .sr-body :is(input,select) {
+  max-width:min(100%,290px); width:auto; min-width:90px; padding:3px 6px;
+  min-height:27px; background:#0c111a; color:#dce5f2; border:1px solid #293849;
+}
+#op-strategy .sr-body a { color:#80aeff }
+#op-strategy .sr-body small {color:#9baec4;font-size:11px}
+#op-strategy .sr-cards {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:1px;
+  margin:7px 0; background:#233142;
+}
+#op-strategy .sr-cards div {display:grid; padding:4px 8px; background:#101923}
+#op-strategy .sr-cards strong {font-size:14px;overflow-wrap:anywhere}
+#op-strategy .sr-charts {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr)); gap:8px}
+#op-strategy .sr-curve {padding:6px; background:#0c111a}
+#op-strategy .sr-curve svg {display:block;cursor:crosshair;height:96px;width:100%}
+#op-strategy .sr-scroll {overflow:auto; margin:6px 0}
+#op-strategy table {table-layout:auto; min-width:100%; width:max-content}
+#op-strategy :is(th,td) {padding:5px 9px;white-space:nowrap; font-size:12px; max-width:32ch; overflow:hidden; text-overflow:ellipsis}
+#op-strategy tbody tr[tabindex] {cursor:pointer}
+#op-strategy tbody tr[tabindex]:is(:focus,:hover) {background:#223043}
+#op-strategy .op-gain { color:#25c6a2 }
+#op-strategy .op-loss { color:#f36273 }
+#op-strategy .sr-selection details[open] {width:100%}
+#op-strategy .sr-body p {max-width:92ch;margin:8px 0}
