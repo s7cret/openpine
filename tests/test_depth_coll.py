@@ -97,7 +97,7 @@ plot(a.get(0,1))
             self.reject(v, 'a=matrix.new<int>(1,1,1)\nmatrix<float> b=a', 'ASSIGNMENT_TYPE')
             self.reject(v, 'a=matrix.new<int>(1,1,1)\nmatrix<float> b=a.copy()', 'ASSIGNMENT_TYPE')
             self.reject(v, 'matrix<float> b=matrix.new<int>(2,2,1).inv()', 'MATRIX_SINGULAR')
-            self.reject(v, 'matrix.new<int>(1,1,2).inv()', 'MATRIX_FRACTIONAL')
+            self.check(v,'plot(matrix.new<int>(1,1,2).inv().get(0,0))',[(0,0.5)])
 
     def test_integer_inverse_preserves_distinct_large_coefficients(self):
         for v in (5, 6):

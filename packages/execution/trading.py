@@ -28,6 +28,8 @@ class TradingExecution:
         from decimal import Decimal
         from packages.contracts.strategy_queries import margins
         header=evaluation.program.statements[0]
+        self.broker.stop_path_sites = frozenset(n.call_site_id for n in strategy_nodes(evaluation.program)
+                                                if '.openpine.ohlc-stop.' in n.overload_id)
         if isinstance(self.broker,LotBroker):
             self.broker.path_enabled=evaluation.program.identity.language_version>=3
             self.broker.ordered_trails=frozenset(n.call_site_id for n in strategy_nodes(evaluation.program)

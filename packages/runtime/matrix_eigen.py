@@ -72,45 +72,55 @@ def null_basis(a,root,multiplicity,integer,symmetric,work,fail):
     return basis
 
 
-def pair_spectrum(data, values_only, work, fail):
+def pair_spectrum(data, values_only, work, fail, *, schur=False):
     """Stable roots and a normalized real basis for two-by-two floating results."""
     from decimal import Context, Decimal, localcontext
     work(100)
     a, b, c, d = map(Fraction,data)
     half = (a+d)/2
     disc = ((a-d)/2)**2+b*c
-    if disc < 0:
-        fail('MATRIX_COMPLEX','The matrix has non-real eigenvalues.')
-    if not disc and not values_only:
-        # The scalar diagonal case was handled before entering this path.
-        fail('MATRIX_EIGENBASIS','Insufficient independent eigenvectors for this eigenvalue.')
     def decimal(x):
         return Decimal(x.numerator)/Decimal(x.denominator)
-    # The smaller root follows from the determinant, even when adding it to
-    # the larger one would round it away. Convert only on final publication.
     with localcontext(Context(prec=60)):
-        radius = decimal(disc).sqrt()
-        large = decimal(half) + (radius if half >= 0 else -radius)
-        small = decimal(a*d-b*c)/large if large else large
-        roots = sorted((small, large))
-        if values_only:
-            result = list(map(float, roots))
+        radius = decimal(abs(disc)).sqrt()
+        center = decimal(half)
+        if disc < 0:
+            if schur:
+                z = complex(float(half),float(radius))
+                return z,z.conjugate()
+            if values_only:
+                return [float(half), float(half)]
+            # Real and imaginary components of the conjugate column.
+            result = [float(-radius/decimal(c)),float((half-d)/c),0.,1.]
         else:
-            columns = []
-            # Subtract the common shift algebraically. Adjacent roots may
-            # round to the same value when the diagonal dominates the gap.
+            # Use the determinant for the smaller magnitude root. Preserve
+            # the Schur order for nonsymmetric pairs and descending order
+            # for symmetric ones. The shift may dwarf the eigenvalue gap.
+            large = center + (radius if half >= 0 else -radius)
+            small = decimal(a*d-b*c)/large if large else large
+            descending = (not schur and b == c) or a >= d
+            roots = sorted((large,small),reverse=descending)
+            if values_only:
+                return list(map(float, roots))
             offset = decimal((a-d)/2)
-            for delta in (-radius,radius):
-                primary = decimal(b), delta - offset
-                secondary = delta + offset, decimal(c)
-                x,y = max((primary,secondary),key=lambda pair:max(map(abs,pair)))
-                scale = (x*x+y*y).sqrt()
-                if not scale:
-                    fail('MATRIX_EIGENBASIS','Eigenvector could not be normalized.')
-                if (x if abs(x)>=abs(y) else y) < 0:
-                    scale = -scale
-                columns.append((float(x/scale),float(y/scale)))
-            result = [value for row in zip(*columns) for value in row]
+            gap = radius if descending else -radius
+            if c:
+                # The first column fixes the sign convention of the rotation.
+                x,y = offset+gap,decimal(c)
+                if b == c and offset < 0:
+                    x,y = -x,-y
+                norm = (x*x+y*y).sqrt()
+                x,y = x/norm,y/norm
+            else:
+                x,y = Decimal(1),Decimal(0)
+            # Back substitute in the triangular basis. For a Jordan block
+            # perturb the zero pivot at machine precision, then rescale.
+            pivot = 2*gap or decimal(sum(map(abs,(a,b,c,d))))*Decimal(floating.EPS)/2
+            shear = decimal(c-b)/pivot if pivot else Decimal(0)
+            scale = abs(shear) if abs(shear)>Decimal(1)/Decimal(floating.EPS).sqrt() else Decimal(1)
+            if b == c and a >= d:
+                scale = -scale
+            result = list(map(float,(x,(x*shear-y)/scale,y,(y*shear+x)/scale)))
     if not all(map(isfinite,result)):
         fail('MATRIX_NUMERIC','Spectral result is outside its numeric range.')
     return result
@@ -141,19 +151,19 @@ def eigen(e,node,matrix):
         try:
             work(n*n)
             if scratch:
-                scratch.reserve(8*n*n+12*n,label,'array_cell')
+                scratch.reserve(10*n*n+12*n,label,'array_cell')
                 scratch.reserve(8*n+12,label,'array_object')
             data = matrix.items
             if all(data[i*n+j]==0 for i in range(n) for j in range(n) if i!=j):
-                indices = sorted(range(n),key=lambda i:data[i*n+i])
+                indices = sorted(range(n),key=lambda i:data[i*n+i],reverse=not integer)
                 if values_only:
                     return [data[i*n+i] for i in indices]
                 one,zero = (1,0) if integer else (1.,0.)
                 return [one if i==j else zero for i in range(n) for j in indices]
-            def solve_pair(coefficients, roots_only=True):
+            def solve_pair(coefficients, roots_only=True, *, schur=False):
                 if scratch:
                     scratch.resize(32768,label+' / pair','byte')
-                return pair_spectrum(coefficients, roots_only, work, fail)
+                return pair_spectrum(coefficients, roots_only, work, fail, schur=schur)
             if not integer and n==2:
                 return solve_pair(data, values_only)
             scale = 1 if integer else max(map(abs,data))
@@ -165,7 +175,15 @@ def eigen(e,node,matrix):
                 a = [[x/scale for x in row] for row in a]
                 if any(x and a[i//n][i%n]==0 for i,x in enumerate(data)):
                     fail('MATRIX_NUMERIC','Scaling would discard a nonzero matrix element.')
-                roots = floating.spectrum(a,symmetric,work,fail,solve_pair)
+                if not symmetric:
+                    from .matrix_schur import solve
+                    result = solve(a,lambda block: solve_pair(block, schur=True),work,fail,values_only)
+                    if values_only:
+                        result = [x*scale for x in result]
+                    if not all(map(isfinite,result)):
+                        fail('MATRIX_NUMERIC','Non-finite real Schur result.')
+                    return result
+                roots = floating.symmetric_roots(a,work,fail)
             if values_only:
                 result = [r*scale for r in roots]
             else:

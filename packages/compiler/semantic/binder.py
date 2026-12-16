@@ -1815,8 +1815,13 @@ class Binder:
                     self.fail('PROFILE_UNCOVERED','VISUAL_REFERENCE_SCOPE','Visual references/styles are immutable global bindings.',node.span)
                 if value.value_type.base in ("void",'tuple'):
                     self.fail("LANGUAGE_INVALID", "VOID_ASSIGNMENT", "A void expression cannot initialize a variable.", node.span, "rule.types")
+                from .matrices import fractional_origin
+                computed = fractional_origin(value, self.shared)
                 if node.annotation:
                     target = self.type_base(node.annotation)
+                    if computed and (target, value.value_type.base) in (
+                            ('matrix.int','matrix.float'), ('array.int','array.float'), ('int','float')):
+                        target = value.value_type.base
                     if is_drawing_array(target) and not is_drawing_array(value.value_type.base):
                         target = array_base(array_element(target))
                     value = self.coerce(value, target)
@@ -1838,6 +1843,8 @@ class Binder:
                 if node.mode=='varip' and not collection_varip(value.value_type.base,{t.type_id:t for t in self.object_types}):
                     self.fail('PROFILE_UNCOVERED','VARIP_GRAPH_TYPE','A varip collection requires UDT fields containing values or value-only collections.',node.span)
                 info.value_type = ValueType(value.value_type.base, "series" if info.mutable else value.value_type.qualifier)
+                if computed:
+                    self.shared.setdefault('fractional_results', set()).add(info.contract().binding_id)
                 if isinstance(value, BoundInput):
                     if value.definition.input_type == 'bool':
                         self.shared.setdefault('display_input_bindings', set()).add(info.contract().binding_id)
@@ -1847,7 +1854,16 @@ class Binder:
                 bound.append(BoundStore(info.contract(), value, True, node.span))
             elif isinstance(node, parser.Reassignment):
                 info = self.resolver.assignments[id(node)]
-                value = self.coerce(self.expression(node.expression), info.value_type.base)
+                value = self.expression(node.expression)
+                # Reassignments into a pre-existing, integral allocation must
+                # preserve its alias and checkpoint element contract.
+                if (isinstance(value, BoundMatrix) and value.element == 'int'
+                        and value.operation in ('inv','pinv','eigenvalues','eigenvectors')
+                        and info.value_type.base in ('matrix.int','array.int')
+                        and value.value_type.base == info.value_type.base.replace('.int','.float')):
+                    from dataclasses import replace
+                    value = replace(value, value_type=ValueType(info.value_type.base, 'series'))
+                value = self.coerce(value, info.value_type.base)
                 bound.append(BoundStore(info.contract(), value, False, node.span))
             elif isinstance(node, parser.If):
                 condition = self.condition(self.expression(node.condition))

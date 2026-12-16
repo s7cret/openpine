@@ -44,7 +44,7 @@ def verify(http,cli,work):
             phases['result_and_saved_ir_cli']=time.perf_counter()-started;started=time.perf_counter()
             chart=http(f'/api/jobs/{key}/chart?start=1&limit=6');events=chart['protection']['events']
             if chart['schema_version']!='openpine.chart-window.5' or not any(e['kind']=='entry_trigger' for e in events):raise AssertionError('Entry triggers absent from range chart.')
-            if family=='conditional' and not any(e['kind']=='entry_activated' and e['value']['limit_eligible_bar']==3 for e in events):raise AssertionError('Stop-limit phase/deferral absent from chart.')
+            if family=='conditional' and not any(e['kind']=='entry_activated' and e['value']['limit_eligible_bar']==2 for e in events):raise AssertionError('Stop-limit activation phase absent from chart.')
             if not any(e['kind']=='trade' and e['value'].get('lot_id') and 'position_remaining_quantity' in e['value'] for e in events):raise AssertionError('Exact lot slice missing from chart.')
             if not any(e['kind']=='mark' and len(e['value']['lots'])==2 for e in events):raise AssertionError('Multiple lots missing from range chart.')
             if http(f'/api/jobs/{key}/configuration')['plan']['settings']['values']['input:part']!=1:raise AssertionError('Lot settings not pinned.')

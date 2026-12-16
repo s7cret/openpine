@@ -15,8 +15,8 @@ SOURCE = ('source', ('int', 'float'), 'series')
 
 
 def parameters(version):
-    types = ('int', 'float') if version >= 5 else ('int',)
-    qualifier = 'series' if version >= 3 else 'simple'
+    types = ('int', 'float') if version not in (3, 4) else ('int',)
+    qualifier = 'series'
     return (SOURCE, *((name, types, qualifier) for name in LEGS))
 
 

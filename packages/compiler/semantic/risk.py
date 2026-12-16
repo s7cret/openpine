@@ -12,9 +12,9 @@ def install(catalog):
   signature={'parameters':params,'binding':{'named':True},'effects':['configures_risk']}
   c=CallContract('symbol.'+oid,oid,'assertion.'+oid,value_sha(row),operation,tuple(p['parameter_id'] for p in params),tuple((t,) for _,t,_,_ in parameters),tuple(q for _,_,q,_ in parameters),None,('configures_risk',),ValueType('void'),'fixed')
   catalog.contracts[oid]=c;catalog.signatures[name]=[(signature,c)]
-  if v>=3:
+  if v>=3 or v==2 and name in ('strategy.risk.max_position_size','strategy.risk.max_cons_loss_days'):
    from dataclasses import replace
-   types=c.parameter_types
+   types=c.parameter_types if v>=3 else (('int',),*c.parameter_types[1:])
    if v in (3,4) and parameters[0][0]=='count':
     types=(('int','float'),*types[1:])
    variant=replace(c,parameter_types=types,overload_id=oid+'+settings',assertion_id=c.assertion_id+'+settings',

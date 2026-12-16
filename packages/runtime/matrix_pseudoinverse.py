@@ -156,9 +156,9 @@ def pseudoinverse(e, node, matrix, *, fractional=False):
                         if error.diagnostic.code != 'MATRIX_SINGULAR':
                             raise
                         del rows
-                elif min(m,n) <= 8 and m*n <= 256 and max(map(abs,matrix.items)) >= 2**26:
-                    # For small rectangles, the Gram matrix may already lose low
-                    # bits above 2**26 before the first binary64 pivot.
+                elif min(m,n) <= 8 and m*n <= 256:
+                    # Exact products keep integral projector entries exact and
+                    # preserve low bits when the input exceeds binary64 precision.
                     if scratch:
                         scratch.reserve(65536+min(m,n)**2*1024,label+' / Gram products','byte')
                     result = rectangular(e,node,matrix,scratch,label)

@@ -66,7 +66,7 @@ def matrix_probe(version, op, result, overload):
     floating = 'float' in result
     t = 'float' if floating else 'int'
     a = f'matrix.new<{t}>(1,1,-1)'
-    x = -1. if floating else -1
+    x = -1. if floating or op in ('inv', 'pinv', 'eigenvalues', 'eigenvectors') else -1
     if op in ('add_row', 'add_col', 'remove_row', 'remove_col'):
         row = op.endswith('row')
         at = 'row' if row else 'column'

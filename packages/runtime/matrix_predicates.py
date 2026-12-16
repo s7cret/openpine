@@ -19,17 +19,23 @@ def evaluate_predicate(e, node, matrix):
         return all(read(i) == 0 for i in range(len(matrix.items)))
     if op == 'is_binary':
         return all(read(i) in (0, 1) for i in range(len(matrix.items)))
-    if not square:
-        return False
     if op == 'is_stochastic':
-        def probabilities(row):
-            for index in range(row * size, (row + 1) * size):
+        # Pine checks row sums, even for rectangular or signed matrices.
+        width = matrix.columns
+        def row_sum(row):
+            for index in range(row * width, (row + 1) * width):
                 value = read(index)
-                if value is None or not 0 <= value <= 1:
+                if value is None:
                     yield float('nan')
                     return
                 yield value
-        return size > 0 and all(fsum(probabilities(row)) == 1 for row in range(size))
+        try:
+            return size > 0 and width > 0 and all(
+                abs(fsum(row_sum(row)) - 1) < 1e-10 for row in range(size))
+        except OverflowError:
+            return False
+    if not square:
+        return False
 
     if op in ('is_symmetric', 'is_antisymmetric'):
         for row in range(size):

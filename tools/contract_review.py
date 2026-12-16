@@ -11,6 +11,32 @@ ADMITTED = {
     **{(2, 'strategy.risk.' + rule, '—'): ('risk.loss_boundaries', 'восстановленные value и type, денежный и процентный пределы')
        for rule in ('max_drawdown', 'max_intraday_loss')},
 }
+# Desktop observations complement, but never mutate, the historical snapshot.
+MATRIX_DESKTOP = {
+    (v, 'matrix.' + op, o): detail
+    for v in (5, 6)
+    for op, o, detail in (
+        ('inv', '1', 'обратная с дробными элементами для целого входа'),
+        ('pinv', '1', 'псевдообратная с дробными элементами для целого входа'),
+        ('eigenvalues', '1', 'действительные части спектра без округления до целых'),
+        *(( 'eigenvectors', o, 'вещественные столбцы, сопряжённые пары и дефектные блоки, с точностью до выбора базиса')
+          for o in ('0', '1')),
+    )
+}
+DESKTOP = {
+    **MATRIX_DESKTOP,
+    **{(v, n, '—'): 'явный и неявный ряд, дробные плечи, правый край плато'
+       for v in (1, 2) for n in ('pivothigh', 'pivotlow')},
+    **{(v, n, '—' if v == 1 else '0'): 'stop-limit по оставшейся части пути OHLC'
+       for v in (1, 3, 4, 5, 6) for n in ('strategy.entry', 'strategy.order')},
+    **{(2, 'strategy.risk.' + rule, '—'): 'целочисленный порог и фиксированный input'
+       for rule in ('max_cons_loss_days', 'max_position_size')},
+    **{(v, 'matrix.is_stochastic', '0'): 'прямоугольные матрицы и допуск суммы строк'
+       for v in (5, 6)},
+    **{(v, 'matrix.eigenvalues', '0'): 'действительные части сопряжённых корней в порядке блоков'
+       for v in (5, 6)},
+}
+
 # The v2 constructor is reconstructed. The outstanding issue is the same as v1/v3.
 CHARTS = {
     'kagi': 'момент публикации подтверждённого разворота в security',
@@ -27,6 +53,7 @@ REFINED = {
 
 def review(rows, evidence):
     baseline, admitted = [], set()
+    desktop = set()
     for version, entries in rows.items():
         for i, (name, suffix, status, scope) in enumerate(entries):
             if status != 'PARTIAL':
@@ -59,7 +86,20 @@ def review(rows, evidence):
                 parts[slot] = 'TV_VERIFICATION — ' + CHARTS[name]
             elif version == 2 and name in REFINED:
                 parts[slot] = 'SPEC_GAP — ' + REFINED[name]
+            if key not in ADMITTED:
+                if key in DESKTOP:
+                    if source['conflict'] or not rules or reason not in ('SPEC_GAP', 'TV_VERIFICATION'):
+                        raise ValueError(f'Unsupported Desktop decision: {key}')
+                    status = 'FULL'
+                    parts[slot] = DESKTOP[key]
+                    desktop.add(key)
+                elif name == 'strategy.exit':
+                    parts[slot] = 'SPEC_GAP — проверен один вход без from_entry, сопровождение нескольких входов не установлено'
+                parts.append('[Desktop](DESKTOP_MATRICES.md)' if key in MATRIX_DESKTOP
+                             else '[Desktop](DESKTOP_64.md)')
             parts.append(f'[Контракт](CONTRACTS_{doc}.md)')
             entries[i] = name, suffix, status, ' · '.join(parts)
+    if desktop != DESKTOP.keys():
+        raise ValueError(f'Desktop review inventory differs: {desktop ^ DESKTOP.keys()}')
     if value_sha(sorted(baseline)) != BASELINE or admitted != ADMITTED.keys():
         raise ValueError('Contract review requires the 70 original partial rows and their reasons')

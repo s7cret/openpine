@@ -83,7 +83,7 @@ class MathContracts(unittest.TestCase):
                     for c in range(2):
                         body += f'plot({name}.get({r},{c}))\n'
             values = expected+expected[:2]+[0,0]+expected[2:]
-            self.check(v,body,list(enumerate(map(int,values))))
+            self.check(v,body,list(enumerate(map(float,values))))
             for operation, sample, numerators, denominator in (
                 ('inv', [[2,3],[4,5]], (5,-3,-4,2), -2),
                 # Rank-one A has A+ = transpose(A) / sum(A_ij^2).
@@ -91,9 +91,8 @@ class MathContracts(unittest.TestCase):
                 exact = [Fraction(n,denominator) for n in numerators]
                 self.assertTrue(any(x.denominator>1 for x in exact))
                 source = matrix('a',sample)
-                self.reject(v,source+f'matrix<int> b=a.{operation}()', 'MATRIX_FRACTIONAL')
                 plots = ''.join(f'plot(b.get({i//2},{i%2}))\n' for i in range(4))
-                p = self.program(v,source+f'matrix<float> b=matrix.{operation}(a)\n'+plots)
+                p = self.program(v,source+f'matrix<int> b=matrix.{operation}(a)\n'+plots)
                 outputs = self.session.execute(p,data=self.data).outputs
                 for output, value in zip(outputs,exact,strict=True):
                     for actual in output.values:
@@ -115,14 +114,17 @@ plot(u.rank())
             lines = self.session.execute(self.program(v,body),data=self.data).outputs
             self.assertEqual(lines[0].values,(3,)*4)
             for i, root in enumerate((-2,3,5)):
-                self.assertEqual(lines[1+4*i].values,(root,)*4)
+                self.assertTrue(all(abs(x-root)<1e-12 for x in lines[1+4*i].values))
                 for vector in zip(*(line.values for line in lines[2+4*i:5+4*i]),strict=True):
                     self.assertTrue(any(vector))
                     for row, x in zip(rows,vector,strict=True):
-                        self.assertEqual(sum(a*b for a,b in zip(row,vector,strict=True)), root*x)
+                        self.assertAlmostEqual(sum(a*b for a,b in zip(row,vector,strict=True)), root*x, places=10)
             for expr in ('a.eigenvalues()', 'matrix.eigenvectors(a)'):
                 # Polynomial x^2-2 has no integral root.
-                self.reject(v,matrix('a',[[0,2],[1,0]])+'x='+expr,'MATRIX_FRACTIONAL')
+                index = '0' if 'values' in expr else '0,0'
+                result = self.program(v, matrix('a',[[0,2],[1,0]])+f'x={expr}\nplot(x.get({index}))')
+                value = self.session.execute(result,data=self.data).outputs[0].values[0]
+                self.assertAlmostEqual(value, 2**.5 if index=='0' else (2/3)**.5)
 
     def test_bool_cast_keeps_numeric_qualifiers_through_ir(self):
         for v in (5,6):

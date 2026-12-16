@@ -90,7 +90,7 @@ def strategy_nodes(program):
                 if activation!=offset:invalid('Trailing requires trail_price/trail_points and trail_offset together.',node,'EXIT_TRAILING_REQUIRED')
             for argument in node.arguments[:2 if node.operation in ('simulation.exit','simulation.exit_partial','simulation.exit_group',TRAILING_OPERATION) else 0 if node.operation in ('simulation.cancel_all','simulation.close_all') else 1]:
                 entry_id=order_constant(node,argument.expression)
-                if (entry_id=='' and program.identity.language_version>=3 and
+                if (entry_id=='' and
                         node.operation in fill_alerts.EXIT_OPERATIONS and argument is node.arguments[1]):
                     continue
                 if entry_id is not None and (type(entry_id) is not str or not 0<len(entry_id)<=128):

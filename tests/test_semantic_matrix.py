@@ -57,7 +57,7 @@ class SemanticMatrixTests(unittest.TestCase):
                     self.assertEqual(status,'PARTIAL')
         self.assertEqual(value_sha(sorted(inventory)),
                          '24cef14caf91e44549555d6c3e4de36e85a49665485749cabefdb1b8949c3e98')
-        self.assertEqual(outcomes,dict(FULL=66,PARTIAL=64))
+        self.assertEqual(outcomes,dict(FULL=96,PARTIAL=34))
 
     def test_archive_review_preserves_all_source_signatures_and_scopes(self):
         from collections import Counter
@@ -80,16 +80,16 @@ class SemanticMatrixTests(unittest.TestCase):
                        f'primary:v{v}:functions:{name}:overload:{suffix}')
                 self.assertNotEqual(previous[key]['rules'], current[key]['rules'])
                 if status == 'FULL':
-                    self.assertTrue(v <= 2 or name == 'matrix.rank')
+                    self.assertTrue(v <= 2 or name == 'matrix.rank' or '[Desktop]' in detail)
                     self.assertNotIn('SPEC_GAP', detail)
                     self.assertFalse(latest[key]['conflict'])
                 reviewed[key] = status
         self.assertEqual(value_sha(sorted(reviewed)), BASELINE)
-        self.assertEqual(Counter(reviewed.values()), dict(FULL=24, PARTIAL=64))
+        self.assertEqual(Counter(reviewed.values()), dict(FULL=54, PARTIAL=34))
 
     def test_contract_review_retains_inventory_and_untouched_external_cases(self):
         from collections import Counter
-        from tools.contract_review import ADMITTED
+        from tools.contract_review import ADMITTED, DESKTOP
         from tools.remainder import REASONS
         from tools.specification import ROOT, read_json
         releases = ROOT / 'spec/reviews'
@@ -118,11 +118,10 @@ class SemanticMatrixTests(unittest.TestCase):
                 counts[reason] += 1
                 if reason == 'TV_VERIFICATION' and v != 2:
                     external[n.removeprefix('ticker.')] += 1
-        self.assertEqual(promoted, ADMITTED.keys())
-        self.assertEqual(len(promoted), 6)
-        self.assertEqual(counts, dict(SPEC_GAP=20, SPEC_CONFLICT=4, DATA_DEPENDENCY=4, TV_VERIFICATION=36))
-        self.assertEqual(external, {'kagi':8, 'pointfigure':6, 'renko':3, 'strategy.entry':5,
-            'strategy.order':5, 'matrix.eigenvalues':2, 'matrix.eigenvectors':2, 'matrix.is_stochastic':2})
+        self.assertEqual(promoted, ADMITTED.keys() | DESKTOP.keys())
+        self.assertEqual(len(promoted), 36)
+        self.assertEqual(counts, dict(SPEC_GAP=6, SPEC_CONFLICT=4, DATA_DEPENDENCY=4, TV_VERIFICATION=20))
+        self.assertEqual(external, {'kagi':8, 'pointfigure':6, 'renko':3})
 
     def test_wiki_review_rejects_modified_payload(self):
         import tempfile
@@ -295,7 +294,7 @@ class SemanticMatrixTests(unittest.TestCase):
             for name, _, status, detail in self.rows[version]:
                 if name not in ('strategy.close_all', 'strategy.exit', 'strategy.order'):
                     continue
-                self.assertEqual(status, 'PARTIAL' if name == 'strategy.order' else 'FULL', (version, name))
+                self.assertEqual(status, 'FULL', (version, name))
                 if name != 'strategy.order':
                     self.assertIn('GAP_BATCH.md', detail)
                 self.assertNotIn('alert_message', detail, (version, name))

@@ -206,7 +206,7 @@ m.set(1,1,1e-200)
 plot(m.rank())
 q=matrix.new<int>(3,3,1)
 plot(q.eigenvectors().rank())
-plot(q.eigenvalues().get(2))
+plot(math.abs(q.eigenvalues().get(2)) < 1e-12 ? 0 : 1)
 plot(q.pow(0).is_identity() ? 1 : 0)
 plot(q.pow(3).get(1,1))
 b=matrix.new<int>()
@@ -218,11 +218,10 @@ c=matrix.new<float>(2,2,na)
 plot(na(c.avg()) ? 1 : 0)
 c.set(1,1,0.125)
 plot(c.avg())
-""", list(enumerate([2,1,3,3,1,9,-3,-3,1,0.125])))
-            self.reject(v,'matrix.new<int>(1,1,2).pinv()','MATRIX_FRACTIONAL')
+""", list(enumerate([2,1,3,0,1,9,-3,-3,1,0.125])))
+            self.check(v,'plot(matrix.new<int>(1,1,2).pinv().get(0,0))',[(0,0.5)])
             self.reject(v,'matrix.new<int>(1,1,2).pow(-1)','MATRIX_FRACTIONAL')
-            self.reject(v,'a=matrix.new<float>(2,2,0.)\na.set(0,1,1.)\na.set(1,0,-1.)\na.eigenvalues()',
-                        'MATRIX_COMPLEX')
+            self.check(v,'a=matrix.new<float>(2,2,0.)\na.set(0,1,1.)\na.set(1,0,-1.)\nplot(a.eigenvalues().get(0))',[(0,0.)])
 
     def test_reference_identity_and_search_buckets(self):
         for v in (5,6):

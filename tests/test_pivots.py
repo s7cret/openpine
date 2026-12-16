@@ -39,7 +39,7 @@ class PivotTests(unittest.TestCase):
 
     def test_versioned_overloads_and_expected_results(self):
         report = run_cases(self.session, cases_path=CASES)
-        self.assertEqual((report['executed_programs'], report['expected_rejections']), (14, 8))
+        self.assertEqual((report['executed_programs'], report['expected_rejections']), (16, 6))
 
     def test_missing_candidate_or_neighbour_and_zero_legs(self):
         state = {}

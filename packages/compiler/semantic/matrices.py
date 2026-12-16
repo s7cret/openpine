@@ -86,4 +86,22 @@ def bind(binder,call,*,prepared=None,is_na=False):
     if op=='pow':operand=args[1].expression.value_type.base
     try:result=result_type(op,t,operand)
     except ValueError as error:fail('MATRIX_ARGUMENT_TYPE',str(error))
+    if t == 'int' and op in ('inv', 'pinv', 'eigenvalues', 'eigenvectors'):
+        # Fresh numeric results can contain nonintegral values. Reuse the
+        # already validated floating result IR without changing the source.
+        from packages.contracts.matrices import wider_result
+        result = wider_result(op, result)
     return BoundMatrix(op,t,args,order,result,call.span,binder.namespace)
+
+
+def fractional_origin(value, shared):
+    """Only propagate widening along reads and copies of computed results."""
+    from .binder import BoundArray, BoundLoad
+    while isinstance(value, (BoundMatrix, BoundArray)):
+        if isinstance(value, BoundMatrix) and value.element == 'int' and value.operation in (
+                'inv', 'pinv', 'eigenvalues', 'eigenvectors'):
+            return True
+        if value.operation not in ('get', 'copy', 'transpose', 'row', 'col', 'submatrix'):
+            return False
+        value = value.arguments[0].expression
+    return isinstance(value, BoundLoad) and value.binding.binding_id in shared.get('fractional_results', ())

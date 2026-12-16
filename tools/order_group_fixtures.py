@@ -7,7 +7,9 @@ from tools.order_group_oracle import expected,cycle_totals,statistics,waiting
 CYCLES={
     'netting':[(p,p+1,p-1,p) for p in (100,100,110,120,90,100)],
     'cancel':[(100,101,99,100),(100,106,94,100),(110,121,109,115),(100,101,99,100),(100,101,99,100),(100,101,99,100)],
-    'reduce':[(100,101,99,100),(100,106,99,100),(90,100,89,95),(100,111,99,100),(110,121,109,110),(100,101,99,100),(100,101,99,100),(100,101,99,100)]}
+    # The low predates the stop. Close above 103 to keep the new limit pending
+    # until the next open, where both orders compete in the reduce group.
+    'reduce':[(100,101,99,100),(100,106,99,104),(90,100,89,95),(100,111,99,100),(110,121,109,110),(100,101,99,100),(100,101,99,100),(100,101,99,100)]}
 
 
 def bars(rows,count=None,short=False):
@@ -65,7 +67,9 @@ def prepare():
                 actual=200-price if bearish else price;direction=short if bearish else long;sign=-1 if bearish else 1
                 params=arguments.replace('105','95').replace('115','85').replace('112','88') if bearish else arguments
                 body=f'if bar_index==0\n    strategy.order("A",{direction},qty=2{params})\nif bar_index==2\n    strategy.close_all()'
-                active=2 if kind=='stop-limit' else 1;positions=[];equity=[];avg=[];entry_fee=Decimal(actual)*Decimal('.02');exit_fee=Decimal('1.6') if bearish else Decimal('2.4');gross=2*(120-price)
+                # With equidistant extrema the path goes low first. The short
+                # limit fills on the rebound, the long limit on the way to close.
+                active=1;positions=[];equity=[];avg=[];entry_fee=Decimal(actual)*Decimal('.02');exit_fee=Decimal('1.6') if bearish else Decimal('2.4');gross=2*(120-price)
                 for i,(_,_,_,mark) in enumerate(entry_rows):
                     mark=200-mark if bearish else mark
                     q=sign*2 if active<=i<3 else 0

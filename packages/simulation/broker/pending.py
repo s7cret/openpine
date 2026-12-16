@@ -30,17 +30,17 @@ class PendingEntryBroker(PartialBroker):
     def activate(self,order,index,time,basis):
         order=replace(order,activated_bar=index,activated_time=time,activation_basis=basis)
         self.entries[order.intent.entry_id]=order
-        self.event('entry_activated',{**self.describe_entry(order),'limit_eligible_bar':index if basis=='open_crossing' else index+1},index,time)
+        self.event('entry_activated',{**self.describe_entry(order),'limit_eligible_bar':index if basis=='open_crossing' or order.intent.call_site_id in getattr(self,'stop_path_sites',()) else index+1},index,time)
         return order
 
-    def crossing(self,order,index,time,opening,highest,lowest,*,at_open):
+    def crossing(self,order,index,time,opening,highest,lowest,*,at_open,closing=None):
         from .order_helpers import entry_crossing
-        return entry_crossing(self,order,index,time,opening,highest,lowest,at_open=at_open)
+        return entry_crossing(self,order,index,time,opening,highest,lowest,at_open=at_open,closing=closing)
 
     def execute_entry(self,order,index,time,price,limit,basis):
         self.entries.pop(order.intent.entry_id)
         self.event('entry_trigger',{**self.describe_entry(order),'basis':basis,'reference_price':self.text(price),
-            'protection_eligible_bar':index if basis=='open_crossing' else index+1},index,time)
+            'protection_eligible_bar':index if basis=='open_crossing' or order.intent.call_site_id in getattr(self,'stop_path_sites',()) else index+1},index,time)
         self._limit_fill=limit
         try:return self.open_position(order,self.text(price),index,time)
         finally:self._limit_fill=False
@@ -66,7 +66,7 @@ class PendingEntryBroker(PartialBroker):
             self.execute_protections(index,time,opening,highest,lowest)
             filled=False
             for order in sorted(list(self.entries.values()),key=lambda o:o.sequence):
-                match=self.crossing(order,index,time,opening,highest,lowest,at_open=False)
+                match=self.crossing(order,index,time,opening,highest,lowest,at_open=False,closing=closing)
                 if match:
                     current=self.entries[order.intent.entry_id]
                     if filled:

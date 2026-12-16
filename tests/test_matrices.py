@@ -285,7 +285,9 @@ class MatrixTests(unittest.TestCase):
         self.assertTrue(check('triangular',2,2,[None,0,2,None]))
         self.assertTrue(check('square',0,0,[]))
         self.assertFalse(check('square',0,3,[]))
-        for invalid in [[-0.5,1.5,1,0],[None,1,1,0],[1.0000000000000002,0,1,0]]:
+        for valid in [[-0.5,1.5,1,0],[1.0000000000000002,0,1,0]]:
+            self.assertTrue(check('stochastic',2,2,valid))
+        for invalid in [[None,1,1,0],[1.000000001,0,1,0]]:
             self.assertFalse(check('stochastic',2,2,invalid))
 
     def test_predicates_work_cancellation_and_short_circuit(self):
@@ -494,9 +496,9 @@ class MatrixTests(unittest.TestCase):
                 ('matrix.new<int>(1,2).inv()','MATRIX_SHAPE'),
                 ('matrix.new<float>(2,2,3.).inv()','MATRIX_SINGULAR'),
                 ('matrix.new<int>(1,1,0).inv()','MATRIX_SINGULAR'),
-                ('matrix.new<int>(1,1,2).inv()','MATRIX_FRACTIONAL'),
+                ('m=matrix.new<int>()\nm:=matrix.new<int>(1,1,2).inv()','MATRIX_FRACTIONAL'),
                 ('matrix.inv(matrix.new<bool>())','MATRIX_ARGUMENT_TYPE'),
-                ('m=matrix.new<int>(3,3,0)\nm.set(0,0,1)\nm.set(1,1,1)\nm.set(2,2,1)\nm.set(0,1,4000000000)\nm.set(1,2,4000000000)\nm.inv()','MATRIX_NUMERIC')]:
+                ('m=matrix.new<int>(3,3,0)\nm.set(0,0,1)\nm.set(1,1,1)\nm.set(2,2,1)\nm.set(0,1,4000000000)\nm.set(1,2,4000000000)\nr=matrix.new<int>()\nr:=m.inv()','MATRIX_NUMERIC')]:
                 self.reject(body,code,v)
 
     def test_inverse_atomic_failures(self):
@@ -566,10 +568,10 @@ class MatrixTests(unittest.TestCase):
 
     def test_pseudoinverse_integer_and_boundaries(self):
         for v in (5,6):
-            self.reject('m=matrix.new<int>(1,2,1)\nm.pinv()','MATRIX_FRACTIONAL',v)
-            self.reject('m=matrix.new<int>(2,2,1)\nm.pinv()','MATRIX_FRACTIONAL',v)
+            self.assertAlmostEqual(self.values('m=matrix.new<int>(1,2,1)\nplot(m.pinv().get(0,0))',v)[0][0],.5)
+            self.assertAlmostEqual(self.values('m=matrix.new<int>(2,2,1)\nplot(m.pinv().get(0,0))',v)[0][0],.25)
             body=('m=matrix.new<int>(2,3,0)\nm.set(0,2,1)\nm.set(1,0,1)\nm.set(1,2,9007199254740993)\n'
-                  'p=m.pinv()\nplot(p.get(0,0))\np.set(0,0,99)\nplot(m.get(1,2))\n'
+                  'p=matrix.new<int>()\np:=m.pinv()\nplot(p.get(0,0))\np.set(0,0,99)\nplot(m.get(1,2))\n'
                   'z=matrix.new<float>(0,3).pinv()\nplot(z.rows()*10+z.columns())\n'
                   'plot(matrix.new<float>(1,2).pinv().get(1,0))\nplot(matrix.new<int>(2,3,0).pinv().get(2,1))')
             self.assertEqual([o[0] for o in self.values(body,v)],[-9007199254740993,9007199254740993,30,None,0])
@@ -614,16 +616,16 @@ class MatrixTests(unittest.TestCase):
             for t in ('int','float'):
                 base=f'm=matrix.new<{t}>(2,2,0)\nm.set(0,0,1)\nm.set(1,1,1)\nm.set(0,1,1)\n'
                 self.assertEqual(self.values(base+'plot(m.eigenvalues().get(1))',v)[0][0],1)
-                self.reject(base+'m.eigenvectors()','MATRIX_EIGENBASIS',v)
-                self.reject(base+'m.set(1,0,-1)\nm.eigenvalues()','MATRIX_COMPLEX',v)
+                self.assertEqual(self.values(base+'plot(m.eigenvectors().get(0,1))',v)[0][0],-1.)
+                self.assertEqual(self.values(base+'m.set(1,0,-1)\nplot(m.eigenvalues().get(0))',v)[0][0],1.)
             body=('a=matrix.new<int>(2,2,0)\na.set(0,0,9007199254740993)\na.set(1,1,9007199254740994)\n'
-                  'a.set(0,1,1)\nw=a.eigenvalues()\nv=a.eigenvectors()\nplot(w.get(0))\nplot(v.get(0,1))\n'
+                  'a.set(0,1,1)\nw=array.new<int>()\nv=matrix.new<int>()\nw:=a.eigenvalues()\nv:=a.eigenvectors()\nplot(w.get(0))\nplot(v.get(0,1))\n'
                   'w.set(0,0)\nv.set(0,0,0)\nplot(a.get(0,0))\nplot(matrix.new<int>().eigenvalues().size())\n'
                   'plot(matrix.new<float>(1,1).eigenvectors().get(0,0))')
             self.assertEqual([o[0] for o in self.values(body,v)],[9007199254740993,1,9007199254740993,0,None])
             self.reject('matrix.new<float>(1,2).eigenvectors()','MATRIX_SHAPE',v)
             wiki=('m=matrix.new<int>(2,2,2)\nm.set(0,1,4)\nm.set(1,0,6)\nm.set(1,1,8)\n')
-            self.reject(wiki+'m.eigenvalues()','MATRIX_FRACTIONAL',v)
+            self.reject(wiki+'x=array.new<int>()\nx:=m.eigenvalues()','MATRIX_FRACTIONAL',v)
             data=self.values(wiki.replace('new<int>','new<float>')+'r=m.eigenvalues()\nplot(r.get(0))\nplot(r.get(1))',v)
             for actual,target in zip(data,(5-sqrt(33),5+sqrt(33))):
                 self.assertAlmostEqual(actual[0],target)
@@ -633,7 +635,8 @@ class MatrixTests(unittest.TestCase):
               'plot(r.get(0))\nplot(r.get(1))\nplot(r.get(2))\nplot(v.rank())\n'
               'plot(matrix.new<float>(1,1).eigenvalues().get(0))\n'
               'd=matrix.new<int>(2,2,0)\nd.set(0,0,1)\nd.set(1,1,1)\nplot(d.eigenvectors().is_identity() ? 1 : 0)')
-        self.assertEqual([x[0] for x in self.values(body)],[0,0,3,3,None,1])
+        for row,target in zip(self.values(body),[3,0,0,3,None,1],strict=True):
+            self.assertAlmostEqual(row[0],target)
 
     def test_eigen_basis_invariants(self):
         from packages.runtime.matrix_eigen import eigen

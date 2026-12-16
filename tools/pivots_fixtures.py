@@ -53,15 +53,15 @@ def fixtures():
         high, low = prefix + 'pivothigh', prefix + 'pivotlow'
         add(version, 'swings', f'plot({high}(close,1,1))\nplot({low}(close,1,1))\n'
             f'plot({high}(1,1))\nplot({low}(1,1))', executed(
-                (None, None, 9., None, None, None, None, None),
+                (None, None, 9., None, None, None, 7. if version < 3 else None, None),
                 (None, None, None, None, 3., None, None, 2.),
-                (None, None, 10., None, None, None, None, None),
+                (None, None, 10., None, None, None, 8. if version < 3 else None, None),
                 (None, None, None, None, 2., None, None, 1.)))
         add(version, 'invalid-sum', f'plot({low}(close,100000,1))',
             rejected('PIVOT_LENGTH', 'RUNTIME_ERROR'))
         if version < 3:
             add(version, 'length-qualifier', f'plot({high}(close,1,bar_index%2))',
-                rejected('NO_MATCHING_OVERLOAD'))
+                executed((None, None, None, None, 7., None, None, None)))
         else:
             add(version, 'changing-legs', 'left=bar_index%2\nright=1-bar_index%2\n'
                 f'plot({high}(rightbars=right,source=close,leftbars=left))\n'

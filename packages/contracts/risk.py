@@ -116,7 +116,13 @@ def program_rules(program,settings=None,reference=None,*,validate=False):
    try:r=rule_from_node(node,program,settings,reference,validate)
    except ValueError as e:invalid(str(e),node,'RISK_SETTINGS')
    key=node.operation.removeprefix('simulation.risk_')
-   if key in rows:invalid('Duplicate static risk declaration.',node,'RISK_DUPLICATE')
+   if key in rows:
+    if program.identity.language_version!=2 or key not in ('max_position_size','max_cons_loss_days'):
+     invalid('Duplicate static risk declaration.',node,'RISK_DUPLICATE')
+    # Validation may defer settings. Execution resolves every declaration
+    # before choosing the strictest limit, including integer input overrides.
+    if r is None or rows[key] is not None and Decimal(rows[key].value)<=Decimal(r.value):
+     continue
    rows[key]=r
  if validate:return bool(rows)
  return RiskLimits(**rows) if rows else None

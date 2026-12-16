@@ -52,7 +52,7 @@ def validate_partial_intent(self,intent):
     if not cancellation:self.selected(intent,'1')
 
 
-def entry_crossing(self,order,index,time,opening,highest,lowest,*,at_open):
+def entry_crossing(self,order,index,time,opening,highest,lowest,*,at_open,closing=None,high_first=None):
     intent=order.intent;long=intent.direction==1;kind=order.order_kind
     if kind=='market':return (opening,False) if at_open else None
     if kind=='stop_limit' and order.activated_bar is None:
@@ -60,11 +60,24 @@ def entry_crossing(self,order,index,time,opening,highest,lowest,*,at_open):
         touched=(opening>=stop if long else opening<=stop) if at_open else (highest>=stop if long else lowest<=stop)
         if not touched:return None
         order=self.activate(order,index,time,'open_crossing' if at_open else 'ohlc_touch')
-    if kind=='stop_limit' and order.activated_bar==index and order.activation_basis=='ohlc_touch':return None
     limit=intent.limit is not None
     level=Decimal(intent.limit if limit else intent.stop)
     delta = getattr(self,'limit_verification',0) if limit else 0
     trigger = level - delta if long else level + delta
+    if kind=='stop_limit' and order.activated_bar==index and order.activation_basis=='ohlc_touch':
+        if intent.call_site_id not in getattr(self,'stop_path_sites',()):
+            return None
+        # A stop touched within the bar creates a limit at that point.
+        # The opposite extreme counts only if it still lies ahead on the path.
+        stop=Decimal(intent.stop)
+        if (stop<=trigger if long else stop>=trigger):
+            return stop,True
+        if high_first is None:
+            high_first=highest-opening < opening-lowest
+        if high_first != long:
+            if closing is None:return None
+            if long:lowest=closing
+            else:highest=closing
     down = long == limit
     price = opening if at_open else lowest if down else highest
     touched = price <= trigger if down else price >= trigger

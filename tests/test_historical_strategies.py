@@ -80,6 +80,15 @@ if bar_index==2
 strategy.risk.max_position_size(contracts=2)'''
             self.assertEqual(self.run_body(body).outputs[0].values[1], amount)
 
+    def test_v2_frozen_integer_limits(self):
+        for first,second in ((2,4),(4,2)):
+            body=f'''k=input({first},title="Cap")
+strategy.risk.max_position_size(k)
+strategy.risk.max_position_size({second})
+strategy.risk.max_cons_loss_days(k)
+strategy.entry("A",strategy.long,3,when=bar_index==0)'''
+            self.assertEqual(self.run_body(body).outputs[0].values[1],2)
+
     def test_v2_thresholds(self):
         for kind in ('max_drawdown', 'max_intraday_loss'):
             for unit,value in [('cash',10), ('percent_of_equity',1)]:
@@ -100,12 +109,23 @@ strategy.close("L",bar_index==1)'''
             halt = self.run_body(body,from_payload(data)).simulation['statistics']['risk']['halt']
             self.assertEqual(halt and halt['rule'], 'max_cons_loss_days' if limit==1 else None)
 
+    def test_early_integer_risk_types(self):
+        for kind in ('max_position_size','max_cons_loss_days'):
+            for arg in ('1.5','2.0','1.0+1.0'):
+                with self.subTest(kind=kind,arg=arg), self.assertRaises(OpenPineError):
+                    self.session.compile(script(2, f'strategy.risk.{kind}({arg})'))
+
     def test_v2_malformed_and_duplicate_risk(self):
         for kind, good, bad in [('max_position_size','2','0'),('max_cons_loss_days','2','1.5'),
                                 ('max_intraday_loss','10,strategy.cash','101,strategy.percent_of_equity'),
                                 ('max_drawdown','10,strategy.cash','10,"unknown"')]:
             decl = f'strategy.risk.{kind}({good})'
-            for body in (decl+'\n'+decl, f'strategy.risk.{kind}({bad})', 'if true\n    '+decl):
+            cases = [f'strategy.risk.{kind}({bad})', 'if true\n    '+decl]
+            if kind in ('max_position_size','max_cons_loss_days'):
+                self.session.compile(script(2,decl+'\n'+decl))
+            else:
+                cases.append(decl+'\n'+decl)
+            for body in cases:
                 with self.subTest(kind=kind,body=body), self.assertRaises(OpenPineError):
                     self.session.compile(script(2, body))
 
@@ -129,6 +149,28 @@ plot(strategy.equity)'''
                     data = from_payload(bars([FLAT,(opening,106,98,102),(98,100,97,99)]))
                     self.assertEqual(self.run_body(body,data,v).outputs[0].values, (0,expected,1),
                                      (v,command,opening))
+
+    def test_intrabar_stop_limit_follows_only_remaining_segments(self):
+        for v in range(1,7):
+            for command in ('entry','order'):
+                for long in (True,False):
+                    side = ('true' if long else 'false') if v==1 else ('strategy.long' if long else 'strategy.short')
+                    stop,limit,sign = (105,95,1) if long else (95,105,-1)
+                    body = f'if bar_index==0\n    strategy.{command}("L",{side},1,stop={stop},limit={limit})'
+                    for high,low,close,fill in [(106,90,100,1),(110,94,100,0),(110,94,95,1)]:
+                        candle=(100,high,low,close) if long else (100,200-low,200-high,200-close)
+                        data=from_payload(bars([FLAT,candle,FLAT]))
+                        with self.subTest(v=v,cmd=command,side=side,candle=candle):
+                            self.assertEqual(self.run_body(body,data,v).outputs[0].values[1],sign*fill)
+
+    def test_early_exit_without_entry(self):
+        for v in (1,2):
+            side='true' if v==1 else 'strategy.long'
+            body=f'if bar_index==0\n    strategy.entry("A",{side},1)\nstrategy.exit("X",profit=1,loss=1)'
+            data=from_payload(bars([FLAT,(100,110,99,102),FLAT]))
+            result=self.run_body(body,data,v)
+            self.assertEqual(result.outputs[0].values,(0,0,0))
+            self.assertTrue(any(e['kind']=='trade' for e in result.simulation['events']))
 
     def test_stop_limit_early_lower_paths(self):
         for v, side in ((1,'true'),(2,'strategy.long')):

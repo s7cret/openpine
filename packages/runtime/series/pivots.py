@@ -13,13 +13,13 @@ from .dynamic_windows import COUNT_LIMIT
 def leg(value):
     if value is None:
         return None
-    # Only the modern contracts admit floats. A leg counts completed bars.
+    # Fractional legs count completed bars.
     if not 0 <= value <= HORIZON:
         raise KernelError('PIVOT_LENGTH', 'Pivot legs must be in 0..100000.', 'rule.history')
     return int(value)
 
 
-def candidate(ring, source, left, right, better, charge_work):
+def candidate(ring, source, left, right, better, charge_work, early):
     def sample(offset):
         return ring.ago(offset - 1) if offset else source
 
@@ -32,7 +32,7 @@ def candidate(ring, source, left, right, better, charge_work):
             charge_work(stop - first)
             for offset in range(first, stop):
                 other = sample(offset)
-                if other is None or not better(center, other):
+                if other is None or not (better(center, other) or (early and offset > right and center == other)):
                     return None
     return float(center)
 
@@ -53,7 +53,7 @@ def kernel(operation):
         if ring.count == COUNT_LIMIT:
             raise KernelError('WINDOW_COUNT', 'Pivot call count exceeds int64.', 'rule.history')
         context.charge_work(1)
-        result = (candidate(ring, source, left, right, better, context.charge_work)
+        result = (candidate(ring, source, left, right, better, context.charge_work, getattr(context, "language_version", 6) <= 2)
                   if distance is not None and ring.count >= distance else None)
         ring.append(source)
         return result

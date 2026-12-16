@@ -71,6 +71,15 @@ def install(catalog):
     install_queue(catalog)
     from .order_arguments import install as install_order_arguments
     install_order_arguments(catalog)
+    # A separate overload keeps the deferred activation of already serialized IR.
+    for base in tuple(catalog.contracts.values()):
+        if base.operation not in ('simulation.entry_pending','simulation.entry_group','simulation.order'):
+            continue
+        oid = base.overload_id.replace('openpine.', 'openpine.ohlc-stop.', 1)
+        if oid == base.overload_id:
+            raise ValueError('Unexpected stop-limit ABI.')
+        catalog.contracts[oid] = replace(base, overload_id=oid, assertion_id=base.assertion_id+'+ohlc-stop',
+            signature_sha256=value_sha({'base':base.signature_sha256,'path':'stop-limit-remainder.1'}))
     if version>=3:
         from packages.contracts.trailing import OPERATION
         for base in tuple(catalog.contracts.values()):
@@ -123,12 +132,20 @@ def bind(binder,call,signature,contract,top_level):
                         arguments[i]=replace(a,expression=replace(value,value=int(value.value)))
             call=replace(call,arguments=tuple(arguments))
         if not top_level:binder.fail('PROFILE_UNCOVERED','RISK_POSITION','Risk rules require global statements.',call.span)
+        early_count = binder.catalog.language_version == 2 and call.name in (
+            'strategy.risk.max_position_size', 'strategy.risk.max_cons_loss_days')
         if binder.catalog.language_version == 2 and call.name in (
-                'strategy.risk.max_drawdown', 'strategy.risk.max_intraday_loss',
-                'strategy.risk.max_position_size', 'strategy.risk.max_cons_loss_days'):
+                'strategy.risk.max_drawdown', 'strategy.risk.max_intraday_loss'):
             call = _early_constants(binder, call, {None, 'value', 'type', 'contracts', 'count'})
         args=tuple(binder.expression(a.expression) for a in call.arguments)
-        if binder.catalog.language_version>=3 and any(
+        # Keep the existing risk IR readable. The v2 source compiler accepts
+        # only integer arguments for these two declarations, even for 2.0.
+        if early_count:
+            for arg, expr in zip(call.arguments, args, strict=True):
+                if arg.name in ('contracts','count') or arg is call.arguments[0] and arg.name is None:
+                    if expr.value_type.base != 'int':
+                        binder.fail('LANGUAGE_INVALID','ARGUMENT_TYPE','Expected integer in Pine v2.',arg.span)
+        if (early_count or binder.catalog.language_version>=3) and any(
                 not isinstance(a.expression,parser.Literal) for a in call.arguments):
             contract=binder.catalog.contracts[contract.overload_id+'+settings']
         return binder.call(call,args,signature,contract,top_level)
@@ -137,7 +154,7 @@ def bind(binder,call,signature,contract,top_level):
     call=normalize(binder,call)
     if call.name == 'strategy' and version in (1, 2):
         call = _early_constants(binder, call, {'pyramiding', 'initial_capital', 'default_qty_value'})
-    if version>=3 and call.name=='strategy.exit' and not any(
+    if call.name=='strategy.exit' and not any(
             a.name=='from_entry' or (i==1 and a.name is None) for i,a in enumerate(call.arguments)):
         all_lots=parser.Argument('from_entry',parser.Literal('',call.span),call.span)
         call=replace(call,arguments=(*call.arguments,all_lots))
@@ -197,6 +214,9 @@ def bind(binder,call,signature,contract,top_level):
     from .fill_alerts import select as fill_alert_signature
     signature,contract=fill_alert_signature(binder,call,signature,contract)
     contract=select(binder,call,signature,contract)
+    if call.name in ('strategy.entry','strategy.order') and {'limit','stop'} <= {a.name for a in call.arguments}:
+        oid = contract.overload_id.replace('openpine.', 'openpine.ohlc-stop.', 1)
+        contract = binder.catalog.contracts[oid]
     if version>=3 and call.name=='strategy.exit' and any(a.name in ('trail_price','trail_points','trail_offset')
                                                          for a in call.arguments):
         contract=binder.catalog.contracts[contract.overload_id.replace('.openpine.trailing.', '.openpine.path-trailing.')]

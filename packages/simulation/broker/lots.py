@@ -73,7 +73,7 @@ class LotBroker(Broker):
 
     def activate(self,order,index,time,basis):
         order=replace(order,activated_bar=index,activated_time=time,activation_basis=basis);self.entries[order.intent.entry_id]=order
-        self.event('entry_activated',{**self.describe_entry(order),'limit_eligible_bar':index if basis=='open_crossing' else index+1},index,time)
+        self.event('entry_activated',{**self.describe_entry(order),'limit_eligible_bar':index if basis=='open_crossing' or order.intent.call_site_id in getattr(self,'stop_path_sites',()) else index+1},index,time)
         return order
 
     def cancel_exit(self,name,index,time,reason):
@@ -180,7 +180,7 @@ class LotBroker(Broker):
             if self.groups:self.groups.removed(order)
             return False
         self.event('entry_trigger',{**self.describe_entry(order),'basis':basis,'reference_price':self.text(price),
-            'protection_eligible_bar':index if basis=='open_crossing' else index+1},index,time)
+            'protection_eligible_bar':index if basis=='open_crossing' or order.intent.call_site_id in getattr(self,'stop_path_sites',()) else index+1},index,time)
         turnover=Decimal(order.intent.quantity)+(self.ledger.quantity() if self.position and not same else Decimal(0))
         self._limit_fill=limit
         try:
@@ -357,7 +357,7 @@ class LotBroker(Broker):
                     order=self.entries.get(candidate.intent.entry_id)
                     if order is None or order.order_id!=candidate.order_id:continue
                     if self.risk and self.risk.blocked:break
-                    match=self.crossing(order,index,time,opening,highest,lowest,at_open=False)
+                    match=self.crossing(order,index,time,opening,highest,lowest,at_open=False,closing=closing,high_first=high_first)
                     if match:
                         if filled and not ordered:
                             self.event('entry_deferred',{'order_id':order.order_id,'entry_id':order.intent.entry_id,

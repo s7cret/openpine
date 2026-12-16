@@ -78,9 +78,8 @@ m.add_row(1,array.from({c},{d},0.))
 m.add_row(2,array.from(0.,0.,1.))
 """
                 if expected is None:
-                    self.reject(version, body+'m.eigenvalues()', 'MATRIX_COMPLEX')
-                    self.reject(version, body+'matrix.eigenvectors(m)', 'MATRIX_COMPLEX')
-                    continue
+                    expected=(5e-101,5e-101,1.)
+                    self.session.execute(self.program(version,body+'v=m.eigenvectors()\nplot(v.rows())'),data=self.data)
                 p = self.program(version,body+'v=m.eigenvalues()\nplot(v.get(0))\nplot(v.get(1))\nplot(v.get(2))')
                 for line,target in zip(self.session.execute(p,data=self.data).outputs, expected, strict=True):
                     for actual in line.values:
@@ -110,7 +109,7 @@ plot(u.get(0,0)*2+u.get(1,0)*4-v.get(0,0)*u.get(0,0))
                 for actual in line.values:
                     self.assertTrue(isclose(actual,target,abs_tol=1e-14),(version,actual,target))
             for call in ('m.inv()', 'matrix.pinv(m)', 's.eigenvalues()', 'matrix.eigenvectors(s)'):
-                self.reject(version, body+'x='+call, 'MATRIX_FRACTIONAL')
+                self.session.execute(self.program(version,body+'x='+call),data=self.data)
 
     def test_numeric_bool_qualifiers(self):
         for version in (5,6):
