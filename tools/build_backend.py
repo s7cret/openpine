@@ -51,7 +51,7 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
     p = project()
     files = {}
     directories = ("packages", "apps", "tools", "spec", "examples", "conformance", "docs", "tests")
-    suffixes = {".py", ".json", ".ndjson", ".pine", ".md", ".html", ".css", ".js", ".txt"}
+    suffixes = {".py", ".json", ".ndjson", ".pine", ".md", ".html", ".css", ".js", ".mjs", ".txt"}
     for directory in directories:
         for path in sorted((ROOT / directory).rglob("*")):
             if path.is_file() and (directory == "spec" or path.suffix in suffixes or path==ROOT/'tests/fixtures/upgrade/baseline.zip' or directory in ('packages','apps') and path.name=='.gitkeep') and "__pycache__" not in path.parts and not path.is_relative_to(ROOT/'conformance/results'):
