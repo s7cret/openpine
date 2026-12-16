@@ -1,0 +1,35 @@
+#op-strategy {
+  color: #b7c5d8;
+  font: 12px/1.45 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 12px;
+}
+#op-strategy .op-journal {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin-bottom: 6px;
+}
+#op-strategy .op-journal b { color: #ffbc68 }
+#op-strategy .op-curves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(210px,100%),1fr));
+  gap: 10px;
+  margin-bottom: 8px;
+}
+#op-strategy .op-equity {
+  background: #0c111a;
+  padding: 5px 10px;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  color: #dce5f2;
+}
+#op-strategy .op-equity small { grid-area: 1/2; text-align: right; color: #98abc4 }
+#op-strategy svg { width: 100%; height: 48px; grid-column: 1/-1 }
+#op-strategy button { padding: 3px 8px; min-height: 24px; font-size: 12px }
+#op-strategy details { border-top: 1px solid #253347; padding: 4px }
+#op-strategy summary { cursor: pointer; overflow-wrap: anywhere }
+#op-strategy summary:hover { color: #fff }
+#op-strategy pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto }

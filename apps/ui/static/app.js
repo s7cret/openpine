@@ -15,6 +15,7 @@ function refreshVisibleRangeAction(){
   action.hidden=!(result&&saved?.job_id===resultJob&&saved.plan.visible_range);
   action.disabled=busy||action.hidden;
 }
+let recalculatingJob=null;
 async function recalculateVisibleRange(){
   if(busy||$("recalculate-visible-range").hidden)return;
   const parent=resultJob, displayed=chartData.data.bars, selection=[...view], start=chartData.start??0;
@@ -23,10 +24,11 @@ async function recalculateVisibleRange(){
   lock(true);clearError();
   try{
     const state=await api(`/api/jobs/${parent}/recalculate-view`,{left_ms:left.time,right_ms:right.time});
+    recalculatingJob=state.job_id;
     await watchHistoricalJob(state.job_id,start);
     if(resultJob===state.job_id){view=selection;draw();}
   }catch(error){diagnostic(error.message);status("Ошибка пересчёта диапазона");}
-  finally{lock(false);}
+  finally{recalculatingJob=null;lock(false);}
 }
 $("recalculate-visible-range").onclick=recalculateVisibleRange;
 function diagnostic(value){const ds=value.diagnostics||[value.error||{message:String(value)}];$("diagnostics").hidden=false;$("diagnostic-text").textContent=ds.map(d=>`${d.code||"Ошибка"}: ${d.message}${d.span?`\n${d.span.source}:${d.span.line}:${d.span.column}`:""}`).join("\n\n");lastSpan=ds[0]?.span;$("goto-error").hidden=!lastSpan;}
@@ -65,9 +67,9 @@ async function prepare(){
   }catch(error){diagnostic({diagnostics:[{message:error.message}]});status("Ошибка данных");}
   finally{acquisitionTask=null;$("cancel-fetch").hidden=true;lock(false);}
 }
-async function run(){lock(true);job=null;result=null;renderProtection();$("charts").hidden=true;$("empty-chart").hidden=false;$("chart-title").textContent="Результат расчёта";$("chart-subtitle").textContent="Подготовка запуска";$("outputs").replaceChildren();$("identity").hidden=true;$("download-result").disabled=true;try{const prepared=await currentPreparedLaunch(true);if(!confirmInputValues()){status("Запуск отменён");return;}const state=await api(`/api/launches/${prepared.launch_id}/start`,{binding_sha256:checkedBindingFor(prepared.launch_id)});showLaunch({...prepared,status:"submitted",job_id:state.job_id});await watchHistoricalJob(state.job_id);}catch(error){diagnostic({diagnostics:[{message:error.message}]});status("Ошибка запуска");}finally{lock(false);}}
+async function run(){cancelChartLoad();lock(true);job=null;result=null;renderProtection();$("charts").hidden=true;$("empty-chart").hidden=false;$("chart-title").textContent="Результат расчёта";$("chart-subtitle").textContent="Подготовка запуска";$("outputs").replaceChildren();$("identity").hidden=true;$("download-result").disabled=true;try{const prepared=await currentPreparedLaunch(true);if(!confirmInputValues()){status("Запуск отменён");return;}const state=await api(`/api/launches/${prepared.launch_id}/start`,{binding_sha256:checkedBindingFor(prepared.launch_id)});showLaunch({...prepared,status:"submitted",job_id:state.job_id});await watchHistoricalJob(state.job_id);}catch(error){diagnostic({diagnostics:[{message:error.message}]});status("Ошибка запуска");}finally{lock(false);}}
 function number(value){return value===null||value===undefined?"na":new Intl.NumberFormat("ru",{maximumSignificantDigits:9}).format(value);}
-function renderResult(response,data,jobId){clearError();if(typeof showMagnifierResult==="function")showMagnifierResult(response.result?.simulation?.bar_magnifier);result=response;chartData=data;resultJob=jobId;const r=response.result;status("Готово",r.observation_count,r.observation_count);$("empty-chart").hidden=true;$("charts").hidden=false;$("chart-title").textContent=r.declaration.title;$("chart-subtitle").textContent=`${data.data.symbol} · Pine v${r.identity.language_version} · ${r.observation_count.toLocaleString("ru")} баров`;
+function renderResult(response,data,jobId,range=null,selection=null){clearError();if(typeof showMagnifierResult==="function")showMagnifierResult(response.result?.simulation?.bar_magnifier);result=response;chartData=data;resultJob=jobId;const r=response.result;status("Готово",r.observation_count,r.observation_count);$("empty-chart").hidden=true;$("charts").hidden=false;$("chart-title").textContent=r.declaration.title;$("chart-subtitle").textContent=`${data.data.symbol} · Pine v${r.identity.language_version} · ${r.observation_count.toLocaleString("ru")} баров`;
 $("outputs").replaceChildren();
 const firstCells=new Map();
 for (const output of r.outputs) {
@@ -100,10 +102,10 @@ locate.onclick=async()=>{
     if(locate.isConnected){diagnostic({diagnostics:[{message:error.message}]});locate.disabled=false;}
   }
 };
-$("identity").hidden=false;$("identity-text").textContent=`Pine v${r.identity.language_version}\nПрограмма: ${response.program_sha256}\nДанные: ${r.data.sha256}\nСнимок: ${response.snapshot_sha256||data.sha256}`;$("download-result").disabled=false;$("reset-view").disabled=false;view=[0,r.observation_count];visible=r.outputs.map((_,i)=>i<32);$("legend").replaceChildren();
+$("identity").hidden=false;$("identity-text").textContent=`Pine v${r.identity.language_version}\nПрограмма: ${response.program_sha256}\nДанные: ${r.data.sha256}\nСнимок: ${response.snapshot_sha256||data.sha256}`;$("download-result").disabled=false;$("reset-view").disabled=false;view=range??[0,r.observation_count];visible=selection??r.outputs.map((_,i)=>i<32);$("legend").replaceChildren();
 for(const [i,o]of r.outputs.slice(0,32).entries()){
   if(isPineLayerHidden(o))continue;
-  const b=document.createElement("button");b.textContent=o.title||`Ряд ${i+1}`;b.style.color=colors[i%colors.length];b.setAttribute("aria-pressed","true");
+  const b=document.createElement("button");b.textContent=o.title||`Ряд ${i+1}`;b.style.color=colors[i%colors.length];b.setAttribute("data-output-index",String(i));b.setAttribute("aria-pressed",String(visible[i]));
   if(o.editable===false){b.disabled=true;b.title="Редактирование отключено в скрипте";}
   b.onclick=()=>{visible[i]=!visible[i];b.setAttribute("aria-pressed",String(visible[i]));draw();};$("legend").append(b);
 }
@@ -136,6 +138,10 @@ function draw(){
   const lines = splitPineDrawings(result.result.lines || [], overlay, independent);
   const polylines = splitPineDrawings(result.result.polylines || [], overlay, independent);
   const priceCanvas=$("price-chart"), outputCanvas=$("output-chart");
+  if(window.opChartEvent){
+    const panes=[outputs,labels,zones,lines,polylines,splitPineDrawings(result.result.tables||[],overlay)];
+    $("charts").classList.toggle("op-no-pane",!panes.some(group=>group.pane.length));
+  }
   const market=[...(!hasCandles?[{values:bars.map(b=>b.close),color:"#8ba9ff",marketSeries:true}]:[]),
     ...protectionSeries().map(layer=>({...layer,protectionSeries:true})),...outputs.price];
   const domain=(key,series=outputs[key],ticks=formatting.chart)=>pineCanvasDomain(series,labels[key],
@@ -143,11 +149,12 @@ function draw(){
   chart(priceCanvas,domain("price",market,number),independent?domain("script"):null,independent?scale:null,formatting.plot,Boolean(scale),order,overlay);
   chart(outputCanvas,domain("pane"),null,!overlay?scale:null,formatting.plot,Boolean(scale&&!overlay),order,overlay);
   updatePineValueSurfaces($("plot-status-line"),$("plot-data-window"),plots,bars,view,[priceCanvas,outputCanvas],false,formatting.plot);
+  window.opChartEvent?.('op-view');
 }
 
 for(const id of ["price-chart","output-chart"]){
   const canvas=$(id);let drag=null;
-  canvas.addEventListener("pointerdown",event=>{if(result){drag={x:event.clientX,view:[...view]};canvas.setPointerCapture(event.pointerId);}});
+  canvas.addEventListener("pointerdown",event=>{if(result&&!document.body.classList.contains('terminal-on')){drag={x:event.clientX,view:[...view]};canvas.setPointerCapture(event.pointerId);}});
   for(const event of ["pointerup","pointerleave","pointercancel"])canvas.addEventListener(event,()=>drag=null);
   canvas.addEventListener("pointermove",event=>{
     if(!drag||!result||!chartData)return;
@@ -156,7 +163,7 @@ for(const id of ["price-chart","output-chart"]){
     const start=Math.max(0,Math.min(chartData.data.bars.length-n,drag.view[0]+delta));view=[start,start+n];draw();
   });
   bindPineLabelHover(canvas,$("tooltip"),x=>{
-    if(!result||!chartData||drag)return "";
+    if(!result||!chartData||drag||document.body.classList.contains('terminal-on'))return "";
     const fraction=pineCanvasFraction(canvas,x);
     const i=Math.min(view[1]-1,view[0]+Math.round(fraction*(view[1]-view[0]-1)));
     const bar=chartData.data.bars[i];if(!bar)return "";
@@ -166,12 +173,66 @@ for(const id of ["price-chart","output-chart"]){
       ...result.result.outputs.slice(0,32).map((o,j)=>visible[j]&&!isPineLayerHidden(o)&&pineDisplays(o,"data_window")
         ?`${o.title||`Ряд ${j+1}`}: ${pineValueText(o,i,formatting.plot,firstSignalIndex(o,start,total))}`:"").filter(Boolean)].join("\n");
   });
-  canvas.addEventListener("wheel",event=>{if(!result)return;event.preventDefault();const n=result.result.observation_count,current=view[1]-view[0],size=Math.max(Math.min(2,n),Math.min(n,Math.round(current*(event.deltaY>0?1.25:.8)))),center=(view[0]+view[1])/2,start=Math.max(0,Math.min(n-size,Math.floor(center-size/2)));view=[start,start+size];draw();},{passive:false});
+  canvas.addEventListener("wheel",event=>{if(!result||document.body.classList.contains('terminal-on'))return;event.preventDefault();const n=result.result.observation_count,current=view[1]-view[0],size=Math.max(Math.min(2,n),Math.min(n,Math.round(current*(event.deltaY>0?1.25:.8)))),center=(view[0]+view[1])/2,start=Math.max(0,Math.min(n-size,Math.floor(center-size/2)));view=[start,start+size];draw();},{passive:false});
 }
 async function history(){const jobs=await api("/api/jobs");$("history").replaceChildren();if(!jobs.length)return;const label=document.createElement("span");label.textContent="Недавние запуски: ";$("history").append(label);for(const state of jobs.slice(0,6)){const b=document.createElement("button");b.textContent=`${labels[state.status]||state.status} · ${state.job_id.slice(0,6)}`;b.dataset.available=String(Boolean(state.result_sha256));b.disabled=busy||!state.result_sha256;b.onclick=()=>loadJob(state.job_id).catch(error=>diagnostic({diagnostics:[{message:error.message}]}));$("history").append(b);}}
-$("source").addEventListener("input",sourceChanged);$("load-example").onclick=()=>loadExample().catch(e=>diagnostic(e.message));$("pine-file").onchange=async()=>{const f=$("pine-file").files[0];if(!f)return;if(f.size>65536){diagnostic("Pine-файл превышает 64 KiB");return;}$("source").value=await f.text();sourceName=f.name;$("source-name").textContent=f.name;sourceChanged();};$("data-source").onchange=()=>{$("file-fields").hidden=$("data-source").value!=="file";$("binance-fields").hidden=$("data-source").value!=="binance";snapshot=null;$("data-summary").textContent="Подготовьте данные выбранного источника.";lock(false);};for(const id of ["symbol","timeframe","start","end","bars-file"])$(id).addEventListener("change",()=>{snapshot=null;$("data-summary").textContent="Параметры изменены. Подготовьте данные заново.";lock(false);});$("prepare").onclick=prepare;$("run").onclick=run;$("compile").onclick=async()=>{lock(true);try{await compile();}catch(e){diagnostic(e.message);}finally{lock(false);}};$("cancel").onclick=async()=>{if(job)try{await api(`/api/jobs/${job}/cancel`,{});}catch(e){diagnostic(e.message);}};$("download-ir").onclick=()=>compiledArtifactRef&&downloadRaw(`/api/artifacts/${compiledArtifactRef}`,"openpine-compiled.json");$("download-result").onclick=()=>resultJob&&downloadRaw(`/api/jobs/${resultJob}/result`,"openpine-result.json");$("download-snapshot").onclick=()=>snapshot&&downloadRaw(`/api/snapshots/${snapshot.sha256}`,"openpine-snapshot.json");$("goto-error").onclick=()=>{if(lastSpan){const text=$("source").value,offset=n=>Array.from(text).slice(0,n).join("").length;$("source").focus();$("source").setSelectionRange(offset(lastSpan.start),offset(lastSpan.end));}};$("reset-view").onclick=()=>{view=[0,result.result.observation_count];draw();};new ResizeObserver(draw).observe($("charts"));
+$("source").addEventListener("input",sourceChanged);$("load-example").onclick=()=>loadExample().catch(e=>diagnostic(e.message));$("pine-file").onchange=async()=>{const f=$("pine-file").files[0];if(!f)return;if(f.size>65536){diagnostic("Pine-файл превышает 64 KiB");return;}$("source").value=await f.text();sourceName=f.name;$("source-name").textContent=f.name;sourceChanged();};$("data-source").onchange=()=>{$("file-fields").hidden=$("data-source").value!=="file";$("binance-fields").hidden=$("data-source").value!=="binance";snapshot=null;$("data-summary").textContent="Подготовьте данные выбранного источника.";lock(false);};for(const id of ["symbol","timeframe","start","end","bars-file"])$(id).addEventListener("change",()=>{snapshot=null;$("data-summary").textContent="Параметры изменены. Подготовьте данные заново.";lock(false);});$("prepare").onclick=prepare;$("run").onclick=run;$("compile").onclick=async()=>{lock(true);try{await compile();}catch(e){diagnostic(e.message);}finally{lock(false);}};$("cancel").onclick=async()=>{if(job)try{await api(`/api/jobs/${job}/cancel`,{});}catch(e){diagnostic(e.message);}};$("download-ir").onclick=()=>compiledArtifactRef&&downloadRaw(`/api/artifacts/${compiledArtifactRef}`,"openpine-compiled.json");$("download-result").onclick=()=>resultJob&&downloadRaw(`/api/jobs/${resultJob}/result`,"openpine-result.json");$("download-snapshot").onclick=()=>snapshot&&downloadRaw(`/api/snapshots/${snapshot.sha256}`,"openpine-snapshot.json");$("goto-error").onclick=()=>{if(lastSpan){const text=$("source").value,offset=n=>Array.from(text).slice(0,n).join("").length;$("source").focus();$("source").setSelectionRange(offset(lastSpan.start),offset(lastSpan.end));}};$("reset-view").onclick=()=>{if(document.body.classList.contains('terminal-on'))return window.opNavigate('fit');view=[0,result.result.observation_count];draw();};new ResizeObserver(draw).observe($("charts"));
 
-async function loadJob(jobId,start=0){await inspectSavedJob(jobId);const response=await api(`/api/jobs/${jobId}/summary`);if(response.status!=="executed"){diagnostic(response);return;}if(!response.result.series){const request=await api(`/api/jobs/${jobId}/request`);const data=await api(`/api/snapshots/${request.snapshot_id}`);renderResult(response,data,jobId);return;}const window=await api(`/api/jobs/${jobId}/chart?start=${start}&limit=2000`);if(!window.bars.length)throw new Error("В этом диапазоне нет баров");windowStart=start;windowTotal=window.total;const rendered={...response,result:{...response.result,observation_count:window.bars.length,outputs:window.outputs,labels:window.labels,lines:window.lines,boxes:window.boxes,linefills:window.linefills,polylines:window.polylines}};renderResult(rendered,{start:window.start,outputTotal:response.result.observation_count,price_precision:window.price_precision,sha256:response.snapshot_sha256,data:{...response.result.data,bars:window.bars},protection:window.protection},jobId);status("Готово",window.total,window.total);$("chart-subtitle").textContent=`${response.result.data.symbol} · Pine v${response.identity.language_version} · бары ${(start+1).toLocaleString("ru")}–${(start+window.bars.length).toLocaleString("ru")} из ${window.total.toLocaleString("ru")}`;$("previous-window").disabled=start===0;$("next-window").disabled=start+window.bars.length>=window.total;}
+let chartLoad=null, inspection=Promise.resolve();
+function cancelChartLoad(){
+  chartLoad?.abort();
+  chartLoad=null;
+  window.opCancelNavigation?.();
+}
+
+function showChartPage(response,page,jobId,range=null,selection=null){
+  const {start,total,bars,outputs,labels,lines,boxes,linefills,polylines}=page;
+  if(!bars.length)throw new Error("В этом диапазоне нет баров");
+  windowStart=start;
+  windowTotal=total;
+  const rendered={...response,result:{...response.result,observation_count:bars.length,
+    outputs,labels,lines,boxes,linefills,polylines}};
+  renderResult(rendered,{start,outputTotal:response.result.observation_count,summary:response,
+    price_precision:page.price_precision,sha256:response.snapshot_sha256,
+    data:{...response.result.data,bars},protection:page.protection},jobId,range,selection);
+  status("Готово",total,total);
+  $("chart-subtitle").textContent=`${response.result.data.symbol} · Pine v${response.identity.language_version} · бары ${(start+1).toLocaleString("ru")}–${(start+bars.length).toLocaleString("ru")} из ${total.toLocaleString("ru")}`;
+  $("previous-window").disabled=start===0;
+  $("next-window").disabled=start+bars.length>=total;
+  window.opChartEvent?.("op-chart");
+}
+
+async function loadJob(jobId,start=0){
+  cancelChartLoad();
+  const request=chartLoad=new AbortController(), {signal}=request;
+  const get=path=>api(path,undefined,{signal});
+  try{
+    // Saved configuration updates the UI itself. Keep these writes in selection order.
+    inspection=inspection.catch(()=>{}).then(()=>!signal.aborted&&inspectSavedJob(jobId));
+    await inspection;
+    if(signal.aborted)return;
+    const response=await get(`/api/jobs/${jobId}/summary`);
+    if(signal.aborted)return;
+    if(response.status!=="executed"){diagnostic(response);return;}
+    const tail=document.body.classList.contains('terminal-on')&&start===0&&resultJob!==jobId&&recalculatingJob!==jobId;
+    const initial=count=>tail?[Math.max(0,count-160),count]:null;
+    if(!response.result.series){
+      const params=await get(`/api/jobs/${jobId}/request`);
+      const data=await get(`/api/snapshots/${params.snapshot_id}`);
+      if(signal.aborted)return;
+      windowStart=0;
+      windowTotal=data.data.bars.length;
+      $("previous-window").disabled=$("next-window").disabled=true;
+      renderResult(response,data,jobId,initial(windowTotal));
+      window.opChartEvent?.("op-chart");
+      return;
+    }
+    if(tail)start=Math.max(0,(response.result.data.count??response.result.observation_count)-2000);
+    const page=await get(`/api/jobs/${jobId}/chart?start=${start}&limit=2000`);
+    if(!signal.aborted)showChartPage(response,page,jobId,initial(page.bars.length));
+  }catch(error){if(!signal.aborted)throw error;}
+  finally{if(chartLoad===request)chartLoad=null;}
+}
 const paging=document.createElement("div");paging.className="legend";for(const [id,title,delta]of [["previous-window","← Предыдущие 2000",-2000],["next-window","Следующие 2000 →",2000]]){const button=document.createElement("button");button.id=id;button.textContent=title;button.disabled=true;button.onclick=async()=>{button.disabled=true;try{await loadJob(resultJob,Math.max(0,Math.min(windowTotal-1,windowStart+delta)));}catch(error){diagnostic({diagnostics:[{message:error.message}]});button.disabled=false;}};paging.append(button);}$("charts").append(paging);
 
-(async()=>{try{lock(true);const config=await api("/api/config");token=config.token;$("python").textContent=config.python;await loadExample();const saved=await api("/api/snapshots",{provider:"demo"});setSnapshot(await api(`/api/datasets/${saved.sha256}`));await history();if(typeof restoreLaunchSession==="function")await restoreLaunchSession();}catch(error){diagnostic({diagnostics:[{message:error.message}]});}finally{lock(false);}})();
+(async()=>{try{lock(true);const config=await api("/api/config");token=config.token;$("python").textContent=config.python;await loadExample();const saved=await api("/api/snapshots",{provider:"demo"});setSnapshot(await api(`/api/datasets/${saved.sha256}`));await history();if(typeof restoreLaunchSession==="function")await restoreLaunchSession();}catch(error){diagnostic({diagnostics:[{message:error.message}]});}finally{lock(false);window.dispatchEvent(new Event("op-ready"));}})();

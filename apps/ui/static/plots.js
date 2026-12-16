@@ -256,13 +256,137 @@ function measurePineDomain(domain, {start,end,origin,bars,candles,market,centere
     return {...domain,...front,series,labels,front,back,empty,min,max,scale,low,high};
 }
 
+function terminalAxis(domain, top, bottom, pad, manual, scale, reference) {
+    const fixed=Number.isFinite(manual?.low)&&Number.isFinite(manual.high)&&manual.low<manual.high;
+    if(fixed){
+        domain.min=manual.low;
+        domain.max=manual.high;
+        pad=0;
+    }
+    // A nonpositive domain (for example a zero-based overlay) needs linear coordinates.
+    const log=scale==="log"&&domain.min>0&&Math.log(domain.max)>Math.log(domain.min);
+    const percent=scale==="percent"&&Number.isFinite(reference)&&reference!==0;
+    const magnitude=Math.max(Math.abs(domain.min),Math.abs(domain.max));
+    const forward=log?Math.log:value=>value/magnitude;
+    const reverse=log?Math.exp:value=>value*magnitude;
+    const lo=forward(domain.min),hi=forward(domain.max);
+    const height=bottom-top-2*pad;
+    const y=value=>log&&value<=0?bottom+1:top+pad+height*(hi-forward(value))/(hi-lo);
+    const invertY=pixel=>reverse(hi-(hi-lo)*(pixel-top-pad)/height);
+    const toTick=percent?v=>(v-reference)/Math.abs(reference)*100:v=>v;
+    const fromTick=percent?v=>reference+v/100*Math.abs(reference):v=>v;
+    const low=invertY(bottom),high=invertY(top);
+    const count=Math.max(2,Math.floor((bottom-top)/54));
+    const unit=(toTick(high)-toTick(low))/count;
+    const base=10**Math.floor(Math.log10(unit));
+    const step=base*([1,2,2.5,5,10].find(n=>n*base>=unit)??10);
+    const digits=Math.min(12,Math.max(2,1-Math.floor(Math.log10(step))||2));
+    const format=percent?v=>toTick(v).toFixed(digits)+"%":domain.ticks;
+    const ticks=[];
+    if(log){
+        for(let i=0;i<count;i++)ticks.push(invertY(top+(i+.5)*(bottom-top)/count));
+    }else if(Number.isFinite(step)&&step>0){
+        const first=Math.ceil(toTick(low)/step);
+        for(let i=0;i<=count+1;i++){
+            const value=fromTick((first+i)*step);
+            if(y(value)>top+6&&y(value)<bottom-6)ticks.push(value);
+        }
+    }
+    Object.assign(domain,{y,invertY,low,high,ticksToDraw:ticks,format});
+}
+
+function terminalGrid(ctx,domains,{left,right,top,bottom,start,end,x},bars,column,grid){
+    ctx.font="11px system-ui";
+    ctx.textBaseline="middle";
+    ctx.fillStyle="#94a3b8";
+    ctx.strokeStyle="#1b2533";
+    ctx.beginPath();
+    for(const domain of domains){
+        for(const value of domain.ticksToDraw){
+            const yy=domain.y(value);
+            if(grid&&domain===domains[0]){
+                ctx.moveTo(left,Math.round(yy)+.5);
+                ctx.lineTo(right,Math.round(yy)+.5);
+            }
+            ctx.fillText(domain.format(value),domain.axisX+8,yy,column-12);
+        }
+    }
+    const count=Math.max(1,Math.floor((right-left)/112));
+    const stride=Math.max(1,Math.ceil((end-start)/count));
+    const labelWidth=Math.min(96,right-left);
+    const duration=new Date(bars[end-1]?.time)-new Date(bars[start]?.time);
+    ctx.textAlign="center";
+    for(let i=start+Math.floor(stride/2);i<end;i+=stride){
+        const date=new Date(bars[i]?.time);
+        if(!Number.isFinite(date.getTime()))continue;
+        const iso=date.toISOString();
+        const text=duration<60000?iso.slice(11,19):duration<86400000?iso.slice(11,16):duration<86400000*7?
+            iso.slice(8,10)+"."+iso.slice(5,7)+" "+iso.slice(11,16):iso.slice(0,10);
+        const xx=Math.round(x(i))+.5;
+        if(grid){ctx.moveTo(xx,top);ctx.lineTo(xx,bottom);}
+        const labelX=Math.max(left+labelWidth/2,Math.min(right-labelWidth/2,xx));
+        ctx.fillText(text,labelX,bottom+14,labelWidth);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.strokeStyle="#273243";
+    ctx.moveTo(left,bottom+.5);ctx.lineTo(right+.5,bottom+.5);ctx.lineTo(right+.5,top);
+    ctx.stroke();
+}
+
+function terminalLastPrice(ctx,domain,bar,left,right,column,top,bottom){
+    const yy=domain.y(bar.close);
+    if(!(yy>=top&&yy<=bottom))return;
+    const color=bar.close>=bar.open?"#25c6a2":"#f36273";
+    ctx.save();
+    ctx.strokeStyle=color+"99";
+    ctx.setLineDash([3,4]);
+    ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(right,yy);ctx.stroke();
+    ctx.fillStyle=color;
+    ctx.fillRect(right,yy-10,column,20);
+    ctx.font="600 11px system-ui";ctx.textBaseline="middle";
+    ctx.fillStyle="#0c111a";
+    ctx.fillText(domain.format(bar.close),right+7,yy,column-12);
+    ctx.restore();
+}
+
+function drawTerminalClose(ctx,bars,start,end,x,y,bottom,area){
+    ctx.save();
+    ctx.strokeStyle="#5797ff";
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    for(let i=start;i<end;i++){
+        if(i===start)ctx.moveTo(x(i),y(bars[i].close));
+        else ctx.lineTo(x(i),y(bars[i].close));
+    }
+    ctx.stroke();
+    if(end-start===1){
+        ctx.fillStyle=ctx.strokeStyle;
+        ctx.beginPath();ctx.arc(x(start),y(bars[start].close),2.5,0,2*Math.PI);ctx.fill();
+    }else if(area&&end>start){
+        ctx.lineTo(x(end-1),bottom);ctx.lineTo(x(start),bottom);
+        const paint=ctx.createLinearGradient(0,0,0,bottom);
+        paint.addColorStop(0,"#4687ff70");paint.addColorStop(1,"#4687ff04");
+        ctx.fillStyle=paint;ctx.fill();
+    }
+    ctx.restore();
+}
+
 function renderPineCanvas(canvas,{primary,script,side,bars,start,end,origin,market,candles,
     centered=false, explicit=false, plotNumber, protection, order, overlay=false}){
+    const terminal=globalThis.document?.body?.classList?.contains?.("terminal-on")&&
+        ["price-chart","output-chart","live-price-chart","live-output-chart"].includes(canvas.id);
+    const config=terminal?(window.opChartOptions??{}):null;
+    delete canvas.opGeometry;
+    if(terminal&&canvas.id.startsWith("live-")){
+        [start,end]=window.opLiveRange?.(canvas,bars)??[start,end];
+    }
     const {width:w,height:h}=canvas.getBoundingClientRect();
     if(!w){pineCanvasLayout.delete(canvas);publishPineLabelHits(canvas,[]);return;}
     const ratio=window.devicePixelRatio||1;
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     const ctx=canvas.getContext("2d");ctx.scale(ratio,ratio);
+    if(terminal){ctx.fillStyle="#0c111a";ctx.fillRect(0,0,w,h);}
     const T=centered?10:12,B=h-(centered?22:25),H=B-T;
     const baseLeft=centered?8:12, column=explicit?Math.min(85,Math.floor(w/3)):85;
     const L=baseLeft+(side==="left"?column:0);
@@ -284,11 +408,28 @@ function renderPineCanvas(canvas,{primary,script,side,bars,start,end,origin,mark
         domain.axisX=(side==="left"&&(index===1||!script))?baseLeft:
             R+(index===1&&side==="right"?column:0);
     }
-    const x=centered?i=>L+(i-start+.5)/Math.max(1,end-start)*(R-L):
+    if(terminal){
+        for(const [index,d] of domains.entries()){
+            const price=market&&index===0;
+            terminalAxis(d,T,B,Math.min(H/3,price?Math.max(primaryPad,H*.08):H*.08),
+                index?null:market?config.manual:config.paneManual,price?config.scale:null,bars[start]?.close);
+        }
+        if(market&&window.opDrawStrategy&&canvas.id==="price-chart"){
+            protection=null;
+            domains[0].series=domains[0].series.filter(layer=>!layer.protectionSeries);
+        }
+    }
+    const x=centered||terminal?i=>L+(i-start+.5)/Math.max(1,end-start)*(R-L):
         i=>L+(i-start)/Math.max(1,end-start-1)*(R-L);
     const clipLeft=centered&&side!=="left"?L-baseLeft:L;
     ctx.font="10px system-ui";ctx.lineWidth=1;
-    for(let k=0;k<4;k++){
+    if(terminal){
+        const {y,low,high,invertY,format}=domains[0];
+        canvas.opGeometry={x,y,top:T,bottom:B,left:L,right:R,start,end,low,high,invertY,format,bars};
+        ctx.save();
+        terminalGrid(ctx,domains,canvas.opGeometry,bars,column,config.grid!==false);
+        ctx.restore();
+    }else for(let k=0;k<4;k++){
         const yy=T+H*k/3;
         ctx.strokeStyle=centered?"#263140":"#24303e";
         ctx.beginPath();ctx.moveTo(clipLeft,yy);ctx.lineTo(R,yy);ctx.stroke();
@@ -311,7 +452,7 @@ function renderPineCanvas(canvas,{primary,script,side,bars,start,end,origin,mark
         if(candles){
             const colors=domains[0].series.filter(layer=>isSignalLayer(layer)&&layer.kind==="barcolor");
             colors.sort((a,b)=>pineOutputSourcePosition(a)-pineOutputSourcePosition(b));
-            drawPineCandles(ctx,bars,colors,start,end,x,marketY);
+            drawPineCandles(ctx,bars,colors,start,end,x,marketY,config,B);
         }
         for(const layer of domains[0].series)
             if(layer.marketSeries)drawPineSeries(ctx,layer,start,end,x,marketY,pineDomainBounds(domains[0],frame));
@@ -326,7 +467,7 @@ function renderPineCanvas(canvas,{primary,script,side,bars,start,end,origin,mark
             drawPineLineFills(ctx,d.contours.fills,x,d.y);
             drawPineBoxes(ctx,d.rects,x,d.y,clipLeft,R);
         }
-        if(candles)drawPineCandles(ctx,bars,domains[0].series,start,end,x,marketY);
+        if(candles)drawPineCandles(ctx,bars,domains[0].series,start,end,x,marketY,config,B);
         for(const d of domains)drawPineLayers(ctx,d.series,start,end,x,d.y,
             {left:clipLeft,right:R,top:T,bottom:B,low:d.min,high:d.max});
         for(const d of domains)drawPineSignals(ctx,d.series,bars,start,end,x,d.y,T,B,market,marketY);
@@ -340,6 +481,15 @@ function renderPineCanvas(canvas,{primary,script,side,bars,start,end,origin,mark
     ctx.restore();
     publishPineLabelHits(canvas,labelHits);
     for(const d of domains)drawPinePriceLabels(ctx,d.axis,d.axisX+2,T,B,d.min,d.max,d.y,plotNumber,column-5);
+    if(terminal){
+        if(market&&start<end){
+            terminalLastPrice(ctx,domains[0],bars[end-1],L,R,column,T,B);
+            ctx.save();ctx.beginPath();ctx.rect(L,T,R-L,H);ctx.clip();
+            window.opDrawStrategy?.(canvas,ctx,canvas.opGeometry);
+            ctx.restore();
+        }
+        return {...canvas.opGeometry,price:domains[0].invertY};
+    }
     if(!centered&&start<end){
         const stamp=i=>new Date(bars[i].time).toISOString().slice(0,16).replace("T"," ")+" UTC";
         ctx.fillStyle="#8c9bb0";ctx.fillText(stamp(start),L,h-6);
@@ -757,14 +907,26 @@ function drawPineOHLC(ctx,layer,start,end,x,y) {
     }
 }
 
-function drawPineCandles(ctx,bars,layers,start,end,x,y) {
+function drawPineCandles(ctx,bars,layers,start,end,x,y,config,bottom) {
+    if(config?.type==="line"||config?.type==="area"){
+        drawTerminalClose(ctx,bars,start,end,x,y,bottom,config.type==="area");
+        return;
+    }
     const colors=new Map();
     for(const s of layers)if(isSignalLayer(s)&&s.kind==="barcolor"&&!isPineLayerHidden(s))
         for(const p of signalPoints(s,start,end))if(p.color!==null&&p.color!==undefined)colors.set(p.index,p.color);
     const width=Math.max(1,Math.min(14,Math.abs(x(start+1)-x(start))*.65));
     for(let i=start;i<end;i++){
         const b=bars[i];if(![b?.open,b?.high,b?.low,b?.close].every(Number.isFinite))continue;
-        const color=colors.get(i)||(b.close>=b.open?"#5de4c2":"#ff8e98");
+        const color=colors.get(i)||(b.close>=b.open?(config?"#25c6a2":"#5de4c2"):(config?"#f36273":"#ff8e98"));
+        if(config?.type==="bars"){
+            const xx=x(i);
+            ctx.strokeStyle=color;ctx.lineWidth=1.5;
+            ctx.beginPath();ctx.moveTo(xx,y(b.high));ctx.lineTo(xx,y(b.low));
+            ctx.moveTo(xx-width/2,y(b.open));ctx.lineTo(xx,y(b.open));
+            ctx.moveTo(xx,y(b.close));ctx.lineTo(xx+width/2,y(b.close));ctx.stroke();
+            continue;
+        }
         paintPineCandle(ctx,b,x(i),y,width,color,color,null);
     }
 }

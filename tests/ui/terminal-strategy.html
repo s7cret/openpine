@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Strategy journal</title>
+<body class="terminal-on">
+<pre id="results">Running</pre>
+<canvas id="price-chart" width="300" height="160"></canvas>
+<div id="op-strategy"></div>
+<script src="../../apps/ui/static/network.js"></script>
+<script src="../../apps/ui/static/strategy-view.js"></script>
+<script>
+(async () => {
+  const panel = document.querySelector('#op-strategy');
+  const chart = document.querySelector('canvas'), ctx = chart.getContext('2d');
+  const bars = [{},{},{}];
+  const check = (v,reason) => { if (!v) throw Error(reason); };
+  const emit = jobId => window.dispatchEvent(new CustomEvent('op-chart',{detail:{
+    data:{start:10,data:{bars}}, jobId, start:10,end:13,response:{result:{simulation:{journal:{}}}}
+  }}));
+  const events = [
+    [9,'mark',{entries:[{intent:{limit:130}}]}],
+    [10,'fill',{price:90,direction:1,fill_id:'entry'}],
+    [10,'mark',{position_size:'2',position_avg_price:90,equity:'100',protection:{stop:35,limit:120}}],
+    [11,'fill',{price:70,direction:-1,fill_id:'slice'}],
+    [11,'trade',{exit_fill_id:'slice',remaining_quantity:1,entry_bar:10,exit_bar:11,entry_price:90,exit_price:70}],
+    [11,'mark',{equity:'80'}],
+    [12,'fill',{price:100,direction:-1,fill_id:'exit'}],
+    [12,'trade',{exit_fill_id:'exit',position_remaining_quantity:1,entry_bar:10,exit_bar:12,entry_price:90,exit_price:100}],
+    [12,'trade',{exit_fill_id:'exit',position_remaining_quantity:0,entry_bar:10,exit_bar:12,entry_price:90,exit_price:100}],
+    [12,'mark',{equity:'90'}]
+  ].map(([bar_index,kind,value],sequence)=>({bar_index,kind,value,sequence}));
+  window.api = async path => {
+    check(path === '/api/jobs/job/strategy?start=10&limit=3&sequence=0',path);
+    return {start:10,end:13,job_id:'job',sequence:0,next:null,events};
+  };
+  emit('job');
+  await new Promise(resolve => setTimeout(resolve,200));
+  check(panel.querySelectorAll('svg path').length === 2, panel.textContent);
+  check(panel.textContent.includes('Частичный выход') && panel.textContent.includes('-10'),panel.textContent);
+  check(panel.querySelectorAll('details')[1].textContent.includes('Частичный выход'),'slice');
+  check(panel.querySelectorAll('details')[3].textContent.includes('· Выход'),'all lots closed');
+  opDrawStrategy(chart,ctx,{bars,start:0,end:3,x:i=>i*100+50,y:p=>p,left:0,right:300,top:0,bottom:160});
+  for (const [x,y] of [[50,90],[150,70],[250,100],[52,35],[52,120],[49,130],[65,90]]) {
+    check(ctx.getImageData(x,y,1,1).data[3], 'missing pixel '+x+','+y);
+  }
+  emit(null);
+  check(!panel.querySelector('svg'), 'stale job');
+  document.body.dataset.result='passed';
+  document.querySelector('#results').textContent='PASS';
+})().catch(error=>{
+  document.body.dataset.result='failed';
+  document.querySelector('#results').textContent=error.stack;
+});
+</script>

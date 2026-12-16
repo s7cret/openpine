@@ -182,7 +182,7 @@ class Handler(BaseHTTPRequestHandler):
             from packages.contracts.transport import read_only_post
             projection=write and read_only_post(path)
             heavy = write and not path.endswith(("/cancel","/pause","/resume","/stop")) and path not in ('/api/experiments','/api/searches','/api/walkforwards','/api/comparisons')
-            heavy = heavy or (not write and (path.startswith(("/api/snapshots/","/api/artifacts/","/api/comparisons")) or path.endswith(("/chart","/first-values","/label_events","/line_events","/box_events","/polyline_events","/alert_events","/result","/ledger","/fill","/trades","/explanation")) or "/series/" in path or "/parts/" in path))
+            heavy = heavy or (not write and (path.startswith(("/api/snapshots/","/api/artifacts/","/api/comparisons")) or path.endswith(("/strategy","/chart","/first-values","/label_events","/line_events","/box_events","/polyline_events","/alert_events","/result","/ledger","/fill","/trades","/explanation")) or "/series/" in path or "/parts/" in path))
             if heavy:
                 heavy_slot=self.server.heavy_connections.acquire(blocking=False)
                 if not heavy_slot:raise CoordinatorBusy('connections','http',{},self.server.jobs.limiter.reserved_mb)
@@ -237,6 +237,18 @@ class Handler(BaseHTTPRequestHandler):
         self.dispatch(True)
 
     def get(self, path):
+        if match := re.fullmatch(r"/api/jobs/([0-9a-f]{32})/strategy", path):
+            from .strategy_routes import strategy_window
+            query = parse_qs(urlsplit(self.path).query, strict_parsing=True, keep_blank_values=True)
+            if set(query)-{'start','limit','sequence'} or any(len(v)!=1 for v in query.values()):
+                raise ValueError('Provide a single strategy window.')
+            args=[int(query.get(k,[default])[0]) for k,default in [('start',0),('limit',500),('sequence',0)]]
+            self.send(200,strategy_window(self.server.jobs,match[1],*args))
+            return
+        if path == '/api/workspaces':
+            from .workspaces import catalogue
+            self.send(200,catalogue(self.server.jobs.db))
+            return
         from apps.ui.comparison_routes import get as comparison_get
         if comparison_get(self,path):return
         from apps.ui.trace_routes import get as trace_get
@@ -261,6 +273,11 @@ class Handler(BaseHTTPRequestHandler):
                   "/style.css": ("style.css", "text/css; charset=utf-8"),
                   "/market-center.js": ("market-center.js", "text/javascript; charset=utf-8"),
                   "/market.js": ("market.js", "text/javascript; charset=utf-8"),
+                    "/terminal.js": ("terminal.js", "text/javascript; charset=utf-8"),
+                    "/terminal.css": ("terminal.css", "text/css; charset=utf-8"),
+                    "/navigation.js": ("navigation.js", "text/javascript; charset=utf-8"),
+                    "/strategy-view.js": ("strategy-view.js", "text/javascript; charset=utf-8"),
+                    "/strategy-view.css": ("strategy-view.css", "text/css; charset=utf-8"),
                   "/storage.js": ("storage.js", "text/javascript; charset=utf-8"),
                   "/parameters.js": ("parameters.js", "text/javascript; charset=utf-8"),
                   "/experiments.js": ("experiments.js", "text/javascript; charset=utf-8"),
@@ -362,6 +379,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, {"diagnostics": [{"code": "NOT_FOUND", "message": "Unknown route."}]})
 
     def post(self, path, payload):
+        if path == '/api/workspaces':
+            from .workspaces import change
+            self.send(200,change(self.server.jobs.db,payload))
+            return
         from apps.ui.comparison_routes import post as comparison_post
         if comparison_post(self,path,payload):return
         from apps.ui.trace_routes import post as trace_post

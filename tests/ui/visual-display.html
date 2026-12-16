@@ -5,7 +5,7 @@
 <div id="empty-chart"></div><div id="charts"><div id="chart-title"></div><div id="chart-subtitle"></div>
 <canvas id="price-chart"></canvas><canvas id="output-chart"></canvas><div id="legend"></div>
 <div id="tooltip" hidden></div></div>
-<table><tbody id="outputs"></tbody></table><div id="identity"><pre id="identity-text"></pre></div>
+<div id="first-values-heading"></div><table><tbody id="outputs"></tbody></table><div id="identity"><pre id="identity-text"></pre></div>
 <button id="download-result"></button><button id="reset-view"></button>
 <canvas id="live-price-chart"></canvas><canvas id="live-output-chart"></canvas><div id="live-legend"></div>
 <script src="/apps/ui/static/plots.js"></script>
@@ -60,8 +60,8 @@
 
   const app=await(await fetch("/apps/ui/static/app.js")).text();
   const historySource=app.slice(app.indexOf("function renderResult("),app.indexOf("\nasync function history("));
-  const history=new Function("$","colors","clearError","status","renderProtection","protectionSeries","drawProtectionFills","number",
-    `let result,chartData,resultJob,view,visible;${historySource};return renderResult;`)(byId,["blue"],()=>{},()=>{},()=>{},()=>[],()=>{},String);
+  const history=new Function("refreshVisibleRangeAction","$","colors","clearError","status","renderProtection","protectionSeries","drawProtectionFills","number",
+    `let result,chartData,resultJob,view,visible;${historySource};return renderResult;`)(()=>{},byId,["blue"],()=>{},()=>{},()=>{},()=>[],()=>{},String);
   const historyRender=(outputs)=>history({status:"executed",result:{declaration:{title:"Display",overlay:false},
     identity:{language_version:6},observation_count:4,data:{sha256:"test"},outputs}},
     {start:1,outputTotal:6,data:{bars,symbol:"TEST"}},"test");
