@@ -5,6 +5,7 @@ import unittest
 from apps.openpine.bootstrap import local_manager
 from apps.openpine.history_service import HistoryJobs
 from apps.ui.instrument_routes import bounds, candles, search, post, ROUTE, DAY
+from apps.ui.transfers import control, listing
 from packages.contracts.market import InstrumentKey
 from packages.marketdata.history import BinanceHistory
 from packages.marketdata.okx_venue import Adapter
@@ -45,6 +46,55 @@ class MarketSelectionTests(unittest.TestCase):
         self.assertEqual(selected['snapshot_id'],filled['snapshot_id'])
         self.assertTrue(selected['coverage']['confirmed_complete'])
         self.assertEqual(self.acquire()['pages'],0)
+
+    def test_pause_resume_and_cancel_are_distinct(self):
+        task = candles(self.history,self.request,self.now)
+        key = task['task_id']
+        control(self.history,'pause',key)
+        self.assertEqual(listing(self.history)['tasks'][0]['status'],'paused')
+        self.history.repository.recover()
+        self.assertEqual(self.history.process(key)['status'],'cancelled')
+        control(self.history,'resume',key)
+        self.assertEqual(listing(self.history)['tasks'][0]['status'],'queued')
+        control(self.history,'cancel',key)
+        self.assertEqual(listing(self.history)['tasks'][0]['status'],'cancelled')
+        joined = candles(self.history,self.request,self.now)
+        self.assertNotEqual(joined['task_id'],key)
+        with self.assertRaises(ValueError):
+            control(self.history,'resume',key)
+
+    def test_repair_uses_pinned_holes_and_restart_reloads_whole_window(self):
+        state = self.acquire()
+        item, = listing(self.history)['tasks']
+        self.assertEqual((item['confirmed'],item['expected'],item['gaps']),(1439,1440,1))
+        self.exchange.times.append(self.hole)
+        self.exchange.times.sort()
+        repair = control(self.history,'gaps',state['task_id'])
+        fixed = self.history.process(repair['task_id'])
+        self.assertEqual(fixed['ranges'],[[self.hole,self.hole+60000]])
+        self.assertEqual(fixed['coverage']['bars'],1440)
+        restart = control(self.history,'restart',repair['task_id'])
+        renewed = self.history.process(restart['task_id'])
+        self.assertEqual(renewed['ranges'],[[DAY,self.now]])
+        self.assertEqual(len(listing(self.history)['tasks']),3)
+
+    def test_checkpoint_counts_and_resume_after_pause(self):
+        self.history.checkpoint_rows = 5
+        key = candles(self.history,self.request,self.now)['task_id']
+        commit = self.history.repository.commit_page
+        def partial(*args):
+            commit(*args)
+            control(self.history,'pause',key)
+        self.history.repository.commit_page = partial
+        self.history.process(key)
+        item, = listing(self.history)['tasks']
+        self.assertEqual(item['status'],'paused')
+        self.assertEqual((item['confirmed'],item['expected']),(item['bars'],1440))
+        self.assertGreater(item['bars'],0)
+        self.history.repository.commit_page = commit
+        control(self.history,'resume',key)
+        finished = self.history.process(key)
+        self.assertEqual((finished['status'],finished['bars'],finished['attempts']),('succeeded',1439,2))
 
     def test_watch_does_not_change_background_schedule(self):
         from types import SimpleNamespace

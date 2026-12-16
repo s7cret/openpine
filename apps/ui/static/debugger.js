@@ -1,5 +1,63 @@
 "use strict";
 
+/* Side-effect-free watch expressions over recorded observations only. */
+function pineWatch(text, lookup) {
+  if(!text.trim() || text.length>180)throw Error('Введите выражение до 180 символов');
+  const tokens=text.match(/[a-zA-Z_][\w.]*|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|<=|>=|==|!=|\S/g);
+  const prec={or:1,and:2,'==':3,'!=':3,'<':4,'>':4,'<=':4,'>=':4,'+':5,'-':5,'*':6,'/':6,'%':6};
+  let i=0;
+  const require=token=>{if(tokens[i++]!==token)throw Error('Ожидается '+token);};
+  function value(){
+    const t=tokens[i++];
+    if(t==='('){const n=expr();require(')');return n;}
+    if(t==='-'||t==='+'||t==='not'){
+      const v=value();
+      if(v==null)return null;
+      return t==='-'?-v:t==='+'?+v:!v;
+    }
+    if(t==='true'||t==='false')return t==='true';
+    if(t==='na'&&tokens[i]!=='(')return null;
+    if(Number.isFinite(Number(t)))return Number(t);
+    if(!t||!/^[a-zA-Z_]/.test(t))throw Error('Неизвестный операнд');
+    if(tokens[i]==='('){
+      i++;const args=[expr()];
+      while(tokens[i]===','){i++;args.push(expr());}
+      require(')');
+      if(t==='nz')return args[0]??args[1]??0;
+      if(t==='na')return args[0]==null;
+      const name=t.replace(/^math\./,'');
+      if(!['abs','min','max','sqrt','floor','ceil','round'].includes(name))throw Error('Функция вне среза наблюдений');
+      return args.some(v=>v==null)?null:Math[name](...args);
+    }
+    let ago=0;
+    if(tokens[i]==='['){
+      i++;ago=Number(tokens[i++]);require(']');
+      if(!Number.isSafeInteger(ago)||ago<0)throw Error('Некорректное смещение');
+    }
+    const observed=lookup(t,ago);
+    if(observed===undefined)throw Error('Нет наблюдения · '+t+'['+ago+']');
+    return observed;
+  }
+  function expr(min=1){
+    let a=value();
+    while(Object.hasOwn(prec,tokens[i])&&prec[tokens[i]]>=min){
+      const op=tokens[i++],b=expr(prec[op]+1);
+      if(a==null||b==null){a=null;continue;}
+      switch(op){
+        case '+':a=a+b;break;case '-':a-=b;break;case '*':a*=b;break;
+        case '/':a=b===0?null:a/b;break;case '%':a=b===0?null:a%b;break;
+        case '<':a=a<b;break;case '>':a=a>b;break;case '<=':a=a<=b;break;case '>=':a=a>=b;break;
+        case '==':a=a===b;break;case '!=':a=a!==b;break;case 'and':a=Boolean(a&&b);break;case 'or':a=Boolean(a||b);break;
+      }
+    }
+    return a;
+  }
+  const result=expr();
+  if(i!==tokens.length)throw Error('Проверьте синтаксис');
+  return typeof result==='number'&&!Number.isFinite(result)?null:result;
+}
+
+
 (() => {
   const panel=document.createElement("dialog");
   panel.id="op-debugger";
@@ -8,6 +66,7 @@
     <header>
       <button data-tab="debug">Отладчик Pine</button>
       <button data-tab="replay">Replay</button>
+      <button data-action="pin">Рядом с графиком</button>
       <button data-action="close" aria-label="Закрыть">✕</button>
     </header>
     <div class="dbg-tools">
@@ -25,9 +84,13 @@
         <button data-trace="prevBar">‹ Бар</button><button data-trace="prev">← Шаг</button>
         <button data-trace="next">Шаг →</button><button data-trace="nextBar">Бар ›</button>
         <button data-trace="line">Следующая строка</button>
-        <button data-trace="break">До точки останова</button>
+        <button data-trace="break" title="F5">Продолжить до точки</button>
+        <button data-trace="order">К решению / исполнению</button>
+        <button data-trace="chart">На график</button>
         <button data-trace="editor">К строке в редакторе</button>
         <span id="dbg-index"></span>
+        <input id="dbg-expression" maxlength="180" placeholder="close − open" aria-label="Наблюдаемое выражение">
+        <button data-trace="watch">+ Watch</button>
       </div>
       <div class="dbg-grid">
         <article><h3>События · порядок вычисления</h3><div id="dbg-events"></div></article>
@@ -78,6 +141,7 @@
   const endpoint="/api/debug/replay";
   let mode="debug", epoch=0, active=null, playing=false, busyHere=false;
   let trace=null, events=[], at=0, code=null, timer=0, selection="";
+  let watch=[], pinned=false, highlight=null, candles=[], origin=0, selectedBar=null;
   const stops=new Set(), calls=new Map(), children=new Map();
   const names={store:"Запись",store_reuse:"Сохранено",branch:"Условие",bar_commit:"Закрытие",
     candidate_complete:"Обновление",expression:"Выражение",output:"Выход",order_intent:"Заявка",
@@ -122,6 +186,8 @@
     active=null;
     trace=null;
     events=[];
+    unmark();
+    code=null;watch=[];candles=[];
     calls.clear();children.clear();stops.clear();
     for(const id of ["state","events","code","outputs","index"])el(id).replaceChildren();
     el("clock").textContent="Только полученные свечи";
@@ -189,6 +255,18 @@
     if(token!==epoch)return;
     if(!collected.length)throw Error(status.job.error?.message||"Событий нет · "+status.job.status);
     code=original.source;
+    if(code===$("source").value&&window.opIDE?.editor()){
+      const doc=opShell.current();
+      for(const line of opEditor.persistStops(doc,opIDE.editor()))stops.add(line);
+      watch=Array.isArray(doc.watch)?doc.watch.filter(x=>typeof x==='string').slice(0,16):[];
+    }
+    if(!replay){
+      origin=Math.max(0,first-1-8);
+      const chart=await api('/api/jobs/'+id+'/chart?start='+origin+'&limit='+(end-origin));
+      if(token!==epoch)return;
+      candles=chart.bars;
+    }
+    controls();
     events=collected;
     for(const e of events){
       if(e.invocation_id&&["expression","error"].includes(e.kind))calls.set(e.invocation_id,e);
@@ -200,7 +278,8 @@
     const warning=status.trace?.truncated?" · достигнут предел трассы, часть событий недоступна":"";
     setStatus(`${original.source_name||"Без исходника"} · ${events.length} событий · ${status.job.status}${warning}`,Boolean(warning));
     renderCode();
-    select(0);
+    const start=collected.findIndex(e=>stops.has(e.span?.line));
+    select(start<0?0:start);
   }
 
   function renderCode(){
@@ -209,21 +288,119 @@
     const fragment=document.createDocumentFragment();
     code.split("\n").forEach((line,i)=>{
       const row=put(fragment,"button",String(i+1).padStart(4)+"   "+line);
+      row.setAttribute("aria-pressed",String(stops.has(i+1)));
       row.onclick=()=>{
         if(stops.has(i+1))stops.delete(i+1);else stops.add(i+1);
         row.setAttribute("aria-pressed",String(stops.has(i+1)));
+        if(code===$("source").value&&opIDE.editor())opEditor.toggle(i+1);
       };
     });
     area.replaceChildren(fragment);
   }
+  function unmark(){
+    if(highlight){highlight.doc.removeLineClass(highlight.line,"background","ide-active-line");highlight=null;}
+    selectedBar=null;
+    window.opRedraw?.();
+  }
+  function mark(canvas,ctx,g){
+    if(canvas.id!=="price-chart"||selectedBar==null||selection!==resultJob||!panel.open)return;
+    const i=selectedBar-(chartData.start??0);
+    if(i<g.start||i>=g.end)return;
+    const x=g.x(i);
+    ctx.save();ctx.fillStyle="#fed06738";
+    const w=Math.max(5,Math.abs(g.x(i+1)-x));
+    ctx.fillRect(x-w/2,g.top,w,g.bottom-g.top);
+    ctx.strokeStyle="#ffcb5c";ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(x,g.top);ctx.lineTo(x,g.bottom);ctx.stroke();ctx.restore();
+  }
+  function synchronize(e){
+    if(highlight){highlight.doc.removeLineClass(highlight.line,"background","ide-active-line");highlight=null;}
+    const cm=window.opIDE?.editor(),line=e.span?.line;
+    if(cm&&code===$("source").value&&line&&line<=cm.lineCount()){
+      const doc=cm.getDoc();
+      highlight={doc,line:doc.addLineClass(line-1,"background","ide-active-line")};
+      cm.scrollIntoView({line:line-1,ch:0},30);
+    }
+    if(selection!==resultJob||selectedBar===e.primary_bar)return;
+    selectedBar=e.primary_bar;
+    const local=selectedBar-(chartData.start??0);
+    if(local<view[0]||local>=view[1])window.opJump(selectedBar);
+    else window.opRedraw?.();
+  }
+  function pin(on) {
+    pinned=on;
+    if(panel.open)panel.close();
+    panel.classList.toggle("dbg-pinned",on);
+    panel.querySelector('[data-action="pin"]').textContent=on?"Развернуть":"Рядом с графиком";
+    if(on)panel.show();else panel.showModal();
+  }
+  function saveWatch(){
+    if(code===$("source").value){opShell.current().watch=watch.slice();opShell.later();}
+  }
+  function observations(info,e) {
+    const candle=candles[e.primary_bar-origin];
+    if(candle){
+      describe(info,"bar_index",e.primary_bar);
+      describe(info,"OHLCV",["open","high","low","close","volume"].map(k=>candle[k]).join(" / "));
+    }
+    if(e.intent)describe(info,"Решение стратегии",e.intent);
+    if(e.broker_event)describe(info,e.broker_event.kind,e.broker_event.value);
+    if(e.kind==="pine_log")describe(info,e.level,e.message);
+    const variables=new Map(),history=new Map();
+    for(let i=at;i>=0;i--){
+      const v=events[i];
+      if(v.context_id!==e.context_id||!v.variable||(v.branch_id&&v.branch_id!==e.branch_id))continue;
+      if(!variables.has(v.binding_id)&&variables.size<100)variables.set(v.binding_id,v);
+      const key=v.variable.name;
+      if(!history.has(key)&&history.size<100)history.set(key,new Map());
+      const series=history.get(key);
+      if(series&&!series.has(v.primary_bar)&&series.size<9)series.set(v.primary_bar,v.value);
+    }
+    function lookup(name,ago){
+      const index=e.primary_bar-ago;
+      if(index<0)return null;
+      if(name==="bar_index")return index;
+      if(["open","close","high","low","volume","time"].includes(name))return candles[index-origin]?.[name];
+      const v=history.get(name)?.get(index);
+      if(v?.type==="na")return null;
+      return v?.value;
+    }
+    put(info,"h4","Watch · наблюдаемые значения");
+    for(const text of watch){
+      let value;
+      try{value=pineWatch(text,lookup);}catch(error){value=error.message;}
+      describe(info,text,value);
+      const clear=put(info.lastChild,"button","×");
+      clear.title="Убрать выражение";
+      clear.onclick=()=>{watch=watch.filter(w=>w!==text);saveWatch();select(at);};
+    }
+    put(info,"small","Снимок трассы · арифметика, сравнения, na, nz, math.abs, min, max и история [n]. OHLCV относится к итоговой свече.");
+    for(const local of [false,true]){
+      const group=[...variables.values()].filter(v=>(v.variable.scope!=="scope:root")===local);
+      if(!group.length)continue;
+      put(info,"h4",local?"Локальные · последние присваивания":"Глобальные · последние присваивания");
+      for(const v of group){
+        const label=v.variable.mode+" "+v.variable.name;
+        describe(info,label+" · #"+v.primary_bar,v.value);
+        const series=history.get(v.variable.name);
+        if(series?.size>1){
+          const box=put(info,"details","");
+          put(box,"summary","История "+v.variable.name);
+          for(const [bar,value] of series)describe(box,"["+ (e.primary_bar-bar)+"] · #"+bar,value);
+        }
+      }
+    }
+    if(!variables.size)put(info,"small","Присваиваний в выбранном диапазоне ещё не было.");
+  }
   function select(index){
     at=Math.max(0,Math.min(index,events.length-1));
     const e=events[at], line=e.span?.line;
+    synchronize(e);
     el("index").textContent=`Бар ${e.primary_bar+1} · шаг ${at+1} / ${events.length}`;
     const list=el("events");
     list.replaceChildren();
     for(let i=Math.max(0,at-60);i<Math.min(events.length,at+61);i++){
-      const item=events[i], title=item.variable?.name||item.operation||item.function_id||item.node_kind;
+      const item=events[i], title=item.broker_event?.kind||item.variable?.name||item.operation||item.function_id||item.node_kind;
       const row=put(list,"button",`${item.primary_bar+1} · ${item.span?.line??"—"}  ${names[item.kind]||item.kind} ${title||""}`);
       row.onclick=()=>select(i);
       if(i===at)row.classList.add("current");
@@ -262,17 +439,7 @@
       put(info,"h4","Стек вызовов");
       for(const call of chain)describe(info,"Строка "+(call.span?.line??"—"),call.function_id||call.operation||call.site);
     }
-    put(info,"h4","Переменные · последнее наблюдение");
-    const seen=new Set();
-    for(let i=at;i>=0;i--){
-      const other=events[i];
-      if(other.context_id!==e.context_id||!other.variable||seen.has(other.binding_id))continue;
-      if(other.branch_id&&other.branch_id!==e.branch_id)continue;
-      seen.add(other.binding_id);
-      describe(info,other.variable.mode+" "+other.variable.name+" · "+(other.primary_bar+1),other.value);
-      if(seen.size===100)break;
-    }
-    if(!seen.size)put(info,"small","Присваиваний в выбранном диапазоне ещё не было.");
+    observations(info,e);
     const more=put(info,"details","");
     put(more,"summary","Полное событие");
     put(more,"pre",JSON.stringify(e,null,2));
@@ -281,10 +448,27 @@
   function step(action){
     if(!events.length)return;
     const e=events[at];
+    if(action==="watch"){
+      const input=el("expression"),text=input.value.trim();
+      if(!text||watch.includes(text))return;
+      if(watch.length>=16)throw Error("Можно наблюдать до 16 выражений.");
+      watch.push(text);saveWatch();input.value="";return select(at);
+    }
+    if(action==="order"){
+      const i=events.findIndex((v,i)=>i>at&&(v.kind==="order_intent"||
+        v.broker_event&&["fill","trade","cancelled","order","protection_trigger"].includes(v.broker_event.kind)));
+      if(i<0)throw Error("Дальше нет наблюдаемых заявок.");
+      return select(i);
+    }
+    if(action==="chart"){
+      if(selection!==resultJob)throw Error("Сначала откройте на графике выбранный расчёт.");
+      if(!pinned)pin(true);
+      window.opJump(e.primary_bar);return;
+    }
     if(action==="editor"){
       if(!code||code!==$("source").value)throw Error("Откройте в редакторе исходник, совпадающий с закреплённым текстом.");
       if(!e.span)throw Error("У этого события нет позиции в исходнике.");
-      close();
+      if(!pinned)pin(true);
       window.opIDE.goto(e.span.line,e.span.column);
       return;
     }
@@ -405,6 +589,7 @@
   panel.addEventListener("click",event=>{
     const {action,tab,trace:motion,play:command}=event.target.dataset;
     if(action==="close")return close();
+    if(action==="pin")return pin(!pinned);
     if(tab)return show(tab);
     if(action==="cancel"&&trace)return api("/api/traces/"+trace+"/cancel",{}).catch(e=>setStatus(e.message,true));
     if(action==="visible"){
@@ -427,8 +612,25 @@
   function close(){
     clear();
     panel.close();
+    pinned=false;panel.classList.remove("dbg-pinned");
+    panel.querySelector('[data-action="pin"]').textContent="Рядом с графиком";
   }
   panel.addEventListener("cancel",clear);
   new ResizeObserver(paint).observe(el("bars"));
-  window.opDebug={open:show};
+  el("expression").onkeydown=e=>{if(e.key==="Enter")run(()=>step("watch"));};
+  panel.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&pinned)close();
+    if(mode!=="debug"||busyHere||!events.length)return;
+    const key={F5:"break",F10:"next",F11:"nextBar"}[e.key];
+    if(key){e.preventDefault();run(()=>step(key));}
+  });
+  function atBar(index,kind="debug"){
+    if(!Number.isInteger(index)||index<0||!resultJob||!result||result.preview)
+      throw Error("Сначала запустите Pine на выбранных данных.");
+    selection=resultJob;
+    show(kind);
+    el("first").value=index+1;
+    panel.querySelector('[data-action="start"]').click();
+  }
+  window.opDebug={open:show,atBar,mark};
 })();

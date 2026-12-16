@@ -99,7 +99,8 @@ def diagnostic(evaluation,node,arguments):
     if evaluation.observer:
         evaluation.observer.record(evaluation,'pine_log',node,level=level,message=message)
     logging.getLogger('openpine.pine').log(getattr(logging,level.upper()),
-        'bar=%s time=%s %s',frame.bar_index,frame.time,json.dumps(message,ensure_ascii=False))
+        'bar=%s time=%s %s',frame.bar_index,frame.time,json.dumps(message,ensure_ascii=False),
+        extra={'pine_line':node.span.line,'pine_column':node.span.column})
 
 
 class PineLogHandler(logging.StreamHandler):
@@ -121,10 +122,13 @@ class PineLogHandler(logging.StreamHandler):
         super().emit(record)
 
 
-def enable_logging():
+def enable_logging(*, locations=False):
     logger = logging.getLogger('openpine.pine')
     if not logger.handlers and not logging.getLogger().handlers:
         handler = PineLogHandler()
-        handler.setFormatter(logging.Formatter('%(levelname)s %(message)s'))
+        prefix = '%(levelname)s '
+        if locations:
+            prefix += 'line=%(pine_line)d column=%(pine_column)d '
+        handler.setFormatter(logging.Formatter(prefix+'%(message)s'))
         logger.addHandler(handler)
         logger.setLevel(logging.INFO)

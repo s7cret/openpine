@@ -140,14 +140,14 @@ function project(){
  const current=shell.current(),folder=input(current.folder||"","Папка текущей вкладки");
  const file=el("input");file.type="file";file.accept=".json";file.onchange=()=>safely(async()=>{
  const f=file.files[0];if(!f)return;
- if(f.size>524288)throw Error("Размер проекта превышает 512 КиБ");
+ if(f.size>8388608)throw Error("Размер проекта превышает 8 МиБ");
  const state=JSON.parse(await f.text());
  await api("/api/workspaces",{action:"validate",state,name:"Import"});
  if(!confirm("Заменить текущие вкладки проектом из файла?"))return;
  modal.close();await shell.restore({state});shell.persist();
  });
  main.append(row(button("Раскладки SQLite",()=>{modal.close();return shell.action("spaces")}),button("Экспорт проекта",()=>{
- const text=JSON.stringify(shell.state());if(new Blob([text]).size>524288)throw Error("Удалите лишние версии или вкладки. Лимит проекта 512 КиБ.");
+ const text=JSON.stringify(shell.state());if(new Blob([text]).size>8388608)throw Error("Удалите лишние версии или вкладки. Лимит проекта 8 МиБ.");
  download("openpine-project.json",text);
  }),file),el("p","Данные и задания остаются на сервере. Файл содержит исходники и ссылки на снимки."));
  main.append(row(folder,button("Переместить",()=>{current.folder=folder.value.trim().slice(0,80);project();shell.persist()}),
@@ -183,6 +183,7 @@ async function status(){
  for(const e of events)main.append(el("p",e.time+"   "+e.text));
 }
 const commands=[
+ ["Справочник Pine · F1",()=>window.opReference.open()],["Дерево объектов",()=>shell.action("objects")],
  ["Проект · папки, шаблоны, импорт и экспорт",project],["Сохранить версию",()=>{checkpoint();return history()}],
  ["Сравнить версии и запуски",history],["Монитор и уведомления",status],
  ["Переключить тему",()=>theme(prefs.theme==="dark"?"light":"dark")],

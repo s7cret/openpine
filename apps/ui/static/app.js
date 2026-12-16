@@ -67,7 +67,7 @@ async function prepare(){
   }catch(error){diagnostic({diagnostics:[{message:error.message}]});status("Ошибка данных");}
   finally{acquisitionTask=null;$("cancel-fetch").hidden=true;lock(false);}
 }
-async function run(){cancelChartLoad();lock(true);job=null;result=null;renderProtection();$("charts").hidden=true;$("empty-chart").hidden=false;$("chart-title").textContent="Результат расчёта";$("chart-subtitle").textContent="Подготовка запуска";$("outputs").replaceChildren();$("identity").hidden=true;$("download-result").disabled=true;try{const prepared=await currentPreparedLaunch(true);if(!confirmInputValues()){status("Запуск отменён");return;}window.opStudio?.checkpoint();const state=await api(`/api/launches/${prepared.launch_id}/start`,{binding_sha256:checkedBindingFor(prepared.launch_id)});showLaunch({...prepared,status:"submitted",job_id:state.job_id});await watchHistoricalJob(state.job_id);}catch(error){diagnostic({diagnostics:[{message:error.message}]});status("Ошибка запуска");}finally{lock(false);}}
+async function run(){window.opLayers?.begin();cancelChartLoad();lock(true);job=null;if(!window.opLayers?.keepChart()){result=null;renderProtection();$("charts").hidden=true;$("empty-chart").hidden=false;$("chart-title").textContent="Результат расчёта";$("chart-subtitle").textContent="Подготовка запуска";$("outputs").replaceChildren();$("identity").hidden=true;$("download-result").disabled=true;}try{const prepared=await currentPreparedLaunch(true);if(!confirmInputValues()){status("Запуск отменён");return;}window.opStudio?.checkpoint();const state=await api(`/api/launches/${prepared.launch_id}/start`,{binding_sha256:checkedBindingFor(prepared.launch_id)});showLaunch({...prepared,status:"submitted",job_id:state.job_id});await watchHistoricalJob(state.job_id);}catch(error){diagnostic({diagnostics:[{message:error.message}]});status("Ошибка запуска");}finally{window.opLayers?.end();lock(false);}}
 function number(value){return value===null||value===undefined?"na":new Intl.NumberFormat("ru",{maximumSignificantDigits:9}).format(value);}
 function renderResult(response,data,jobId,range=null,selection=null){clearError();if(typeof showMagnifierResult==="function")showMagnifierResult(response.result?.simulation?.bar_magnifier);result=response;chartData=data;resultJob=jobId;const r=response.result;status("Готово",r.observation_count,r.observation_count);$("empty-chart").hidden=true;$("charts").hidden=false;$("chart-title").textContent=r.declaration.title;$("chart-subtitle").textContent=`${data.data.symbol} · Pine v${r.identity.language_version} · ${r.observation_count.toLocaleString("ru")} баров`;
 $("outputs").replaceChildren();
@@ -114,6 +114,7 @@ const tables=splitPineDrawings(r.tables||[],r.declaration.overlay);
 renderPineTables($("price-tables"),tables.price);
 renderPineTables($("output-tables"),tables.pane);
 refreshVisibleRangeAction();
+window.opLayers?.accept(response,data,jobId);
 draw();}
 function chart(canvas,primary,script,side,plotNumber,explicit,order,overlay){
   const market=canvas.id==="price-chart", bars=chartData.data.bars;
@@ -146,8 +147,11 @@ function draw(){
     ...protectionSeries().map(layer=>({...layer,protectionSeries:true})),...outputs.price];
   const domain=(key,series=outputs[key],ticks=formatting.chart)=>pineCanvasDomain(series,labels[key],
     lines[key],zones[key],linefills,polylines[key],pineAxisPlots(plots,overlay,key,independent),ticks);
-  chart(priceCanvas,domain("price",market,number),independent?domain("script"):null,independent?scale:null,formatting.plot,Boolean(scale),order,overlay);
-  chart(outputCanvas,domain("pane"),null,!overlay?scale:null,formatting.plot,Boolean(scale&&!overlay),order,overlay);
+  const layout={price:domain("price",market,number),pane:domain("pane"),script:independent?domain("script"):null,
+    side:independent?scale:null,paneSide:!overlay?scale:null};
+  window.opLayers?.compose(layout);
+  chart(priceCanvas,layout.price,layout.script,layout.side,formatting.plot,Boolean(scale||layout.side),order,overlay);
+  chart(outputCanvas,layout.pane,null,layout.paneSide,formatting.plot,Boolean(layout.paneSide),order,overlay);
   updatePineValueSurfaces($("plot-status-line"),$("plot-data-window"),plots,bars,view,[priceCanvas,outputCanvas],false,formatting.plot);
   window.opChartEvent?.('op-view');
 }

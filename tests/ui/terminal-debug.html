@@ -8,7 +8,9 @@
 const $=id=>document.getElementById(id);
 const resultJob="f".repeat(32), result={}, windowTotal=2;
 const liveState={replay:{replay_id:"a".repeat(32)}};
-const log=[],opIDE={goto:(line,column)=>log.push([line,column])};
+const opShell={current:()=>({}),later:()=>{}};
+const chartData={start:0},view=[0,2];
+const log=[],opIDE={editor:()=>null,goto:(line,column)=>log.push([line,column])};
 window.opIDE=opIDE;
 $("source").value="var x = 1\nplot(x)";
 const events=[
@@ -18,6 +20,7 @@ const events=[
  {kind:"branch",value:{value:true},primary_bar:1,span:{line:1,column:1}}
 ].map(item=>({primary_bar:0,context_id:"x",context_bar:0,bar_time:0,...item}));
 async function api(url,args){
+ if(url.includes("/chart?"))return {bars:[{open:2,close:3,high:4,low:1,time:0,volume:2},{open:3,close:6,high:7,low:1,time:60000,volume:5}]};
  if(url.endsWith("/passport"))return {passport:{binding:{sha256:"a".repeat(64)}}};
  if(url==="/api/traces")return {job:{status:"succeeded"}};
  if(url.endsWith("/source"))return {source:$("source").value,source_name:"test.pine"};
@@ -44,6 +47,13 @@ async function api(url,args){
    opDebug.open();
    await click('[data-action="start"]');
    check($("dbg-state").textContent.includes("var x"),$("dbg-status").textContent);
+   check(pineWatch("nz(x[1], 6) * 2 + 1",()=>null)===13,"watch precedence");
+   check(pineWatch("math.abs(-3) <= 5 and not false",()=>null),"watch comparison");
+   let rejected=false;try{pineWatch("window.alert(1)",()=>null);}catch{rejected=true;}
+   check(rejected,"unsupported watch rejected");
+   $("dbg-expression").value="close-open+x";
+   await click('[data-trace="watch"]');
+   check($("dbg-state").textContent.includes("close-open+x2"),"watch variables");
    await click("#dbg-code button:nth-child(2)");
    await click('[data-trace="break"]');
    check($("dbg-state").textContent.includes("series"),"argument");

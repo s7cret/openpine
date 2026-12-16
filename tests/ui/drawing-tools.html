@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>OpenPine · редактор рисунков</title>
+<link rel="stylesheet" href="/apps/ui/static/chart-tools.css">
+<link rel="stylesheet" href="/apps/ui/static/drawing-editor.css">
+<style>#op-shell{display:flex}#price-chart,#op-drawings{width:760px;height:420px}#pane{position:relative}</style>
+<body class="terminal-on">
+<pre id="results">Running</pre>
+<div id="op-shell"><nav id="op-tools"></nav>
+<div><div id="op-types"></div><select hidden id="op-type"></select>
+<div id="pane"><canvas id="price-chart"></canvas></div></div></div>
+<script src="/apps/ui/static/plots.js"></script>
+<script src="/apps/ui/static/drawing-geometry.js"></script>
+<script src="/apps/ui/static/drawing-editor.js"></script>
+<script src="/apps/ui/static/chart-tools.js"></script>
+<script>
+(async()=>{
+ const $=s=>document.querySelector(s),check=(test,msg)=>{if(!test)throw Error(msg)};
+ const G=opDrawingGeometry,c=$("#price-chart"),overlay=$("#op-drawings");
+ const errors=[];
+ window.addEventListener("error",e=>errors.push(e.message+" "+e.filename+":"+e.lineno));
+ window.opChartOptions={type:"candles"};
+ window.prompt=()=>"Цена | объём\n200 | 420";
+ c.setPointerCapture=()=>{};
+ const bars=Array.from({length:120},(_,i)=>({open:100+Math.cos(i),high:112,low:88,close:101+Math.sin(i),time:i*60000,volume:400+i}));
+ function draw(symbol="A",timeframe="60"){
+   renderPineCanvas(c,{bars,start:0,end:bars.length,market:true,candles:true,origin:0,
+     primary:pineCanvasDomain([],[],[],[],[],[],[],String),plotNumber:v=>v.toFixed(2)});
+   c.opGeometry.snapLayers=[{values:bars.map(()=>106.42)}];
+   window.dispatchEvent(new CustomEvent("op-view",{detail:{symbol,timeframe,data:{start:0}}}));
+ }
+ draw();
+ function event(type,i,v,extra={}){
+   const g=c.opGeometry,b=c.getBoundingClientRect();
+   c.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:1,clientX:b.left+g.x(i),clientY:b.top+g.y(v),...extra}));
+ }
+ const key=(name,mods={})=>window.dispatchEvent(new KeyboardEvent("keydown",{key:name,...mods}));
+ const objects=()=>opTools.objects(),cmd=opTools.command;
+ const empty=overlay.toDataURL();
+ check(Object.keys(G.catalog).length===87,"87 tools");
+ const saved=opTools.state();
+ const png=document.createElement("canvas");png.width=png.height=8;
+ png.getContext("2d").fillRect(0,0,8,8);
+ saved.images=[["local",png.toDataURL()]];opTools.restore(saved);
+ await new Promise(r=>setTimeout(r,10));
+ for(const {kind,n} of Object.values(G.catalog)){
+   const count=objects().length;
+   if(kind==="image")opTools.add(kind,[[900000,98],[2700000,106]],{image:"local"});
+   else{
+     opTools.selectTool(kind);
+     if(n===0){
+       event("pointerdown",12,96);event("pointermove",20,99);event("pointerup",40,107);
+     }else{
+       for(let j=0;j<(n===-1?4:n);j++){
+         const at=14+j*11,p=j%2?108-j:95+j;
+         event("pointerdown",at,p);event("pointerup",at,p);
+       }
+       if(n===-1)key("Enter");
+       if(kind==="sign")$(".drawing-badges button").click();
+     }
+   }
+   check(!errors.length,kind+" · "+errors.join("; "));
+   const d=objects().at(-1);
+   check(objects().length===count+1&&d.kind===kind,"Creation "+kind);
+   const geo=G.geometry(d,c.opGeometry);
+   check(geo.ops.length>0&&geo.bounds.every(Number.isFinite),"Geometry "+kind);
+   check(G.hit(geo,d,geo.handles[0],true)===0,"Editable anchor "+kind);
+ }
+ // Numeric checks complement path creation and hit testing.
+ const fixed={...c.opGeometry,format:v=>v.toFixed(2),bars:bars.map((bar,i)=>({...bar,open:90+i*2,close:90+i*2,
+   high:91+i*2,low:89+i*2,volume:i===2?2:1}))};
+ const captions=(kind,pts,style={})=>G.geometry(G.pin({kind,style},pts),fixed).ops
+   .filter(op=>op.caption).map(op=>op.caption).join(" ");
+ check(captions("regression",[[0,90],[600000,110]]).includes("2/бар"),"Regression slope");
+ const small={...fixed,end:3,bars:fixed.bars.slice(0,3)};
+ const vwap=G.geometry({kind:"vwap",a:[0,90]},small);
+ check(vwap.ops.some(op=>op.caption==="VWAP 92.50"),"Volume weighted typical price");
+ check(captions("profile",[[0,90],[120000,94]],{bins:6}).includes("POC 93.50"),"Volume by price");
+ const position=captions("long",[[0,100],[600000,110],[600000,95]],{capital:10000,risk:1});
+ check(position.includes("Объём 20")&&position.includes("+200")&&position.includes("−100"),"Risk sizing");
+ const all=opTools.state();
+ check(all.lines.length===87&&all.images.length===1,"Serialized tools");
+ const ids=objects().slice(0,3).map(d=>d.id);
+ cmd("group",ids,"Channels");cmd("select",[ids[0]]);
+ check(objects().filter(d=>d.selected).length===3,"Grouped selection");
+ cmd("style",ids,{color:"#aade11",width:4,dash:"dashed"});
+ check(objects()[1].style.width===4,"Group style");
+ cmd("lock",ids,true);cmd("delete",ids);check(objects().length===87,"Lock");
+ cmd("lock",ids,false);cmd("copy",ids);cmd("paste");check(objects().length===90,"Paste");
+ key("z",{ctrlKey:true});check(objects().length===87,"Undo paste");
+ key("y",{ctrlKey:true});check(objects().length===90,"Redo paste");
+ cmd("delete",null);check(overlay.toDataURL()===empty,"Empty chart");
+ opTools.restore(all);
+ check(objects().length===87,"Restored");
+ cmd("scope",ids,"all");draw("A","5");check(objects().length===3,"Shared across intervals");
+ draw("B");check(!objects().length,"Instrument isolation");
+ draw();
+ opTools.restore({...saved,lines:[],magnet:"strong"});
+ key("h",{altKey:true});event("pointerdown",16,106.4);event("pointerup",16,106.4);
+ check(objects()[0].a[1]===106.42,"Indicator snapping");
+ opTools.restore({...saved,lines:[],magnet:"off"});
+ key("t",{altKey:true});event("pointerdown",10,95);event("pointermove",50,105);event("pointerup",50,105);
+ const id=objects()[0].id;
+ event("pointerdown",30,100);event("pointermove",32,101);event("pointerup",32,101);
+ check(Math.abs(objects()[0].a[1]-96)<.15,"Translate by body");
+ event("pointerdown",12,96);event("pointermove",20,97);event("pointerup",20,97);
+ check(Math.abs(objects()[0].a[1]-97)<.15,"Edit anchor");
+ cmd("edit",[id]);$(".drawing-fields textarea").value="Test";
+ $(".drawing-apply").click();check(objects()[0].text==="Test","Settings dialog");
+ const thousand=Array.from({length:1000},(_,i)=>({id:String(i),kind:"trend",key:JSON.stringify(["A","60"]),
+   a:[(i%90)*60000,92+i%12],b:[(i%90+20)*60000,96+i%13]}));
+ const t=performance.now();
+ opTools.restore({...saved,lines:thousand});
+ check(objects().length===1000,"1000 visible drawings");
+ const state=opTools.state();check(state.lines.length===1000,"1000 saved drawings");
+ cmd("hide",null,true);check(overlay.toDataURL()===empty,"Hide 1000");
+ cmd("undo");check(overlay.toDataURL()!==empty,"Undo 1000");
+ check(!errors.length,errors.join("; "));
+ document.body.dataset.result="passed";
+ $("#results").textContent="PASS · 87 tools · 1000 drawings · "+Math.round(performance.now()-t)+" ms";
+})().catch(error=>{document.body.dataset.result="failed";document.querySelector("#results").textContent=error.stack});
+</script>

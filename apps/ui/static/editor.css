@@ -1,0 +1,46 @@
+#op-shell[data-editor=full]:not(.folded) #op-bottom{position:fixed;inset:0;z-index:45}
+#op-shell[data-editor=full]:not(.folded) #op-plot{visibility:hidden}
+@media(min-width:721px){
+  #op-shell[data-editor=right]:not(.folded) .op-main {grid-template-columns:minmax(0,1fr) 6px min(var(--editor-width),70%);grid-template-rows:minmax(0,1fr)}
+  #op-shell[data-editor=right]:not(.folded) #op-split {cursor:ew-resize;touch-action:none}
+}
+#op-editor{container-type:inline-size}
+#op-code{position:relative}
+#op-code .CodeMirror{min-width:0;flex:1}
+#op-code .breakpoints{width:13px;cursor:pointer}
+.ide-stop{color:#ff7587;font-size:13px}
+#op-code .ide-active-line{background:#5b4b1c88}
+#op-minimap{width:65px;height:100%;background:#101b28;cursor:crosshair;order:2}
+#op-shell #ide-bar {overflow:auto;scrollbar-width:thin;flex:none;white-space:nowrap;gap:4px;padding:2px 6px}
+#op-shell #ide-bar select,#op-shell #op-console :is(input,select) {margin:0;width:auto;font:12px system-ui;color:var(--text);background:var(--surface);border:1px solid var(--edge);padding:3px 4px;min-height:24px}
+#op-shell #ide-bar span{min-width:64px}
+#op-check-status{color:#29ceaa!important;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+#op-check-status.bad{color:#f37b88!important}
+#ide-signature{position:absolute;z-index:9;max-width:97%;max-height:min(120px,60%);overflow:auto;background:#182638;border:1px solid #354d66;padding:6px;border-radius:4px;pointer-events:none;color:#aabed2;font:12px/1.5 Consolas,monospace}
+#ide-signature b{color:#56e8be;background:#16443a}
+#op-console{min-height:55px;display:flex;flex-direction:column;flex:none;background:var(--surface);color:var(--text)}
+.console-grip{height:6px;flex:none;background:#27384a;cursor:ns-resize;touch-action:none}
+.console-tools,.console-row{display:flex;align-items:center;gap:8px;min-height:27px;padding:2px 8px;flex:none}
+.console-tools{overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
+#op-shell #op-console select{max-width:190px}
+#op-shell #op-console input{width:160px}
+.console-lines{flex:1;overflow:auto;padding:3px 8px;font:12px/1.5 Consolas,monospace}
+.console-row{border-bottom:1px solid var(--edge);white-space:nowrap}
+.console-row time{color:#90a6c1}
+.console-row b{color:#7dc0fb}
+.console-row.warning b{color:#ffbf60}
+.console-row.error b{color:#ff7f8e}
+.console-row code{white-space:pre-wrap;min-width:135px;overflow-wrap:anywhere;flex:1;font:inherit;color:inherit}
+#op-shell #op-console button,.editor-menu button{white-space:nowrap;min-height:23px;background:#1a293b;color:#b1d3f0;padding:2px 6px;border:none;font:12px system-ui}
+#op-shell #op-console button:hover,.editor-menu button:hover{background:#23445d}
+.editor-menu{position:fixed;z-index:110;display:grid;gap:2px;padding:6px;background:#142133;border-radius:6px;box-shadow:0 10px 24px #0006}
+.editor-menu button{text-align:left;padding:7px 12px}
+@container(max-width:720px){
+ #op-shell #op-editor .op-docbar{flex-wrap:wrap;flex-shrink:0;gap:2px;padding:2px 6px}
+ #op-editor #op-file-actions{order:1;flex:1 0 100%;gap:3px;justify-content:flex-end}
+ #op-file-actions .op-file-state{display:none}
+ #op-file-actions .op-pine-badge{margin-right:auto}
+ #op-shell #op-editor .op-docbar button{font-size:11px;padding:2px 5px}
+ .console-row{flex-wrap:wrap;gap:4px}
+ .console-row code{min-width:100%}
+}

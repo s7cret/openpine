@@ -17,12 +17,15 @@
 </div>
 </div>
 <script src="/apps/ui/static/plots.js"></script>
+<link rel="stylesheet" href="/apps/ui/static/drawing-editor.css">
+<script src="/apps/ui/static/drawing-geometry.js"></script>
+<script src="/apps/ui/static/drawing-editor.js"></script>
 <script src="/apps/ui/static/chart-tools.js"></script>
 <script>
 try{
   const check=(v,s)=>{if(!v)throw Error(s)};
   const q=s=>document.querySelector(s),c=q("#price-chart"),overlay=q("#op-drawings");
-  const tool=id=>q('[data-tool="'+id+'"]').click();
+  const tool=id=>opDrawingGeometry.catalog[id]?opTools.selectTool(id):q('[data-tool="'+id+'"]').click();
   const menu=()=>q("#op-types button:last-child").click();
   const act=text=>Array.from(document.querySelectorAll("#op-chart-popup button")).find(b=>b.textContent.includes(text)).click();
   const current=()=>opTools.state();
@@ -72,10 +75,10 @@ try{
   tool("undo");check(current().lines.length===8,"Undo clear");
   window.dispatchEvent(new KeyboardEvent("keydown",{key:"z",ctrlKey:true}));
   check(current().lines.length===7,"Undo drawing");
-  event("contextmenu",5,26);act("Провести уровень");
+  event("contextmenu",11,20);act("Провести уровень");
   check(current().lines.at(-1).kind==="level","Price menu");
   for(const text of ["Индикаторы","Данные свечи","избранное","Настройки графика"]){
-    event("contextmenu",5,26);act(text);
+    event("contextmenu",11,20);act(text);
   }
   check(calls.join()==="library,inspector,favorite,chart","Context actions");
   opTools.restore(saved);

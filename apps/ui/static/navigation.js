@@ -20,6 +20,8 @@ function opPage([a,b],total,limit=2000) {
   const actual=()=>view.map(i=>i+(chartData.start??0));
   const inside=([a,b],start,count)=>a>=start&&b<=start+count;
   let wanted=null, pending=null, frame=0, timer=0, replay=null, drag=null;
+  let prefetch=null, seek=null, cursor=null, direction=0;
+  const cache=new Map();
   function stop(){
     clearInterval(timer);
     timer=0;
@@ -31,6 +33,11 @@ function opPage([a,b],total,limit=2000) {
     wanted=null;
     pending?.abort();
     pending=null;
+    seek?.abort();
+    prefetch?.abort();
+    seek=prefetch=cursor=null;
+    cache.clear();
+    direction=0;
     cancelAnimationFrame(frame);
     frame=0;
     clearCursor();
@@ -41,7 +48,7 @@ function opPage([a,b],total,limit=2000) {
     const detail={jobId:resultJob,symbol,timeframe,response:result,data:chartData,start,end,total:windowTotal};
     window.dispatchEvent(new CustomEvent(name,{detail}));
   };
-  window.opPreview=(data,pageProvider)=>{
+  window.opPreview=(data,pageProvider,options={})=>{
     if((result&&!result.preview)||chartLoad||!data.data.bars.length)return;
     window.opCancelNavigation();
     const {symbol,timeframe,bars}=data.data;
@@ -53,6 +60,10 @@ function opPage([a,b],total,limit=2000) {
     windowTotal=pageProvider?data.total:bars.length;
     visible=[];
     view=opRange(bars.length-160,160,bars.length);
+    if(Number.isFinite(options.anchorMs)){
+      const index=bars.findIndex(b=>b.time>=options.anchorMs);
+      if(index!==-1)view=opRange(index,options.width??160,bars.length);
+    }
     $("charts").hidden=false;
     $("empty-chart").hidden=true;
     $("chart-title").textContent=symbol;
@@ -67,31 +78,71 @@ function opPage([a,b],total,limit=2000) {
       flush();
     });
   }
-  // One outstanding read at most. A continuous drag can change the target
-  // while a page is loading. Never paint the superseded viewport.
+  // Page cache is scoped to the current snapshot/job. The renderer keeps
+  // just one page. Two neighbours suffice for a reversal during a drag.
+  function remember(page){
+    cache.set(page.start,page);
+    if(cache.size>2)cache.delete(cache.keys().next().value);
+    return page;
+  }
+  async function read(start,signal,priority,limit=2000){
+    const sample=chartData.pageProvider;
+    const page=sample?{start,total:windowTotal,bars:await sample(start,limit,signal,priority)}:
+      await api("/api/jobs/"+resultJob+"/chart?start="+start+"&limit="+limit,undefined,{signal,priority});
+    signal.throwIfAborted();
+    if(page.start!==start||page.total!==windowTotal||page.bars?.length!==Math.min(limit,windowTotal-start))
+      throw new Error("Сервер вернул неполное окно графика");
+    return page;
+  }
+  function warm(){
+    if(!direction||pending||prefetch||windowTotal<=2000||replay)return;
+    const [a,b]=actual(),size=b-a,overlap=Math.min(1900,size+260);
+    const edge=direction<0?a-windowStart:windowStart+chartData.data.bars.length-b;
+    if(edge>245||size>1800)return;
+    const start=Math.min(windowTotal-2000,Math.max(0,windowStart+direction*(2000-overlap)));
+    const next=opRange(a+direction*Math.max(edge+1,60),size,windowTotal);
+    if(start===windowStart||[...cache.values()].some(p=>inside(next,p.start,p.bars.length)))return;
+    const ctl=prefetch=new AbortController();
+    ctl.start=start;
+    ctl.page=read(start,ctl.signal,"prefetch").then(remember).catch(()=>null).finally(()=>{
+      if(prefetch===ctl)prefetch=null;
+    });
+    window.dispatchEvent(new CustomEvent("op-prefetch",{detail:{jobId:resultJob,start,limit:2000,signal:ctl.signal}}));
+  }
+  function painted(){
+    if(cursor&&!drag)cursor();
+    warm();
+  }
   async function flush(){
     if(!wanted||!result||chartLoad)return;
     if(inside(wanted,windowStart,chartData.data.bars.length)){
       view=wanted.map(i=>i-windowStart);
       wanted=null;
       draw();
+      painted();
       return;
     }
     if(pending)return;
     const request=pending=new AbortController();
-    const jobId=resultJob, start=opPage(wanted,windowTotal);
+    const jobId=resultJob, sample=chartData.pageProvider;
+    const suitable=p=>inside(wanted,p.start,2000);
     try{
-      const sample=chartData.pageProvider;
-      const page=sample?{start,total:windowTotal,bars:await sample(start,2000,request.signal)}:await api(`/api/jobs/${jobId}/chart?start=${start}&limit=2000`,
-        undefined,{signal:request.signal});
-      if(request!==pending||jobId!==resultJob||!wanted)return;
-      if(!page.bars?.length||page.start!==start||page.total!==windowTotal)
-        throw new Error("Сервер вернул неполное окно графика");
-      if(!inside(wanted,start,page.bars.length)){
-        if(inside(wanted,start,2000))throw new Error("Неполный диапазон свечей");
-        return;
+      let page=[...cache.values()].find(suitable);
+      if(!page&&prefetch&&suitable(prefetch)){
+        request.start=prefetch.start;
+        page=await prefetch.page;
       }
-      const range=wanted.map(i=>i-start);
+      if(request.signal.aborted||!wanted)return;
+      if(!page){
+        prefetch?.abort();
+        request.start=opPage(wanted,windowTotal);
+        page=await read(request.start,request.signal,"chart");
+      }
+      if(request!==pending||request.signal.aborted||jobId!==resultJob||!wanted||!suitable(page))return;
+      const start=page.start,range=wanted.map(i=>i-start);
+      cache.delete(start);
+      if(sample)remember({start:windowStart,total:windowTotal,bars:chartData.data.bars});
+      else remember(page);
       wanted=null;
       if(sample){
         windowStart=start;
@@ -101,8 +152,9 @@ function opPage([a,b],total,limit=2000) {
         draw();
         window.opChartEvent("op-chart");
       }else showChartPage(chartData.summary,page,jobId,range,visible);
+      painted();
     }catch(error){
-      if(request===pending){
+      if(request===pending&&!request.signal.aborted){
         wanted=null;
         stop();
         diagnostic(error.message);
@@ -111,14 +163,50 @@ function opPage([a,b],total,limit=2000) {
       if(request===pending){
         pending=null;
         if(wanted)schedule();
+        else warm();
       }
     }
   }
   function move(range){
-    clearCursor();
+    seek?.abort();
+    const [a,b]=wanted??actual(),delta=range[0]-a;
+    direction=!delta||Math.abs(delta)>Math.max(1000,b-a)?0:Math.sign(delta);
+    if(!delta&&!a&&!range[0]&&range[1]===b&&result?.preview&&chartData.pageProvider&&!replay)
+      window.dispatchEvent(new CustomEvent("op-left-edge",{detail:{symbol:chartData.data.symbol,timeframe:chartData.data.timeframe}}));
+    if(pending&&!inside(range,pending.start,2000)){
+      pending.abort();
+      prefetch?.abort();
+    }
     wanted=range;
     schedule();
   }
+  // Binary search over sorted, possibly sparse candles. Never infer offsets
+  // from nominal timeframe durations (market closures and calendar months).
+  window.opGotoDate=async ms=>{
+    if(!Number.isFinite(ms)||!result||chartLoad)throw Error("График недоступен.");
+    seek?.abort();
+    const ctl=seek=new AbortController();
+    try{
+      let left=0,right=windowTotal;
+      while(left<right){
+        const index=Math.floor((left+right)/2);
+        const bar=chartData.data.bars[index-windowStart]??(await read(index,ctl.signal,"chart",1)).bars[0];
+        if(bar.time<ms)left=index+1;
+        else right=index;
+      }
+      if(left===0||left===windowTotal){
+        const first=left===0?(windowStart===0?chartData.data.bars[0]:(await read(0,ctl.signal,"chart",1)).bars[0]):null;
+        if(!first||ms<first.time){
+          if(first&&result.preview&&chartData.pageProvider)
+            window.dispatchEvent(new CustomEvent("op-left-edge",{detail:{symbol:chartData.data.symbol,timeframe:chartData.data.timeframe}}));
+          throw Error("Дата за пределами открытой истории.");
+        }
+      }
+      seek=null;
+      window.opJump(left);
+      return left;
+    }finally{if(seek===ctl)seek=null;}
+  };
   function step(){
     if(pending||wanted)return;
     const [a,b]=actual();
@@ -248,6 +336,10 @@ function opPage([a,b],total,limit=2000) {
       }
       function hover(g,{anchor,y,axis}){
         clearCursor();
+        cursor=live||axis!=="plot"?null:()=>{
+          const current=geometry();
+          if(current)hover(current,{anchor,y,axis});
+        };
         canvas.style.cursor=axis==="price"?"ns-resize":axis==="time"?"ew-resize":"crosshair";
         if(axis!=="plot"||y<g.top)return;
         const i=Math.min(g.end-1,g.start+Math.floor(anchor*(g.end-g.start)));
@@ -282,6 +374,7 @@ function opPage([a,b],total,limit=2000) {
         const g=geometry();
         if(!g||e.button!==0||drag)return;
         stop();
+        cursor=null;
         clearCursor();
         drag={...hit(e,g),canvas,g,range:range(),id:e.pointerId};
         canvas.setPointerCapture(e.pointerId);
@@ -308,6 +401,7 @@ function opPage([a,b],total,limit=2000) {
           clearCursor();
         });
       canvas.addEventListener("pointerleave",()=>{
+        cursor=null;
         clearCursor();
         if(!live&&enabled()&&chartData&&result){
           const bar=chartData.data.bars[view[1]-1];
@@ -330,6 +424,7 @@ function opPage([a,b],total,limit=2000) {
         stop();
         clearCursor();
         const {axis,anchor,y}=hit(e,g);
+        if(!live)hover(g,{axis,anchor,y});
         const factor=e.deltaY>0?1.25:.8;
         if(axis==="price")scale(g,y,factor);
         else if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){

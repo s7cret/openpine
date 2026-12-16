@@ -15,7 +15,7 @@ const dictionary={
  ema:"Экспоненциальное скользящее среднее",sma:"Простое скользящее среднее",rsi:"Индекс относительной силы"
 };
 function help(name){
- const rows=ref[name]||[],desc=dictionary[name]||dictionary[name.split(".").pop()];
+ const rows=Object.hasOwn(ref,name)?ref[name]:[],desc=Object.hasOwn(dictionary,name)?dictionary[name]:Object.hasOwn(dictionary,name.split(".").pop())?dictionary[name.split(".").pop()]:"";
  return [desc,...rows.map(r=>r.signature+(r.kind?" · "+r.kind:""))].filter(Boolean).join("\n");
 }
 async function resolve(){
@@ -46,9 +46,57 @@ CodeMirror.defineMode("openpine",()=>({
  s.next();return "operator";
  },fold:"indent",lineComment:"//"
 }));
-function symbol(){
- const p=cm.getCursor(),line=cm.getLine(p.line),a=line.slice(0,p.ch);
- return (a.match(/[\w.]+$/)?.[0]||"")+(line.slice(p.ch).match(/^[\w.]+/)?.[0]||"");
+function symbol(position){
+ if(!cm)return "";
+ const p=position||cm.getCursor(),line=cm.getLine(p.line),a=line.slice(0,p.ch);
+ const name=(a.match(/[@\w.]+$/)?.[0]||"")+(line.slice(p.ch).match(/^[@\w.]+/)?.[0]||"");
+ if(name)return name;
+ return cm.getTokenAt({line:p.line,ch:Math.min(line.length,p.ch+1)}).string.trim();
+}
+const signature=document.createElement("aside");
+signature.id="ide-signature";signature.hidden=true;host.append(signature);
+function activeArgument(p){
+ const before=cm.getRange({line:Math.max(0,p.line-12),ch:0},p);
+ const clean=before.replace(/"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?|\/\/[^\n]*/g,m=>" ".repeat(m.length));
+ let depth=0,commas=0;
+ for(let i=clean.length-1;i>=0;i--){
+  const ch=clean[i];
+  if(")]".includes(ch))depth++;
+  if("([".includes(ch)){
+   if(depth){depth--;continue;}
+   if(ch==="[")return;
+   const name=clean.slice(0,i).match(/([\w.]+)\s*$/)?.[1];
+   const rows=ref[name];
+   if(!Array.isArray(rows))return;
+   const named=clean.slice(i+1).split(",").at(-1).match(/^\s*(\w+)\s*=(?!=)/)?.[1];
+   return {name,rows,commas,named};
+  }
+  if(ch===","&&!depth)commas++;
+ }
+}
+function parameterHint(p){
+ signature.hidden=true;
+ if(!cm.hasFocus()||cm.state.completionActive)return;
+ const call=activeArgument(p);
+ if(!call)return;
+ signature.replaceChildren();
+ for(const r of call.rows.slice(0,8)){
+  const row=document.createElement("div"),i=r.signature.indexOf("("),end=r.signature.lastIndexOf(")");
+  if(i<0)continue;
+  row.append(r.signature.slice(0,i+1));
+  r.signature.slice(i+1,end).split(", ").forEach((part,index)=>{
+    const text=document.createElement((call.named?part.replace(/^\[/,"").startsWith(call.named+":"):index===call.commas)?"b":"span");
+    text.textContent=part;
+    if(index)row.append(", ");
+    row.append(text);
+  });
+  row.append(r.signature.slice(end));signature.append(row);
+ }
+ const pos=cm.cursorCoords(null,"window"),hostRect=host.getBoundingClientRect();
+ if(!signature.children.length||pos.bottom<hostRect.top||pos.top>hostRect.bottom)return;
+ signature.hidden=false;
+ signature.style.left=Math.max(2,Math.min(pos.left-hostRect.left,hostRect.width-signature.offsetWidth-5))+"px";
+ signature.style.top=(pos.bottom+signature.offsetHeight<hostRect.bottom?pos.bottom-hostRect.top:Math.max(0,pos.top-hostRect.top-signature.offsetHeight))+"px";
 }
 function info(){
  if(!cm)return;
@@ -57,6 +105,7 @@ function info(){
  const text=help(word||"");
  hint.textContent="v"+version+"  ·  "+(p.line+1)+":"+(p.ch+1)+"  "+(text.replaceAll("\n","   |   ")||valid);
  hint.title=text||valid;
+ parameterHint(p);
 }
 function definitions(){
  const defs=new Map();
@@ -84,7 +133,7 @@ function definition(){
  if(dest!==undefined)goto(dest+1);
  else opShell.msg(help(name)||"Определение не найдено");
 }
-function diagnose(ds=[]){
+function diagnose(ds=[],publish=true){
  marks.forEach(m=>m.clear());marks=[];
  if(!cm)return;
  cm.clearGutter("problems");
@@ -96,6 +145,7 @@ function diagnose(ds=[]){
  marks.push(cm.markText({line:l,ch:c},{line:l,ch:Math.max(c+1,(p.end_column||c+2)-1)},{className:"ide-issue",title:d.message}));
  }
  valid=ds[0]?.message||"Синтаксис проверен";info();
+ if(publish)window.opEditor?.diagnostics(ds,src.value,sourceName);
 }
 let inflight=null;
 async function check(text,name){
@@ -112,14 +162,17 @@ async function check(text,name){
 function lint(){
  clearTimeout(timer);
  const ticket=++seq,text=src.value,name=sourceName;
- diagnose();valid="Проверка…";info();
- if(!text.trim()||text.length>65536)return;
- timer=setTimeout(async()=>{
- if(ticket!==seq||!cm||busy)return;
+ diagnose([],false);
+ valid=!text.trim()?"Пустой скрипт":new TextEncoder().encode(text).length>65536?"Превышено 64 КиБ":"Проверка…";info();
+ window.opEditor?.status(valid);
+ if(valid!=="Проверка…")return;
+ timer=setTimeout(async function verify(){
+ if(ticket!==seq||!cm)return;
+ if(busy){timer=setTimeout(verify,450);return;}
  try{
  const data=await check(text,name);
  if(ticket===seq&&cm&&text===src.value)diagnose(data.diagnostics||[]);
- }catch(e){if(ticket===seq&&cm){valid=e.message;info()}}
+ }catch(e){if(ticket===seq&&cm){valid=e.message;info();window.opEditor?.status(valid)}}
  },1100);
 }
 function sync(){
@@ -127,7 +180,7 @@ function sync(){
  if(cm.getValue()!==src.value){
  suppress=true;cm.setValue(src.value);suppress=false;
  }
- resolve();clearTimeout(timer);seq++;diagnose();valid="";info();
+ resolve();lint();
 }
 function select(doc){
  if(!cm||!doc)return;
@@ -135,13 +188,15 @@ function select(doc){
  let d=docs.get(doc);
  if(!d||d.getValue()!==src.value){d=new CodeMirror.Doc(src.value,"openpine");docs.set(doc,d)}
  if(cm.getDoc()!==d)cm.swapDoc(d);
- current=doc;cm.setCursor(cm.posFromIndex(doc.at||0));cm.scrollTo(0,doc.top||0);suppress=false;
- resolve();clearTimeout(timer);seq++;diagnose();valid="";info();cm.refresh();
+ current=doc;
+ window.opEditor?.select(doc,cm);
+ cm.setCursor(cm.posFromIndex(doc.at||0));cm.scrollTo(0,doc.top||0);suppress=false;
+ resolve();lint();cm.refresh();
 }
 function mount(){
  if(cm)return;
  cm=CodeMirror(host,{value:src.value,mode:"openpine",lineNumbers:true,matchBrackets:true,autoCloseBrackets:true,
- indentUnit:4,tabSize:4,foldGutter:true,gutters:["problems","CodeMirror-linenumbers","CodeMirror-foldgutter"],
+ indentUnit:4,tabSize:4,foldGutter:true,gutters:["breakpoints","problems","CodeMirror-linenumbers","CodeMirror-foldgutter"],
  extraKeys:{"Ctrl-Space":complete,"F12":definition,"Alt-F":ed=>ed.foldCode(ed.getCursor()),
  "Ctrl-F":"findPersistent","Ctrl-H":"replace","Ctrl-G":"jumpToLine",
  "Tab":ed=>ed.somethingSelected()?ed.indentSelection("add"):ed.replaceSelection("    "),"Shift-Tab":"indentLess"}});
@@ -149,28 +204,41 @@ function mount(){
  cm.setOption("readOnly",src.readOnly);
  cm.on("change",()=>{
  if(suppress)return;
- src.value=cm.getValue();src.dispatchEvent(new Event("input",{bubbles:true}));lint();
+ src.value=cm.getValue();src.dispatchEvent(new Event("input",{bubbles:true}));
  });
  cm.on("inputRead",(_,c)=>{if(!suppress&&!cm.state.completionActive&&c.origin==="+input"&&c.text[0]===".")complete()});
  cm.on("cursorActivity",info);
- cm.on("gutterClick",(_,l,g)=>{if(g==="problems")goto(l+1)});
+ cm.on("blur",()=>{signature.hidden=true});
+ cm.on("scroll",()=>{signature.hidden=true;window.opEditor?.map()});
+ cm.on("keydown",(_,e)=>{if(e.key==="Escape")signature.hidden=true;});
+ cm.on("mousedown",(ed,e)=>{
+  if(!(e.ctrlKey||e.metaKey))return;
+  const name=symbol(ed.coordsChar({left:e.clientX,top:e.clientY},"window"));
+  if(!name)return;
+  e.preventDefault();e.stopPropagation();opShell.guard(()=>window.opReference.open(name));
+ });
+ cm.on("gutterClick",(_,l,g)=>{if(g==="problems")goto(l+1);else if(g==="breakpoints"||g==="CodeMirror-linenumbers")window.opEditor?.toggle(l+1)});
  cm.getWrapperElement().onmouseover=e=>{if(e.target.classList.contains("cm-builtin"))e.target.title=help(e.target.textContent)};
  cm.getWrapperElement().addEventListener("keydown",e=>{
  if(e.ctrlKey&&["Enter","k"].includes(e.key)){e.preventDefault();e.stopPropagation();opShell.guard(()=>opShell.action(e.key==="Enter"?"run":"commands"))}
  },true);
- cm.getWrapperElement().addEventListener("contextmenu",e=>{e.preventDefault();opShell.guard(()=>opStudio.open("commands"))});
+ cm.getWrapperElement().addEventListener("contextmenu",e=>{
+  e.preventDefault();
+  const pos=cm.coordsChar({left:e.clientX,top:e.clientY},"window");
+  window.opEditor?.menu(e,pos,symbol(pos));
+ });
 }
 function unmount(){
  if(!cm)return;
- clearTimeout(timer);seq++;cm.getWrapperElement().remove();cm=null;current=null;host.classList.remove("enhanced");
+ clearTimeout(timer);seq++;signature.hidden=true;cm.getWrapperElement().remove();cm=null;current=null;host.classList.remove("enhanced");
 }
 new ResizeObserver(()=>cm?.refresh()).observe(host);
 $("goto-error").addEventListener("click",()=>{if(cm&&lastSpan)goto(lastSpan.line,lastSpan.column)});
-for(const [title,fn] of [["Поиск",()=>cm.execCommand("findPersistent")],["Заменить",()=>cm.execCommand("replace")],["Подсказки",complete],["F12",definition]]){
+for(const [title,fn] of [["Поиск",()=>cm.execCommand("findPersistent")],["Заменить",()=>cm.execCommand("replace")],["Подсказки",complete],["F12",definition],["F1",()=>opShell.guard(()=>window.opReference.open(symbol()))]]){
  const b=document.createElement("button");b.textContent=title;b.onclick=fn;bar.append(b);
 }
-window.opIDE={check,mount,unmount,sync,select,goto,diagnose,complete,definition,
- save(doc){if(cm&&current===doc){doc.at=cm.indexFromPos(cm.getCursor());doc.top=cm.getScrollInfo().top}},
+window.opIDE={symbol,version:pineVersion,lint,check,mount,unmount,sync,select,goto,diagnose,complete,definition,
+ save(doc){if(cm&&current===doc){window.opEditor?.persistStops(doc,cm);doc.at=cm.indexFromPos(cm.getCursor());doc.top=cm.getScrollInfo().top}},
  refresh:()=>cm?.refresh(),editor:()=>cm};
 if(document.body.classList.contains("terminal-on")){mount();select(opShell.current())}
 })();

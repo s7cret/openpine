@@ -46,6 +46,8 @@ class Server(ThreadingHTTPServer):
         self.compile_lock = threading.Lock()
         try:
             self.jobs = JobManager(Path(directory) / "jobs", policy=policy, coordinator_policy=coordinator_policy)
+            from .editor import attach
+            attach(self.jobs)
             self.connections = threading.BoundedSemaphore(self.jobs.limiter.policy.connections)
             self.heavy_connections = threading.BoundedSemaphore(max(1,self.jobs.limiter.policy.connections-2))
             self.store = self.jobs.market
@@ -112,7 +114,7 @@ class Server(ThreadingHTTPServer):
     def process_request(self, request, client_address):
         if not self.connections.acquire(blocking=False):
             try:
-                error=CoordinatorBusy('connections','http',{},0);value={**rejection(error),'admission':error.admission}
+                error=CoordinatorBusy('connections','http',{},0);value={**rejection(error),'admission':{**error.admission, 'not_started':True}}
                 raw=canonical(value)
                 request.sendall(f'HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: {len(raw)}\r\nRetry-After: 1\r\nConnection: close\r\n\r\n'.encode()+raw)
             except ConnectionError:
@@ -175,6 +177,7 @@ class Handler(BaseHTTPRequestHandler):
         return True
 
     def dispatch(self, write=False):
+        entered = False
         if not self.validate_host():
             return
         heavy_slot=False
@@ -206,6 +209,7 @@ class Handler(BaseHTTPRequestHandler):
                     if len(raw) != length:
                         raise ValueError("Incomplete request body.")
                     payload = loads(raw)
+                    entered = True
                     self.post(path, payload)
                 else:
                     self.get(path)
@@ -215,7 +219,10 @@ class Handler(BaseHTTPRequestHandler):
             code = error.diagnostic.code
             status = 404 if code in ("JOB_NOT_FOUND","OPERATION_NOT_FOUND") else 410 if code=='OPERATION_GONE' else 503 if code in ("STORAGE_UNAVAILABLE","COORDINATOR_BUSY") else 409 if code in ("RESULT_UNAVAILABLE", "JOB_STORE_BUSY", "JOB_QUEUE_FULL","IDEMPOTENCY_CONFLICT") else 400
             value=rejection(error)
-            if isinstance(error,CoordinatorBusy):value['admission']=error.admission
+            if isinstance(error, CoordinatorBusy):
+                value['admission'] = dict(error.admission)
+                if write and not entered:
+                    value['admission']['not_started'] = True
             self.send(status,value)
         except apsw.Error as error:
             self.send(507 if isinstance(error, apsw.FullError) else 503,
@@ -238,6 +245,17 @@ class Handler(BaseHTTPRequestHandler):
         self.dispatch(True)
 
     def get(self, path):
+        if path == '/api/studio/transfers':
+            from .transfers import get as transfer_get
+            if transfer_get(self, path):
+                return
+        if path.startswith('/api/studio/manual/'):
+            from .reference import get
+            return get(self, path)
+        if match := re.fullmatch(r"/api/jobs/([0-9a-f]{32})/pine-log", path):
+            from .editor import pine_log
+            self.send(200, pine_log(self.server.jobs, match[1]))
+            return
         if match := re.fullmatch(r"/api/jobs/([0-9a-f]{32})/strategy-(?:report|csv)", path):
             from .strategy_routes import strategy_report_route
             strategy_report_route(self, match[1], path.endswith('/strategy-csv'))
@@ -303,6 +321,18 @@ class Handler(BaseHTTPRequestHandler):
                   "/instruments.css": ("instruments.css", "text/css; charset=utf-8"),
                   "/scripts.js": ("scripts.js", "text/javascript; charset=utf-8"),
                   "/scripts.css": ("scripts.css", "text/css; charset=utf-8"),
+                  "/drawing-geometry.js": ("drawing-geometry.js", "text/javascript; charset=utf-8"),
+                  "/drawing-editor.js": ("drawing-editor.js", "text/javascript; charset=utf-8"),
+                  "/transfers.js": ("transfers.js", "text/javascript; charset=utf-8"),
+                  "/layers.js": ("layers.js", "text/javascript; charset=utf-8"),
+                  "/drafts.js": ("drafts.js", "text/javascript; charset=utf-8"),
+                  "/reference.js": ("reference.js", "text/javascript; charset=utf-8"),
+                  "/editor.js": ("editor.js", "text/javascript; charset=utf-8"),
+                  "/drawing-editor.css": ("drawing-editor.css", "text/css; charset=utf-8"),
+                  "/transfers.css": ("transfers.css", "text/css; charset=utf-8"),
+                  "/layers.css": ("layers.css", "text/css; charset=utf-8"),
+                  "/reference.css": ("reference.css", "text/css; charset=utf-8"),
+                  "/editor.css": ("editor.css", "text/css; charset=utf-8"),
                   "/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
                   "/codemirror.css": ("codemirror.css", "text/css; charset=utf-8"),
                   "/desk.css": ("desk.css", "text/css; charset=utf-8"),
@@ -414,6 +444,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, {"diagnostics": [{"code": "NOT_FOUND", "message": "Unknown route."}]})
 
     def post(self, path, payload):
+        if path == '/api/studio/transfers' or path.startswith('/api/studio/transfers/'):
+            from .transfers import post as transfer_post
+            if transfer_post(self, path, payload):
+                return
+        if path == '/api/studio/drafts':
+            from .workspaces import draft
+            self.send(200, draft(self.server.jobs.db, payload))
+            return
         if path == '/api/scripts':
             from .script_routes import post as script_post
             return script_post(self, payload)

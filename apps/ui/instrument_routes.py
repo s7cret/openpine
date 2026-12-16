@@ -4,7 +4,7 @@ from functools import lru_cache
 import time
 
 from apps.ui.market_routes import query
-from packages.contracts.calendar import floor_open, next_open
+from packages.contracts.calendar import floor_open, next_open, shift_open
 from packages.contracts.market import HistoryRequest, InstrumentKey, MARKETS
 from packages.contracts.marketdata import DataQuery
 from packages.contracts.wire import loads
@@ -45,18 +45,21 @@ def classes(key):
     return result
 
 
-def cache_rows(history, tf, start, end):
+def cache_rows(history, tf, start, end, *, key=None, source='rest'):
     """Count only rows owned by the latest revision, including empty corrections."""
+    narrow = key is not None
     rows = history.manager.db.execute(
         'SELECT symbol,namespace,start_ms,end_ms,snapshot_id FROM coverage '
-        'WHERE timeframe=? AND end_ms>? AND start_ms<? ORDER BY id DESC', (tf,start,end))
+        'WHERE timeframe=? AND end_ms>? AND start_ms<? '+
+        ('AND symbol=? ' if narrow else '')+'ORDER BY id DESC',
+        (tf,start,end,key.pine_symbol) if narrow else (tf,start,end))
     cache = {}
     for symbol,namespace,a,b,ref in rows:
         try:
             key = InstrumentKey.from_pine(symbol)
         except ValueError:
             continue
-        if namespace != key.profile+'.rest.1':
+        if namespace != key.profile+'.'+source+'.1':
             continue
         item = cache.setdefault(symbol, dict(count=0, intervals=[], key=key))
         ranges = [(max(a,start), min(b,end))]
@@ -76,6 +79,8 @@ def cache_rows(history, tf, start, end):
             elif lo<right and hi>left:
                 if count_slots(left,right,tf)==identity['count'] and floor_open(lo,tf)==lo:
                     item['count'] += count_slots(max(lo,left),min(hi,right),tf)
+                elif narrow:
+                    return {symbol:dict(count=None)}
                 else:
                     item['count'] += sum(1 for _ in store.source(ref).rows(lo,hi))
     return cache
@@ -227,6 +232,34 @@ def candles(history, payload, now):
     return task
 
 
+def extend(history, payload):
+    if set(payload)!={'action','snapshot_id'}:
+        raise ValueError('Укажите исходный снимок.')
+    manifest = history.manager.market.manifest(payload['snapshot_id'])
+    identity = manifest['identity']
+    key = InstrumentKey.from_pine(identity['symbol'])
+    tf = identity['timeframe']
+    provenance = manifest['provenance']
+    if provenance.get('provider')!=key.profile+'.rest.1':
+        raise ValueError('Можно расширить только биржевой снимок REST.')
+    end = next_open(identity['last_ms'],tf)
+    first = min(identity['first_ms'],provenance.get('query',{}).get('start_ms',identity['first_ms']))
+    step = min(2000, count_slots(0,first,tf), 10000000-count_slots(first,end,tf))
+    if step<=0:
+        raise ValueError('Достигнута граница доступной истории.')
+    try:
+        start = shift_open(first,tf,-step)
+    except ValueError:
+        start = next_open(0,tf) if floor_open(0,tf)<0 else 0
+    meta = history.repository.instrument(key)
+    if meta and meta.first_available_ms is not None:
+        start = max(start,floor_open(meta.first_available_ms,tf))
+    if start>=first:
+        raise ValueError('Более ранних свечей у биржи нет.')
+    request = HistoryRequest(key,tf,start,end,gap_policy='allow_with_metadata')
+    return history.submit(request.payload())
+
+
 def get(handler,path):
     if path != ROUTE:
         return False
@@ -240,10 +273,12 @@ def get(handler,path):
 def post(handler,path,payload):
     if path != ROUTE:
         return False
-    if type(payload) is not dict or payload.get('action') not in ('open','load','refresh','favorite'):
+    if type(payload) is not dict or payload.get('action') not in ('open','load','refresh','favorite','extend'):
         raise ValueError('Unknown instrument action.')
     history = handler.server.history
-    if payload['action']=='favorite':
+    if payload['action']=='extend':
+        result = extend(history,payload)
+    elif payload['action']=='favorite':
         if payload.keys()!={'action','symbol','enabled'} or type(payload['enabled']) is not bool:
             raise ValueError('Select an instrument and a favorite state.')
         symbol = InstrumentKey.from_pine(payload['symbol']).pine_symbol
@@ -271,5 +306,5 @@ def post(handler,path,payload):
     else:
         with handler.server.jobs.limiter.slot('prepare'):
             result = candles(history,payload,time.time_ns()//1000000)
-    handler.send(202 if payload['action'] in ('load','refresh') else 200,result)
+    handler.send(202 if payload['action'] in ('load','refresh','extend') else 200,result)
     return True

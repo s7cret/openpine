@@ -30,6 +30,7 @@ shell.innerHTML=`
  <nav id="op-modes" aria-label="Режим работы">${[["chart","График"],["code","Код"],["tester","Тестер"],["audit","Сверка"]].map(([key,title])=>btn("mode-"+key,title,null,title)).join("")}</nav>
  <span class="op-flex"></span><button data-op="history" id="op-bound" hidden></button>
  <button data-op="options">Параметры</button>
+ <button data-op="debug" title="Запустить отладку" aria-label="Запустить отладку">🐞</button>
  <button data-op="run" id="op-run" title="Ctrl + Enter">${icon("play")}Запустить</button>
  <button data-op="cancel" id="op-cancel" hidden>Остановить</button>
  ${btn("settings","Настройки","gears")}
@@ -60,7 +61,7 @@ shell.innerHTML=`
 </div>
 <aside id="op-watch">
  <div class="op-section"><strong id="op-side-title">Инструменты</strong>${btn("side","Закрыть панель","close")}</div>
- <nav id="op-sections"><button data-op="markets">Рынок</button><button data-op="inputs">Индикаторы</button><button data-op="options">Запуск</button><button data-op="reference">Эталон</button></nav>
+ <nav id="op-sections"><button data-op="markets">Рынок</button><button data-op="inputs">Индикаторы</button><button data-op="options">Запуск</button><button data-op="reference">Эталон</button><button data-op="objects">Объекты</button></nav>
  <section id="op-instruments"></section><section id="op-inspect" hidden></section>
 </aside>
 <div class="op-foot"><span class="op-led"></span><span id="op-badge">Демо</span><span id="op-time"></span><span id="op-state"></span><span id="op-note" role="status"></span><button data-op="monitor" id="op-health">Процессы</button><span class="op-flex"></span><span id="op-range"></span><i></i><span id="op-clock"></span><button data-op="commands">Ctrl + K　Команды</button></div>
@@ -68,7 +69,7 @@ shell.innerHTML=`
 document.body.append(shell);
 const classic=make("button","Терминал");classic.id="op-back";$("md-open").after(classic);
 ui("brand").append(document.querySelector(".brand").cloneNode(true));
-ui("brand").querySelector("span").textContent="R6.7.1";
+ui("brand").querySelector("span").textContent="R6.7.2";
 const options=window.opChartOptions={type:"candles",scale:"linear",grid:true,manual:null};
 const demoSource='//@version=6\nindicator("Средние", overlay=true)\nfast = input.int(12, "Быстрая", minval=1)\nslow = input.int(26, "Медленная", minval=1)\nplot(ta.ema(close, fast), "EMA fast", color=color.teal)\nplot(ta.ema(close, slow), "EMA slow", color=color.orange)';
 const strategySource=`//@version=6
@@ -99,7 +100,7 @@ const undo=back=>{while(back.length)back.pop()()};
 let slots=[],modalSlots=[],tabs=[],active=0,name="",revision=null,panel="editor",lastData=null,ready=false,loading=false;
 let draftTimer;
 const modal=ui("modal"),body=ui("modal-body");
-const saveKey="openpine.terminal.1";
+
 const resize=()=>requestAnimationFrame(()=>{window.opChartRefresh?.();window.opStrategyRefresh?.()});
 function dock(id){
  panel=id;
@@ -108,7 +109,7 @@ function dock(id){
  ui(k).hidden=k!==id;
  shell.querySelector('[data-op="'+k+'"]').setAttribute("aria-pressed",String(k===id));
  }
- window.opUI?.docked(id);resize();later();
+ window.opUI?.docked(id);window.opEditor?.docked(id);resize();later();
 }
 function split(height){
  const v=Math.max(140,Math.min(innerHeight*.62,Number(height)||240));
@@ -129,13 +130,13 @@ function snapshotTab(){
 }
 function state(){
  snapshotTab();
- return {schema:1,ui:window.opUI?.state(),tools:window.opTools?.state(),instruments:window.opInstruments?.state(),desk:window.opDesk?.state(),studio:window.opStudio?.state(),tabs,active,panel,side:!shell.classList.contains("no-side"),folded:shell.classList.contains("folded"),
+ return {schema:1,editor:window.opEditor?.state(),layers:window.opLayers?.state(),ui:window.opUI?.state(),tools:window.opTools?.state(),instruments:window.opInstruments?.state(),desk:window.opDesk?.state(),studio:window.opStudio?.state(),tabs,active,panel,side:!shell.classList.contains("no-side"),folded:shell.classList.contains("folded"),
  height:parseInt(shell.style.getPropertyValue("--dock")),options:{...options},symbol:$("symbol").value,timeframe:$("timeframe").value,
  ref:snapshot?.sha256,jobId:resultJob,viewStart:lastData?.start,viewEnd:lastData?.end,visible:[...visible]};
 }
 function persist(){
  if(!ready||loading||shell.hidden)return;
- try{localStorage.setItem(saveKey,JSON.stringify({name,revision,state:state()}))}catch(e){msg("Черновик не сохранён · "+e.message,true)}
+ try{window.opDrafts.save({name,revision,state:state()})}catch(e){msg("Черновик не сохранён · "+e.message,true)}
 }
 function later(){clearTimeout(draftTimer);draftTimer=setTimeout(persist,400)}
 function button(text,fn,title){
@@ -183,13 +184,13 @@ async function addTab(title,text){
 }
 
 let selection=0;
-async function showSnapshot(ref){
+async function showSnapshot(ref,previewOptions={}){
  if(busy&&!loading)throw Error("Дождитесь завершения операции");
  const ticket=++selection;
  const manifest=await api("/api/datasets/"+ref),d=manifest.identity;
  if(ticket!==selection)return;
- const page=async(start,limit,signal)=>(await api("/api/datasets/"+ref+"/chart?start="+start+"&limit="+limit,undefined,{signal})).bars;
- const start=Math.max(0,d.count-2000),bars=await page(start,2000);
+ const page=async(start,limit,signal,priority)=>(await api("/api/datasets/"+ref+"/chart?start="+start+"&limit="+limit,undefined,{signal,priority})).bars;
+ const start=Math.max(0,Math.min(previewOptions.start??d.count-2000,d.count-2000)),bars=await page(start,2000);
  if(ticket!==selection||busy&&!loading)return;
  cancelChartLoad();
  if(!bars.length)throw Error("Снимок пуст");
@@ -197,11 +198,12 @@ async function showSnapshot(ref){
  const saved=$("primary-snapshot");
  if(![...saved.options].some(o=>o.value===ref))saved.add(new Option(d.symbol+" · "+d.timeframe+" · "+d.count,ref));
  saved.value=ref;
+ window.opLayers?.snapshot(ref);
  setSnapshot(manifest);result=null;resultJob=null;renderProtection();
  $("legend").replaceChildren();$("outputs").replaceChildren();$("download-result").disabled=true;
  $("identity").hidden=true;
- options.manual=null;options.paneManual=null;
- window.opPreview({data:{symbol:d.symbol,timeframe:d.timeframe,bars},start,total:d.count,outputTotal:d.count},page);
+ options.manual=previewOptions.manual??null;options.paneManual=previewOptions.paneManual??null;
+ window.opPreview({data:{symbol:d.symbol,timeframe:d.timeframe,bars},start,total:d.count,outputTotal:d.count},page,previewOptions);
  status("Снимок открыт");later();
 }
 async function preview(){
@@ -228,7 +230,7 @@ async function restore(saved){
  shell.classList.toggle("no-side",!s.side||innerWidth<900);split(s.height);
  dock(["editor","saved","strategy","values","journal","differences"].includes(s.panel)?s.panel:"editor");
  shell.classList.toggle("folded",Boolean(s.folded));
- window.opTools?.restore(s.tools||{});window.opInstruments?.restore(s.instruments||{});window.opUI?.restore(s.ui);
+ window.opEditor?.restore(s.editor);window.opLayers?.restore(s.layers);window.opTools?.restore(s.tools||{});window.opInstruments?.restore(s.instruments||{});window.opUI?.restore(s.ui);
  if(s.ref)await showSnapshot(s.ref);else await preview();
  if(s.jobId&&/^[a-f0-9]{32}$/.test(s.jobId)){
  await loadJob(s.jobId,Math.max(0,Number(s.viewStart)||0));
@@ -256,7 +258,7 @@ function box(title,items){
 async function spaces(){
  const title=make("input");title.placeholder="Название рабочего пространства";title.value=name;title.maxLength=60;
  title.setAttribute("aria-label",title.placeholder);
- box("Сценарии, настройки и раскладка",[title,button("Сохранить",()=>saveWorkspace(title.value.trim())),button("Проект · экспорт и импорт",()=>{modal.close();window.opStudio.open("project")})]);
+ box("Сценарии, настройки и раскладка",[title,button("Автосохранённые копии SQLite",()=>{modal.close();return opDrafts.archive()}),button("Сохранить",()=>saveWorkspace(title.value.trim())),button("Проект · экспорт и импорт",()=>{modal.close();window.opStudio.open("project")})]);
  const items=await api("/api/workspaces");
  if(!modal.open||ui("heading").textContent!=="Рабочие пространства")return;
  for(const item of items){
@@ -366,7 +368,7 @@ function enter(){
  documents();window.opIDE?.select(tabs[active]);dock(panel);grid();watch();window.opUI?.reattach();
 }
 function exit(){
- persist();window.opUI?.detach();window.opNavigate?.("stop");
+ persist();window.opLayers?.unmount();window.opUI?.detach();window.opNavigate?.("stop");
  window.opIDE?.unmount();undo(slots);shell.hidden=true;document.body.classList.remove("terminal-on");
  localStorage.setItem("openpine.mode","classic");
  if(result?.preview){result=null;chartData=null;$("charts").hidden=true;$("empty-chart").hidden=false}
@@ -436,8 +438,8 @@ async function start(){
  split(innerHeight*.28);
  shell.classList.toggle("no-side",innerWidth<900);
  enter();shell.classList.add("folded");syncLock();
- const raw=localStorage.getItem(saveKey);
- if(raw)await restore(JSON.parse(raw));
+ const saved=await window.opDrafts.load();
+ if(saved)await restore(saved);
  else if(!result&&snapshot?.identity?.symbol==="TEST:PIPELINE"&&!localStorage.getItem("openpine.launch")){
  tabs=[{name:"ema.pine",text:demoSource}];await activate(0,false);
  const ref=new URLSearchParams(location.search).get("snapshot");

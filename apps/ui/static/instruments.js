@@ -12,7 +12,7 @@
   const money=new Intl.NumberFormat("ru",{maximumSignificantDigits:9});
   const defaults={q:"",venue:"",market:"",status:"",kind:"",days:30,tf:"60",pins:["5","15","60","D"]};
   let filters={...defaults},page=null,stars=new Set(),offset=0,hot=0,symbol="";
-  let revision=0,delay=0,controller=null,loading=false,refreshing=false,task=null;
+  let revision=0,delay=0,controller=null,refreshing=false,selection=null;
   const make=(tag,text,cls)=>{
     const node=document.createElement(tag);
     if(text!=null)node.textContent=text;
@@ -175,7 +175,7 @@
       state+" · "+summary,()=>select(r,true),"ins-cache");
     action.classList.toggle("ins-full",r.complete);
     action.classList.toggle("ins-some",!!r.count&&!r.complete);
-    action.disabled=!r.available||loading;
+    action.disabled=!r.available;
     row.append(star,ticker);
     if(wide)row.append(make("span",market,"ins-segment"),make("span",r.exchange.toUpperCase(),"ins-venue"));
     row.append(price,action);
@@ -249,26 +249,13 @@
       notice("Запрашиваю каталог и котировки "+venue.toUpperCase()+"…");
       try{
         const {tasks}=await api(path,{action:"refresh",venue,market});
-        const [catalog,quotes]=await Promise.all(tasks.map(t=>poll(t.task_id)));
-        const parts=[catalog.status==="succeeded"?"Каталог · "+catalog.catalog.instruments:"Каталог · "+problem(catalog),
-          quotes.status==="succeeded"?"Котировки · "+quotes.quotes+(quotes.partial?" (частично)":""):"Котировки · "+problem(quotes)];
-        notice(parts.join("   /   "),tasks.length!==2||catalog.status!=="succeeded"||quotes.status!=="succeeded");
-      }finally{refreshing=false;await refresh(0);}
+        window.opTransfers.track(tasks);
+        notice("Каталог и котировки в очереди · "+venue.toUpperCase());
+      }finally{refreshing=false;}
     },"ins-confirm");
     area.append(make("p","Данные поступят из публичного API без ключей. Котировки сохраняются на момент запроса."),select,submit);
     profileDialog.append(area);
     profileDialog.showModal();
-  }
-  function problem(state){
-    return state.error?.message||state.error||({empty:"Нет свечей",cancelled:"Отменено",interrupted:"Загрузка прервана"}[state.status])||state.status;
-  }
-  async function poll(id,progress){
-    while(true){
-      const state=await api("/api/market/history/"+id);
-      if(!["queued","running"].includes(state.status))return state;
-      progress?.(state);
-      await new Promise(resolve=>setTimeout(resolve,750));
-    }
   }
   async function display(ref){
     await opShell.showSnapshot(ref);
@@ -279,11 +266,18 @@
   }
   let pending=0;
   async function select(item,fill=false,tf=filters.tf){
-    if(loading)throw Error("Дождитесь загрузки текущего инструмента.");
     if(!item.available)throw Error(item.symbol+" не поддерживает "+label(tf)+". Выберите другой интервал.");
     const id=++pending;
     const args={symbol:item.symbol,tf,days:filters.days};
-    const data=await api(path,{...args,action:"open"});
+    selection?.abort();
+    const request=selection=new AbortController();
+    let data;
+    try{
+      data=await api(path,{...args,action:"open"},{signal:request.signal,priority:"interactive"});
+    }catch(error){
+      if(request.signal.aborted||id!==pending)return;
+      throw error;
+    }finally{if(selection===request)selection=null;}
     if(id!==pending)return;
     if(data.snapshot_id&&(!fill||data.coverage?.confirmed_complete))return display(data.snapshot_id);
     const text=make("p",item.symbol+" · "+label(args.tf)+" · "+span(data.start)+" — "+stamp(data.end));
@@ -293,30 +287,18 @@
       " · пропуски "+report.counts.missing_candle+(report.counts.market_closed?" · рынок закрыт "+report.counts.market_closed:""):
       "Точное покрытие определится после получения торгового календаря биржи.";
     const status=make("p","Будут запрошены только отсутствующие интервалы и пропуски.");
-    const cancel=button("Остановить","Остановить загрузку",async()=>{
-      if(task)await api("/api/market/history/"+task+"/cancel",{});
-    });
-    cancel.hidden=true;
     const load=button(data.snapshot_id?"Догрузить свечи":"Загрузить свечи","Загрузить подтверждённые свечи",async()=>{
-      if(loading)return;
-      loading=true;load.disabled=true;paint(false);
-      status.textContent="Создаю запрос…";
+      load.disabled=true;
+      loadDialog.close();
+      if(catalog.open)catalog.close();
+      const finish=window.opTransfers.start(item.symbol+" · "+label(tf));
       try{
         const submitted=await api(path,{...args,action:"load"});
-        task=submitted.task_id;cancel.hidden=false;
-        const state=await poll(task,s=>{
-          status.textContent=s.status==="queued"?"В очереди":"Получено "+s.bars+" свечей · "+s.pages+" страниц";
-          notice(item.symbol+" · "+status.textContent);
-        });
-        if(state.status!=="succeeded"||!state.snapshot_id)throw Error(String(problem(state)));
-        const note=item.symbol+" · свечи "+state.coverage.bars+" · получено "+state.bars+
-          (state.coverage.confirmed_complete?"":" · остались пропуски");
-        notice(note);opShell.msg(note);
-        if(loadDialog.open&&id===pending)await display(state.snapshot_id);
-      }catch(error){status.textContent=error.message;notice(error.message,true);}
-      finally{loading=false;task=null;cancel.hidden=true;load.disabled=false;await refresh();}
+        window.opTransfers.track([submitted],ref=>id===pending&&display(ref));
+        notice("Запрос принят · "+item.symbol);
+      }finally{finish();}
     },"ins-confirm");
-    download.replaceChildren(text,info,status,load,cancel);
+    download.replaceChildren(text,info,status,load);
     if(data.snapshot_id)download.append(button("Открыть из кэша","Показать имеющиеся свечи",()=>display(data.snapshot_id)));
     loadDialog.showModal();
   }
@@ -371,7 +353,6 @@
   }
   async function chooseTime(tf){
     if(frameDialog.open)frameDialog.close();
-    if(loading)throw Error("Сначала завершите загрузку.");
     const token=++pending;
     const selected=symbol;
     if(selected&&ready().some(p=>selected.startsWith(p.exchange.toUpperCase()+":"))){
@@ -388,8 +369,37 @@
     notice("Выберите инструмент для "+label(tf)+". Открытый снимок не изменён.");
     await opShell.action("markets");
   }
+  let offered=null;
+  window.addEventListener("op-left-edge",({detail})=>{
+    if(!snapshot?.provenance?.provider?.endsWith(".rest.1")||offered===snapshot.sha256||snapshot.identity.symbol!==detail.symbol)return;
+    const ref=offered=snapshot.sha256;
+    window.opTransfers.offer(detail.symbol+" · начало снимка. Запросить у биржи до 2 000 предыдущих свечей?",async()=>{
+      if(snapshot.sha256!==ref||!result?.preview)return;
+      const id=++pending;
+      const finish=window.opTransfers.start(detail.symbol+" · расширение истории");
+      try{
+        const task=await api(path,{action:"extend",snapshot_id:ref});
+        window.opTransfers.track([task],async(next,t)=>{
+          if(id!==pending||snapshot.sha256!==ref||!result?.preview)return;
+          if(t.confirmed<=snapshot.identity.count)return notice("У биржи нет более ранних свечей в запрошенном диапазоне.");
+          const anchorMs=chartData.data.bars[view[0]].time,width=view[1]-view[0];
+          const shift=t.confirmed-snapshot.identity.count;
+          const start=Math.max(0,windowStart+view[0]+shift-Math.floor((2000-width)/2));
+          const {manual,paneManual}=window.opChartOptions;
+          await opShell.showSnapshot(next,{start,anchorMs,width,manual,paneManual});
+        });
+      }finally{finish();}
+    });
+  });
+  window.addEventListener("op-view",({detail})=>{
+    if(offered&&(detail.start>0||snapshot?.sha256!==offered||!result?.preview)){
+      offered=null;
+      window.opTransfers?.offer();
+    }
+  });
   window.addEventListener("op-chart",({detail})=>{
     if(!detail)return;
+    if(symbol!==detail.symbol||filters.tf!==detail.timeframe)pending++;
     symbol=detail.symbol||"";
     if(frames.includes(detail.timeframe))filters.tf=detail.timeframe;
     drawPins();paint(false);
@@ -407,6 +417,6 @@
     syncFilters();
     return refresh(0);
   }
-  window.opInstruments={open,refresh,state,restore,intervals:showIntervals,favorite:()=>guard(()=>toggle(symbol))};
+  window.opInstruments={open,refresh,state,restore,notice,intervals:showIntervals,favorite:()=>guard(()=>toggle(symbol))};
   syncFilters();
 })();

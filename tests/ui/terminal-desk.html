@@ -5,6 +5,9 @@
 <body class="terminal-on">
 <pre id="results">Running</pre>
 <script src="/apps/ui/static/plots.js"></script>
+<link rel="stylesheet" href="/apps/ui/static/drawing-editor.css">
+<script src="/apps/ui/static/drawing-geometry.js"></script>
+<script src="/apps/ui/static/drawing-editor.js"></script>
 <script>
 const ids=["1","2","3","4"].map(v=>v.repeat(32));
 const sources=ids.map((id,i)=>({snapshot_id:id+id,identity:{symbol:"TEST"+i,count:2700,timeframe:1+i}}));

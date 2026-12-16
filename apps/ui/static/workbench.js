@@ -3,7 +3,7 @@
 "use strict";
 const shell=opShell,root=$("op-shell"),side=$("op-inspect"),dock=$("op-differences");
 const {el,button,row,input,show,main,modal,safely}=opStudio.ui;
-const sections={markets:"Инструменты",inputs:"Индикаторы",options:"Запуск",reference:"Эталон"};
+const sections={markets:"Инструменты",inputs:"Индикаторы",options:"Запуск",reference:"Эталон",objects:"Объекты"};
 const modes={chart:["markets",null],code:["inputs","editor"],tester:["options","strategy"],audit:["reference","differences"]};
 let overrides={};
 let mode="chart",section="markets",layouts={},favorites=[],font=14,dense=false,serial=0;
@@ -120,6 +120,7 @@ function render(key,autocheck=false){
  for(const b of $("op-sections").children)press(b,b.dataset.op===key);
  $("op-instruments").hidden=key!=="markets";side.hidden=key==="markets";side.replaceChildren();
  if(key==="markets")return;
+ if(key==="objects")return window.opLayers?.tree(side);
  if(key==="inputs"){
  side.append(el("h3",sourceName),command("ƒx Индикаторы и стратегии","indicators"));
  const hint=el("p","Параметры доступны после компиляции.");
@@ -182,7 +183,7 @@ function settings(group="Внешний вид"){
  row(command("Обзор","play"),command("Шаг","step"),command("Стоп","stop")),el("p","Интервалы и виды графика закрепляются звёздочкой в меню на верхней панели."));
  },
  "Рынки и данные":links([["Каталог инструментов","symbols"],["Маркет-данные и скринер","market"],["Источники и импорт","data"],["Реальное время","live"],["Инспектор свечей","inspector"]]),
- "Индикаторы":links([["Библиотека","indicators"],["Параметры скрипта","inputs"],["Сохранённые скрипты","saved"]]),
+ "Индикаторы":links([["Объекты и слои","objects"],["Библиотека","indicators"],["Параметры скрипта","inputs"],["Сохранённые скрипты","saved"]]),
  "Тестер":links([["Параметры запуска","options"],["Контексты и прогрев","launch"],["Эксперименты","experiments"],["Сверка с CSV","lab"],["Сравнение и трассировка","compare"]]),
  "Рабочее место":links([["Рабочие пространства","spaces"],["Сохранить пространство","save"],["Файлы и примеры Pine","library"],["Команды · Ctrl + K","commands"],["Классический вид","classic"]]),
  "Система":links([["Задания","jobs"],["Процессы и уведомления","monitor"],["Хранилище","store"],["Корпус примеров","corpus"]])

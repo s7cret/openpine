@@ -286,6 +286,7 @@
     choose('journal',{query:e.value.fill_id});
   };
   function bind({detail}) {
+    detail=window.opLayers?.strategy(detail)??detail;
     const id=detail.response?.result?.simulation?.journal ? detail.jobId : null;
     if(id!==job) {
       job=id;shown=false;summary=null;

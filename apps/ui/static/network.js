@@ -19,34 +19,138 @@ function apiNotice(){
   if(apiWaiting.size){const item=Array.from(apiWaiting.values()).at(-1);document.getElementById('api-wait-text').textContent=`${item.reason==='resources'?'Ожидание ресурсов':'Повтор соединения'} · повтор ${item.attempt} из 8 · следующий запрос через ${(item.delay/1000).toFixed(1)} с`;}
 }
 function apiDelay(ms,signal){return new Promise((resolve,reject)=>{const stop=()=>{clearTimeout(timer);reject(new Error('Ожидание прекращено. Принятый запуск можно открыть из сохранённых.'));};const timer=setTimeout(()=>{signal.removeEventListener('abort',stop);resolve();},ms);signal.addEventListener('abort',stop,{once:true});if(signal.aborted)stop();});}
-async function api(path,body,policy={}){
+// Leave control requests out of the data budget. The default coordinator can
+// admit two reads OR one preparation with one read, but not all three together.
+const apiQueue=[], apiActive=new Set(), apiItems=new Map(), apiShared=new Map(), apiJournal=[];
+const apiRanks={control:0,chart:1,interactive:1,normal:2,poll:3,prefetch:4};
+function apiChanged(){window.dispatchEvent(new Event('op-network'));}
+function apiLog(item,event,admission){
+  const {id,path,priority,attempt,created}=item;
+  apiJournal.unshift({id,path,priority,attempt,event,admission,time:Date.now(),ms:Date.now()-created});
+  if(apiJournal.length>100)apiJournal.pop();
+  apiChanged();
+}
+window.opNetwork={
+  state:()=>Array.from(apiItems.values(),({controller,...detail})=>detail),
+  history:()=>apiJournal.slice(),
+  cancel:id=>apiItems.get(id)?.controller.abort()
+};
+function apiPump(){
+  const score=item=>item.priority==='control'?0:Math.max(1,apiRanks[item.priority]-Math.floor((Date.now()-item.created)/4000));
+  apiQueue.sort((a,b)=>score(a)-score(b)||a.id-b.id);
+  for(const item of apiQueue.slice()){
+    const running=[...apiActive].filter(r=>r.lane!=='control');
+    if(item.lane==='control'?apiActive.size-running.length>=2:
+      running.length>=2||item.lane==='write'&&running.some(r=>r.lane==='write'))continue;
+    apiQueue.splice(apiQueue.indexOf(item),1);
+    apiActive.add(item);
+    item.phase='active';
+    item.start();
+    delete item.start;
+    apiChanged();
+  }
+}
+async function apiAttempt(item,path,options){
+  const {signal}=item.controller;
+  if(signal.aborted)throw signal.reason;
+  try{
+    await new Promise((resolve,reject)=>{
+      const abort=()=>{
+        const i=apiQueue.indexOf(item);
+        if(i!==-1)apiQueue.splice(i,1);
+        delete item.start;
+        reject(signal.reason);
+      };
+      signal.addEventListener('abort',abort,{once:true});
+      item.start=()=>{signal.removeEventListener('abort',abort);resolve();};
+      item.phase='queued';
+      apiQueue.push(item);
+      apiChanged();
+      apiPump();
+    });
+    const response=await fetch(path,{...options,signal});
+    try{return {response,data:await response.json()};}
+    catch{throw Object.assign(new Error('Сервер вернул некорректный ответ'),{protocol:true});}
+  }finally{apiActive.delete(item);apiPump();}
+}
+function api(path,body,policy={}){
+  // Independent AbortSignals must not cancel another consumer's read.
+  if(body!==undefined&&!readOnlyPost(path)){
+    // A read begun before this write cannot serve the post-write refresh.
+    apiShared.clear();
+    return apiRequest(path,body,policy).finally(()=>apiShared.clear());
+  }
+  if(body!==undefined||policy.signal||policy.requestId!==undefined)return apiRequest(path,body,policy);
+  if(!apiShared.has(path)){
+    const request=apiRequest(path,body,policy).finally(()=>{
+      if(apiShared.get(path)===request)apiShared.delete(path);
+    });
+    apiShared.set(path,request);
+  }
+  return apiShared.get(path);
+}
+async function apiRequest(path,body,policy){
+  const lane=/\/(cancel|stop|pause|resume)$/.test(path)?'control':body===undefined||readOnlyPost(path)?'read':'write';
+  if(apiItems.size>=(lane==='control'?36:32))throw new Error('Очередь запросов заполнена. Повторите после завершения текущих операций.');
+  const priority=lane==='control'?'control':Object.hasOwn(apiRanks,policy.priority)?policy.priority:
+    /\/chart\b/.test(path)?'chart':/\/(progress|status|events)\b/.test(path)?'poll':'normal';
   const keyed=policy.requestId!==undefined;
   if(keyed&&(!/^\/api\/(experiments|searches|walkforwards)$/.test(path)||!/^[0-9a-f]{32}$/.test(policy.requestId)||body===undefined))throw new Error('Некорректный ключ отправки исследования');
   const controller=new AbortController(),sequence=++apiSequence,deadline=Date.now()+120000,timer=setTimeout(()=>controller.abort(),120000);
   const externalAbort=()=>controller.abort();if(policy.signal){policy.signal.addEventListener('abort',externalAbort,{once:true});if(policy.signal.aborted)controller.abort();}
   const options=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-OpenPine-Token':token,...(keyed?{'X-OpenPine-Request':policy.requestId}:{})},body:JSON.stringify(body)};
   if(body&&Object.keys(body).length===0&&/^\/api\/(experiments|searches|walkforwards)\/[0-9a-f]{32}\/(pause|resume|cancel)$/.test(path))options.headers['X-OpenPine-Control-View']='progress';
-  const safe=body===undefined||keyed||readOnlyPost(path);let last;
+  const safe=body===undefined||keyed||readOnlyPost(path);
+  const item={id:sequence,controller,path:path.split('?')[0],lane,priority,created:Date.now()};
+  apiItems.set(sequence,item);
+  let last;
   try{
     for(let attempt=0;attempt<8;attempt++){
-      let delay=Math.min(800,50*2**attempt),reason='network';
+      item.attempt=attempt+1;
+      let delay=Math.min(1600,100*2**attempt),reason='network';
       try{
-        const response=await fetch(path,{...options,signal:controller.signal});let data;
-        try{data=await response.json();}catch(error){throw Object.assign(new Error('Сервер вернул некорректный ответ'),{protocol:true});}
-        if(response.ok)return data;
-        const error=Object.assign(new Error(data.diagnostics?.map(d=>d.message).join('\n')||`HTTP ${response.status}`),{status:response.status,response:data});
-        const busy=response.status===503&&data.diagnostics?.length&&data.diagnostics.every(d=>d.code==='COORDINATOR_BUSY')&&data.admission?.retryable!==false;
-        if(!safe||!busy)throw error;last=error;reason='resources';
-        const retry=response.headers.get('Retry-After');if(retry&&/^\d+(?:\.\d+)?$/.test(retry))delay=Math.min(2000,Number(retry)*1000);
+        const {response,data}=await apiAttempt(item,path,options);
+        if(response.ok){
+          if(attempt||Date.now()-item.created>1000)apiLog(item,'Готово');
+          return data;
+        }
+        const busy=response.status===503&&data.diagnostics?.length&&data.diagnostics.every(d=>d.code==='COORDINATOR_BUSY');
+        const error=Object.assign(new Error(busy?'Координатор занят. Подробности в журнале запросов.':
+          data.diagnostics?.map(d=>d.message).join('\n')||'HTTP '+response.status),{status:response.status,response:data});
+        if(busy){
+          item.admission=data.admission;
+          apiLog(item,'Отказ в допуске',item.admission);
+        }
+        if(!busy||data.admission?.retryable===false||(!safe&&data.admission?.not_started!==true))throw error;
+        last=error;reason='resources';
+        const retry=response.headers.get('Retry-After');
+        if(retry&&/^\d+(?:\.\d+)?$/.test(retry))delay=Number(retry)*1000;
+        delay=Math.max(delay,Number(data.admission?.retry_after_ms)||0);
       }catch(error){
         if(controller.signal.aborted)throw Object.assign(new Error('Ожидание прекращено или истёк срок ответа. Проверьте сохранённые запуски.'),{cancelled:true});
-        if(error.status||error.protocol||!safe)throw error;last=error;
+        if(error.status||error.protocol||!safe)throw error;
+        last=error;
       }
-      if(attempt===7||Date.now()>=deadline)break;
-      delay=Math.min(delay,deadline-Date.now());apiWaiting.set(sequence,{controller,attempt:attempt+1,delay,reason});apiNotice();await apiDelay(delay,controller.signal);
+      if(attempt===7||Date.now()+delay>=deadline)break;
+      Object.assign(item,{phase:'waiting',delay,reason,retryAt:Date.now()+delay});
+      apiWaiting.set(sequence,{controller,attempt:attempt+1,delay,reason});
+      apiNotice();
+      apiChanged();
+      await apiDelay(delay,controller.signal);
     }
     throw last||new Error('Истёк срок ожидания ответа');
-  }finally{clearTimeout(timer);policy.signal?.removeEventListener('abort',externalAbort);apiWaiting.delete(sequence);if(document.getElementById('api-wait'))apiNotice();}
+  }catch(error){
+    if(controller.signal.aborted)error.cancelled=true;
+    apiLog(item,error.cancelled?'Остановлено':'Ошибка',item.admission);
+    throw error;
+  }finally{
+    clearTimeout(timer);
+    policy.signal?.removeEventListener('abort',externalAbort);
+    apiWaiting.delete(sequence);
+    apiItems.delete(sequence);
+    if(document.getElementById('api-wait'))apiNotice();
+    apiChanged();
+  }
 }
 function researchCanonical(value){if(Array.isArray(value))return '['+value.map(researchCanonical).join(',')+']';if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+researchCanonical(value[k])).join(',')+'}';return JSON.stringify(value);}
 function pendingKey(kind){return 'openpine.pending-research.'+kind;}

@@ -68,3 +68,15 @@
   #op-debugger :is(.dbg-grid,.dbg-replay){grid-template-columns:1fr}
   #op-debugger article{height:36vh}
 }
+#op-debugger.dbg-pinned {
+  position:fixed;inset:auto 10px 24px auto;width:min(560px,92vw);height:min(75vh,720px);
+  margin:0;resize:both;overflow:auto;z-index:60;
+}
+#op-debugger.dbg-pinned .dbg-grid{grid-template-columns:1fr}
+#op-debugger.dbg-pinned article {height:min(34vh,300px)}
+#op-debugger.dbg-pinned article:nth-child(3){order:-1}
+#op-debugger #dbg-expression {width:180px}
+#op-debugger .dbg-field button {width:auto;color:#f68b96;flex:none}
+#op-debugger button[data-action=pin] {margin-left:auto}
+#op-debugger button[data-action=close] {margin-left:0}
+#op-debugger .dbg-field code{overflow-wrap:anywhere;white-space:pre-wrap}

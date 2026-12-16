@@ -135,3 +135,40 @@ assert.equal(env.chartData.data.bars.length,2000);
 env.opNavigate("last");tick();
 assert.equal(env.windowStart+env.view[1],total);
 console.log(JSON.stringify({requests,rows,window:2000,ms:Math.round(ms)}));
+
+const reads=[],events=[];
+env.dispatchEvent=e=>{if(e.type==="op-prefetch")events.push(e.detail);};
+env.opPreview({...sample,start:3000,data:{...sample.data,bars:barsAt(3000)}},
+  (start,limit,signal,priority)=>{
+    reads.push({start,limit,signal,priority});
+    return barsAt(start).slice(0,limit);
+  },{anchorMs:3010*60000,width:160});
+assert.deepEqual([...env.view],[10,170]);
+env.opNavigate("left");tick();
+await new Promise(setImmediate);
+assert.equal(env.windowStart+env.view[0],2956);
+const beforeWarm=reads.length;
+for(let i=0;i<18;i++){
+  env.opNavigate("right");tick();
+  await new Promise(setImmediate);
+  assert.equal(env.windowStart+env.view[0],2956+(i+1)*54);
+}
+// Prior page was cached when navigating in reverse.
+assert.equal(reads.length,beforeWarm);
+for(let i=0;i<22;i++){
+  env.opNavigate("right");tick();
+  await new Promise(setImmediate);
+  assert.equal(env.windowStart+env.view[0],2956+(i+19)*54);
+}
+assert.equal(events.length,1);
+assert.equal(reads.at(-1).priority,"prefetch");
+assert.equal(reads.at(-1).start,events[0].start);
+assert.equal(reads.length,beforeWarm+1);
+const time=1234567;
+assert.equal(await env.opGotoDate(time),Math.ceil(time/60000));
+tick();
+await new Promise(setImmediate);
+assert.equal(env.windowStart+env.view[0],0);
+await assert.rejects(env.opGotoDate(-1),/Дата/);
+await assert.rejects(env.opGotoDate(total*60000),/Дата/);
+console.log("Bidirectional paging, cache, seek and bounds passed");

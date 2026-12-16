@@ -2,7 +2,9 @@
 
 (() => {
   const palette=["#5b9aff","#ffc261","#b589ff","#25c6a2","#f36273","#68dcf4","#ee95d2","#b2dc69","#ffa178","#a0baff"];
-  const instruments={move:"Курсор",line:"Линия",ray:"Луч",box:"Прямоугольник",text:"Текст",measure:"Измерение",fib:"Фибоначчи"};
+  const D=window.opDrawing,G=window.opDrawingGeometry;
+  const instruments={cursor:"Курсор",...Object.fromEntries(Object.values(G.catalog).map(s=>[s.kind,s.label]))};
+  const owner=i=>"desk-"+i;
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
   const price=new Intl.NumberFormat("ru",{maximumSignificantDigits:8}).format;
   const refOK=id=>typeof id==="string"&&/^[a-f0-9]{64}$/.test(id);
@@ -50,9 +52,9 @@
   async function attempt(run){
     try{await run()}catch(error){note(error.message)}
   }
-  const defaults=()=>({count:1,active:0,cursor:true,range:false,time:false,magnet:true,ink:"#ffc261",slots:[]});
+  const defaults=()=>({count:1,active:0,cursor:true,range:false,time:false,magnet:"weak",repeat:false,scope:"local",ink:"#ffc261",slots:[]});
   const create=ref=>({ref,studies:[],drawings:[],split:[.62,.19],type:window.opChartOptions?.type||"candles"});
-  let model=defaults(),tool="move",selected=-1,tiles=[],sources=[],nextOffset=null,jobs=[],generation=0,moveId=0;
+  let model=defaults(),tool="cursor",tiles=[],sources=[],nextOffset=null,jobs=[],generation=0,moveId=0;
   const cache=new Map();
   // Share immutable historical windows across identical layers and charts.
   function read(path){
@@ -77,12 +79,24 @@
         .filter(k=>Array.isArray(o[k])).map(k=>[k,o[k].slice(start,start+2000)]))}))};
   }
   const dataPath=(ref,start,limit=2000)=>"/api/datasets/"+ref+"/chart?start="+start+"&limit="+limit;
-  function state(){return structuredClone(model)}
+  function state(){
+    const saved=structuredClone(model);
+    saved.slots.forEach((s,i)=>{if(!s.drawings.some(d=>d.a?.i!=null))s.drawings=D.objects(owner(i))});
+    return saved;
+  }
+  function detach(){
+    for(const t of tiles)t.editor?.destroy();
+  }
   function restore(saved){
     generation++;moveId++;
-    model=defaults();tool="move";selected=-1;
+    detach();
+    model=defaults();tool="cursor";
+    for(let i=0;i<4;i++)D.replace(owner(i),[]);
     if(saved&&Array.isArray(saved.slots)){
-      for(const key of ["time","range","cursor","magnet"])if(typeof saved[key]==="boolean")model[key]=saved[key];
+      for(const key of ["time","range","cursor","repeat"])if(typeof saved[key]==="boolean")model[key]=saved[key];
+      if(Object.hasOwn(D.magnets,saved.magnet))model.magnet=saved.magnet;
+      else if(saved.magnet===false)model.magnet="off";
+      if(Object.hasOwn(D.scopes,saved.scope))model.scope=saved.scope;
       if(colorOK(saved.ink))model.ink=saved.ink;
       for(const item of saved.slots.slice(0,4)){
         if(!refOK(item?.ref))continue;
@@ -97,11 +111,9 @@
             hidden:!!layer.hidden,width:[1,2,3,4].includes(layer.width)?layer.width:1,
             style:["line","columns","circles","stepline"].includes(layer.style)?layer.style:""});
         }
-        if(Array.isArray(item.drawings))for(const d of item.drawings.slice(0,300)){
-          if(!d||!Object.hasOwn(instruments,d.kind)||d.kind==="move"||!colorOK(d.color)||
-              ![d.a,d.b].every(p=>Number.isSafeInteger(p?.i)&&Number.isFinite(p.v)))continue;
-          s.drawings.push({kind:d.kind,a:{i:d.a.i,v:d.a.v},b:{i:d.b.i,v:d.b.v},locked:!!d.locked,
-            color:d.color,text:String(d.text||"").slice(0,160)});
+        if(Array.isArray(item.drawings)){
+          s.drawings=item.drawings.filter(d=>d&&Object.hasOwn(G.catalog,d.kind==="line"?"trend":d.kind));
+          D.replace(owner(model.slots.length),s.drawings.filter(d=>Array.isArray(d.a)));
         }
         model.slots.push(s);
       }
@@ -119,9 +131,14 @@
     }
     bar.append(node("span","Связать"),toggle("Курсор","cursor"),toggle("Диапазон","range"),
       toggle("Время","time"),select(Object.entries(instruments),tool,value=>{
-        tool=value;selected=-1;inspector();paintMarks();
-        note(tool==="move"?"Перетащите график или рисунок. Колесо меняет масштаб.":"Рисуйте на панели цены. Потяните от начала к концу.");
-      },"Инструменты рисования"),toggle("Магнит OHLC","magnet"),color(model.ink,v=>model.ink=v),
+        tool=value;tiles[model.active]?.editor?.selectTool(value);
+        note(tool==="cursor"?"Перетащите график или рисунок. Колесо меняет масштаб.":"Рисуйте на панели цены. Esc отменяет инструмент.");
+      },"Инструменты рисования"),
+      select(Object.entries(D.magnets).map(([id,v])=>[id,"Магнит · "+v]),model.magnet,v=>model.magnet=v,"Магнит OHLC и индикаторов"),
+      select(Object.entries(D.scopes),model.scope,v=>model.scope=v,"Связать рисунки"),
+      toggle("Повтор","repeat"),color(model.ink,v=>model.ink=v),
+      button("↶",()=>tiles[model.active]?.editor?.command("undo"),"Отменить"),
+      button("↷",()=>tiles[model.active]?.editor?.command("redo"),"Повторить"),
       button("PNG",download,"Скачать все графики"),button("Закрыть",()=>dialog.close()));
   }
   async function open(){
@@ -145,14 +162,15 @@
       await layout(model.count);
     }catch(error){note(error.message);throw error}
   }
-  dialog.onclose=()=>{generation++;moveId++;observer.disconnect();tiles=[];grid.replaceChildren();cache.clear()};
+  dialog.onclose=()=>{detach();generation++;moveId++;observer.disconnect();tiles=[];grid.replaceChildren();cache.clear()};
   async function layout(count){
     const ticket=++generation;
-    moveId++;observer.disconnect();selected=-1;
+    moveId++;observer.disconnect();detach();tool="cursor";
     model.count=count;model.active=Math.min(model.active,count-1);
     while(model.slots.length<count){
       const other=sources.find(item=>!model.slots.some(s=>s.ref===item.snapshot_id));
-      model.slots.push(other?create(other.snapshot_id):structuredClone(model.slots[0]));
+      const slot=other?create(other.snapshot_id):structuredClone(model.slots[0]);
+      slot.drawings=[];model.slots.push(slot);
     }
     grid.dataset.count=count;
     grid.replaceChildren();
@@ -179,7 +197,8 @@
 
   function focus(index,force=false){
     if(!force&&index===model.active)return;
-    model.active=index;selected=-1;
+    model.active=index;
+    if(!force&&tiles[index]?.editor&&tiles[index].editor.tool()!==tool)tiles[index].editor.selectTool(tool);
     tiles.forEach(t=>t.box.classList.toggle("active",t.i===index));
     inspector();paintMarks();
   }
@@ -197,11 +216,27 @@
     })]);
     if(ticket!==generation||tile.serial!==serial)return;
     tile.page=page;tile.pages=new Map(entries);s.view=range;
+    if(s.drawings.some(d=>d.a?.i!=null)){
+      const point=async p=>{
+        if(!Number.isSafeInteger(p?.i)||!Number.isFinite(p.v)||p.i<0||p.i>=page.total)return null;
+        const bar=page.bars[p.i-start]??(await read(dataPath(s.ref,p.i,1))).bars[0];
+        return [bar.time,p.v];
+      };
+      const converted=[];
+      for(const d of s.drawings){
+        if(Array.isArray(d.a)){converted.push(d);continue}
+        converted.push({kind:d.kind==="line"?"trend":d.kind,a:await point(d.a),b:await point(d.b),
+          style:{color:d.color},text:d.text,locked:d.locked,key:JSON.stringify([tile.meta.symbol,tile.meta.timeframe])});
+      }
+      if(ticket!==generation||tile.serial!==serial)return;
+      D.replace(owner(tile.i),converted);s.drawings=D.objects(owner(tile.i));
+    }
     const positions=[0,1,2].filter(n=>!n||s.studies.some(l=>!l.hidden&&l.pane===n));
     if(String(positions)!==String(tile.panes.map(p=>p.index)))buildPanes(tile,positions);
     paint(tile);
   }
   function buildPanes(tile,positions){
+    tile.editor?.destroy();
     for(const p of tile.panes)observer.unobserve(p.wrap);
     tile.stack.replaceChildren();
     tile.panes=positions.map((index,k)=>{
@@ -308,8 +343,8 @@
     if(!choices.some(([id])=>id===s.ref))choices.unshift([s.ref,t.meta.symbol+" · "+t.meta.timeframe]);
     sidebar.append(node("strong","График "+(t.i+1)),select(choices,s.ref,async ref=>{
       if(ref===s.ref)return;
-      if((s.studies.length||s.drawings.length)&&!confirm("Сменить снимок и убрать слои этой ячейки?")){inspector();return}
-      model.slots[t.i]=create(ref);await layout(model.count);
+      if((s.studies.length||D.objects(owner(t.i)).length)&&!confirm("Сменить снимок и убрать слои этой ячейки?")){inspector();return}
+      D.replace(owner(t.i),[]);model.slots[t.i]=create(ref);await layout(model.count);
     },"Снимок и символ"),select([["candles","Свечи"],["bars","Бары"],["line","Линия"],["area","Область"],
       ["step","Ступенчатая линия"],["columns","Столбцы"],["hollow","Пустые свечи"],["points","Линия с точками"]],
       s.type,type=>{s.type=type;paint(t)},"Вид графика"));
@@ -363,99 +398,26 @@
         select([[0,"Цена"],[1,"Панель 1"],[2,"Панель 2"]],l.pane,v=>{l.pane=+v;return refresh()},"Панель индикатора"));
       sidebar.append(row);
     });
-    sidebar.append(node("strong","Рисунки · "+s.drawings.length));
-    s.drawings.forEach((d,i)=>{
+    const drawings=t.editor?.objects()||[];
+    sidebar.append(node("strong","Рисунки · "+drawings.length));
+    for(const d of drawings){
       const row=node("div",null,"desk-drawing");
-      const choose=button(d.text||instruments[d.kind],()=>{selected=i;inspector();paintMarks()});
-      choose.setAttribute("aria-pressed",selected===i);
-      const remove=button("×",()=>{selected=i;removeSelected()},"Удалить рисунок");
+      const cmd=(action,value)=>t.editor.command(action,[d.id],value);
+      const choose=button(d.label,()=>cmd("select"));
+      choose.setAttribute("aria-pressed",d.selected);
+      const remove=button("×",()=>cmd("delete"),"Удалить рисунок");
       remove.disabled=d.locked;
-      row.append(choose,button(d.locked?"Открыть":"Закрепить",()=>{d.locked=!d.locked;inspector();paintMarks()}),remove);
+      row.append(choose,button(d.locked?"Открыть":"Закрепить",()=>cmd("lock",!d.locked)),remove);
       sidebar.append(row);
-      if(i===selected&&!d.locked){
-        const edit=node("div",null,"desk-drawing");
-        edit.append(color(d.color,v=>{d.color=v;paintMarks()}));
-        if(d.kind==="text")edit.append(button("Текст",()=>{
-          const value=prompt("Надпись",d.text);
-          if(value){d.text=value.slice(0,160);inspector();paintMarks()}
-        }));
-        sidebar.append(edit);
+      if(d.selected){
+        const actions=node("div",null,"desk-drawing");
+        actions.append(button("Настроить",()=>cmd("edit")),button(d.hidden?"Показать":"Скрыть",()=>cmd("hide",!d.hidden)));
+        sidebar.append(actions);
       }
-    });
+    }
   }
-
-
-  function removeSelected(){
-    const d=tiles[model.active]?.slot.drawings;
-    if(!d?.[selected]||d[selected].locked)return;
-    d.splice(selected,1);selected=-1;inspector();paintMarks();
-  }
-  dialog.onkeydown=e=>{
-    if(e.key==="Delete"&&!["INPUT","SELECT"].includes(e.target.tagName))removeSelected();
-  };
   function localIndex(g,x){
     return clamp(g.start+Math.floor((x-g.left)/(g.right-g.left)*(g.end-g.start)),g.start,g.end-1);
-  }
-  function snap(tile,g,x,y){
-    const i=localIndex(g,x),bar=g.bars[i];
-    let v=g.invertY(clamp(y,g.top,g.bottom));
-    if(model.magnet)for(const value of [bar.open,bar.high,bar.low,bar.close].filter(Number.isFinite)
-        .sort((a,b)=>Math.abs(g.y(a)-y)-Math.abs(g.y(b)-y))){
-      if(Math.abs(g.y(value)-y)<=12)v=value;
-      break;
-    }
-    return {i:i+tile.page.start,v};
-  }
-  function mark(ctx,d,g,start,active){
-    const x=g.x(d.a.i-start),y=g.y(d.a.v),u=g.x(d.b.i-start),v=g.y(d.b.v);
-    ctx.strokeStyle=ctx.fillStyle=d.color;ctx.lineWidth=active?2:1.5;
-    const line=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()};
-    const label=(str,px,py)=>{
-      ctx.fillStyle="#101722ef";ctx.fillRect(px-3,py-13,ctx.measureText(str).width+7,17);
-      ctx.fillStyle=d.color;ctx.fillText(str,px,py);
-    };
-    if(d.kind==="text")label(d.text,x,y);
-    else if(d.kind==="line")line(x,y,u,v);
-    else if(d.kind==="ray"){
-      const k=x===u?(y===v?1:((v<y?g.top:g.bottom)-y)/(v-y)):((u<x?g.left:g.right)-x)/(u-x);
-      line(x,y,x+k*(u-x),y+k*(v-y));
-    }else if(d.kind==="fib"){
-      for(const ratio of [0,.236,.382,.5,.618,.786,1]){
-        const value=d.a.v+ratio*(d.b.v-d.a.v),yy=g.y(value);
-        line(x,yy,u,yy);
-        label(ratio+" · "+price(value),Math.max(g.left+4,Math.min(x,u))+4,yy-2);
-      }
-    }else{
-      ctx.fillStyle=d.color+"1c";ctx.fillRect(x,y,u-x,v-y);ctx.strokeRect(x,y,u-x,v-y);
-      if(d.kind==="measure"){
-        const dv=d.b.v-d.a.v;
-        label(price(dv)+(d.a.v?"  "+price(100*dv/Math.abs(d.a.v))+"%":"")+"  ·  "+Math.abs(d.a.i-d.b.i)+" бар.",
-          Math.min(x,u)+3,Math.max(g.top+15,Math.min(y,v)-5));
-      }
-    }
-    if(active&&!d.locked){
-      ctx.fillStyle=d.color;ctx.fillRect(x-4,y-4,8,8);
-      if(d.kind!=="text")ctx.fillRect(u-4,v-4,8,8);
-    }
-  }
-  function hit(tile,g,px,py){
-    const ds=tile.slot.drawings;
-    for(let i=ds.length-1;i>=0;i--){
-      const d=ds[i],x=g.x(d.a.i-tile.page.start),y=g.y(d.a.v),u=g.x(d.b.i-tile.page.start),v=g.y(d.b.v);
-      if(Math.hypot(x-px,y-py)<9)return [i,"a"];
-      if(d.kind==="text"){
-        if(px>=x&&px<=x+8*d.text.length&&Math.abs(py-y)<16)return [i,"both"];
-        continue;
-      }
-      if(Math.hypot(u-px,v-py)<9)return [i,"b"];
-      if(["box","measure","fib"].includes(d.kind)){
-        if(px>=Math.min(x,u)-4&&px<=Math.max(x,u)+4&&py>=Math.min(y,v)-4&&py<=Math.max(y,v)+4)return [i,"both"];
-      }else{
-        const k=((px-x)*(u-x)+(py-y)*(v-y))/((u-x)**2+(v-y)**2);
-        if(k>=0&&(k<=1||d.kind==="ray")&&Math.hypot(px-x-k*(u-x),py-y-k*(v-y))<6)return [i,"both"];
-      }
-    }
-    return [-1,null];
   }
   function lower(bars,time){
     let a=0,b=bars.length;
@@ -471,7 +433,7 @@
     const ctx=p.marks.getContext("2d"),ratio=devicePixelRatio||1;
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,p.marks.width/ratio,p.marks.height/ratio);
     ctx.save();ctx.font="12px system-ui";ctx.beginPath();ctx.rect(g.left,g.top,g.right-g.left,g.bottom-g.top);ctx.clip();
-    if(!p.index)tile.slot.drawings.forEach((d,i)=>mark(ctx,d,g,tile.page.start,model.active===tile.i&&i===selected));
+    if(!p.index)tile.editor?.paint(ctx,g);
     ctx.restore();
     if(!cursor||(!model.cursor&&cursor.tile!==tile))return;
     const last=g.bars[g.end-1].time,interval=last-(g.bars[g.end-2]?.time??last);
@@ -534,40 +496,26 @@
   }
   function interact(tile,p){
     const c=p.marks,s=tile.slot;
+    if(!p.index)tile.editor=D.create({
+      owner:owner(tile.i),canvas:c,geometry:()=>p.canvas.opGeometry,
+      context:()=>({...tile.meta,ref:s.ref,total:tile.page.total}),
+      enabled:()=>dialog.open&&tile.box.isConnected,active:()=>model.active===tile.i,
+      settings:()=>model,report:note,focus:()=>focus(tile.i),
+      selectedTool:id=>{if(model.active===tile.i){tool=id;toolbar()}},
+      repaint:()=>overlay(tile,p),selection:()=>{if(model.active===tile.i)inspector()},
+      changed:()=>{if(model.active===tile.i)inspector()}
+    });
     let drag=null;
     c.onpointerdown=e=>{
       focus(tile.i);
       const g=p.canvas.opGeometry,x=e.offsetX,y=e.offsetY;
-      if(!g||x<g.left||x>g.right||y<g.top||y>g.bottom)return;
-      const point=snap(tile,g,x,y);
-      if(!p.index&&tool!=="move"){
-        if(s.drawings.length>=300){note("До 300 рисунков на ячейку");return}
-        const text=tool==="text"?prompt("Надпись")?.slice(0,160):"";
-        if(tool==="text"&&!text)return;
-        const drawing={kind:tool,a:point,b:point,color:model.ink,text};
-        s.drawings.push(drawing);selected=s.drawings.length-1;
-        tool="move";toolbar();inspector();paintMarks();
-        if(drawing.kind==="text")return;
-        drag={drawing,part:"b",point};
-      }else{
-        const [i,part]=p.index?[-1,null]:hit(tile,g,x,y);
-        if(selected!==i){selected=i;inspector();paintMarks()}
-        const d=s.drawings[i];
-        if(d?.locked)return;
-        drag=d?{drawing:d,part,point,old:structuredClone(d)}:{x,range:s.view};
-      }
-      c.setPointerCapture(e.pointerId);
+      if(!g||x<g.left||x>g.right||y<g.top||y>g.bottom||e.button!==0)return;
+      drag={x,range:s.view};c.setPointerCapture(e.pointerId);
     };
     c.onpointermove=e=>{
       const g=p.canvas.opGeometry,x=e.offsetX,y=e.offsetY;
       if(!g)return;
-      if(drag?.drawing){
-        const q=snap(tile,g,x,y),{part,drawing,point,old}=drag;
-        if(part==="both"){
-          for(const k of ["a","b"])drawing[k]={i:old[k].i+q.i-point.i,v:old[k].v+q.v-point.v};
-        }else drawing[part]=q;
-        paintMarks();
-      }else if(drag){
+      if(drag){
         const [a,b]=drag.range;
         const range=opRange(a+(drag.x-x)*(b-a)/(g.right-g.left),b-a,tile.page.total);
         attempt(()=>navigate(tile,range));

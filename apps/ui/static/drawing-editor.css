@@ -1,0 +1,50 @@
+#op-shell #op-tools .drawing-slot{display:flex;align-items:center;justify-content:center;flex:none;width:100%;height:31px}
+#op-shell #op-tools .drawing-slot button{height:30px;min-height:30px;width:29px;padding:4px}
+#op-shell #op-tools .drawing-slot button.drawing-more{width:12px;padding:0;align-items:center;color:#8398b4}
+#op-shell #op-tools .drawing-slot button.drawing-more svg{width:12px;height:14px;stroke-width:2.6}
+#op-shell #op-tools .drawing-slot button:only-child{margin-right:12px}
+#op-shell #op-tools .drawing-slot button:last-child:hover:not(:disabled){color:#51e1b5}
+#op-shell #op-tools .drawing-slot [data-tool=clear]:hover:not(:disabled){color:#ff818a}
+#op-shell #op-tools .drawing-slot button[data-tool=measure]{color:#a7bdd3}
+#op-shell #op-tools{gap:2px}
+#op-shell #op-tools hr{margin:2px auto}
+#op-shell #op-drawing-hint{max-width:calc(100% - 24px)}
+.drawing-popup {
+  position:fixed;inset:auto;box-sizing:border-box;margin:auto;padding:8px;
+  max-height:calc(100dvh - 12px);max-width:calc(100vw - 12px);width:330px;
+  background:#101a28;color:#e3ecf8;border:1px solid #2a3b50;border-radius:10px;
+  font:13px/1.4 system-ui,sans-serif;box-shadow:0 12px 50px #010817aa;overflow:auto;scrollbar-width:thin
+}
+.drawing-popup:has(.drawing-fields){width:435px;inset:0}
+.drawing-popup::backdrop{background:#01071022}
+.drawing-popup header,.drawing-popup .drawing-row,.drawing-popup .drawing-levels>div,.drawing-popup .drawing-badges{
+  display:flex;align-items:center;gap:6px;min-width:0;padding:2px 0
+}
+.drawing-popup header{position:sticky;top:-8px;background:#101a28;z-index:2;justify-content:space-between;border-bottom:1px solid #243450;margin-bottom:6px;padding:5px 6px}
+.drawing-popup :is(button,input,select,textarea){
+  max-width:100%;min-width:0;min-height:30px;padding:5px 7px;border-radius:5px;
+  border:1px solid #2c3b4e;background:#152133;color:#d9e7fa;font:inherit;line-height:1.35
+}
+.drawing-popup button{cursor:pointer;white-space:nowrap}
+.drawing-popup>:is(button,select){width:100%;text-align:left;margin:1px 0}
+.drawing-popup>button{background:transparent;border-color:transparent}
+.drawing-popup button:disabled{opacity:.5;cursor:default}
+.drawing-popup button:not(:disabled):hover{background:#21364f}
+.drawing-popup button[aria-pressed=true]{color:#4fdeb5;background:#15413b}
+.drawing-popup .drawing-row span{flex:1}
+.drawing-popup input[type=checkbox]{width:17px;height:17px;min-height:0;flex-shrink:0;accent-color:#25c6a2}
+.drawing-popup input[type=color]{height:31px;width:47px;padding:2px;flex-shrink:0}
+.drawing-popup .drawing-fields label{display:grid;grid-template-columns:37% minmax(0,1fr);align-items:center;gap:10px;margin:6px 4px;color:#a8bed8}
+.drawing-popup .drawing-fields small{display:block;color:#ffca77}
+.drawing-popup .drawing-fields textarea{min-height:54px;resize:vertical}
+.drawing-popup .drawing-badges{flex-wrap:wrap}
+.drawing-popup .drawing-badges button{font-size:19px;width:40px;height:40px}
+.drawing-popup .drawing-levels>div input[type=number]{flex:1}
+.drawing-popup summary{cursor:pointer;color:#a8bed8;padding:8px 0}
+.drawing-popup button.drawing-apply{position:sticky;bottom:-8px;margin:6px 0 0;background:#25c6a2;color:#041d1b;text-align:center;font-weight:650}
+.drawing-popup button.drawing-apply:hover{background:#63e2c7}
+#op-desk .desk-bar select{max-width:175px}
+@media(max-width:600px){
+  #op-shell #op-tools .drawing-slot button{width:25px;padding:2px}
+  .drawing-popup{font-size:12px}
+}

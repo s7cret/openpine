@@ -273,6 +273,7 @@
   }
 
   function update(detail) {
+    detail=window.opLayers?.strategy(detail)??detail;
     view = detail;
     if (!active()) {
       clearTimeout(timer);

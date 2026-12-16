@@ -30,7 +30,7 @@
     undo:["Отменить действие · Ctrl+Z","M8 5l-5 5 5 5M3 10h12a5 5 0 0 1 0 10h-4"],
     clear:["Удалить рисунки","M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"]
   };
-  const drawKinds=["trend","level","vertical","box","fib","brush","text","measure"];
+
   const node=(name,text,cls)=>{
     const el=document.createElement(name);
     if(text!=null)el.textContent=text;
@@ -57,9 +57,10 @@
     const box=popup.getBoundingClientRect();
     if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)popup.close();
   };
-  const init=()=>({pins:Object.keys(styles).slice(0,4),magnet:false,locked:false,hidden:false,lines:[]});
-  let state=init(),active="cursor",draft=null,context=null,history=[];
-  const key=()=>JSON.stringify([context?.symbol,context?.timeframe]);
+  const D=window.opDrawing,G=window.opDrawingGeometry;
+  const init=()=>({pins:Object.keys(styles).slice(0,4),magnet:"off",locked:false,hidden:false,
+    repeat:false,scope:"local",last:["trend","fib","xabcd","long","brush","text"]});
+  let state=init(),context=null;
   const enabled=()=>document.body.classList.contains("terminal-on")&&!!canvas.opGeometry;
   const changed=()=>window.dispatchEvent(new Event("op-tools-change"));
   const pressed=(b,yes)=>b.setAttribute("aria-pressed",String(yes));
@@ -121,247 +122,209 @@
     show(box.left,box.bottom+5,"Тип графика");
   }
   choice.addEventListener("change",()=>{controls();changed()});
-  function refreshRail(){
-    for(const button of rail.querySelectorAll("button[data-tool]")){
-      const id=button.dataset.tool;
-      if(id==="clear")button.disabled=state.locked||!state.lines.some(d=>d.key===key());
-      else if(id==="undo")button.disabled=state.locked||!history.some(h=>h.key===key());
-      else{
-        pressed(button,active===id||state[id]===true);
-        button.disabled=state.locked&&drawKinds.includes(id);
-      }
-    }
-    hint.textContent=state.locked?"Рисунки заблокированы":active==="cursor"?"":tools[active][0]+" · Esc для выхода";
-    hint.hidden=!hint.textContent;
-  }
-  function finish(){
-    draft=null;active="cursor";refreshRail();redraw();
-  }
-  function commit(d){
-    if(state.locked)return;
-    const k=key(),before=state.lines.filter(item=>item.key===k);
-    if(d){
-      state.hidden=false;state.lines.push(d);
-    }else state.lines=state.lines.filter(item=>item.key!==k);
-    history.push({key:k,before});
-    if(history.length>64)history.shift();
-    finish();changed();
-  }
-  function undo(){
-    if(state.locked)return;
-    const i=history.findLastIndex(h=>h.key===key());
-    if(i<0)return;
-    const [{before}]=history.splice(i,1);
-    state.lines=state.lines.filter(item=>item.key!==key()).concat(before);
-    finish();changed();
-  }
-  function select(id){
-    if(id==="undo")return undo();
-    if(id==="clear")return commit(null);
-    draft=null;
-    if(["hidden","magnet","locked"].includes(id)){
-      state[id]=!state[id];if(state.locked)active="cursor";changed();
-    }else active=id;
-    refreshRail();redraw();
-  }
-  for(const [id,[label,path]] of Object.entries(tools)){
-    if(["trend","brush","measure","clear"].includes(id))rail.append(node("hr"));
-    if(id==="magnet")rail.append(node("div",null,"op-tool-gap"));
-    const b=button(label,()=>select(id),path);
-    b.dataset.tool=id;rail.append(b);
-  }
 
-
-  // Anchors use UTC and raw prices so they survive paging and nonlinear scales.
-  function locate(g,t){
-    let lo=0,hi=g.bars.length;
-    while(lo<hi){
-      const m=(lo+hi)>>1;
-      if(g.bars[m].time<t)lo=m+1;else hi=m;
-    }
-    const a=g.bars[Math.max(0,lo-1)],b=g.bars[Math.min(lo,g.bars.length-1)];
-    if(t===b.time)return Math.min(lo,g.bars.length-1);
-    if(a!==b)return lo-1+(t-a.time)/(b.time-a.time);
-    const step=g.bars.length>1?g.bars[1].time-g.bars[0].time:60000;
-    return (lo?lo-1:0)+(t-a.time)/Math.max(1,step);
-  }
-  function point(e,magnetic){
-    const g=canvas.opGeometry,box=canvas.getBoundingClientRect();
-    const x=e.clientX-box.left,y=e.clientY-box.top;
-    const pos=g.start+(x-g.left)/(g.right-g.left)*(g.end-g.start)-.5;
-    const i=Math.max(g.start,Math.min(g.end-1,Math.round(pos))),bar=g.bars[i];
-    let price=g.invertY(Math.max(g.top,Math.min(g.bottom,y))),time=bar.time;
-    if(magnetic){
-      const values=[bar.open,bar.high,bar.low,bar.close].filter(Number.isFinite);
-      if(values.length)price=values.sort((a,b)=>Math.abs(g.y(a)-y)-Math.abs(g.y(b)-y))[0];
-    }else{
-      const k=Math.floor(pos),a=g.bars[k],b=g.bars[k+1];
-      if(a&&b)time=Math.round(a.time+(pos-k)*(b.time-a.time));
-    }
-    return {p:[time,price],inside:x>=g.left&&x<=g.right&&y>=g.top&&y<=g.bottom,i,bar};
-  }
-  function drawShape(c,g,d){
-    const [a,v]=d.a,[b,w]=d.b;
-    const first=locate(g,a),last=locate(g,b);
-    const x=g.x(first),y=g.y(v),u=g.x(last),z=g.y(w);
-    if(!["level","brush"].includes(d.kind)&&(Math.min(x,u)>g.right||Math.max(x,u)<g.left))return;
-    if(d.kind==="measure"&&(Math.min(y,z)>g.bottom||Math.max(y,z)<g.top))return;
-    const line=(x1,y1,x2,y2)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
-    const label=(s,px,py)=>{
-      const width=Math.min(c.measureText(s).width,Math.max(1,g.right-g.left-8));
-      if(d.kind!=="text"||px>=g.left&&px<=g.right)
-        px=Math.max(g.left+4,Math.min(px,g.right-width-4));
-      c.fillStyle="#101b2cee";c.fillRect(px-3,py-13,width+6,17);
-      c.fillStyle=d.kind==="text"?"#ffd076":"#a6cbff";c.fillText(s,px,py,width);
-    };
-    c.fillStyle="#578def22";
-    switch(d.kind){
-      case "trend":line(x,y,u,z);break;
-      case "level":
-        line(g.left,y,g.right,y);
-        label(g.format(v),g.left+6,y-3);break;
-      case "vertical":line(x,g.top,x,g.bottom);break;
-      case "box":
-      case "measure":
-        c.fillRect(x,y,u-x,z-y);c.strokeRect(x,y,u-x,z-y);
-        if(d.kind==="measure"){
-          const delta=v?" · "+((w-v)/Math.abs(v)*100).toFixed(2)+"%":"";
-          const caption=Math.abs(Math.round(first)-Math.round(last))+" бар. · "+g.format(v)+" → "+g.format(w)+delta;
-          label(caption,Math.max(g.left+3,Math.min(x,u,g.right-c.measureText(caption).width-4)),
-            Math.max(g.top+14,Math.min(y,z)-6));
-        }
-        break;
-      case "fib":
-        for(const f of [0,.236,.382,.5,.618,.786,1]){
-          const value=v+f*(w-v),h=g.y(value);
-          line(x,h,u,h);label(f+" · "+g.format(value),Math.min(x,u)+3,h-3);
-        }
-        break;
-      case "brush":
-        c.beginPath();
-        for(const [t,p] of d.pts)c.lineTo(g.x(locate(g,t)),g.y(p));
-        c.stroke();break;
-      case "text":label(d.text,x,y);break;
-    }
-  }
+  const icons={
+    pattern:"M3 19L7 6l6 9 5-12 3 15M3 19l10-4 8 3",
+    position:"M3 4h18v16H3zM3 14h18M8 9h8m-4-3v6",
+    repeat:"M4 10V6h14m-3-3 3 3-3 3m5 5v4H6m3-3-3 3 3 3",
+    scope:"M8 16l8-8M6 11l-2 2a5 5 0 0 0 7 7l3-3m4-4 2-2a5 5 0 0 0-7-7l-3 3",
+    redo:"M16 5l5 5-5 5M21 10H9a5 5 0 0 0 0 10h4",
+    tree:"M4 4h16v5H4zM4 13h16M4 18h16"
+  };
+  const helperLabels={repeat:"Продолжать рисование",scope:"Синхронизация",redo:"Повторить · Ctrl+Y",tree:"Дерево слоёв"};
+  const report=msg=>window.opShell?.msg(msg,true);
+  const run=fn=>window.opShell?.guard?window.opShell.guard(fn):fn();
   function redraw(){
-    const g=canvas.opGeometry,ratio=window.devicePixelRatio||1;
     if(overlay.width!==canvas.width)overlay.width=canvas.width;
     if(overlay.height!==canvas.height)overlay.height=canvas.height;
     const c=overlay.getContext("2d");
     c.clearRect(0,0,overlay.width,overlay.height);
-    if(!enabled()||!g.bars.length)return;
-    c.save();c.scale(ratio,ratio);
-    c.beginPath();c.rect(g.left,g.top,g.right-g.left,g.bottom-g.top);c.clip();
-    c.font="12px system-ui";c.lineWidth=1.6;c.strokeStyle="#7aafff";c.lineJoin=c.lineCap="round";
-    const k=key();
-    if(!state.hidden)for(const d of state.lines)if(d.key===k)drawShape(c,g,d);
-    if(draft&&draft.key===k)drawShape(c,g,draft);
-    c.restore();
+    if(!enabled())return;
+    c.save();c.scale(window.devicePixelRatio||1,window.devicePixelRatio||1);
+    editor.paint(c,canvas.opGeometry);c.restore();
   }
-  function note(p){
-    const text=prompt("Текст заметки")?.trim().slice(0,300);
-    if(text)commit({key:key(),kind:"text",a:p,b:p,text});
-    else finish();
-  }
-  function extend(e){
-    if(!draft||draft.pointer!==e.pointerId||!enabled())return;
-    const {p}=point(e,state.magnet);draft.b=p;
-    if(draft.pts){
-      const previous=draft.pts.at(-1);
-      if(previous[0]!==p[0]||previous[1]!==p[1])draft.pts.push(p);
-      if(draft.pts.length>1200)draft.pts=draft.pts.filter((_,i)=>!(i%2));
+  function showToolMenu(i,b){
+    const group=G.groups[i],bounds=b.getBoundingClientRect();
+    const m=D.dialog(group.title,[bounds.right+5,bounds.top-20]);
+    for(const spec of group.entries){
+      const label=spec.label+(spec.shortcut?" · Alt+"+spec.shortcut:"");
+      const item=D.button(label,()=>{m.close();editor.selectTool(spec.kind)});
+      item.dataset.drawingKind=spec.kind;pressed(item,state.last[i]===spec.kind);
+      m.append(item);
     }
   }
-  canvas.addEventListener("pointerdown",e=>{
-    if(!enabled()||e.button!==0||active==="cursor"||state.locked||!e.isPrimary&&e.pointerType==="touch")return;
-    const {inside,p}=point(e,state.magnet);
-    if(!inside)return;
-    e.preventDefault();e.stopImmediatePropagation();
-    if(active==="text")return note(p);
-    if(active==="level"||active==="vertical")return commit({key:key(),kind:active,a:p,b:p});
-    canvas.setPointerCapture(e.pointerId);
-    draft={key:key(),kind:active,a:p,b:p,pointer:e.pointerId};
-    if(active==="brush")draft.pts=[p];
-    redraw();
-  },true);
-  canvas.addEventListener("pointermove",e=>{
-    if(!draft)return;
-    extend(e);redraw();
-  });
-  canvas.addEventListener("pointerup",e=>{
-    if(draft?.pointer!==e.pointerId)return;
-    if(!enabled())return finish();
-    extend(e);
-    const {pointer,...record}=draft;
-    commit(record);
-  });
-  for(const name of ["pointercancel","lostpointercapture"])canvas.addEventListener(name,e=>{
-    if(draft?.pointer===e.pointerId)finish();
-  });
-  canvas.addEventListener("contextmenu",e=>{
-    if(!enabled())return;
-    const {inside,p,i,bar}=point(e,state.magnet);
-    if(!inside)return;
-    e.preventDefault();
-    const label=Number(p[1].toPrecision(10)).toString();
+  function optionsMenu(key,b){
+    const bounds=b.getBoundingClientRect();
+    const menu=D.dialog(helperLabels[key]||tools[key][0],[bounds.right+5,bounds.top]);
+    if(key==="magnet"||key==="scope"){
+      for(const [id,title] of Object.entries(key==="scope"?D.scopes:D.magnets)){
+        const item=D.button(title,()=>{
+          state[key]=id;
+          if(key==="scope"&&editor.selected().length)editor.command("scope",editor.selected(),id);
+          menu.close();refreshRail();changed();
+        });
+        pressed(item,state[key]===id);menu.append(item);
+      }
+      return;
+    }
+    const action={locked:"lock",hidden:"hide",clear:"delete"}[key];
+    for(const [kind,title] of Object.entries({drawings:"Рисунки",studies:"Индикаторы",orders:"Позиции",all:"Все слои"})){
+      const row=node("div",null,"drawing-row");
+      const count=window.opLayers?.count(kind)??editor.objects().length;
+      const apply=value=>{
+        menu.close();
+        if(value===false&&["drawings","all"].includes(kind)&&key!=="clear")state[key]=false;
+        if(window.opLayers)opLayers.command(action,kind,value);
+        else editor.command(action,null,value);
+        refreshRail();redraw();changed();
+      };
+      row.append(node("span",title+" · "+count));
+      if(key==="clear")row.append(D.button("Удалить",()=>apply(true)));
+      else row.append(D.button(key==="locked"?"Закрыть":"Скрыть",()=>apply(true)),D.button(key==="locked"?"Открыть":"Показать",()=>apply(false)));
+      menu.append(row);
+    }
+  }
+  const mainButtons=new Map();
+  function railButton(key,click,expand){
+    const group=typeof key==="number",id=group?state.last[key]:key;
+    const label=group?G.catalog[id].label:helperLabels[id]||tools[id]?.[0];
+    const icon=tools[id]?.[1]||icons[id]||icons.pattern;
+    const wrap=node("div",null,"drawing-slot");
+    const b=button(label,click,icon);b.dataset.tool=id;
+    wrap.append(b);mainButtons.set(key,b);
+    if(expand){
+      const arrow=button(group?G.groups[key].title:"Варианты · "+label,()=>expand(key,wrap),"M7 5l7 7-7 7");
+      arrow.className="drawing-more";arrow.setAttribute("aria-haspopup","dialog");
+      wrap.append(arrow);
+      b.oncontextmenu=e=>{e.preventDefault();expand(key,wrap)};
+    }
+    rail.append(wrap);
+  }
+  function buildRail(){
+    rail.replaceChildren();mainButtons.clear();
+    railButton("cursor",()=>editor.selectTool("cursor"));rail.append(node("hr"));
+    G.groups.forEach((group,i)=>railButton(i,()=>editor.selectTool(state.last[i]),showToolMenu));
+    rail.append(node("hr"));
+    railButton("measure",()=>editor.selectTool("measure"));
+    rail.append(node("div",null,"op-tool-gap"));
+    railButton("magnet",()=>{state.magnet=state.magnet==="off"?"strong":"off";changed();refreshRail()},optionsMenu);
+    railButton("repeat",()=>{state.repeat=!state.repeat;changed();refreshRail()});
+    railButton("scope",()=>optionsMenu("scope",mainButtons.get("scope")));
+    for(const key of ["locked","hidden"])railButton(key,()=>{
+      state[key]=!state[key];editor.selectTool("cursor");changed();
+    },optionsMenu);
+    railButton("undo",()=>editor.command("undo"));
+    railButton("redo",()=>editor.command("redo"));
+    railButton("tree",()=>window.opLayers?.tree());
+    rail.append(node("hr"));
+    railButton("clear",()=>editor.command("delete",null),optionsMenu);
+  }
+  function refreshRail(){
+    const active=editor.tool();
+    for(const [key,b] of mainButtons){
+      const group=typeof key==="number";
+      if(group){
+        const id=state.last[key],spec=G.catalog[id];
+        const label=spec.label+(spec.shortcut?" · Alt+"+spec.shortcut:"");
+        b.dataset.tool=id;b.title=label;b.setAttribute("aria-label",label);
+        b.querySelector("path").setAttribute("d",tools[id]?.[1]||[tools.trend[1],tools.fib[1],icons.pattern,icons.position,tools.brush[1],tools.text[1]][key]);
+      }
+      if(key==="undo"||key==="redo")b.disabled=state.locked||!(key==="undo"?D.canUndo():D.canRedo());
+      else if(key==="clear")b.disabled=state.locked||!editor.objects().length;
+      else{
+        b.disabled=state.locked&&(group||key==="measure");
+        pressed(b,active===b.dataset.tool||state[key]===true||key==="magnet"&&state.magnet!=="off"||key==="scope"&&state.scope!=="local");
+      }
+    }
+    const spec=G.catalog[active];
+    hint.textContent=state.locked?"Рисунки заблокированы":!spec?"":spec.label+
+      (spec.n>2?" · "+spec.n+" точки":spec.n===-1?" · Enter завершить":"")+" · Esc";
+    hint.hidden=!hint.textContent;
+  }
+  const download=(blob,name)=>{
+    const a=node("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  };
+  function screenshot(){
+    const out=node("canvas"),pane=byId("output-chart");
+    out.width=canvas.width;out.height=canvas.height+(pane?.clientHeight?pane.height:0);
+    const c=out.getContext("2d");c.drawImage(canvas,0,0);c.drawImage(overlay,0,0);
+    if(pane?.clientHeight)c.drawImage(pane,0,canvas.height);
+    out.toBlob(blob=>{if(blob)download(blob,"OpenPine.png")});
+  }
+  function exportWindow(){
+    const {bars,start,end}=canvas.opGeometry,names=["time","open","high","low","close","volume"];
+    const csv=[names.join(","),...bars.slice(start,end).map(b=>names.map(name=>b[name]??"").join(","))];
+    download(new Blob([csv.join("\r\n")],{type:"text/csv"}),"OpenPine-OHLCV.csv");
+  }
+  function contextMenu(e,{raw:p,i,bar}){
+    const index=(context?.data?.start||0)+i;
+    const label=Number(p[1].toPrecision(10)).toString(),time=new Date(bar.time).toISOString();
     const title=[context?.symbol,context?.timeframe].filter(Boolean).join(" · ")||"График";
     const item=(text,action,blocked=false)=>{
-      const b=button(text,()=>{popup.close();action()});b.disabled=blocked;return b;
+      const b=button(text,()=>{popup.close();run(action)});b.disabled=blocked;return b;
     };
-    const external=action=>()=>{
-      const run=()=>window.opUI?.action(action);
-      return window.opShell?.guard?window.opShell.guard(run):run();
-    };
+    const external=action=>()=>window.opUI?.action(action);
+    const copy=async value=>{try{await navigator.clipboard.writeText(value)}catch{prompt("Скопируйте значение",value)}};
     popup.replaceChildren(node("strong",title),
-      item("Копировать цену · "+label,async()=>{
-        try{await navigator.clipboard.writeText(label)}catch{prompt("Скопируйте цену",label)}
-      }),
-      item("Провести уровень",()=>commit({kind:"level",a:p,b:p,key:key()}),state.locked),
-      item("Добавить заметку",()=>note(p),state.locked),node("hr"),
+      item("Копировать цену · "+label,()=>copy(label)),
+      item("Копировать время · "+time.slice(0,16).replace("T"," "),()=>copy(time)),
+      item("Перейти к дате",()=>{
+        const date=prompt("Дата и время UTC",time);
+        if(date)return window.opGotoDate(Date.parse(date));
+      }),node("hr"),
+      item("Провести уровень",()=>editor.add("level",[p]),state.locked),
+      item("Добавить заметку",()=>{
+        const text=prompt("Заметка")?.slice(0,2400);if(text)editor.add("note",[p],{text});
+      },state.locked),
+      item("Вставить",()=>editor.command("paste"),!D.hasClipboard()||state.locked),
       item("Индикаторы и стратегии",external("library")),
+      item("Отладка с бара",()=>window.opDebug.atBar(index,"debug")),
+      item("Replay с бара",()=>window.opDebug.atBar(index,"replay")),
       item("Данные свечи",async()=>{
-        const index=(context?.data?.start||0)+i;
         window.dispatchEvent(new CustomEvent("op-cursor",{detail:{bar,index,live:false}}));
         await external("inspector")();
         const row=document.querySelector('#studio-dialog[open] .lab-scroll tr[data-bar="'+index+'"]');
-        if(row){
-          row.focus({preventScroll:true});
-          row.scrollIntoView({block:"center"});
-        }
-      }),
+        if(row){row.focus({preventScroll:true});row.scrollIntoView({block:"center"})}
+      }),node("hr"),
+      item("Сохранить изображение PNG",screenshot),
+      item("Экспорт диапазона · CSV",exportWindow),
       item("Изменить избранное",external("favorite")),
       item("Настройки графика",external("chart")));
     show(e.clientX,e.clientY,title);
-  });
-  window.addEventListener("keydown",e=>{
-    if(e.defaultPrevented||!enabled()||document.querySelector("dialog[open]")||
-      e.target.closest?.("input,textarea,select,[contenteditable=true],.CodeMirror"))return;
-    if(e.key==="Escape")finish();
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!e.shiftKey){
-      e.preventDefault();undo();
+  }
+  const editor=D.create({owner:"main",canvas,geometry:()=>canvas.opGeometry,context:()=>context,
+    settings:()=>state,enabled,active:()=>!byId("op-desk")?.open,contextMenu,report,repaint:redraw,changed:refreshRail,
+    goto:time=>run(()=>window.opGotoDate(time)),
+    selectedTool:id=>{
+      if(id!=="cursor"){
+        const spec=G.catalog[id];
+        if(id!=="measure")state.last[spec.category]=id;
+        changed();
+      }
+      refreshRail();
     }
   });
   window.addEventListener("op-view",e=>{
-    const old=key();context=e.detail;
-    if(old!==key())finish();else redraw();
+    const fresh=context?.symbol!==e.detail.symbol||context?.timeframe!==e.detail.timeframe;
+    context={...e.detail,ref:e.detail.response?.snapshot_sha256||e.detail.data?.sha256||
+      (typeof snapshot!=="undefined"?snapshot?.sha256:null)};
+    if(fresh){editor.selectTool("cursor");refreshRail()}else redraw();
   });
-  function restore(saved){
-    state=init();history=[];
+  function restore(saved={}){
+    state=init();
     if(saved){
       if(Array.isArray(saved.pins))state.pins=[...new Set(saved.pins.filter(id=>typeof id==="string"&&Object.hasOwn(styles,id)))].slice(0,4);
-      for(const field of ["magnet","locked","hidden"])state[field]=saved[field]===true;
-      const valid=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite);
-      if(Array.isArray(saved.lines))for(const d of saved.lines){
-        if(!d||!drawKinds.includes(d.kind)||typeof d.key!=="string"||!valid(d.a)||!valid(d.b))continue;
-        if(d.kind==="brush"&&(!Array.isArray(d.pts)||!d.pts.every(valid)))continue;
-        if(d.kind==="text"&&typeof d.text!=="string")continue;
-        state.lines.push(structuredClone(d));
-      }
+      for(const field of ["repeat","locked","hidden"])state[field]=saved[field]===true;
+      state.magnet=Object.hasOwn(D.magnets,saved.magnet)?saved.magnet:saved.magnet===true?"strong":"off";
+      if(Object.hasOwn(D.scopes,saved.scope))state.scope=saved.scope;
+      state.last=state.last.map((id,i)=>G.catalog[saved.last?.[i]]?.category===i?saved.last[i]:id);
       if(typeof saved.type==="string"&&Object.hasOwn(styles,saved.type)&&saved.type!==choice.value)apply(saved.type);
     }
-    controls();finish();
+    D.replace("main",saved?.lines);D.loadResources(saved);
+    controls();editor.selectTool("cursor");
   }
-  window.opTools={state:()=>structuredClone({...state,type:choice.value}),restore};
-  controls();refreshRail();
+  window.opTools={state:()=>({...structuredClone(state),type:choice.value,lines:D.objects("main"),...D.resources()}),
+    restore,objects:editor.objects,command:editor.command,add:editor.add,selectTool:editor.selectTool,catalog:G.catalog};
+  buildRail();controls();refreshRail();
 })();

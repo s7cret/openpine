@@ -339,6 +339,13 @@ class JobManager:
                 if process.poll() is None:process.kill()
                 process.wait(timeout=10)
             log.close()
+            # Optional UI diagnostics must never prevent cleanup or publication.
+            if capture := getattr(self, 'capture_pine_log', None):
+                try:
+                    capture(job_id, child[3] / 'worker.log')
+                except Exception:
+                    import logging
+                    logging.getLogger(__name__).exception('Pine log capture failed')
             if getattr(self.services,'traces',None):self.services.traces.capture(job_id,child[3])
         if self.services.scratch.clean(job_id):self.cleanup_pending.add(job_id)
         else:self.cleanup_pending.discard(job_id)

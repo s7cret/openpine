@@ -1,0 +1,34 @@
+#op-shell #op-sections{overflow:auto;scrollbar-width:none;flex-shrink:0;gap:2px}
+#op-shell #op-sections button{padding-inline:4px;font-size:11.5px}
+#op-shell #op-inspect .layer-tree{min-width:0}
+#op-shell #op-inspect .layer-tree button{padding:3px 4px;min-height:26px;font-size:12px;border:0}
+#op-shell .layer-tree .studio-row{display:flex;flex-flow:row nowrap;align-items:center;gap:5px}
+#op-shell .layer-tree :is(select,strong){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#op-shell .layer-tree section{border-top:1px solid var(--edge);margin-top:8px;padding:8px 0}
+#op-shell .layer-entry{display:flex;align-items:center;gap:2px}
+#op-shell .layer-entry input{margin:0}
+#op-shell #op-inspect .layer-entry .layer-name{flex:1;display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#op-shell .layer-tree button:hover{background:#294159}
+#charts:not(.layer-mode) :is(.layer-quotes,.layer-legend),#op-plot #charts.layer-mode :is(#legend,#plot-status-line){display:none}
+#op-plot #charts.layer-mode #plot-data-window{order:100}
+#op-plot #charts.layer-mode .chart-pane{position:relative;min-height:0}
+#op-plot #charts.layer-mode .layer-pane{border-top:1px solid var(--edge)}
+#op-plot .layer-quotes,#op-plot .layer-legend{display:flex;flex:none;align-items:center;white-space:nowrap;padding:1px 12px;gap:8px;overflow-x:auto;scrollbar-width:none;color:var(--soft);font-size:12px}
+#op-plot .layer-quotes{order:-4;padding-top:5px;color:var(--mint);font-variant-numeric:tabular-nums}
+#op-plot .layer-quotes span{white-space:pre}
+#op-plot .layer-quotes .down{color:#fc7f91}
+#op-plot .layer-legend{order:-3;gap:14px}
+#op-plot .layer-legend:empty{display:none}
+.layer-legend>div,.layer-strip{display:flex;align-items:center;gap:4px}
+.layer-legend strong{color:var(--text);font-size:12px}
+.layer-legend span{font-variant-numeric:tabular-nums}
+#op-shell #op-plot :is(.layer-quotes,.layer-legend,.layer-strip) button{font-size:12px;line-height:20px;min-height:20px;border:none;border-radius:4px;padding:0 4px;color:var(--soft);background:transparent}
+#op-shell #op-plot :is(.layer-quotes,.layer-legend,.layer-strip) button:hover{color:var(--mint);background:var(--surface)}
+.layer-strip{position:absolute;top:6px;right:min(90px,18%);background:var(--surface);padding:1px 4px;border-radius:4px;font-size:11px;color:var(--soft);opacity:0;z-index:5;max-width:76%}
+.layer-strip span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chart-pane:is(:hover,:focus-within,.layer-folded)>.layer-strip{opacity:1}
+.layer-folded>.layer-strip{top:0}
+#op-plot .layer-folded>:not(.layer-strip){visibility:hidden}
+.layer-resize{position:absolute;top:0;left:0;right:0;height:6px;cursor:row-resize;touch-action:none;z-index:7}
+.layer-resize:hover{background:var(--mint)}
+@media(max-width:740px){#op-shell .op-foot button:not([data-op]){display:none}#op-shell #op-inspect .layer-tree .studio-row{flex-direction:row}}

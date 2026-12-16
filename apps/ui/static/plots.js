@@ -444,7 +444,7 @@ function renderPineCanvas(canvas,{primary,script,side,bars,start,end,origin,mark
     ctx.font="10px system-ui";ctx.lineWidth=1;
     if(terminal){
         const {y,low,high,invertY,format}=domains[0];
-        canvas.opGeometry={x,y,top:T,bottom:B,left:L,right:R,start,end,low,high,invertY,format,bars};
+        canvas.opGeometry={snapLayers:domains[0].series,x,y,top:T,bottom:B,left:L,right:R,start,end,low,high,invertY,format,bars};
         ctx.save();
         terminalGrid(ctx,domains,canvas.opGeometry,bars,column,config.grid!==false);
         ctx.restore();
@@ -504,7 +504,7 @@ function renderPineCanvas(canvas,{primary,script,side,bars,start,end,origin,mark
         if(market&&start<end){
             terminalLastPrice(ctx,domains[0],bars[end-1],L,R,column,T,B);
             ctx.save();ctx.beginPath();ctx.rect(L,T,R-L,H);ctx.clip();
-            if(!canvas.opDeskOptions){window.opDrawStrategy?.(canvas,ctx,canvas.opGeometry);window.opLab?.mark(canvas,ctx,canvas.opGeometry);}
+            if(!canvas.opDeskOptions){window.opDrawStrategy?.(canvas,ctx,canvas.opGeometry);window.opLab?.mark(canvas,ctx,canvas.opGeometry);window.opDebug?.mark?.(canvas,ctx,canvas.opGeometry);}
             ctx.restore();
         }
         return {...canvas.opGeometry,price:domains[0].invertY};

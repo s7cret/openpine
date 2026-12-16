@@ -48,7 +48,7 @@ def watch_parent(parent_pid):
 
 def main(argv=None):
     from packages.runtime.script_operations import enable_logging
-    enable_logging()
+    enable_logging(locations=True)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--store", type=Path, required=True)
