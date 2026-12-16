@@ -48,6 +48,47 @@ class Page:
         raise TimeoutError(self.js('document.body.innerText.slice(-600)'))
 
 
+def check_workbench(page):
+    """Use only the disposable local server and the built-in offline snapshot."""
+    page.js('opShell.action("mode-code")')
+    page.wait('!$("op-editor").hidden && !$("input-panel").hidden')
+    page.js('opScripts.save(true)')
+    page.js('''{
+        const dialog=$("op-script-dialog");
+        dialog.querySelector("input").value="Smoke EMA";
+        dialog.querySelector("form").requestSubmit();
+    }''')
+    page.wait('!$("op-script-dialog").open && opShell.current().script?.revision===1')
+    page.js('opShell.action("saved")')
+    page.wait('!$("op-saved").hidden && $("op-saved").innerText.includes("Smoke EMA")')
+    page.js('opShell.action("symbols")')
+    page.wait('$("op-catalog").open')
+    page.js('$("op-catalog").close()')
+    page.js('opShell.action("mode-tester")')
+    page.wait('!$("op-strategy").hidden && $("op-inspect").contains($("launch-window"))')
+    page.js('opShell.action("mode-audit")')
+    page.wait('!$("op-differences").hidden && !!$("op-csv")')
+    page.js(r'''{
+        const file=$("op-csv"), data=new DataTransfer();
+        const lines=chartData.data.bars.slice(...view).map((b,i)=>[b.time,b.close+(i===0?1:0)].join(","));
+        data.items.add(new File([["time,close",...lines].join("\n")],"check.csv",{type:"text/csv"}));
+        file.files=data.files;
+        file.dispatchEvent(new Event("change"));
+    }''')
+    page.wait('$("op-inspect").querySelectorAll("select").length>2')
+    page.js('''[...$("op-inspect").querySelectorAll("button")].find(b=>b.textContent==="Сравнить").click()''')
+    page.wait('$("op-differences").querySelectorAll("tr.bad").length===1')
+    page.js('opShell.action("mode-chart")')
+    page.js('opShell.saveWorkspace("Smoke")')
+    page.js('opShell.persist()')
+    job = page.js("resultJob")
+    page.send("Page.reload")
+    page.wait('window.opShell?.current()?.script?.revision===1 && resultJob===' + json.dumps(job)
+              + ' && !$("op-run").disabled && !$("op-bound").classList.contains("stale")')
+    if not page.js('opScripts.list().then(rows=>rows.length===1 && rows[0].name==="Smoke EMA.pine")'):
+        raise AssertionError("Script library lost its saved record.")
+
+
 def exercise(page, base, args):
     page.send('Runtime.enable')
     page.send('Emulation.setDeviceMetricsOverride',width=args.width,height=args.height,deviceScaleFactor=1,mobile=False)
@@ -55,6 +96,7 @@ def exercise(page, base, args):
     page.wait('window.opIDE?.editor() && snapshot?.identity.symbol==="DEMO:BTCUSDT" && !$("op-run").disabled')
     page.js('$("op-run").click()')
     page.wait('!busy && resultJob && !$("op-bound").classList.contains("stale")')
+    check_workbench(page)
     page.js('opDesk.benchmark([resultJob])')
     page.js('opDesk.step(1)')
     perf = page.js("""(async()=>{

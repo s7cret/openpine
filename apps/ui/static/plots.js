@@ -350,20 +350,34 @@ function terminalLastPrice(ctx,domain,bar,left,right,column,top,bottom){
     ctx.restore();
 }
 
-function drawTerminalClose(ctx,bars,start,end,x,y,bottom,area){
+function drawTerminalClose(ctx,bars,start,end,x,y,bottom,type){
     ctx.save();
-    ctx.strokeStyle="#5797ff";
+    ctx.strokeStyle=ctx.fillStyle="#5797ff";
     ctx.lineWidth=2;
+    const width=Math.max(1,(x(start+1)-x(start))*.7);
+    if(type==="columns"){
+        for(let i=start;i<end;i++){
+            const yy=y(bars[i].close);
+            ctx.fillStyle=bars[i].close>=(bars[i].open??bars[i-1]?.close??bars[i].close)?"#25c6a2":"#f36273";
+            ctx.fillRect(x(i)-width/2,yy,width,Math.max(0,bottom-yy));
+        }
+        ctx.restore();
+        return;
+    }
     ctx.beginPath();
     for(let i=start;i<end;i++){
         if(i===start)ctx.moveTo(x(i),y(bars[i].close));
-        else ctx.lineTo(x(i),y(bars[i].close));
+        else{
+            if(type==="step")ctx.lineTo(x(i),y(bars[i-1].close));
+            ctx.lineTo(x(i),y(bars[i].close));
+        }
     }
     ctx.stroke();
-    if(end-start===1){
-        ctx.fillStyle=ctx.strokeStyle;
-        ctx.beginPath();ctx.arc(x(start),y(bars[start].close),2.5,0,2*Math.PI);ctx.fill();
-    }else if(area&&end>start){
+    if(end-start===1||type==="points"){
+        for(let i=start;i<end;i++){
+            ctx.beginPath();ctx.arc(x(i),y(bars[i].close),2.5,0,2*Math.PI);ctx.fill();
+        }
+    }else if(type==="area"&&end>start){
         ctx.lineTo(x(end-1),bottom);ctx.lineTo(x(start),bottom);
         const paint=ctx.createLinearGradient(0,0,0,bottom);
         paint.addColorStop(0,"#4687ff70");paint.addColorStop(1,"#4687ff04");
@@ -409,6 +423,11 @@ function renderPineCanvas(canvas,{primary,script,side,bars,start,end,origin,mark
             R+(index===1&&side==="right"?column:0);
     }
     if(terminal){
+        // Close-only histories still support every line style and columns.
+        if(market&&!candles&&["line","area","step","columns","points"].includes(config.type)){
+            domains[0].series=domains[0].series.filter(layer=>!layer.marketSeries);
+            candles=true;
+        }
         for(const [index,d] of domains.entries()){
             const price=market&&index===0;
             terminalAxis(d,T,B,Math.min(H/3,price?Math.max(primaryPad,H*.08):H*.08),
@@ -910,8 +929,8 @@ function drawPineOHLC(ctx,layer,start,end,x,y) {
 }
 
 function drawPineCandles(ctx,bars,layers,start,end,x,y,config,bottom) {
-    if(config?.type==="line"||config?.type==="area"){
-        drawTerminalClose(ctx,bars,start,end,x,y,bottom,config.type==="area");
+    if(["line","area","step","columns","points"].includes(config?.type)){
+        drawTerminalClose(ctx,bars,start,end,x,y,bottom,config.type);
         return;
     }
     const colors=new Map();
@@ -929,7 +948,13 @@ function drawPineCandles(ctx,bars,layers,start,end,x,y,config,bottom) {
             ctx.moveTo(xx,y(b.close));ctx.lineTo(xx+width/2,y(b.close));ctx.stroke();
             continue;
         }
-        paintPineCandle(ctx,b,x(i),y,width,color,color,null);
+        if(config?.type==="hollow"&&b.close>=b.open){
+            const xx=x(i);
+            ctx.lineWidth=1;ctx.strokeStyle=color;
+            ctx.beginPath();ctx.moveTo(xx,y(b.high));ctx.lineTo(xx,y(b.close));
+            ctx.moveTo(xx,y(b.open));ctx.lineTo(xx,y(b.low));ctx.stroke();
+            paintPineCandle(ctx,b,xx,y,width,null,null,color);
+        }else paintPineCandle(ctx,b,x(i),y,width,color,color,null);
     }
 }
 

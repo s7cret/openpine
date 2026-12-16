@@ -2,7 +2,7 @@
 (()=>{
 "use strict";
 const shell=opShell,root=$("op-shell"),src=$("source");
-let prefs={theme:"dark",side:246,templates:[]},cfg=null,bound=null,watch=0,events=[],dragging=null;
+let prefs={theme:"dark",side:330,templates:[]},cfg=null,bound=null,watch=0,events=[],dragging=null;
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x};
 const modal=el("dialog",null,"studio"),head=el("header"),title=el("h2"),main=el("section"),err=el("div",null,"studio-error");
 modal.id="studio-dialog";
@@ -26,7 +26,7 @@ function notify(text){
  events.unshift({text,time:new Date().toLocaleTimeString("ru")});events.length=Math.min(80,events.length);
 }
 for(const id of ["op-note","op-state"])new MutationObserver(()=>notify($(id).textContent)).observe($(id),{childList:true});
-function setWidth(n){prefs.side=Math.min(Math.max(198,Number(n)||246),Math.max(220,innerWidth*.45));root.style.setProperty("--studio-side",prefs.side+"px");window.opChartRefresh?.()}
+function setWidth(n){prefs.side=Math.min(Math.max(300,Number(n)||330),Math.max(310,innerWidth*.45));root.style.setProperty("--studio-side",prefs.side+"px");window.opChartRefresh?.()}
 function theme(name){
  prefs.theme=name==="light"?"light":"dark";
  root.classList.toggle("day",prefs.theme==="light");document.body.classList.toggle("op-day",prefs.theme==="light");
@@ -188,7 +188,7 @@ const commands=[
  ["Переключить тему",()=>theme(prefs.theme==="dark"?"light":"dark")],
  ["Полный экран",()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()],
  ["Определение · F12",()=>opIDE.definition()],["Подсказки · Ctrl+Space",()=>opIDE.complete()],
- ...[["desk","Графики и рисование"],["inspector","Инспектор свечей"],["lab","Сверка с CSV"],["debug","Отладчик"],["replay","Исполнение Replay"],["library","Библиотека"],["params","Параметры"],["market","Маркет-данные"],["jobs","Задания"],["run","Запустить · Ctrl+Enter"],["save","Сохранить · Ctrl+S"]].map(([key,label])=>[label,()=>shell.action(key)])
+ ...[["desk","Графики и рисование"],["inspector","Инспектор свечей"],["lab","Сверка с CSV"],["debug","Отладчик"],["replay","Исполнение Replay"],["library","Библиотека"],["params","Параметры"],["market","Маркет-данные"],["jobs","Задания"],["run","Запустить · Ctrl+Enter"],["save","Сохранить пространство"],["settings","Настройки"],["indicators","Индикаторы и стратегии"],["symbols","Инструменты"],["classic","Классический вид"],["data","История и источники"],["launch","Настройки запуска"],["live","Реальное время"],["experiments","Эксперименты"],["compare","Сравнение и трассировка"],["store","Хранилище"],["corpus","Корпус примеров"]].map(([key,label])=>[label,()=>shell.action(key)])
 ];
 function palette(){
  show("Команды");const q=input("","Найти действие…"),list=el("div",null,"studio-list");
@@ -196,9 +196,9 @@ function palette(){
  q.oninput=render;q.onkeydown=e=>{if(e.key==="Enter")list.querySelector("button")?.click()};render();main.append(q,list);q.focus();
 }
 function open(id){return ({history,monitor:status,commands:palette,project})[id]()}
-root.addEventListener("contextmenu",e=>{if(e.target.closest("#op-plot,.op-tabs")){e.preventDefault();palette()}});
+root.addEventListener("contextmenu",e=>{if(e.target.closest(".op-tabs")){e.preventDefault();palette()}});
 document.addEventListener("keydown",e=>{if(!root.hidden&&e.ctrlKey&&e.key.toLowerCase()==="k"&&!document.querySelector("dialog[open]")){e.preventDefault();palette()}});
-window.opStudio={open,checkpoint,state:()=>prefs,restore(v){restore(v);for(const key of prefs.order=Array.isArray(v?.order)?v.order:[]){
+window.opStudio={theme,open,checkpoint,state:()=>prefs,restore(v){restore(v);for(const key of prefs.order=Array.isArray(v?.order)?v.order:[]){
  const b=[...tabs.querySelectorAll("button")].find(x=>x.dataset.op===key);if(b)tabs.append(b);
  }},binding,ui:{el,button,row,input,show,main,modal,download,safely}};
 window.addEventListener("op-ready",()=>{if(resultJob)track()});

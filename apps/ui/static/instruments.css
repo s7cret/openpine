@@ -1,0 +1,110 @@
+#op-instruments {
+  flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;
+  overflow:auto;scrollbar-width:thin;
+}
+#op-intervals{display:inline-flex;gap:2px;align-items:center}
+#op-shell #op-intervals button{min-height:28px;padding:4px 7px;font-size:12px}
+#op-shell .ins-dialog {
+  width:min(440px,95vw);max-height:92vh;padding:18px;border:1px solid var(--edge);
+  background:var(--surface,#121b27);color:var(--text,#e1e9f4);
+  border-radius:12px;box-shadow:0 12px 64px #01030588;overflow:auto;
+  font:13px/1.5 system-ui,sans-serif;
+}
+#op-shell .ins-dialog::backdrop{background:#030b17a3}
+#op-shell .ins-dialog>.ins-line:first-child{justify-content:space-between;margin-bottom:12px;font-size:16px}
+#op-shell .ins-dialog .ins-close{font-size:21px;padding:0 6px}
+#op-shell :is(.ins-dialog,#op-instruments) :is(input,select,button){
+  font:inherit;font-size:12px;line-height:1.35;min-width:0;min-height:29px;
+  padding:4px 7px;border-radius:6px;border:1px solid var(--edge);
+  color:inherit;background:var(--bg,#0d141e);margin:0;
+}
+#op-shell :is(.ins-dialog,#op-instruments) input{flex:1;padding:8px 10px;width:100%}
+#op-shell :is(.ins-dialog,#op-instruments) button{width:auto;white-space:nowrap;cursor:pointer}
+#op-shell :is(.ins-dialog,#op-instruments) button:disabled{opacity:.52;cursor:default}
+#op-shell :is(.ins-dialog,#op-instruments) button:hover:not(:disabled),
+#op-shell :is(.ins-dialog,#op-instruments) .ins-row:not(.ins-head):hover,
+#op-shell :is(.ins-dialog,#op-instruments) .ins-hot{
+  background:color-mix(in srgb,var(--soft) 12%,transparent);
+}
+#op-shell :is(.ins-dialog,#op-instruments) button[aria-pressed=true],
+#op-shell :is(.ins-dialog,#op-instruments) .ins-active{
+  background:color-mix(in srgb,var(--mint) 11%,transparent);color:var(--mint);
+}
+#op-shell :is(.ins-dialog,#op-instruments) :is(small,p,.ins-head){font-size:11px;color:var(--soft);line-height:1.5}
+#op-shell .ins-dialog p{font-size:13px}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-line,
+#op-shell :is(.ins-dialog,#op-instruments) .ins-chips{display:flex;align-items:center;gap:5px}
+#op-instruments .ins-line:last-child small{flex:1}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-filters{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;
+}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-filters select{width:100%}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-chips{flex-wrap:wrap}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-chips button{
+  min-height:24px;padding:3px 6px;background:transparent;color:var(--soft);font-size:11px;
+}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-chips button[aria-pressed=true]{
+  color:var(--mint);border-color:color-mix(in srgb,var(--mint) 55%,transparent);
+}
+#op-shell #op-instruments .ins-line:has(select){flex-wrap:wrap;justify-content:space-between}
+#op-shell #op-instruments .ins-line:has(select) :is(button,select){font-size:11px;padding:3px 5px;min-height:24px}
+#op-shell #op-instruments .ins-line:has(select) select{width:66px}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-notice{
+  font-size:11px;overflow-wrap:anywhere;max-height:66px;overflow:auto;color:var(--mint)
+}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-error{color:#eb8669}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-list{min-height:82px;overflow:auto;flex:1;scrollbar-width:thin}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-row{
+  display:grid;align-items:center;grid-template-columns:21px minmax(0,1fr) 26% 47px;
+  gap:4px;min-height:43px;border-bottom:1px solid var(--edge);font-size:12px;cursor:pointer;
+}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-head{min-height:21px;cursor:default;font-size:11px}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-row :is(.ins-price,span:nth-last-child(-n+2)){text-align:right}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-price{
+  font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;
+}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-row button{background:transparent;border:none;padding:2px 0}
+#op-shell :is(.ins-dialog,#op-instruments) button.ins-star{font-size:17px;color:var(--soft)}
+#op-shell :is(.ins-dialog,#op-instruments) button.ins-star[aria-pressed=true]{color:#eab452;background:transparent}
+#op-shell :is(.ins-dialog,#op-instruments) button.ins-ticker{
+  display:flex;justify-content:start;align-items:center;text-align:left;overflow:hidden;gap:8px;color:inherit;
+}
+#op-shell :is(.ins-dialog,#op-instruments) button.ins-ticker :is(span,b,small){
+  display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;
+}
+#op-shell :is(.ins-dialog,#op-instruments) button.ins-ticker small{font-size:10px}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-cache{
+  color:var(--soft);border:1px solid var(--edge);padding:3px 4px;font-size:11px;
+}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-full{color:var(--mint)}
+#op-shell :is(.ins-dialog,#op-instruments) .ins-some{color:#e5ad53}
+#op-shell #op-catalog[open]{
+  width:min(900px,96vw);height:min(740px,92vh);display:flex;flex-direction:column;gap:10px;
+}
+#op-shell #op-catalog .ins-filters{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+#op-shell #op-catalog .ins-row{grid-template-columns:32px minmax(130px,1fr) 16% 13% 14% 96px;min-height:51px}
+#op-shell #op-catalog .ins-head{min-height:23px}
+#op-shell #op-catalog .ins-ticker .ins-coin{
+  border-radius:50%;background:#355f87;color:white;text-align:center;width:30px;line-height:30px;flex-shrink:0;
+}
+#op-shell #op-catalog .ins-keys{margin-left:auto;margin-right:10px}
+#op-shell #op-catalog .ins-line:has(select) select{width:90px}
+#op-shell #op-catalog .ins-line:has(select) button{margin-left:auto}
+#op-shell :is(#op-candles,#op-profile) button{margin:5px 6px 0 0}
+#op-shell :is(#op-candles,#op-profile) button.ins-confirm{color:#042519;background:var(--mint);font-weight:600}
+#op-shell #op-profile select{width:100%;margin-bottom:10px}
+#op-shell #op-tf-picker .ins-line{flex-wrap:wrap}
+#op-shell #op-tf-picker h4{font-size:12px;color:var(--soft);margin:14px 0 5px}
+#op-shell #op-tf-picker input{margin-bottom:12px}
+#op-shell .ins-frames{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#op-shell .ins-frames>div{display:flex;align-items:center;gap:3px}
+#op-shell .ins-frames button:first-child{flex:1}
+#op-shell .ins-frames button.ins-star{border:none;background:none}
+@media(max-width:680px){
+  #op-shell #op-catalog .ins-row{grid-template-columns:22px minmax(75px,1fr) 20% 81px;gap:3px}
+  #op-shell #op-catalog .ins-row :is(.ins-segment,.ins-venue,.ins-coin),
+  #op-shell #op-catalog .ins-head :is(span:nth-child(3),span:nth-child(4)),#op-shell #op-catalog .ins-keys{display:none}
+  #op-shell #op-catalog .ins-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #op-shell #op-catalog[open]{padding:10px}
+  #op-shell #op-catalog .ins-line{flex-wrap:wrap}
+}

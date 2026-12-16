@@ -87,7 +87,7 @@
       for(const item of saved.slots.slice(0,4)){
         if(!refOK(item?.ref))continue;
         const s=create(item.ref);
-        if(["candles","bars","line","area"].includes(item.type))s.type=item.type;
+        if(["candles","bars","line","area","step","columns","hollow","points"].includes(item.type))s.type=item.type;
         if(Array.isArray(item.view)&&item.view.length===2&&item.view.every(Number.isSafeInteger))s.view=item.view.slice();
         if(Array.isArray(item.split)&&item.split.length===2&&item.split.every(Number.isFinite))
           s.split=item.split.map(n=>clamp(n,.12,.85));
@@ -292,7 +292,7 @@
     for(const p of tile.panes){
       const primary=domain(tile,p.index);
       const candles=!p.index&&bars.some(b=>[b.open,b.high,b.low,b.close].every(Number.isFinite));
-      if(!p.index&&!candles)primary.series.unshift({values:bars.map(b=>b.close),color:"#5b9aff"});
+      if(!p.index&&!candles)primary.series.unshift({values:bars.map(b=>b.close),color:"#5b9aff",marketSeries:true});
       p.canvas.opDeskOptions={type:s.type,scale:window.opChartOptions?.scale,grid:window.opChartOptions?.grid};
       renderPineCanvas(p.canvas,{bars,start:lo,end:hi,origin:start,market:!p.index,candles,primary,plotNumber:price});
       p.marks.width=p.canvas.width;p.marks.height=p.canvas.height;
@@ -310,7 +310,8 @@
       if(ref===s.ref)return;
       if((s.studies.length||s.drawings.length)&&!confirm("Сменить снимок и убрать слои этой ячейки?")){inspector();return}
       model.slots[t.i]=create(ref);await layout(model.count);
-    },"Снимок и символ"),select([["candles","Свечи"],["bars","Бары"],["line","Линия"],["area","Область"]],
+    },"Снимок и символ"),select([["candles","Свечи"],["bars","Бары"],["line","Линия"],["area","Область"],
+      ["step","Ступенчатая линия"],["columns","Столбцы"],["hollow","Пустые свечи"],["points","Линия с точками"]],
       s.type,type=>{s.type=type;paint(t)},"Вид графика"));
     if(nextOffset!=null)sidebar.append(button("Ещё снимки",async()=>{
       const ticket=generation;

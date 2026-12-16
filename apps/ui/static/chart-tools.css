@@ -1,0 +1,47 @@
+#op-shell #op-tools {
+  display:flex;flex-direction:column;align-items:center;gap:3px;overflow:auto;scrollbar-width:none;
+  border-right:1px solid var(--edge,#253140);background:#111925;padding:7px 0;
+}
+#op-shell #op-tools button,#op-shell #op-types button {
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  min-height:32px;height:32px;padding:5px;border:0;border-radius:5px;color:#b4c1d2;
+  background:transparent;gap:1px
+}
+#op-shell #op-tools button{width:34px}
+#op-shell #op-types{display:flex;align-items:center;gap:3px;flex-shrink:0}
+#op-shell #op-types button:last-child svg:last-child{width:15px}
+#op-shell #op-tools button:disabled{opacity:.42}
+#op-shell #op-tools hr,#op-chart-popup hr{border:0;border-top:1px solid #29384b;width:29px;margin:4px auto;flex-shrink:0}
+#op-shell #op-tools .op-tool-gap{flex-grow:1}
+#op-shell :is(#op-tools,#op-types) button:hover:not(:disabled),#op-chart-popup button:hover:not(:disabled){background:#203148;color:white}
+#op-shell :is(#op-tools,#op-types) button[aria-pressed=true],#op-chart-popup button[aria-pressed=true]{background:#16413e;color:#51e1b5}
+#op-shell #op-tools button:last-child:hover:not(:disabled){color:#ff818a}
+:is(#op-tools,#op-types,#op-chart-popup) svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#op-shell #op-drawings{position:absolute;inset:0;pointer-events:none;z-index:1;background:transparent;border:none}
+body:not(.terminal-on) :is(#op-drawings,#op-drawing-hint){display:none}
+#op-shell #op-drawing-hint{position:absolute;left:12px;bottom:36px;font-size:12px;color:#a6bdd8;padding:5px 9px;border-radius:4px;background:#1a293a;pointer-events:none;z-index:3}
+#op-chart-popup{
+  position:fixed;inset:auto;width:min(290px,calc(100vw - 12px));max-width:none;max-height:calc(100dvh - 12px);
+  margin:0;padding:8px;overflow:auto;background:#111b29;border:1px solid #2b3a4f;color:#dfeafa;
+  font:13px/1.35 system-ui,sans-serif;box-shadow:0 12px 40px #020510aa;border-radius:9px
+}
+#op-chart-popup::backdrop{background:transparent}
+#op-chart-popup button{
+  display:flex;align-items:center;gap:10px;justify-content:flex-start;background:none;
+  color:#d5e0f0;font:inherit;border:0;min-height:32px;width:100%;padding:6px 9px;
+  border-radius:5px;cursor:pointer;text-align:left
+}
+#op-chart-popup :is(strong,span,small){display:block;padding:6px 9px;overflow-wrap:anywhere}
+#op-chart-popup span{color:#93a5ba}
+#op-chart-popup small{color:#93a5ba;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+#op-chart-popup hr{width:100%}
+#op-chart-popup .op-style-row{display:flex;align-items:center;gap:4px;margin-bottom:2px}
+#op-chart-popup .op-style-row button:last-child{width:34px;justify-content:center;font-size:17px}
+#op-chart-popup .op-style-row button:last-child[aria-pressed=true]{color:#ffca66;background:transparent}
+@media(max-width:1240px){#op-shell #op-types button:is(:nth-child(3),:nth-child(4)):not(:last-child):not([aria-pressed=true]){display:none}}
+@media(max-width:660px){#op-shell #op-types button:not([aria-pressed=true]):not(:last-child){display:none}}
+
+#op-chart-popup button:focus-visible{outline:2px solid #41cda9;outline-offset:-2px}
+#op-chart-popup button:disabled{opacity:.45;cursor:default}
+
+#studio-dialog .lab-scroll tr[data-bar]:focus{box-shadow:inset 3px 0 #25c6a2;background:#163b38;color:#edfffc;outline:none}

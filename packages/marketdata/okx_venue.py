@@ -73,6 +73,12 @@ class Adapter(Windowed):
                     raise ValueError('Unexpected OKX instrument.')
                 seen.add(item)
                 if item.market == 'spot':
+                    # OKX lists some future SPOT launches before publishing any
+                    # asset or trading rules. Do not invent a tick/lot step.
+                    if (not single and row['state']=='preopen'
+                            and all(row.get(k)=='' for k in ('baseCcy','quoteCcy','tickSz','lotSz'))
+                            and stamp(row['listTime'])>observed):
+                        continue
                     base, quote = row['baseCcy'], row['quoteCcy']
                 else:
                     base, quote = row['uly'].split('-')

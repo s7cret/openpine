@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Pine scripts</title>
+<link rel="stylesheet" href="../../apps/ui/static/scripts.css">
+<body class="terminal-on">
+<pre id="results">Running</pre>
+<div id="op-shell">
+<section id="op-editor">
+<div class="op-docbar"><div id="op-docs"></div><div id="op-file-actions"></div></div>
+<span id="source-name"></span>
+<textarea id="source"></textarea>
+</section>
+<section id="op-saved" hidden></section>
+</div>
+<script>
+const source=document.querySelector('#source');
+let sourceName='draft.pine', file, conflict=false;
+const docs=[{name:sourceName,text:'//@version=6\nplot(1)'}];
+source.value=docs[0].text;
+function sourceChanged(){}
+const get=id=>document.getElementById(id);
+const refresh=()=>{
+  get('op-docs').replaceChildren(...docs.map(d=>{
+    const b=document.createElement('button');
+    b.textContent=d.name;b.setAttribute('aria-pressed',String(d===docs.at(-1)));
+    return b;
+  }));
+  window.opScripts?.decorate(docs);
+};
+refresh();
+window.opShell={
+  current:()=>docs.at(-1),state:()=>({tabs:docs}),refresh,
+  guard:f=>f(),persist(){},msg(){},
+  dock(k){get('op-editor').hidden=k!=='editor';get('op-saved').hidden=k!=='saved';},
+  async addTab(name,text){
+    docs.at(-1).text=source.value;
+    docs.push({name,text});source.value=text;sourceName=name;refresh();this.dock('editor');
+  }
+};
+window.confirm=()=>true;
+window.api=async(path,payload)=>{
+  if(!payload)return path==='/api/scripts'?(file?[file]:[]):file;
+  if(payload.action==='delete'){file=null;return {};}
+  if(conflict)throw Object.assign(Error('Конфликт версий'),{status:409,response:{current:file}});
+  file={id:'a'.repeat(32),name:payload.name.replace(/\.pine$/,'')+'.pine',code:payload.code,
+    at:Date.now(),version:6,revision:(file?.revision||0)+1};
+  return file;
+};
+</script>
+<script src="../../apps/ui/static/scripts.js"></script>
+<script>
+(async()=>{
+  const wait=()=>new Promise(resolve=>setTimeout(resolve,10));
+  const check=(v,m)=>{if(!v)throw Error(m);};
+  const key=(shiftKey=false)=>source.dispatchEvent(new KeyboardEvent('keydown',
+      {bubbles:true,cancelable:true,ctrlKey:true,key:'s',code:'KeyS',shiftKey}));
+  const dialog=get('op-script-dialog');
+  key();
+  check(dialog.open,'Ctrl+S');
+  dialog.querySelector('input').value='Первый';
+  dialog.querySelector('form').requestSubmit();
+  await wait();
+  check(sourceName==='Первый.pine' && !opScripts.dirty(docs[0]),'saved tab and title');
+  source.value+='\nplot(2)';source.dispatchEvent(new Event('input'));
+  check(get('op-docs').querySelector('.op-unsaved'),'modified marker');
+  key();await wait();
+  check(file.revision===2&&!opScripts.dirty(docs[0]),'revision 2');
+  key(true);check(dialog.open,'Ctrl+Shift+S');dialog.close();
+  conflict=true;source.value+='\nplot(3)';source.dispatchEvent(new Event('input'));
+  key();await wait();
+  check(dialog.open&&dialog.textContent.includes('Конфликт'),'stale version');
+  dialog.close();
+  opShell.dock('saved');await wait();
+  const search=get('op-saved').querySelector('input');
+  search.value='не найден';search.dispatchEvent(new Event('input'));
+  check(!document.querySelector('.op-script-row'),'search miss');
+  search.value='пЕРв';search.dispatchEvent(new Event('input'));
+  document.querySelector('.op-script-name').click();await wait();
+  check(docs.length===2 && docs[0].text.includes('plot(3)') && source.value===file.code,'open without losing draft');
+  opShell.dock('saved');await wait();
+  document.querySelector('.op-file-delete').click();await wait();
+  check(!file&&docs.every(opScripts.dirty),'deleted file became drafts');
+  document.body.dataset.result='passed';
+  get('results').textContent='PASS';
+})().catch(error=>{
+  document.body.dataset.result='failed';
+  get('results').textContent=error.stack;
+});
+</script>

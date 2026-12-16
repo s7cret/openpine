@@ -41,7 +41,8 @@ def verify(http,cli,work,*,shard=0):
     # Both Windows attempts of run 45085836525 reached the final observed case.
     # Windows 49251084991 was still processing signals-routing-v4 at 1200 s.
     # Windows 49609982421 was still running signals-routing-v3 at 1200s.
-    wait_budget = {'contexts': 1800, 'economics': 1500, 'observed': 1800, 'numeric': 1800}.get(SHARD_SUITES[shard], 1200)
+    # Windows 49712225492 reached 1200s twice in magnifier (cases 17 and 20).
+    wait_budget = {'contexts': 1800, 'economics': 1500, 'observed': 1800, 'numeric': 1800, 'magnifier': 1800}.get(SHARD_SUITES[shard], 1200)
     started=time.monotonic();deadline=started+wait_budget
     while time.monotonic()<deadline:
         value=http('/api/corpus/runs/'+created['run_id'])

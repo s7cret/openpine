@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>OpenPine · инструменты графика</title>
+<link rel="stylesheet" href="/apps/ui/static/chart-tools.css">
+<style>
+#op-shell{display:flex}
+#price-chart,#op-drawings{width:600px;height:370px}
+#pane{position:relative}
+</style>
+<body class="terminal-on">
+<pre id="results">Running</pre>
+<div id="op-shell">
+<nav id="op-tools"></nav>
+<div>
+<div id="op-types"></div>
+<select hidden id="op-type"></select>
+<div id="pane"><canvas id="price-chart"></canvas></div>
+</div>
+</div>
+<script src="/apps/ui/static/plots.js"></script>
+<script src="/apps/ui/static/chart-tools.js"></script>
+<script>
+try{
+  const check=(v,s)=>{if(!v)throw Error(s)};
+  const q=s=>document.querySelector(s),c=q("#price-chart"),overlay=q("#op-drawings");
+  const tool=id=>q('[data-tool="'+id+'"]').click();
+  const menu=()=>q("#op-types button:last-child").click();
+  const act=text=>Array.from(document.querySelectorAll("#op-chart-popup button")).find(b=>b.textContent.includes(text)).click();
+  const current=()=>opTools.state();
+  const bars=Array.from({length:12},(_,i)=>({open:20+i,close:21+i,low:19+i,high:22+i,time:i*60000}));
+  const calls=[];
+  window.opUI={action:id=>calls.push(id)};
+  window.prompt=()=>"test";
+  window.opChartOptions={type:"candles"};
+  q("#op-type").onchange=e=>opChartOptions.type=e.target.value;
+  const draw=(symbol="A",start=0)=>{
+    renderPineCanvas(c,{bars,start,end:bars.length,market:true,candles:true,origin:0,
+      primary:pineCanvasDomain([],[],[],[],[],[],[],String),plotNumber:String});
+    window.dispatchEvent(new CustomEvent("op-view",{detail:{symbol,timeframe:"1",data:{start:0}}}));
+  };
+  draw();
+  const empty=overlay.toDataURL();
+  check(q("#op-type").options.length===8&&current().pins.length===4,"8 styles / 4 pins");
+  menu();
+  q('[aria-label="Закрепить Пустые свечи"]').click();
+  act("Бары");
+  check(current().pins.join()==="candles,hollow,line,area","Replace pin");
+  act("Ступенчатая линия");
+  check(opChartOptions.type==="step","Unpinned style");
+  const event=(type,i,v)=>{
+    const g=c.opGeometry,b=c.getBoundingClientRect();
+    c.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:1,clientX:b.left+g.x(i),clientY:b.top+g.y(v)}));
+  };
+  let pans=0;
+  c.addEventListener("pointerdown",()=>pans++);
+  // Synthetic pointer events lack a physical pointer for native capture.
+  c.setPointerCapture=()=>{};
+  tool("magnet");
+  for(const name of ["trend","level","vertical","box","fib","brush","text","measure"]){
+    tool(name);event("pointerdown",3,24.2);event("pointermove",6,26);event("pointerup",9,29);
+    check(current().lines.at(-1)?.kind===name,name);
+  }
+  check(!pans&&current().lines.length===8&&current().lines[0].a[1]===24,"OHLC snapping and capture");
+  const saved=current(),picture=overlay.toDataURL();
+  check(picture!==empty,"Painted drawings");
+  draw("B");check(overlay.toDataURL()===empty,"Symbol isolation");
+  draw("A");check(overlay.toDataURL()===picture,"Restore anchors");
+  draw("A",2);check(overlay.toDataURL()!==picture,"Pan drawing");
+  tool("hidden");check(overlay.toDataURL()===empty,"Hide");
+  tool("hidden");tool("locked");tool("clear");tool("undo");
+  check(current().lines.length===8,"Locked");
+  tool("locked");tool("clear");check(!current().lines.length,"Clear");
+  tool("undo");check(current().lines.length===8,"Undo clear");
+  window.dispatchEvent(new KeyboardEvent("keydown",{key:"z",ctrlKey:true}));
+  check(current().lines.length===7,"Undo drawing");
+  event("contextmenu",5,26);act("Провести уровень");
+  check(current().lines.at(-1).kind==="level","Price menu");
+  for(const text of ["Индикаторы","Данные свечи","избранное","Настройки графика"]){
+    event("contextmenu",5,26);act(text);
+  }
+  check(calls.join()==="library,inspector,favorite,chart","Context actions");
+  opTools.restore(saved);
+  check(JSON.stringify(current())===JSON.stringify(saved),"Saved tools");
+  document.body.dataset.result="passed";
+  q("#results").textContent="PASS";
+}catch(e){
+  document.body.dataset.result="failed";
+  document.querySelector("#results").textContent=e.stack;
+}
+</script>

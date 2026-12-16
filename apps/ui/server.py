@@ -242,6 +242,13 @@ class Handler(BaseHTTPRequestHandler):
             from .strategy_routes import strategy_report_route
             strategy_report_route(self, match[1], path.endswith('/strategy-csv'))
             return
+        if path == '/api/scripts' or path.startswith('/api/scripts/'):
+            from .script_routes import get as script_get
+            return script_get(self, path)
+        if path == '/api/studio/instruments':
+            from .instrument_routes import get as instrument_get
+            if instrument_get(self, path):
+                return
         if path.startswith('/api/studio/'):
             from .studio import get
             return get(self, path)
@@ -288,6 +295,14 @@ class Handler(BaseHTTPRequestHandler):
                   "/debugger.js": ("debugger.js", "text/javascript; charset=utf-8"),
                   "/ide.js": ("ide.js", "text/javascript; charset=utf-8"),
                   "/lab.js": ("lab.js", "text/javascript; charset=utf-8"),
+                  "/workbench.js": ("workbench.js", "text/javascript; charset=utf-8"),
+                  "/workbench.css": ("workbench.css", "text/css; charset=utf-8"),
+                  "/chart-tools.js": ("chart-tools.js", "text/javascript; charset=utf-8"),
+                  "/chart-tools.css": ("chart-tools.css", "text/css; charset=utf-8"),
+                  "/instruments.js": ("instruments.js", "text/javascript; charset=utf-8"),
+                  "/instruments.css": ("instruments.css", "text/css; charset=utf-8"),
+                  "/scripts.js": ("scripts.js", "text/javascript; charset=utf-8"),
+                  "/scripts.css": ("scripts.css", "text/css; charset=utf-8"),
                   "/studio.js": ("studio.js", "text/javascript; charset=utf-8"),
                   "/codemirror.css": ("codemirror.css", "text/css; charset=utf-8"),
                   "/desk.css": ("desk.css", "text/css; charset=utf-8"),
@@ -399,6 +414,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, {"diagnostics": [{"code": "NOT_FOUND", "message": "Unknown route."}]})
 
     def post(self, path, payload):
+        if path == '/api/scripts':
+            from .script_routes import post as script_post
+            return script_post(self, payload)
+        if path == '/api/studio/instruments':
+            from .instrument_routes import post as instrument_post
+            if instrument_post(self, path, payload):
+                return
         if path == '/api/debug/replay':
             from .debug_routes import post as debug_post
             if debug_post(self,path,payload):return

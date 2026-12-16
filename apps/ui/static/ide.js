@@ -156,7 +156,7 @@ function mount(){
  cm.on("gutterClick",(_,l,g)=>{if(g==="problems")goto(l+1)});
  cm.getWrapperElement().onmouseover=e=>{if(e.target.classList.contains("cm-builtin"))e.target.title=help(e.target.textContent)};
  cm.getWrapperElement().addEventListener("keydown",e=>{
- if(e.ctrlKey&&["Enter","s","k"].includes(e.key)){e.preventDefault();e.stopPropagation();opShell.guard(()=>opShell.action(e.key==="Enter"?"run":e.key==="s"?"save":"commands"))}
+ if(e.ctrlKey&&["Enter","k"].includes(e.key)){e.preventDefault();e.stopPropagation();opShell.guard(()=>opShell.action(e.key==="Enter"?"run":"commands"))}
  },true);
  cm.getWrapperElement().addEventListener("contextmenu",e=>{e.preventDefault();opShell.guard(()=>opStudio.open("commands"))});
 }

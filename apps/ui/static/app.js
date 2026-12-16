@@ -124,7 +124,7 @@ function chart(canvas,primary,script,side,plotNumber,explicit,order,overlay){
 function draw(){
   if(!result||result.status!=="executed"||!chartData)return;
   const windowStart=chartData.start??0, total=chartData.outputTotal??result.result.observation_count;
-  const layers=result.result.outputs.map((o,i)=>({...o,color:colors[i%colors.length],hiddenLine:!visible[i],
+  const layers=result.result.outputs.map((o,i)=>({...o,color:colors[i%colors.length],...window.opUI?.appearance(o,i),hiddenLine:!visible[i],
     firstSignalIndex:firstSignalIndex(o,windowStart,total)}));
   const {overlay,chart_scale:scale,visual_order:order}=result.result.declaration;
   const independent=pineIndependentScale(scale,overlay);

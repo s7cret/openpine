@@ -30,13 +30,13 @@ function header(line,sep){
  if(q)throw Error("Некорректный заголовок CSV");
  return [...names,text];
 }
-async function open(mode){
+async function open(mode,pane=null){
  if(!chartData||!result)throw Error("Сначала откройте снимок или расчёт");
  const {show,button,row,el,input,modal,download,safely}=opStudio.ui;
  const job=resultJob,ticket=++serial,base=chartData.start||0,start=base+view[0],limit=view[1]-view[0];
  const id=chartData.sha256||snapshot.sha256;
- const panel=show(mode==="lab"?"Лаборатория сверки":"Инспектор рыночных данных");
- const current=()=>ticket===serial&&modal.open&&panel.contains(body);
+ const panel=pane||show(mode==="lab"?"Лаборатория сверки":"Инспектор рыночных данных");
+ const current=()=>job===resultJob&&(pane?pane.isConnected:ticket===serial&&modal.open)&&panel.contains(body);
  const body=el("div"),bars=chartData.data.bars.slice(...view);
  if(!bars.length)throw Error("Нет свечей в текущем окне");
  panel.append(el("p",chartData.data.symbol+" · "+chartData.data.timeframe+" · "+limit+" баров · "+new Date(bars[0].time).toISOString()+" — "+new Date(bars.at(-1).time).toISOString()),body);
@@ -56,7 +56,7 @@ async function open(mode){
  }
  return scroll;
  }
- const go=i=>{modal.close();window.opJump(i)};
+ const go=i=>{if(!pane)modal.close();if(job===resultJob)window.opJump(i)};
  if(mode==="inspector"){
  const cfg=job?await api("/api/jobs/"+job+"/configuration"):null;
  const ids=[id,...(cfg?.request.contexts||[]).map(x=>x.snapshot_id)];
@@ -117,7 +117,7 @@ async function open(mode){
  return render();
  }
  if(!job){body.append(el("p","Рассчитайте скрипт, чтобы получить эталонные столбцы."));return}
- const file=el("input");file.type="file";file.accept=".csv,.txt";file.id="lab-file";
+ const file=el("input");file.type="file";file.accept=".csv,.txt";file.id=pane?"op-csv":"lab-file";
  const sep=select([[",","Запятая"],[";","Точка с запятой"],["\t","Табуляция"]]);
  const absolute=input("0.00000001","Абсолютный"),relative=input("0.00000001","Относительный"),mapping=el("div",null,"studio-list");
  const target=el("section");let raw="",clock,fields=[];
@@ -144,6 +144,7 @@ async function open(mode){
  const payload=()=>({job,start,limit,csv:raw,separator:sep.value,absolute:absolute.value,relative:relative.value,time:clock?.value,
  mapping:Object.fromEntries(fields.filter(([,s])=>s.value).map(([k,s])=>[k,s.value]))});
  async function compare(){
+ if(!current())throw Error("Обновите окно сверки");
  if(!raw)throw Error("Укажите файл наблюдений");
  const value=await api("/api/studio/compare",payload());if(!current())return;
  report={...value,times:new Set(value.differences.map(d=>d.time))};window.opChartRefresh();
@@ -153,6 +154,7 @@ async function open(mode){
  button("Скачать отчёт",()=>download("comparison.json",JSON.stringify(value,null,2))));
  if(value.first?.bar!=null)target.append(button("Первое отличие",()=>go(value.first.bar)));
  target.append(table(["Бар","UTC","Тип","Ряд","OpenPine","CSV"],value.differences.map(d=>({index:d.bar,bad:true,values:[d.bar,new Date(d.time).toISOString(),names[d.kind],d.field,d.actual,d.expected]})),go));
+ if(pane){$("op-differences").replaceChildren(target);opShell.dock("differences")}
  }
  async function zip(){
  const r=await fetch("/api/studio/export",{method:"POST",headers:{"X-OpenPine-Token":token,"Content-Type":"application/json"},body:JSON.stringify(payload())});

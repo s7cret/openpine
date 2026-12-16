@@ -1,0 +1,63 @@
+#op-file-actions,.op-script-tools,.op-script-row,.op-script-buttons {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+#op-file-actions {flex:none;white-space:nowrap;margin-left:auto}
+#op-shell .op-docbar {overflow-x:auto;scrollbar-width:thin}
+#op-shell #op-docs {min-width:108px;flex:1}
+#op-shell #op-docs button.op-unsaved::before {content:"●";color:#ecb467;margin-right:6px}
+#op-file-actions .op-file-state {font-size:11px;color:#84c7b1}
+#op-file-actions .op-unsaved {color:#ecb467}
+.op-pine-badge {font:11px/1.35 system-ui;color:#98bdf8;background:#1a2c46;padding:3px 7px;border-radius:12px}
+#op-shell #op-file-actions button.op-file-primary,#op-saved button.op-file-primary,.op-script-dialog button.op-file-primary {
+  background:#25c6a2;color:#041d19;border-color:transparent;font-weight:600;
+}
+#op-saved {padding:0 12px;color:#bac7d9;font:13px/1.45 system-ui}
+#op-saved .op-script-tools {position:sticky;top:0;padding:9px 0;background:#0f151f;z-index:1;flex-wrap:wrap}
+#op-saved .op-script-tools input {width:min(270px,100%);margin:0}
+#op-saved .op-script-tools small {margin-right:auto}
+#op-saved .op-script-row {border-top:1px solid #253347;padding:8px 0;flex-wrap:wrap}
+#op-saved :is(small,label) {font-size:12px;color:#9badc4;white-space:nowrap}
+#op-saved label {display:flex;align-items:center;gap:4px;margin:0}
+#op-saved input,.op-script-dialog input {
+  color:#e1e9f4;background:#0b111a;border:1px solid #304159;border-radius:6px;padding:6px 9px;
+}
+#op-saved input[type=number] {width:64px;min-height:26px;margin:0;padding:3px 4px}
+#op-saved button,.op-script-dialog button {
+  background:#1b2736;color:#d4deed;border:1px solid #2a384c;border-radius:6px;padding:5px 10px;
+  min-height:28px;cursor:pointer;font:12px/1.4 system-ui;
+}
+#op-saved button:hover,.op-script-dialog button:hover {filter:brightness(1.17)}
+#op-saved .op-script-name {background:none;border:none;text-align:left;font-weight:600;font-size:13px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 180px}
+#op-saved .op-file-delete {color:#ff95a0}
+.op-script-dialog {
+  width:min(415px,92vw);padding:22px;border-radius:13px;border:1px solid #34445b;
+  background:#121a25;color:#e3eaf3;box-shadow:0 20px 72px #0008;font:14px/1.45 system-ui;
+}
+.op-script-dialog::backdrop {background:#020610a6}
+.op-script-dialog h2 {margin:0 0 15px;font-size:18px}
+.op-script-dialog label {display:block}
+.op-script-dialog input {margin:6px 0 8px;display:block;width:100%;font-size:15px}
+.op-script-dialog small {display:block;color:#aab8ca}
+.op-script-warning {color:#ff95a0;min-height:28px;margin-top:8px}
+.op-script-buttons {justify-content:flex-end}
+@media(max-width:850px){#op-file-actions .op-file-state{display:none}}
+@media(max-width:720px){
+  #op-shell .op-docbar {flex-wrap:wrap;flex-shrink:0;gap:2px;padding:2px 6px}
+  #op-shell .op-docbar .op-flex {display:none}
+  #op-file-actions {order:1;flex:1 0 100%;gap:3px;justify-content:flex-end}
+  #op-file-actions .op-pine-badge {margin-right:auto}
+  #op-shell .op-docbar button {padding:2px 5px;min-height:24px}
+  #op-saved .op-script-tools {position:static;gap:4px;padding-block:6px}
+  #op-saved .op-script-tools input {width:100%}
+  #op-saved .op-script-row {gap:5px}
+  #op-saved .op-script-row .op-script-name {flex:1 1 50%;padding-left:0}
+  #op-saved .op-script-row small {font-size:10px}
+  #op-saved .op-script-row button {padding:4px 6px}
+}
+#op-shell.day #op-saved {color:#264663}
+#op-shell.day #op-saved .op-script-tools {background:#edf3f9}
+#op-shell.day #op-saved :is(small,label,.op-script-name) {color:#204665}
+#op-shell.day #op-saved .op-script-row {border-color:#cddde9}

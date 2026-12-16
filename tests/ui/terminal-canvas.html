@@ -25,13 +25,13 @@ try {
         return canvas.opGeometry;
     }
     const images=new Set();
-    for(const type of ["candles","bars","line","area"]){
+    for(const type of ["candles","bars","line","area","step","columns","hollow","points"]){
         const g=render(price,{type});
         near(g.invertY(g.y(30)),30);
         check(g.low<8&&g.high>42&&g.x(0)>g.left&&g.x(3)<g.right,"Automatic bounds");
         images.add(price.toDataURL());
     }
-    check(images.size===4&&calls===4,"Chart types or strategy hook");
+    check(images.size===8&&calls===8,"Chart types or strategy hook");
     render(price,{grid:false});
     check(!images.has(price.toDataURL()),"Grid toggle");
     const g=render(price,{scale:"log",manual:{low:5,high:80}});
