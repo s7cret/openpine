@@ -1,3 +1,5 @@
+[Приёмка 34 перегрузок Desktop](../qualification/desktop-34-d1d7ae18.md). SHA d1d7ae18, CI 57/57. Добавлено 13 FULL. Итого 2025 FULL, 21 PARTIAL и 0 MISSING.
+
 [Приёмка Desktop и 10 матричных перегрузок](../qualification/desktop-matrix-a764c230.md). SHA a764c230, CI 57/57. Итого 2012 FULL, 34 PARTIAL и 0 MISSING.
 
 [Приёмка 37 контрактов и аудита 33 внешних вопросов](../qualification/contracts-70-bbaa63b9.md). SHA bbaa63b9, CI 57/57. Добавлено 6 FULL, осталось 64 PARTIAL и 0 MISSING.
