@@ -117,12 +117,15 @@ strategy.cancel_all(condition=bar_index==3)'''), market())
     strategy.entry("L",true,1,limit=95,comment="x")
 if bar_index==1
     strategy.close("L")'''
-        result = self.execute(script(1,body),market([100,90,90]))
-        trade, = (e['value'] for e in result.simulation['events'] if e['kind']=='trade')
-        self.assertEqual((trade['entry_comment'],trade['entry_time'],trade['exit_time']),
-                         ('x',60000,120000))
-        with self.assertRaises(OpenPineError):
-            self.execute(script(2,body.replace('true','strategy.long')),market([100,90,90]))
+        for v, direction in ((1, 'true'), (2, 'strategy.long')):
+            with self.subTest(version=v):
+                text = body.replace('true',direction)
+                result = self.execute(script(v,text),market([100,90,90]))
+                trade, = (e['value'] for e in result.simulation['events'] if e['kind']=='trade')
+                self.assertEqual((trade['entry_comment'],trade['entry_time'],trade['exit_time']),
+                                 ('x',60000,120000))
+                with self.assertRaises(OpenPineError):
+                    self.execute(script(v,text.replace('comment="x"','comment=1')),market([100,90,90]))
 
     def test_early_partial_exit_quantity(self):
         for v, direction, extra in [(1, 'true', ',comment="first",condition=1'), (2, 'strategy.long', '')]:

@@ -29,7 +29,13 @@ class PendingPipelineTests(unittest.TestCase):
 
  def test_independent_corpus_covers_all_six_versions(self):
   report=run_cases(cases_path='conformance/pending-entries/cases.json')
-  self.assertEqual((report['executed_programs'],report['expected_rejections']),(95,25))
+  self.assertEqual((report['executed_programs'],report['expected_rejections']),(96,24))
+  observed={item['case_id']:item['observed'] for item in report['results']}
+  for v in range(1,7):
+   comment=observed[f'v{v}-reject-comment']
+   self.assertEqual((comment['status'],comment['pending_entries']),('executed',['L']))
+   expiry=observed[f'v{v}-reject-expiry']
+   self.assertEqual((expiry['status'],expiry['code']),('rejected','UNKNOWN_ARGUMENT'))
 
  def test_every_pending_activation_fill_and_partial_boundary_roundtrips_all_versions(self):
   for v in range(1,7):
